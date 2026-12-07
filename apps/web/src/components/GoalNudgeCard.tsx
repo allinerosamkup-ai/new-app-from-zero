@@ -50,8 +50,8 @@ export function GoalNudgeCard({ goals, tasks, onAddTask }: GoalNudgeCardProps) {
     <div style={{
       padding: "14px 16px",
       borderRadius: 18,
-      background: "rgba(150,199,179,0.06)",
-      border: "1px solid rgba(150,199,179,0.22)",
+      background: "var(--phase-accent-soft)",
+      border: "1px solid var(--phase-border)",
       display: "flex",
       flexDirection: "column",
       gap: 10,
@@ -71,21 +71,21 @@ export function GoalNudgeCard({ goals, tasks, onAddTask }: GoalNudgeCardProps) {
       <div style={{ display: "flex", alignItems: "flex-start", gap: 10, paddingRight: 20 }}>
         <div style={{
           width: 32, height: 32, borderRadius: "50%",
-          background: "rgba(150,199,179,0.15)",
+          background: "var(--accent-primary-a3)",
           display: "flex", alignItems: "center", justifyContent: "center",
           flexShrink: 0, marginTop: 1,
         }}>
-          <Target size={15} color="var(--accent-sage)" />
+          <Target size={15} color="var(--phase-accent-text)" />
         </div>
         <div>
-          <p style={{ margin: 0, fontSize: 10, fontWeight: 900, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--accent-sage)" }}>
+          <p style={{ margin: 0, fontSize: 10, fontWeight: 900, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--phase-accent-text)" }}>
             {l("Sugestão para hoje", "Suggestion for today")}
           </p>
           <p style={{ margin: "3px 0 0", fontSize: 13.5, fontWeight: 700, color: "var(--text-1)", lineHeight: 1.35 }}>
             {microAction}
           </p>
           <p style={{ margin: "3px 0 0", fontSize: 11, color: "var(--text-3)" }}>
-            {l("Meta", "Goal")}: {goal.title}
+            {l("Objetivo", "Goal")}: {goal.title}
           </p>
         </div>
       </div>
@@ -96,8 +96,8 @@ export function GoalNudgeCard({ goals, tasks, onAddTask }: GoalNudgeCardProps) {
           disabled={added}
           style={{
             flex: 1, height: 36, borderRadius: 999, border: "none",
-            background: added ? "rgba(150,199,179,0.2)" : "var(--accent-sage)",
-            color: added ? "var(--accent-sage)" : "#fff",
+            background: added ? "var(--accent-primary-a3)" : "var(--phase-accent-solid)",
+            color: added ? "var(--phase-accent-text)" : "#fff",
             fontSize: 12, fontWeight: 800, cursor: added ? "default" : "pointer",
             display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
             fontFamily: "'Plus Jakarta Sans', sans-serif",
@@ -120,7 +120,7 @@ export function GoalNudgeCard({ goals, tasks, onAddTask }: GoalNudgeCardProps) {
           onClick={() => setDismissed(true)}
           style={{
             height: 36, padding: "0 14px", borderRadius: 999,
-            border: "1px solid rgba(150,199,179,0.25)",
+            border: "1px solid var(--phase-border)",
             background: "transparent", color: "var(--text-3)",
             fontSize: 12, fontWeight: 700, cursor: "pointer",
             fontFamily: "'Plus Jakarta Sans', sans-serif",

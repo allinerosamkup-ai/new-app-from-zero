@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { MotionConfig } from "framer-motion";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { AuraStoreProvider } from "./features/aura/store";
 import App from "./App";
@@ -21,18 +22,20 @@ const router = createBrowserRouter([
   {
     path: "*",
     element: (
-      <AuraStoreProvider>
-        <ToastProvider>
-          <App />
-        </ToastProvider>
-      </AuraStoreProvider>
+      <MotionConfig reducedMotion="user">
+        <AuraStoreProvider>
+          <ToastProvider>
+            <App />
+          </ToastProvider>
+        </AuraStoreProvider>
+      </MotionConfig>
     ),
   },
 ]);
 
 // O service worker é a única autoridade de navegação entre releases. A página
 // apenas registra e procura atualizações, evitando uma segunda navegação.
-if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+if (import.meta.env.PROD && typeof window !== "undefined" && "serviceWorker" in navigator) {
   void navigator.serviceWorker
     .register("/sw.js", { scope: "/" })
     .then((registration) => {

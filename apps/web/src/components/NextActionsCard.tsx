@@ -79,14 +79,14 @@ export function NextActionsCard() {
       style={{
         padding: "16px 16px 18px",
         borderRadius: 22,
-        background: "rgba(255,255,255,.72)",
-        border: "1px solid rgba(255,255,255,.84)",
-        boxShadow: "0 12px 28px rgba(169,210,187,.08)",
+        background: "var(--airia-surface)",
+        border: "1px solid var(--phase-border)",
+        boxShadow: "0 12px 28px var(--phase-aura-glow)",
         marginBottom: 12,
       }}
     >
       <header style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-        <ListChecks size={16} color="var(--accent-peach-ink)" aria-hidden="true" />
+        <ListChecks size={16} color="var(--phase-accent-text)" aria-hidden="true" />
         <h2 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "var(--text-1)" }}>
           {l("Próximas ações", "Next actions")}
         </h2>
@@ -120,7 +120,7 @@ export function NextActionsCard() {
                 height: 26,
                 flexShrink: 0,
                 borderRadius: "50%",
-                border: "1.5px solid var(--accent-primary-strong, #8FC0A4)",
+                border: "1.5px solid var(--phase-accent-solid)",
                 background: "transparent",
                 display: "flex",
                 alignItems: "center",
@@ -130,7 +130,7 @@ export function NextActionsCard() {
                 padding: 0,
               }}
             >
-              <Check size={14} color="var(--accent-primary-strong, #8FC0A4)" aria-hidden="true" />
+              <Check size={14} color="var(--phase-accent-text)" aria-hidden="true" />
             </button>
 
             <span style={{ flex: 1, minWidth: 0 }}>
@@ -154,8 +154,8 @@ export function NextActionsCard() {
                     color: "var(--text-1)",
                     padding: "4px 8px",
                     borderRadius: 9,
-                    border: "1.5px solid var(--accent-primary-strong, #8FC0A4)",
-                    background: "#fff",
+                    border: "1.5px solid var(--phase-accent-solid)",
+                    background: "var(--airia-surface-strong)",
                     fontFamily: "inherit",
                   }}
                 />

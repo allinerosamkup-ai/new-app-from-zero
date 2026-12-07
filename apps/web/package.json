@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "node ./node_modules/vite/bin/vite.js build && node scripts/build-seo-html.mjs",
-    "preview": "vite preview",
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build && node scripts/build-seo-html.mjs",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
     "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -39,6 +39,11 @@
     "vite": "^5.3.3",
     "vite-plugin-pwa": "^1.2.0",
     "vitest": "^4.1.4",
+    "workbox-core": "^7.4.0",
+    "workbox-expiration": "^7.4.0",
+    "workbox-precaching": "^7.4.0",
+    "workbox-routing": "^7.4.0",
+    "workbox-strategies": "^7.4.0",
     "workbox-window": "^7.4.0"
   }
 }

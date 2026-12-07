@@ -68,8 +68,8 @@ export function CapacityNote({
         padding: 14,
         borderRadius: 14,
         marginBottom: 12,
-        background: "rgba(255,253,250,.9)",
-        border: "1.5px solid rgba(143,192,164,.3)",
+        background: "var(--airia-surface-strong)",
+        border: "1.5px solid var(--phase-border)",
       }}
     >
       <p
@@ -77,7 +77,7 @@ export function CapacityNote({
           margin: "0 0 6px",
           fontSize: 10,
           fontWeight: 800,
-          color: "var(--accent-primary-ink)",
+          color: "var(--phase-accent-text)",
           textTransform: "uppercase",
           letterSpacing: ".12em",
         }}

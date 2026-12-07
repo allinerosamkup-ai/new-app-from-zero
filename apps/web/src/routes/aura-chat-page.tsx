@@ -5,7 +5,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { AuraButtonV2 } from "../components/editorial/AuraButtonV2";
 import { CommandPlanCard } from "../components/aura/CommandPlanCard";
 import { AiriaMascot } from "../components/airia/AiriaMascot";
+import { AuraSuggestedActionCards } from "../components/airia/QuickCaptureCards";
 import { SafetyProtocolCard, type RiskSafety } from "../components/aura/SafetyProtocolCard";
+import type { AuraSuggestedAction } from "../lib/airia-interlink";
 import { useToast } from "../components/Toast";
 import { useAuraStore } from "../features/aura/store";
 import { FEATURES } from "../config/features";
@@ -36,7 +38,7 @@ import {
   TranscriptSession,
 } from "../features/voice/transcript-session";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
+const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
 
 type Message = {
   role: "user" | "assistant";
@@ -99,6 +101,8 @@ type AuraCommandResponse = {
   riskSafety?: RiskSafety;
   /** Ações extras da mesma fala. A Airia executa todas, na ordem. */
   actions?: AuraCommandStep[];
+  /** Cartões de 1 toque para confirmar envio a Objetivos, Diário ou Check-in. */
+  suggestedActions?: AuraSuggestedAction[];
 };
 
 type ActionCard = {
@@ -186,11 +190,11 @@ function buildInitialAssistantMessage(initialPrompt: string, contextLabel: strin
 
   const label = contextLabel.toLowerCase();
   if (label.includes("próxima ação") || label.includes("proxima acao")) {
-    return i18n.t("aura.initialNextAction", "Essa ação veio da sua meta. Posso te explicar o que ela quer dizer e te dar ideias simples para começar.");
+    return i18n.t("aura.initialNextAction", "Quer começar pelo primeiro passo, respirar 1 minuto ou diminuir o tamanho dela?");
   }
 
   if (label.includes("agenda") || label.includes("tarefa")) {
-    return i18n.t("aura.initialPlanner", "Essa tarefa já veio com contexto. Posso te explicar o que ela significa e como fazer de um jeito simples.");
+    return i18n.t("aura.initialPlanner", "Como prefere começar essa ação agora?");
   }
 
   return i18n.t("aura.initialContext", "O contexto já está aqui. Qual parte você quer destravar primeiro?");
@@ -265,6 +269,7 @@ export function AuraChatPage() {
   const l = useLocalizedCopy();
   const [isApplyingPendingAction, setIsApplyingPendingAction] = useState(false);
   const [commandPlan, setCommandPlan] = useState<AuraCommandPlan | null>(null);
+  const [suggestedActions, setSuggestedActions] = useState<AuraSuggestedAction[]>([]);
   const [isApplyingPlan, setIsApplyingPlan] = useState(false);
   const applyKeyRef = useRef<Record<string, string>>({});
   const activeRequestControllerRef = useRef<AbortController | null>(null);
@@ -752,6 +757,7 @@ export function AuraChatPage() {
     setIsTyping(true);
     setActionCard(null);
     setCommandPlan(null);
+    setSuggestedActions([]);
     setLastRiskSafety(null);
     setPendingTaskConfirmation(null);
     const controller = new AbortController();
@@ -767,6 +773,7 @@ export function AuraChatPage() {
         headers: {
           Authorization: `Bearer ${auth?.access_token}`,
           "Content-Type": "application/json",
+          Accept: "text/event-stream",
           "Accept-Language": language,
           "Content-Language": language,
         },
@@ -788,7 +795,8 @@ export function AuraChatPage() {
         setSessionId(null);
         throw new Error(t("aura.errors.sessionExpired", "Reabri a Airia. Envie o pedido mais uma vez."));
       }
-      if (!response.ok || !response.body) {
+      const contentType = (response.headers.get("content-type") ?? "").toLowerCase();
+      if (!response.ok || !response.body || contentType.includes("text/html")) {
         throw new Error(t("aura.errors.process"));
       }
 
@@ -814,7 +822,12 @@ export function AuraChatPage() {
 
           if (!dataLine) continue;
 
-          const data = JSON.parse(dataLine.slice(6));
+          let data: Record<string, unknown>;
+          try {
+            data = JSON.parse(dataLine.slice(6)) as Record<string, unknown>;
+          } catch {
+            continue;
+          }
           if (data.response) {
             completedResponse = data.response as AuraCommandResponse;
             completedPlan = data.plan as AuraCommandPlan | null;
@@ -844,7 +857,10 @@ export function AuraChatPage() {
 
       const riskSafety = completedResponse.riskSafety ?? null;
       setLastRiskSafety(riskSafety);
-      if (riskSafety?.route === "human_support" || riskSafety?.route === "crisis_protocol") {
+      const isCrisisOrSupport =
+        riskSafety?.route === "human_support" || riskSafety?.route === "crisis_protocol";
+      if (isCrisisOrSupport) {
+        setSuggestedActions([]);
         trackEvent("risk_protocol_triggered", {
           surface: "aura_chat",
           action: "protocol_shown",
@@ -852,6 +868,8 @@ export function AuraChatPage() {
           route: riskSafety.route,
           signals: riskSafety.signals ?? [],
         });
+      } else if (Array.isArray(completedResponse.suggestedActions) && completedResponse.suggestedActions.length > 0) {
+        setSuggestedActions(completedResponse.suggestedActions);
       }
 
       // Uma fala pode ter mais de uma ação. A Airia executa todas, na ordem, e a
@@ -1075,7 +1093,7 @@ export function AuraChatPage() {
                   flexShrink: 0,
                   marginRight: 10,
                   marginTop: 12,
-                  boxShadow: "0 0 0 4px rgba(169,210,187,.14)",
+                  boxShadow: "0 0 0 4px var(--accent-primary-a1)",
                 }}
               />
             )}
@@ -1084,15 +1102,18 @@ export function AuraChatPage() {
                 maxWidth: "min(92%, 440px)",
                 padding: "9px 13px",
                 borderRadius: message.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
-                background: message.role === "user" ? "rgba(169,210,187,.58)" : "rgba(255,255,255,.68)",
+                background:
+                  message.role === "user"
+                    ? "linear-gradient(135deg, var(--phase-accent-solid) 0%, color-mix(in srgb, var(--phase-accent-solid) 80%, var(--phase-accent)) 100%)"
+                    : "var(--airia-surface)",
                 color: message.role === "user" ? "#fff" : "var(--text-1)",
                 fontSize: 13.5,
                 lineHeight: 1.55,
                 boxShadow:
                   message.role === "user"
-                    ? "0 10px 24px rgba(169,210,187,.18)"
-                    : "0 10px 24px rgba(169,210,187,.08)",
-                border: "1px solid rgba(255,255,255,.82)",
+                    ? "0 10px 24px var(--phase-aura-glow)"
+                    : "0 10px 24px color-mix(in srgb, var(--phase-accent) 10%, transparent)",
+                border: message.role === "user" ? "1px solid color-mix(in srgb, var(--phase-accent-solid) 72%, #FFFFFF)" : "1px solid var(--airia-border)",
                 fontFamily: "'Plus Jakarta Sans', sans-serif",
                 backdropFilter: "blur(18px)",
                 overflowWrap: "anywhere",
@@ -1115,7 +1136,7 @@ export function AuraChatPage() {
                 flexShrink: 0,
                 marginRight: 10,
                 marginTop: 12,
-                boxShadow: "0 0 0 4px rgba(169,210,187,.14)",
+                boxShadow: "0 0 0 4px var(--accent-primary-a1)",
               }}
             />
             <div
@@ -1123,12 +1144,12 @@ export function AuraChatPage() {
                 maxWidth: "min(92%, 440px)",
                 padding: "9px 13px",
                 borderRadius: "16px 16px 16px 4px",
-                background: "rgba(255,255,255,.68)",
+                background: "var(--airia-surface)",
                 color: "var(--text-2)",
                 fontSize: 13.5,
                 lineHeight: 1.55,
-                boxShadow: "0 10px 24px rgba(169,210,187,.08)",
-                border: "1px solid rgba(255,255,255,.82)",
+                boxShadow: "0 10px 24px color-mix(in srgb, var(--phase-accent) 10%, transparent)",
+                border: "1px solid var(--airia-border)",
                 fontFamily: "'Plus Jakarta Sans', sans-serif",
                 backdropFilter: "blur(18px)",
                 fontStyle: "italic",
@@ -1157,7 +1178,7 @@ export function AuraChatPage() {
               border: "1px solid rgba(255,255,255,.84)",
               borderRadius: 18,
               padding: "12px 14px",
-              boxShadow: "0 12px 24px rgba(169,210,187,.08)",
+              boxShadow: "0 12px 24px color-mix(in srgb, var(--phase-accent) 10%, transparent)",
               backdropFilter: "blur(18px)",
             }}
           >
@@ -1254,7 +1275,7 @@ export function AuraChatPage() {
               border: "1px solid rgba(255,255,255,.84)",
               borderRadius: 18,
               padding: "12px 14px",
-              boxShadow: "0 12px 24px rgba(169,210,187,.08)",
+              boxShadow: "0 12px 24px color-mix(in srgb, var(--phase-accent) 10%, transparent)",
               backdropFilter: "blur(18px)",
             }}
           >
@@ -1345,6 +1366,17 @@ export function AuraChatPage() {
           />
         )}
 
+        {sharedRiskSafety?.route !== "human_support" &&
+          sharedRiskSafety?.route !== "crisis_protocol" &&
+          suggestedActions.length > 0 && (
+            <AuraSuggestedActionCards
+              actions={suggestedActions}
+              onDismiss={(id) =>
+                setSuggestedActions((prev) => prev.filter((item) => item.id !== id))
+              }
+            />
+          )}
+
         {pendingTaskConfirmation && (
           <div
             style={{
@@ -1353,7 +1385,7 @@ export function AuraChatPage() {
               border: "1px solid rgba(255,255,255,.84)",
               borderRadius: 18,
               padding: "12px 14px",
-              boxShadow: "0 12px 24px rgba(169,210,187,.08)",
+              boxShadow: "0 12px 24px color-mix(in srgb, var(--phase-accent) 10%, transparent)",
               backdropFilter: "blur(18px)",
             }}
           >
@@ -1446,7 +1478,7 @@ export function AuraChatPage() {
             borderRadius: 22,
             border: "1px solid rgba(255,255,255,.82)",
             padding: "6px 6px 6px 14px",
-            boxShadow: "0 12px 24px rgba(169,210,187,.08)",
+            boxShadow: "0 12px 24px color-mix(in srgb, var(--phase-accent) 10%, transparent)",
             backdropFilter: "blur(18px)",
           }}
         >

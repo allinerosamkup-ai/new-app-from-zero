@@ -5,6 +5,7 @@ import {
   buildFactorAssociations,
   buildMoodReportEvidence,
   classifyStability,
+  computeCompositeMoodScore,
   pearsonCorrelation,
 } from "./mood-reporting";
 
@@ -83,5 +84,21 @@ describe("mood reporting", () => {
     assert.equal(pearsonCorrelation([1, 2], [1, 2]), null);
     assert.equal(pearsonCorrelation([1, 1, 1], [2, 3, 4]), null);
     assert.ok(Math.abs((pearsonCorrelation([1, 2, 3], [1, 2, 3]) ?? 0) - 1) < 0.000001);
+  });
+
+  it("computes the canonical 60% mood / 40% energy composite score", () => {
+    assert.equal(computeCompositeMoodScore(10, 0), 6);
+    assert.equal(computeCompositeMoodScore(0, 10), 4);
+    assert.ok(Math.abs(computeCompositeMoodScore(8, 5) - 6.8) < 0.000001);
+    const associations = buildFactorAssociations(history([
+      { humor: 8, energia: 5, factors: ["walk"] },
+      { humor: 8, energia: 5, factors: ["walk"] },
+      { humor: 8, energia: 5, factors: ["walk"] },
+      { humor: 4, energia: 5 },
+      { humor: 4, energia: 5 },
+      { humor: 4, energia: 5 },
+      { humor: 4, energia: 5 },
+    ]));
+    assert.ok(Math.abs((associations[0]?.compositeDifference ?? 0) - 2.4) < 0.000001);
   });
 });

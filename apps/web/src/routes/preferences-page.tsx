@@ -2,7 +2,7 @@ import { AuraButtonV2 } from "../components/editorial/AuraButtonV2";
 // Preferences Page v2 — Configurações
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { setLanguage, getCurrentLanguage, resolveIntlLocale, type SupportedLanguage } from "../i18n";
+import { setLanguage, getCurrentLanguage, resolveIntlLocale, useLocalizedCopy, type SupportedLanguage } from "../i18n";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import type { NotificationPreferences } from "../features/aura/types";
 import { useAuraStore } from "../features/aura/store";
@@ -15,6 +15,8 @@ import { isNativeShell, requestNativeHealthConnectSync } from "../utils/native-s
 import { ReferralCard } from "../components/ReferralCard";
 import { ProfessionalPartnerSection } from "../components/ProfessionalPartnerSection";
 import { restartOnboardingFlow } from "../features/aura/onboarding";
+import { computeSmartCyclePrompt, resetFirstDayTour } from "../features/aura/presence-flow";
+import { getLocalDateKey } from "../utils/day-context";
 import "../styles/aura.css";
 
 type GCalCalendar = {
@@ -164,7 +166,7 @@ function GCalSettingsSection({ onStatusChange }: { onStatusChange: (msg: string 
       {/* Connection status row */}
       <div className="config-row" style={{ cursor: "pointer" }} onClick={connected ? () => { if (!calendarsOpen) loadCalendars(); setCalendarsOpen(o => !o); } : handleConnect}>
         <div className="config-row-label">
-          <div className="icon-bg" style={{ background: connected ? "rgba(150,199,179,.14)" : "rgba(176,180,196,.12)" }}>
+          <div className="icon-bg" style={{ background: connected ? "var(--phase-accent-soft)" : "rgba(176,180,196,.12)" }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={connected ? "var(--accent-sage)" : "var(--accent-sky)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
             </svg>
@@ -216,7 +218,7 @@ function GCalSettingsSection({ onStatusChange }: { onStatusChange: (msg: string 
                     style={{
                       display: "flex", alignItems: "center", gap: 10,
                       padding: "8px 10px", borderRadius: 8,
-                      background: selectedIds.includes(cal.id) ? "rgba(150,199,179,.08)" : "transparent",
+                      background: selectedIds.includes(cal.id) ? "var(--phase-accent-soft)" : "transparent",
                       cursor: "pointer", transition: "background .15s",
                     }}
                   >
@@ -289,7 +291,7 @@ function GCalSettingsSection({ onStatusChange }: { onStatusChange: (msg: string 
                 <button
                   onClick={handleDisconnect}
                   style={{
-                    background: "none", border: "1px solid rgba(155,191,168,.3)", borderRadius: 8,
+                    background: "none", border: "1px solid var(--phase-border)", borderRadius: 8,
                     padding: "6px 14px", fontSize: 11, fontWeight: 600, color: "var(--accent-peach)", cursor: "pointer",
                   }}
                 >
@@ -366,7 +368,7 @@ function HealthConnectSettingsSection({ onStatusChange }: { onStatusChange: (msg
   return (
     <div className="config-row" style={{ cursor: syncing ? "wait" : "pointer", opacity: syncing ? 0.7 : 1 }} onClick={handleSync}>
       <div className="config-row-label">
-        <div className="icon-bg" style={{ background: snapshot ? "rgba(150,199,179,.14)" : "rgba(176,180,196,.12)" }}>
+        <div className="icon-bg" style={{ background: snapshot ? "var(--phase-accent-soft)" : "rgba(176,180,196,.12)" }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={snapshot ? "var(--accent-sage)" : "var(--accent-sky)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z" />
           </svg>
@@ -615,6 +617,7 @@ function Toggle({ on, onToggle }: ToggleProps) {
 
 export function PreferencesPage() {
   const { t } = useTranslation();
+  const l = useLocalizedCopy();
   const [currentLang, setCurrentLang] = useState<SupportedLanguage>(getCurrentLanguage());
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -627,11 +630,15 @@ export function PreferencesPage() {
     toggleQuietMode,
     toggleTheme,
     resetOnboardingDraft,
+    refreshData,
     saveProfile,
     signOut,
   } = useAuraStore();
   const [accountStatus, setAccountStatus] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [savingTraits, setSavingTraits] = useState(false);
+  const [cycleStartDraft, setCycleStartDraft] = useState<string>(state.cycleStart ?? "");
+  const [cycleLengthDraft, setCycleLengthDraft] = useState<number>(state.cycleLength ?? 28);
   const [notificationsOpen, setNotificationsOpen] = useState(true);
   const [aboutAppOpen, setAboutAppOpen] = useState(false);
   const [phaseLegendOpen, setPhaseLegendOpen] = useState(false);
@@ -640,6 +647,59 @@ export function PreferencesPage() {
     () => computeMoodCycle(state.checkinHistory || []),
     [state.checkinHistory],
   );
+
+  useEffect(() => {
+    setCycleStartDraft(state.cycleStart ?? "");
+  }, [state.cycleStart]);
+
+  useEffect(() => {
+    if (typeof state.cycleLength === "number" && state.cycleLength >= 15 && state.cycleLength <= 60) {
+      setCycleLengthDraft(state.cycleLength);
+    }
+  }, [state.cycleLength]);
+
+  const cyclePreview = useMemo(
+    () => computeSmartCyclePrompt({
+      biologicalSex: state.biologicalSex,
+      cycleStart: cycleStartDraft || null,
+      cycleLength: cycleLengthDraft,
+      checkinHistory: state.checkinHistory ?? [],
+      todayIso: getLocalDateKey(),
+    }),
+    [state.biologicalSex, cycleStartDraft, cycleLengthDraft, state.checkinHistory],
+  );
+
+  async function saveProfileTraits(patch: {
+    biologicalSex?: "female" | "male" | null;
+    cycleStart?: string | null;
+    cycleLength?: number | null;
+    medicationCurrentlyUsing?: boolean;
+  }) {
+    setSavingTraits(true);
+    setAccountStatus(null);
+    try {
+      await api.post("/onboarding/profile-traits", {
+        biologicalSex: patch.biologicalSex !== undefined ? patch.biologicalSex : (state.biologicalSex ?? null),
+        cycleStart: patch.cycleStart !== undefined ? patch.cycleStart : (cycleStartDraft || null),
+        cycleLength: patch.cycleLength !== undefined ? patch.cycleLength : cycleLengthDraft,
+        medicationCurrentlyUsing:
+          patch.medicationCurrentlyUsing !== undefined
+            ? patch.medicationCurrentlyUsing
+            : state.medicationCurrentlyUsing === true,
+      });
+      await refreshData();
+      setAccountStatus(t("config.profileSaved"));
+    } catch {
+      setAccountStatus(t("config.profileSaveError"));
+    } finally {
+      setSavingTraits(false);
+    }
+  }
+
+  function handleReplayTour() {
+    resetFirstDayTour(state.email || null);
+    navigate("/home");
+  }
 
   useEffect(() => {
     const gcalStatus = searchParams.get("gcal");
@@ -813,10 +873,10 @@ export function PreferencesPage() {
                     padding: "7px 10px",
                     borderRadius: 12,
                     border: isActive
-                      ? "1.5px solid rgba(134,183,154,0.55)"
-                      : "1px solid rgba(55,69,61,0.1)",
-                    background: isActive ? "rgba(134,183,154,0.10)" : "#FFFFFF",
-                    color: isActive ? "#42775C" : "var(--text-2)",
+                      ? "1.5px solid var(--phase-accent)"
+                      : "1px solid var(--phase-border)",
+                    background: isActive ? "var(--phase-accent-soft)" : "var(--airia-surface-strong)",
+                    color: isActive ? "var(--phase-accent-text)" : "var(--text-2)",
                     fontSize: 12,
                     fontWeight: 800,
                     cursor: "pointer",
@@ -896,7 +956,7 @@ export function PreferencesPage() {
                 alignItems: "center",
                 justifyContent: "center",
                 color: "var(--accent-peach)",
-                background: "rgba(134,183,154,.10)",
+                background: "var(--phase-accent-soft)",
                 transform: aboutAppOpen ? "rotate(90deg)" : "rotate(0deg)",
                 transition: "transform .18s ease",
                 flexShrink: 0,
@@ -940,9 +1000,9 @@ export function PreferencesPage() {
                 style={{
                   marginTop: 12,
                   width: "100%",
-                  border: "1.5px solid rgba(134,183,154,0.35)",
-                  background: "rgba(134,183,154,0.10)",
-                  color: "#42775C",
+                  border: "1.5px solid var(--phase-border)",
+                  background: "var(--phase-accent-soft)",
+                  color: "var(--phase-accent-text)",
                   fontSize: 12,
                   fontWeight: 800,
                   letterSpacing: "0.04em",
@@ -974,7 +1034,7 @@ export function PreferencesPage() {
               />
             </div>
           </div>
-          <div className="aura-input-wrap">
+          <div className="aura-input-wrap" style={{ marginBottom: "10px" }}>
             <label className="aura-input-label">Email</label>
             <div className="aura-input aura-inline-field">
               <input
@@ -986,6 +1046,151 @@ export function PreferencesPage() {
                 style={{ color: "var(--text-3)" }}
               />
             </div>
+          </div>
+          <div className="aura-input-wrap" style={{ marginBottom: "10px" }}>
+            <label className="aura-input-label">{l("Sexo", "Sex")}</label>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              {([
+                { id: "female" as const, label: l("Feminino", "Female") },
+                { id: "male" as const, label: l("Masculino", "Male") },
+              ]).map((option) => {
+                const active = state.biologicalSex === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    disabled={savingTraits}
+                    aria-pressed={active}
+                    onClick={() => void saveProfileTraits({
+                      biologicalSex: option.id,
+                      ...(option.id === "male" ? { cycleStart: null } : {}),
+                    })}
+                    style={{
+                      minHeight: 40,
+                      borderRadius: 12,
+                      border: `1.5px solid ${active ? "var(--accent-peach)" : "var(--warm-border-2)"}`,
+                      background: active ? "var(--accent-peach-a3)" : "rgba(255,255,255,.72)",
+                      color: active ? "var(--accent-peach-ink)" : "var(--text-2)",
+                      fontWeight: active ? 800 : 600,
+                      fontSize: 13,
+                      cursor: savingTraits ? "wait" : "pointer",
+                      fontFamily: "inherit",
+                    }}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {state.biologicalSex === "female" && (
+            <div
+              style={{
+                marginBottom: 10,
+                padding: "12px",
+                borderRadius: 14,
+                background: "var(--phase-accent-soft)",
+                border: "1px solid var(--phase-border)",
+                display: "grid",
+                gap: 8,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                <span style={{ fontSize: 12, fontWeight: 800, color: "var(--text-1)" }}>
+                  {l("Ciclo menstrual", "Menstrual cycle")}
+                </span>
+                {cyclePreview.cycleDay !== null && cyclePreview.phaseLabelPt && (
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "var(--accent-peach-ink)" }}>
+                    {l(
+                      `Dia ${cyclePreview.cycleDay} · ${cyclePreview.phaseLabelPt}`,
+                      `Day ${cyclePreview.cycleDay} · ${cyclePreview.phaseLabelEn ?? cyclePreview.phaseLabelPt}`,
+                    )}
+                  </span>
+                )}
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 92px", gap: 8 }}>
+                <label style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>
+                  {l("Última menstruação", "Last period start")}
+                  <input
+                    type="date"
+                    value={cycleStartDraft}
+                    max={getLocalDateKey()}
+                    onChange={(event) => {
+                      const nextDate = event.target.value;
+                      setCycleStartDraft(nextDate);
+                      void saveProfileTraits({ cycleStart: nextDate || null, cycleLength: cycleLengthDraft });
+                    }}
+                    style={{
+                      width: "100%",
+                      boxSizing: "border-box",
+                      marginTop: 4,
+                      minHeight: 38,
+                      padding: "6px 10px",
+                      borderRadius: 10,
+                      border: "1px solid var(--warm-border-2)",
+                      background: "#fff",
+                      fontSize: 12.5,
+                      color: "var(--text-1)",
+                      fontFamily: "inherit",
+                    }}
+                  />
+                </label>
+                <label style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>
+                  {l("Duração", "Length")}
+                  <input
+                    type="number"
+                    min={15}
+                    max={60}
+                    value={cycleLengthDraft}
+                    onChange={(event) => {
+                      const parsed = Number(event.target.value);
+                      if (Number.isFinite(parsed)) setCycleLengthDraft(parsed);
+                    }}
+                    onBlur={() => {
+                      const clamped = Math.min(60, Math.max(15, Math.round(cycleLengthDraft || 28)));
+                      setCycleLengthDraft(clamped);
+                      void saveProfileTraits({ cycleStart: cycleStartDraft || null, cycleLength: clamped });
+                    }}
+                    style={{
+                      width: "100%",
+                      boxSizing: "border-box",
+                      marginTop: 4,
+                      minHeight: 38,
+                      padding: "6px 10px",
+                      borderRadius: 10,
+                      border: "1px solid var(--warm-border-2)",
+                      background: "#fff",
+                      fontSize: 12.5,
+                      color: "var(--text-1)",
+                      fontFamily: "inherit",
+                      fontVariantNumeric: "tabular-nums",
+                    }}
+                  />
+                </label>
+              </div>
+              <p style={{ margin: 0, fontSize: 11, color: "var(--text-3)", lineHeight: 1.4 }}>
+                {l(
+                  "Calculado automaticamente. Só perguntamos no check-in perto da data prevista.",
+                  "Calculated automatically. We only ask at check-in near your expected date.",
+                )}
+              </p>
+            </div>
+          )}
+
+          <div className="config-row" style={{ paddingLeft: 0, paddingRight: 0 }}>
+            <div className="config-row-label">
+              <div>
+                <p className="config-row-text">{l("Medicação no check-in diário", "Medication in daily check-in")}</p>
+                <p className="config-row-sub">
+                  {l("Opcional — mostra a pergunta ao registrar seu dia", "Optional — shows the question when logging your day")}
+                </p>
+              </div>
+            </div>
+            <Toggle
+              on={state.medicationCurrentlyUsing === true}
+              onToggle={() => void saveProfileTraits({ medicationCurrentlyUsing: state.medicationCurrentlyUsing !== true })}
+            />
           </div>
           {accountStatus && (
             <p style={{ fontSize: 11, color: "var(--text-3)", margin: "8px 0 0" }}>
@@ -1023,7 +1228,7 @@ export function PreferencesPage() {
           </div>
           <div className="config-row">
             <div className="config-row-label">
-              <div className="icon-bg" style={{ background: "rgba(150,199,179,.12)" }}>
+              <div className="icon-bg" style={{ background: "var(--phase-accent-soft)" }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-sage)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
                 </svg>
@@ -1104,7 +1309,7 @@ export function PreferencesPage() {
           )}
           <div className="config-row">
             <div className="config-row-label">
-              <div className="icon-bg" style={{ background: "rgba(184,217,200,.16)" }}>
+              <div className="icon-bg" style={{ background: "var(--phase-accent-soft)" }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-sage)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z" /><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z" />
                 </svg>
@@ -1173,8 +1378,8 @@ export function PreferencesPage() {
                     }}
                     aria-pressed={active}
                     style={{
-                      border: active ? "1.5px solid rgba(134,183,154,.55)" : "1px solid var(--warm-border)",
-                      background: active ? "rgba(191,220,203,.16)" : "rgba(255,255,255,.58)",
+                      border: active ? "1.5px solid var(--phase-accent)" : "1px solid var(--phase-border)",
+                      background: active ? "var(--phase-accent-soft)" : "var(--airia-surface)",
                       color: active ? "var(--accent-peach-ink)" : "var(--text-3)",
                       borderRadius: 999,
                       padding: "7px 10px",
@@ -1204,8 +1409,8 @@ export function PreferencesPage() {
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") navigate("/conteudo"); }}
           >
             <div className="config-row-label">
-              <div className="icon-bg" style={{ background: "rgba(150,199,179,.12)" }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--menthe, #96C7B3)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <div className="icon-bg" style={{ background: "var(--phase-accent-soft)" }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--phase-accent-text)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                 </svg>
               </div>
@@ -1232,8 +1437,8 @@ export function PreferencesPage() {
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") navigate("/billing"); }}
           >
             <div className="config-row-label">
-              <div className="icon-bg" style={{ background: "rgba(134,183,154,.12)" }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-peach, #86B79A)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <div className="icon-bg" style={{ background: "var(--phase-accent-soft)" }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--phase-accent-text)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7.4-6.3-4.6L5.7 21.4 8 14 2 9.4h7.6z" />
                 </svg>
               </div>
@@ -1271,6 +1476,35 @@ export function PreferencesPage() {
           <div
             className="config-row"
             style={{ cursor: "pointer" }}
+            onClick={handleReplayTour}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                handleReplayTour();
+              }
+            }}
+          >
+            <div className="config-row-label">
+              <div className="icon-bg" style={{ background: "var(--phase-accent-soft)" }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-sage)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+              </div>
+              <div>
+                <p className="config-row-text">{l("Rever tour inicial", "Replay intro tour")}</p>
+                <p className="config-row-sub">{l("Mostra novamente a animação rápida dos botões", "Shows the quick button animation again")}</p>
+              </div>
+            </div>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </div>
+          <div style={{ height: 1, background: "var(--warm-border)", opacity: 0.65, margin: "2px 0" }} />
+          <div
+            className="config-row"
+            style={{ cursor: "pointer" }}
             onClick={handleRedoOnboarding}
             role="button"
             tabIndex={0}
@@ -1282,7 +1516,7 @@ export function PreferencesPage() {
             }}
           >
             <div className="config-row-label">
-              <div className="icon-bg" style={{ background: "rgba(134,183,154,.12)" }}>
+              <div className="icon-bg" style={{ background: "var(--phase-accent-soft)" }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-peach)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v6h6" />
                 </svg>
@@ -1312,7 +1546,7 @@ export function PreferencesPage() {
             }}
           >
             <div className="config-row-label">
-              <div className="icon-bg" style={{ background: "rgba(155,191,168,.1)" }}>
+              <div className="icon-bg" style={{ background: "var(--phase-accent-soft)" }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-peach)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />
                 </svg>

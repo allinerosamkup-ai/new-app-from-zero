@@ -40,6 +40,8 @@ export type ContextualCheckinDraft = {
   isFlowing?: boolean;
   flowDay?: number;
   flowIntensity?: "leve" | "moderado" | "intenso";
+  cycleDay?: number;
+  cyclePhase?: string;
   symptomLevels?: { colica?: 1 | 2 | 3; dorCabeca?: 1 | 2 | 3 };
   medicationTakenToday?: boolean;
   focusScore?: number;
@@ -47,6 +49,7 @@ export type ContextualCheckinDraft = {
   mixedEpisodeNote?: string;
   dayType?: "up" | "down" | "mixed" | "stable";
   note?: string;
+  signalMetadata?: Record<string, unknown>;
 };
 
 /**
@@ -210,6 +213,8 @@ export function buildContextualCheckinEntry(
     ...(input.isFlowing !== undefined ? { isFlowing: input.isFlowing } : {}),
     ...(input.flowDay !== undefined ? { flowDay: input.flowDay } : {}),
     ...(input.flowIntensity !== undefined ? { flowIntensity: input.flowIntensity } : {}),
+    ...(input.cycleDay !== undefined ? { cycleDay: input.cycleDay } : {}),
+    ...(input.cyclePhase ? { cyclePhase: input.cyclePhase } : {}),
     ...(input.symptomLevels && Object.keys(input.symptomLevels).length > 0
       ? { symptomLevels: input.symptomLevels }
       : {}),
@@ -223,5 +228,8 @@ export function buildContextualCheckinEntry(
     ...(input.dayType !== undefined ? { dayType: input.dayType } : {}),
     ...(mixedEpisodeNote ? { mixedEpisodeNote } : {}),
     ...(note ? { note } : {}),
+    ...(input.signalMetadata && Object.keys(input.signalMetadata).length > 0
+      ? { signalMetadata: input.signalMetadata }
+      : {}),
   };
 }

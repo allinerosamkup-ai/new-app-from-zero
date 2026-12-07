@@ -271,7 +271,7 @@ export function ContextoPage() {
               <p style={{ fontSize: 13, color: "var(--text-1)", margin: 0, lineHeight: 1.5 }}>{p.pattern}</p>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
                 <div style={{ flex: 1, height: 4, borderRadius: 2, background: "rgba(0,0,0,.06)", overflow: "hidden" }}>
-                  <div style={{ width: `${Math.round(p.strength * 100)}%`, height: "100%", background: "var(--accent-sage, #96C7B3)" }} />
+                  <div style={{ width: `${Math.round(p.strength * 100)}%`, height: "100%", background: "var(--phase-accent-solid)" }} />
                 </div>
                 <span style={{ fontSize: 10.5, color: "var(--text-3)", minWidth: 40, textAlign: "right" }}>{Math.round(p.strength * 100)}%</span>
               </div>

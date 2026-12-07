@@ -221,4 +221,58 @@ describe("api — recuperação de sessão", () => {
       expect(JSON.parse(String(init?.body))).toEqual(payload);
     }
   });
+
+  it("converte resposta 200 em HTML (<!doctype html>) em ApiRequestError em vez de SyntaxError no POST", async () => {
+    const htmlPage = new Response("<!doctype html><html><body>loading</body></html>", {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    });
+    const fetchMock = vi.fn().mockResolvedValue(htmlPage);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { api, ApiRequestError } = await import("./api");
+    await expect(api.post("/checkin/guidance", { mood: 7 })).rejects.toSatisfy(
+      (err: unknown) => err instanceof ApiRequestError && err.status === 502 && err.details?.code === "non_json_response",
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("refaz GET uma vez quando recebe HTML transitório e recupera quando o JSON volta", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response("<!doctype html><html><body>restarting</body></html>", {
+        status: 200,
+        headers: { "Content-Type": "text/html" },
+      }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { api } = await import("./api");
+    expect(await api.get("/objectives")).toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("normaliza endpoint sem barra inicial e trata corpo 200 vazio como null", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { api } = await import("./api");
+    expect(await api.get("objectives")).toBeNull();
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/objectives");
+  });
+
+  it("converte erro 502 em HTML numa mensagem limpa sem SyntaxError", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("<!doctype html><html>502</html>", {
+      status: 502,
+      headers: { "Content-Type": "text/html" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { api, ApiRequestError } = await import("./api");
+    await expect(api.post("/checkins", { mood: 6 })).rejects.toSatisfy(
+      (err: unknown) => err instanceof ApiRequestError && err.status === 502 && !err.message.includes("<!doctype"),
+    );
+  });
 });

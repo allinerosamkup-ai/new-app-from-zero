@@ -202,71 +202,73 @@ body {
 }
 /* Variants */
 .editorial-btn-primary {
-  background: linear-gradient(135deg, #BFDCCB 0%, #CFE6D9 100%);
+  background: linear-gradient(135deg, var(--phase-accent-solid) 0%, color-mix(in srgb, var(--phase-accent-solid) 78%, var(--phase-accent)) 100%);
   backdrop-filter: blur(18px) saturate(118%);
   -webkit-backdrop-filter: blur(18px) saturate(118%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  color: #4F7359;
-  box-shadow: 0 12px 28px rgba(191,220,203, 0.20), 0 1px 0 rgba(255,255,255,.24) inset;
+  border: 1px solid color-mix(in srgb, var(--phase-accent-solid) 75%, #FFFFFF);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px var(--phase-aura-glow), 0 1px 0 rgba(255,255,255,.24) inset;
+  transition: background 360ms ease, border-color 360ms ease, box-shadow 360ms ease, transform 180ms ease;
 }
-.editorial-btn-primary:hover  { background: linear-gradient(135deg, #A9D2BB 0%, #CFE6D9 100%); }
+.editorial-btn-primary:hover  { background: linear-gradient(135deg, var(--phase-accent-solid-hover) 0%, var(--phase-accent-solid) 100%); }
 .editorial-btn-primary:active { transform: scale(0.96); }
 
 .editorial-btn-outline {
   background: transparent;
   color: var(--on-surface-variant);
-  border: 1.5px solid rgba(17, 24, 39, 0.08);
+  border: 1.5px solid var(--phase-border);
 }
-.editorial-btn-outline:hover  { border-color: rgba(90, 122, 100, 0.24); color: var(--on-surface); }
+.editorial-btn-outline:hover  { border-color: var(--phase-accent); color: var(--phase-accent-text); }
 .editorial-btn-outline:active { transform: scale(0.96); }
 
 .editorial-btn-glass {
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--airia-surface-strong);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(17, 24, 39, 0.05);
+  border: 1px solid var(--airia-border);
   color: var(--on-surface);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--phase-accent) 10%, rgba(0,0,0,0.04));
 }
-.editorial-btn-glass:hover  { background: rgba(255,255,255,0.60); }
+.editorial-btn-glass:hover  { background: var(--phase-accent-soft); border-color: var(--phase-border); }
 .editorial-btn-glass:active { transform: scale(0.96); }
 
-/* Primary — Peach Accent Solid */
+/* Primary — Live Emotional Phase Accent Solid */
 .btn-aura-primary {
-  background: linear-gradient(135deg, #BFDCCB 0%, #CFE6D9 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.30) !important;
-  color: #4F7359 !important;
-  box-shadow: 0 6px 20px rgba(191,220,203, 0.24) !important;
+  background: linear-gradient(135deg, var(--phase-accent-solid) 0%, color-mix(in srgb, var(--phase-accent-solid) 78%, var(--phase-accent)) 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--phase-accent-solid) 72%, #FFFFFF) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 26px var(--phase-aura-glow), 0 1px 0 rgba(255, 255, 255, 0.24) inset !important;
+  transition: background 360ms ease, border-color 360ms ease, box-shadow 360ms ease, transform 180ms ease !important;
 }
-.btn-aura-primary:hover  { background: linear-gradient(135deg, #A9D2BB 0%, #CFE6D9 100%) !important; transform: scale(1.02); }
+.btn-aura-primary:hover  { background: linear-gradient(135deg, var(--phase-accent-solid-hover) 0%, var(--phase-accent-solid) 100%) !important; transform: scale(1.02); }
 .btn-aura-primary:active { transform: scale(0.95); }
-.btn-aura-primary:disabled { background: rgba(169,210,187, 0.45) !important; transform: none !important; }
+.btn-aura-primary:disabled { background: color-mix(in srgb, var(--phase-accent-solid) 42%, transparent) !important; color: rgba(255, 255, 255, 0.85) !important; transform: none !important; box-shadow: none !important; }
 
 /* Deep Glass */
 .btn-aura-glass {
-  background: rgba(255, 255, 255, 0.94) !important;
+  background: var(--airia-surface-strong) !important;
   backdrop-filter: blur(18px) saturate(120%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(120%) !important;
-  border: 1px solid rgba(17, 24, 39, 0.05) !important;
-  color: var(--on-surface) !important;
-  box-shadow: 0 10px 28px rgba(17, 24, 39, 0.06), 0 1px 0 rgba(255,255,255,.82) inset !important;
+  border: 1px solid var(--airia-border) !important;
+  color: var(--text-1) !important;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--phase-accent) 12%, rgba(17, 24, 39, 0.05)), 0 1px 0 rgba(255,255,255,.72) inset !important;
 }
-.btn-aura-glass:hover { background: rgba(255, 255, 255, 0.50) !important; }
+.btn-aura-glass:hover { background: var(--phase-accent-soft) !important; border-color: var(--phase-border) !important; }
 
 /* Ghost Glow */
 .btn-aura-outline {
-  background: rgba(255, 255, 255, 0.94) !important;
+  background: var(--airia-surface) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
-  border: 1px solid rgba(17, 24, 39, 0.08) !important;
-  color: var(--on-surface) !important;
-  box-shadow: 0 8px 18px rgba(17, 24, 39, 0.06), inset 0 1px 0 rgba(255,255,255,.7) !important;
+  border: 1px solid var(--phase-border) !important;
+  color: var(--phase-accent-text) !important;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--phase-accent) 10%, rgba(17, 24, 39, 0.04)), inset 0 1px 0 rgba(255,255,255,.65) !important;
 }
-.btn-aura-outline:hover { border-color: rgba(90, 122, 100, 0.24) !important; }
+.btn-aura-outline:hover { border-color: var(--phase-accent) !important; background: var(--phase-accent-soft) !important; }
 
 .btn-aura-ghost {
   background: transparent !important;
-  color: var(--on-surface-variant) !important;
+  color: var(--text-2) !important;
   box-shadow: none !important;
 }
 
@@ -275,12 +277,12 @@ body {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #BFDCCB 0%, #CFE6D9 100%);
+  background: linear-gradient(135deg, var(--phase-accent-solid) 0%, color-mix(in srgb, var(--phase-accent-solid) 78%, var(--phase-accent)) 100%);
   backdrop-filter: blur(18px) saturate(118%);
   -webkit-backdrop-filter: blur(18px) saturate(118%);
-  border: 1px solid rgba(255,255,255,.78);
-  color: #4F7359;
-  box-shadow: 0 12px 28px rgba(191,220,203, 0.2), 0 1px 0 rgba(255,255,255,.24) inset;
+  border: 1px solid color-mix(in srgb, var(--phase-accent-solid) 72%, #FFFFFF);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px var(--phase-aura-glow), 0 1px 0 rgba(255,255,255,.24) inset;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -290,17 +292,17 @@ body {
   z-index: 100;
   transition: all 300ms;
 }
-.btn-fab:hover  { transform: scale(1.05); }
+.btn-fab:hover  { transform: scale(1.05); background: linear-gradient(135deg, var(--phase-accent-solid-hover) 0%, var(--phase-accent-solid) 100%); }
 .btn-fab:active { transform: scale(0.90); }
 
 /* ─── Bottom Nav — Floating Pill ─── */
 .bottom-nav {
-  background: rgba(255, 255, 255, 0.74);
+  background: color-mix(in srgb, var(--phase-surface) 80%, var(--phase-bg-subtle));
   backdrop-filter: blur(34px) saturate(120%);
   -webkit-backdrop-filter: blur(34px) saturate(120%);
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow: 0 22px 52px rgba(169,210,187, 0.16), 0 1px 0 rgba(255,255,255,.85) inset;
+  border: 1px solid var(--phase-border);
+  box-shadow: 0 22px 52px color-mix(in srgb, var(--phase-accent) 16%, rgba(17, 24, 39, 0.08)), 0 1px 0 rgba(255,255,255,.85) inset;
 }
 
 .nav-item {
@@ -309,7 +311,7 @@ body {
 }
 
 .nav-item-active {
-  color: var(--terracotta) !important;
+  color: var(--phase-accent-text) !important;
 }
 
 /* Center button — Airia icon only */
@@ -340,11 +342,11 @@ body {
 
 /* ─── Header Glass ─── */
 .aura-header {
-  background: rgba(255, 255, 255, 0.72);
+  background: color-mix(in srgb, var(--phase-surface) 80%, var(--phase-bg-subtle));
   backdrop-filter: blur(28px) saturate(120%);
   -webkit-backdrop-filter: blur(28px) saturate(120%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow: 0 14px 36px rgba(169,210,187, 0.08);
+  border-bottom: 1px solid var(--phase-border);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--phase-accent) 10%, transparent);
 }
 
 .aura-header-icon {
@@ -366,13 +368,13 @@ body {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: #fffaf0;
+  background: var(--phase-bg);
 }
 .aura-loader-spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(169,210,187, 0.20);
-  border-top-color: var(--terracotta);
+  border: 3px solid color-mix(in srgb, var(--phase-accent) 22%, transparent);
+  border-top-color: var(--phase-accent-solid);
   border-radius: 50%;
   animation: aura-spin 0.7s linear infinite;
 }
@@ -382,22 +384,22 @@ body {
 .aura-back-btn {
   position: fixed;
   z-index: 1050;
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--airia-surface);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 0.5px solid rgba(255, 255, 255, 0.50);
+  border: 1px solid var(--phase-border);
   border-radius: 50%;
   width: 36px;
   height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--on-surface-variant);
+  color: var(--text-2);
   cursor: pointer;
   transition: all 200ms;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
-.aura-back-btn:hover  { background: rgba(255, 255, 255, 0.75); }
+.aura-back-btn:hover  { background: var(--phase-accent-soft); color: var(--phase-accent-text); }
 .aura-back-btn:active { transform: scale(0.90); }
 
 /* ─── Page title ─── */
@@ -410,16 +412,17 @@ body {
   color: var(--on-surface-variant);
   text-align: center;
 }
-.page-title span { color: var(--terracotta); }
+.page-title span { color: var(--phase-accent-text); }
 
 /* ─── Cards ─── */
 .aura-card {
-  background: rgba(255, 255, 255, 0.62);
+  background: var(--airia-surface);
   backdrop-filter: blur(24px) saturate(118%);
   -webkit-backdrop-filter: blur(24px) saturate(118%);
-  border: 1px solid rgba(255, 255, 255, 0.76);
+  border: 1px solid var(--airia-border);
   border-radius: 1.25rem;
-  box-shadow: 0 16px 38px rgba(169,210,187,0.09), 0 1px 0 rgba(255,255,255,0.82) inset;
+  box-shadow: 0 16px 38px color-mix(in srgb, var(--phase-accent) 14%, transparent), 0 1px 0 rgba(255,255,255,0.78) inset;
+  transition: background 420ms ease, border-color 420ms ease, box-shadow 420ms ease;
 }
 
 /* ─── Glass global — mais glass nas superfícies ─── */
@@ -428,39 +431,43 @@ input[type="email"],
 input[type="password"],
 input[type="search"],
 textarea {
-  background: rgba(255, 255, 255, 0.58) !important;
+  background: color-mix(in srgb, #FFFFFF 78%, var(--phase-bg-subtle)) !important;
   backdrop-filter: blur(16px) saturate(116%);
   -webkit-backdrop-filter: blur(16px) saturate(116%);
-  border: 1px solid rgba(255, 255, 255, 0.78) !important;
-  color: var(--on-surface);
+  border: 1px solid var(--airia-border) !important;
+  color: var(--text-1);
 }
 input[type="text"]::placeholder,
 input[type="email"]::placeholder,
 input[type="search"]::placeholder,
 textarea::placeholder {
-  color: var(--on-surface-variant);
-  opacity: 0.55;
+  color: var(--text-2);
+  opacity: 0.58;
 }
 input[type="text"]:focus,
 input[type="email"]:focus,
 input[type="password"]:focus,
 textarea:focus {
-  background: rgba(255, 255, 255, 0.65) !important;
+  background: color-mix(in srgb, #FFFFFF 88%, var(--phase-bg-subtle)) !important;
   outline: none !important;
-  border-color: rgba(169,210,187, 0.35) !important;
-  box-shadow: 0 0 0 3px rgba(169,210,187, 0.10) !important;
+  border-color: var(--phase-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--phase-accent) 18%, transparent) !important;
 }
 
 /* Emotion chips → glass */
 .emotion-chip {
-  background: rgba(255, 255, 255, 0.58) !important;
+  background: var(--airia-surface) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.76) !important;
+  border: 1px solid var(--airia-border) !important;
+  color: var(--text-2);
+  transition: background 240ms ease, border-color 240ms ease, color 240ms ease;
 }
 .emotion-chip.active {
-  background: rgba(169,210,187, 0.15) !important;
-  border-color: rgba(169,210,187, 0.35) !important;
+  background: var(--phase-accent-soft) !important;
+  border-color: var(--phase-accent) !important;
+  color: var(--phase-accent-text) !important;
+  font-weight: 700;
 }
 
 /* Glass panels comuns */
@@ -469,9 +476,22 @@ textarea:focus {
 .glass-card {
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
-  background: rgba(255, 255, 255, 0.58) !important;
-  border: 1px solid rgba(255, 255, 255, 0.78) !important;
-  box-shadow: 0 16px 38px rgba(169,210,187,0.09), 0 1px 0 rgba(255,255,255,0.82) inset !important;
+  background: var(--airia-surface) !important;
+  border: 1px solid var(--airia-border) !important;
+  box-shadow: 0 16px 38px color-mix(in srgb, var(--phase-accent) 14%, transparent), 0 1px 0 rgba(255,255,255,0.72) inset !important;
+  transition: background 420ms ease, border-color 420ms ease, box-shadow 420ms ease;
+}
+
+:root[data-theme="dark"] .btn-aura-glass,
+:root[data-theme="dark"] .btn-aura-outline,
+:root[data-theme="dark"] .editorial-btn-glass {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+:root[data-theme="dark"] .emotion-chip.active {
+  background: color-mix(in srgb, var(--phase-accent) 26%, #141a1d) !important;
+  border-color: var(--phase-accent) !important;
+  color: color-mix(in srgb, var(--phase-accent) 52%, #FFFFFF) !important;
 }
 
 /* ─── Custom Slider (checkin-page) ─── */
@@ -485,27 +505,28 @@ textarea:focus {
   position: absolute;
   left: 0; right: 0;
   height: 6px;
-  background: rgba(169,210,187, 0.15);
+  background: color-mix(in srgb, var(--phase-accent) 20%, transparent);
   border-radius: 999px;
   overflow: hidden;
 }
 .aura-slider-fill {
   height: 100%;
   border-radius: 999px;
-  transition: width 150ms ease;
+  background: linear-gradient(90deg, var(--phase-accent) 0%, var(--phase-accent-solid) 100%);
+  transition: width 150ms ease, background 320ms ease;
 }
 .aura-slider-thumb {
   position: absolute;
   width: 20px;
   height: 20px;
   background: #fff;
-  border: 2.5px solid var(--terracotta);
+  border: 2.5px solid var(--phase-accent-solid);
   border-radius: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0 2px 8px rgba(169,210,187, 0.35);
+  box-shadow: 0 2px 10px var(--phase-aura-glow);
   pointer-events: none;
-  transition: left 150ms ease;
+  transition: left 150ms ease, border-color 320ms ease;
   z-index: 2;
 }
 .aura-range-input {
@@ -521,7 +542,7 @@ textarea:focus {
 
 /* ─── Range slider ─── */
 input[type="range"] {
-  accent-color: var(--terracotta);
+  accent-color: var(--phase-accent-solid);
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
@@ -529,26 +550,26 @@ input[type="range"]::-webkit-slider-thumb {
   height: 18px;
   background: #ffffff;
   border-radius: 50%;
-  box-shadow: 0 0 10px rgba(169,210,187, 0.30);
+  box-shadow: 0 0 10px var(--phase-aura-glow);
   cursor: pointer;
-  border: 2px solid var(--terracotta);
+  border: 2px solid var(--phase-accent-solid);
 }
 input[type="range"]::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 99px;
-  background: rgba(169,210,187, 0.20);
+  background: color-mix(in srgb, var(--phase-accent) 24%, transparent);
 }
 input[type="range"]::-moz-range-thumb {
   width: 18px;
   height: 18px;
   background: #ffffff;
   border-radius: 50%;
-  border: 2px solid var(--terracotta);
+  border: 2px solid var(--phase-accent-solid);
   cursor: pointer;
 }
 
 /* ─── Checkbox / Toggle accent ─── */
 input[type="checkbox"] {
-  accent-color: var(--terracotta);
+  accent-color: var(--phase-accent-solid);
 }
 

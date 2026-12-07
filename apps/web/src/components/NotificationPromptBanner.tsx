@@ -81,11 +81,11 @@ export function NotificationPromptBanner({ userId, checkinCount }: Props) {
       margin: "0 0 14px",
       padding: "14px 16px",
       borderRadius: 18,
-      background: "rgba(255,255,255,0.88)",
-      border: "1.5px solid rgba(134,183,154,0.22)",
+      background: "var(--airia-surface-strong)",
+      border: "1.5px solid var(--phase-border)",
       backdropFilter: "blur(18px)",
       WebkitBackdropFilter: "blur(18px)",
-      boxShadow: "0 8px 24px rgba(134,183,154,0.10)",
+      boxShadow: "0 8px 24px var(--phase-aura-glow)",
       display: "flex",
       alignItems: "flex-start",
       gap: 12,
@@ -96,14 +96,14 @@ export function NotificationPromptBanner({ userId, checkinCount }: Props) {
         width: 38,
         height: 38,
         borderRadius: "50%",
-        background: "rgba(134,183,154,0.12)",
+        background: "var(--phase-accent-soft)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         flexShrink: 0,
         marginTop: 1,
       }}>
-        <Bell size={17} color="var(--accent-peach)" />
+        <Bell size={17} color="var(--phase-accent-text)" />
       </div>
 
       {/* Texto + CTA */}
@@ -138,7 +138,7 @@ export function NotificationPromptBanner({ userId, checkinCount }: Props) {
               padding: "0 14px",
               borderRadius: 999,
               border: "none",
-              background: "var(--accent-peach)",
+              background: "var(--phase-accent-solid)",
               color: "#fff",
               fontSize: 12,
               fontWeight: 800,
@@ -157,7 +157,7 @@ export function NotificationPromptBanner({ userId, checkinCount }: Props) {
               height: 34,
               padding: "0 12px",
               borderRadius: 999,
-              border: "1px solid rgba(134,183,154,0.22)",
+              border: "1px solid var(--phase-border)",
               background: "transparent",
               color: "var(--text-3)",
               fontSize: 12,

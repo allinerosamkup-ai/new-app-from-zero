@@ -45,6 +45,9 @@ export type SubGoal = {
   aiGenerated?: boolean;
   userEdited?: boolean;
   status?: 'pending' | 'done' | 'rejected' | 'deferred';
+  stepKind?: 'action' | 'choice';
+  options?: string[];
+  chosenOption?: string | null;
 };
 
 export type GoalNote = {

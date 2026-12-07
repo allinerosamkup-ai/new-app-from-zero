@@ -2,7 +2,20 @@ import { supabase } from './supabase';
 import type { Session } from '@supabase/supabase-js';
 import { getCurrentLanguage } from '../i18n';
 
-const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:3001/api');
+export const API_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+
+function buildApiUrl(endpoint: string): string {
+  if (/^https?:\/\//i.test(endpoint)) return endpoint;
+  const normalized = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  return `${API_URL}${normalized}`;
+}
+
+function isHtmlPayload(text: string, contentType: string): boolean {
+  if (contentType.includes('text/html') || contentType.includes('application/xhtml+xml')) {
+    return true;
+  }
+  return /^\s*<(?:!doctype\s+html|html\b|head\b|body\b)/i.test(text);
+}
 
 export class ApiRequestError extends Error {
   constructor(
@@ -79,6 +92,7 @@ async function readCurrentSession(): Promise<Session | null> {
 async function getAuthHeaders(insistir = false): Promise<Record<string, string>> {
   const language = getCurrentLanguage();
   const base = {
+    'Accept': 'application/json',
     'Content-Type': 'application/json',
     'Accept-Language': language,
     'Content-Language': language,
@@ -218,8 +232,54 @@ async function requestWithAuth(
   return handleResponse(await build(await getAuthHeaders(true)));
 }
 
+async function parseResponseBodySafely(
+  response: Response,
+  contentType: string,
+): Promise<{ kind: 'empty' } | { kind: 'html' } | { kind: 'json'; value: unknown } | { kind: 'invalid' }> {
+  if (typeof response.text === 'function') {
+    const raw = await response.text();
+    if (!raw.trim()) return { kind: 'empty' };
+    if (isHtmlPayload(raw, contentType)) return { kind: 'html' };
+    try {
+      return { kind: 'json', value: JSON.parse(raw) };
+    } catch {
+      return { kind: 'invalid' };
+    }
+  }
+  if (contentType.includes('text/html') || contentType.includes('application/xhtml+xml')) {
+    return { kind: 'html' };
+  }
+  try {
+    return { kind: 'json', value: await response.json() };
+  } catch {
+    return { kind: 'invalid' };
+  }
+}
+
 async function handleResponse(response: Response) {
-  if (response.ok) return response.status === 204 ? null : response.json();
+  const contentType =
+    typeof response.headers?.get === 'function'
+      ? (response.headers.get('content-type') ?? '').toLowerCase()
+      : '';
+
+  if (response.ok) {
+    if (response.status === 204 || response.status === 205) return null;
+    const parsed = await parseResponseBodySafely(response, contentType);
+    if (parsed.kind === 'empty') return null;
+    if (parsed.kind === 'json') return parsed.value;
+    if (parsed.kind === 'html') {
+      throw new ApiRequestError(
+        502,
+        'O servidor respondeu temporariamente em HTML em vez de JSON. Tente novamente em instantes.',
+        { code: 'non_json_response', contentType: contentType || 'text/html' },
+      );
+    }
+    throw new ApiRequestError(
+      502,
+      'Não foi possível ler a resposta do servidor. Tente novamente em instantes.',
+      { code: 'invalid_json_response' },
+    );
+  }
 
   if (response.status === 401) {
     // Chegou aqui já tendo passado por requestWithAuth: o token foi renovado e
@@ -230,16 +290,23 @@ async function handleResponse(response: Response) {
 
   let message: string = `Erro ${response.status}`;
   let payload: Record<string, unknown> | undefined;
-  try {
-    const body = await response.json();
-    payload = body && typeof body === 'object' && !Array.isArray(body) ? body : undefined;
+  const parsedError = await parseResponseBodySafely(response, contentType);
+  if (parsedError.kind === 'json') {
+    const body = parsedError.value;
+    payload = body && typeof body === 'object' && !Array.isArray(body)
+      ? (body as Record<string, unknown>)
+      : undefined;
     if (typeof payload?.message === 'string') {
       const firstDetail = Array.isArray(payload.details) && typeof payload.details[0]?.message === 'string'
         ? ` ${payload.details[0].message}`
         : '';
       message = `${payload.message}${firstDetail}`.trim();
-    } else if (typeof payload?.error === 'string') message = payload.error;
-  } catch {
+    } else if (typeof payload?.error === 'string') {
+      message = payload.error;
+    }
+  } else if (parsedError.kind === 'html') {
+    message = `Erro ${response.status}: resposta inesperada do servidor. Tente novamente em instantes.`;
+  } else if (response.statusText) {
     message = `Erro ${response.status}: ${response.statusText}`;
   }
   throw new ApiRequestError(response.status, message, payload);
@@ -271,17 +338,28 @@ function enrichWriteBody(endpoint: string, body: unknown): unknown {
 
 export const api = {
   async get(endpoint: string) {
-    const pending = _getInFlight.get(endpoint);
+    const url = buildApiUrl(endpoint);
+    const pending = _getInFlight.get(url);
     if (pending) return pending;
-    const request = requestWithAuth((headers) => fetch(`${API_URL}${endpoint}`, { headers }))
-      .finally(() => { _getInFlight.delete(endpoint); });
-    _getInFlight.set(endpoint, request);
+    const runGet = async () => {
+      try {
+        return await requestWithAuth((headers) => fetch(url, { headers }));
+      } catch (error) {
+        if (error instanceof ApiRequestError && error.details?.code === 'non_json_response') {
+          await new Promise((resolve) => setTimeout(resolve, 450));
+          return requestWithAuth((headers) => fetch(url, { headers }));
+        }
+        throw error;
+      }
+    };
+    const request = runGet().finally(() => { _getInFlight.delete(url); });
+    _getInFlight.set(url, request);
     return request;
   },
 
   async post(endpoint: string, body: unknown) {
     const enrichedBody = enrichWriteBody(endpoint, body);
-    return requestWithAuth((headers) => fetch(`${API_URL}${endpoint}`, {
+    return requestWithAuth((headers) => fetch(buildApiUrl(endpoint), {
       method: 'POST',
       headers,
       body: JSON.stringify(enrichedBody),
@@ -290,7 +368,7 @@ export const api = {
 
   async patch(endpoint: string, body: unknown) {
     const enrichedBody = enrichWriteBody(endpoint, body);
-    return requestWithAuth((headers) => fetch(`${API_URL}${endpoint}`, {
+    return requestWithAuth((headers) => fetch(buildApiUrl(endpoint), {
       method: 'PATCH',
       headers,
       body: JSON.stringify(enrichedBody),
@@ -299,7 +377,7 @@ export const api = {
 
   async put(endpoint: string, body: unknown) {
     const enrichedBody = enrichWriteBody(endpoint, body);
-    return requestWithAuth((headers) => fetch(`${API_URL}${endpoint}`, {
+    return requestWithAuth((headers) => fetch(buildApiUrl(endpoint), {
       method: 'PUT',
       headers,
       body: JSON.stringify(enrichedBody),
@@ -307,7 +385,7 @@ export const api = {
   },
 
   async delete(endpoint: string) {
-    return requestWithAuth((headers) => fetch(`${API_URL}${endpoint}`, {
+    return requestWithAuth((headers) => fetch(buildApiUrl(endpoint), {
       method: 'DELETE',
       headers,
     }));
@@ -318,7 +396,7 @@ export const api = {
       delete headers['Content-Type'];
       headers['Content-Type'] = uploadContentType(file);
       headers['X-File-Name'] = encodeURIComponent(file.name);
-      return fetch(`${API_URL}${endpoint}`, {
+      return fetch(buildApiUrl(endpoint), {
         method: 'POST',
         headers,
         body: file,

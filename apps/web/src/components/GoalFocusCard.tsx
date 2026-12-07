@@ -154,7 +154,7 @@ function ProgressBar({ completed, total, compact }: { completed: number; total: 
         height: compact ? 4 : 6,
         marginTop: compact ? 6 : 0,
         borderRadius: 999,
-        background: "rgba(169,210,187,.20)",
+        background: "color-mix(in srgb, var(--phase-accent) 20%, transparent)",
         overflow: "hidden",
       }}
     >
@@ -163,8 +163,8 @@ function ProgressBar({ completed, total, compact }: { completed: number; total: 
           width: `${percent}%`,
           height: "100%",
           borderRadius: 999,
-          background: "var(--accent-primary-strong, #8FC0A4)",
-          transition: "width 420ms cubic-bezier(.16,1,.3,1)",
+          background: "var(--phase-accent-solid)",
+          transition: "width 420ms cubic-bezier(.16,1,.3,1), background 320ms ease",
         }}
       />
     </div>
@@ -174,9 +174,9 @@ function ProgressBar({ completed, total, compact }: { completed: number; total: 
 const cardStyle = {
   padding: "16px 16px 18px",
   borderRadius: 22,
-  background: "rgba(255,255,255,.72)",
-  border: "1px solid rgba(255,255,255,.84)",
-  boxShadow: "0 12px 28px rgba(169,210,187,.08)",
+  background: "var(--airia-surface)",
+  border: "1px solid var(--airia-border)",
+  boxShadow: "0 12px 28px color-mix(in srgb, var(--phase-accent) 12%, transparent)",
 } as const;
 
 const eyebrowStyle = {
@@ -184,7 +184,7 @@ const eyebrowStyle = {
   fontWeight: 800,
   letterSpacing: ".12em",
   textTransform: "uppercase",
-  color: "var(--text-3)",
+  color: "var(--phase-accent-text)",
 } as const;
 
 const primaryButtonStyle = {
@@ -196,11 +196,12 @@ const primaryButtonStyle = {
   minHeight: 46,
   borderRadius: 999,
   border: 0,
-  background: "var(--accent-primary-strong, #8FC0A4)",
-  color: "#2C5340",
+  background: "var(--phase-accent-solid)",
+  color: "#FFFFFF",
   fontSize: 14,
   fontWeight: 800,
   cursor: "pointer",
+  boxShadow: "0 10px 22px var(--phase-aura-glow)",
 } as const;
 
 const rowStyle = {

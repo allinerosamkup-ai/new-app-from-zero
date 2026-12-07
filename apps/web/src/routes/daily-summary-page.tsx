@@ -33,8 +33,8 @@ export function DailySummaryPage() {
   return (
     <div style={{ flex: 1, overflowY: "auto", background: "var(--warm-bg)" }}>
       <div className="screen-content" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, padding: 20 }}>
-        <div style={{ width: 64, height: 64, borderRadius: "50%", background: "rgba(180,185,169,.12)", border: "2px solid rgba(180,185,169,.3)", display: "grid", placeItems: "center" }}>
-          <AuraIcon size={32} style={{ color: "var(--accent-sage)" }} />
+        <div style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--phase-accent-soft)", border: "2px solid var(--phase-border)", display: "grid", placeItems: "center" }}>
+          <AuraIcon size={32} style={{ color: "var(--phase-accent-text)" }} />
         </div>
         <div style={{ textAlign: "center" }}>
           <h1 style={{ fontFamily: "'Poppins', sans-serif", fontSize: 24, fontWeight: 800, color: "var(--text-1)", marginBottom: 6 }}>{l("Fechamento do dia", "Day close")}</h1>
@@ -42,8 +42,8 @@ export function DailySummaryPage() {
         </div>
 
         {closeSummary.evidence.length > 0 && (
-          <section style={{ width: "100%", padding: "12px 14px", borderRadius: 14, background: "rgba(150,199,179,.08)", border: "1.5px solid rgba(150,199,179,.22)" }}>
-            <p style={{ margin: "0 0 8px", fontSize: 10, fontWeight: 800, color: "var(--accent-sage)", textTransform: "uppercase", letterSpacing: ".12em" }}>{l("Base real de hoje", "Today's real basis")}</p>
+          <section style={{ width: "100%", padding: "12px 14px", borderRadius: 14, background: "var(--phase-accent-soft)", border: "1.5px solid var(--phase-border)" }}>
+            <p style={{ margin: "0 0 8px", fontSize: 10, fontWeight: 800, color: "var(--phase-accent-text)", textTransform: "uppercase", letterSpacing: ".12em" }}>{l("Base real de hoje", "Today's real basis")}</p>
             {closeSummary.evidence.slice(0, 4).map((item) => <p key={item} style={{ margin: "0 0 5px", fontSize: 12, color: "var(--text-2)", lineHeight: 1.45 }}>{item}</p>)}
           </section>
         )}
@@ -52,8 +52,8 @@ export function DailySummaryPage() {
 
         {loading && <p style={{ fontSize: 12, color: "var(--text-3)" }}>{l("Atualizando a leitura da Airia…", "Updating Airia's reading…")}</p>}
         {reading?.decision && (
-          <section style={{ width: "100%", padding: 16, borderRadius: 16, background: "#fff", border: "1.5px solid rgba(143,192,164,.32)" }}>
-            <p style={{ margin: "0 0 6px", fontSize: 10, fontWeight: 800, color: "var(--accent-primary-ink)", textTransform: "uppercase", letterSpacing: ".12em" }}>{l("Proposta da Airia", "Airia's proposal")}</p>
+          <section style={{ width: "100%", padding: 16, borderRadius: 16, background: "var(--airia-surface-strong)", border: "1.5px solid var(--phase-border)" }}>
+            <p style={{ margin: "0 0 6px", fontSize: 10, fontWeight: 800, color: "var(--phase-accent-text)", textTransform: "uppercase", letterSpacing: ".12em" }}>{l("Proposta da Airia", "Airia's proposal")}</p>
             <p style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "var(--text-1)" }}>{reading.decision.title}</p>
             <p style={{ margin: "7px 0 12px", fontSize: 12, lineHeight: 1.5, color: "var(--text-2)" }}>{reading.decision.reason}</p>
             {reading.decision.requiresConfirmation && (

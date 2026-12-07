@@ -62,26 +62,27 @@ export function JornadaHomeCard() {
       style={{
         display: "flex", alignItems: "center", gap: 12, width: "100%",
         padding: "14px 16px", marginBottom: "calc(var(--a) * 1.1)",
-        borderRadius: 18, border: "1.5px solid rgba(150,199,179,0.28)",
-        background: "rgba(150,199,179,0.07)", cursor: "pointer", textAlign: "left",
+        borderRadius: 18, border: "1.5px solid var(--phase-border)",
+        background: "var(--phase-accent-soft)", cursor: "pointer", textAlign: "left",
+        transition: "background 360ms ease, border-color 360ms ease",
       }}
     >
       <div style={{
         width: 38, height: 38, borderRadius: "50%", flexShrink: 0,
         display: "flex", alignItems: "center", justifyContent: "center",
-        background: "rgba(150,199,179,0.16)",
+        background: "var(--accent-primary-a3)",
       }}>
-        <Compass size={18} color="var(--accent-sage)" />
+        <Compass size={18} color="var(--phase-accent-text)" />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 10, fontWeight: 900, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--accent-sage)" }}>
+        <p style={{ margin: 0, fontSize: 10, fontWeight: 900, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--phase-accent-text)" }}>
           {l("Sua Jornada", "Your Journey")} · {doneCount}/13
         </p>
         <p style={{ margin: "2px 0 0", fontSize: 13.5, fontWeight: 800, color: "var(--text-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
           {l("Passo", "Step")} {current.n}: {currentTitle}
         </p>
       </div>
-      <ArrowRight size={18} color="var(--accent-sage)" style={{ flexShrink: 0 }} />
+      <ArrowRight size={18} color="var(--phase-accent-text)" style={{ flexShrink: 0 }} />
     </button>
   );
 }

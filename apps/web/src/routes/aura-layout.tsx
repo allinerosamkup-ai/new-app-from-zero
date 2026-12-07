@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { motion } from "framer-motion";
 // Aura Layout v2 — bottom nav (valor + camadas) + Phase Transition Alert + Follow-up Card
 import { Outlet, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
@@ -113,9 +114,9 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 const SEVERITY_CONFIG = {
-  info:     { color: "var(--accent-sage)",    bg: "rgba(150,199,179,.12)", border: "rgba(150,199,179,.3)", emoji: "✨" },
-  warning:  { color: "var(--accent-peach)", bg: "rgba(134,183,154,.10)", border: "rgba(134,183,154,.3)", emoji: "📉" },
-  critical: { color: "#6F9480",          bg: "rgba(111,148,128,.10)", border: "rgba(111,148,128,.3)", emoji: "🌙" },
+  info:     { color: "var(--phase-accent-text)", bg: "var(--phase-accent-soft)", border: "var(--phase-border)", emoji: "✨" },
+  warning:  { color: "var(--phase-accent-text)", bg: "var(--phase-accent-soft)", border: "var(--phase-border)", emoji: "📉" },
+  critical: { color: "var(--phase-accent-text)", bg: "color-mix(in srgb, var(--phase-accent) 22%, transparent)", border: "var(--phase-accent)", emoji: "🌙" },
 };
 
 const PHASE_ALERT_CONFIG: Record<string, { color: string; bg: string; border: string; emoji: string }> = {
@@ -175,7 +176,7 @@ export function AuraLayout() {
 
   const onboardingPromptEligible = useMemo(
     () => requiresMandatoryOnboarding(state),
-    [state.accountCreatedAt, state.onboardingDone],
+    [state.accountCreatedAt, state.onboardingDone, state.checkinHistory.length, state.goals.length],
   );
 
   const activation = useMemo(() => getActivationState(state), [state]);
@@ -197,15 +198,33 @@ export function AuraLayout() {
   function renderNavItem(item: NavItem) {
     const isActive = location.pathname === item.route;
     return (
-      <button
+      <motion.button
         key={item.route}
         type="button"
+        whileTap={{ scale: 0.92 }}
+        transition={{ type: "spring", stiffness: 500, damping: 28 }}
         className={`airia-nav-item flex flex-col items-center justify-center p-2 nav-item${isActive ? ' active' : ''}`}
+        style={{ position: "relative" }}
         onClick={() => { tapHaptic(); navigate(item.route); }}
       >
-        <span className="mb-0.5">{item.icon}</span>
-        <span className="airia-nav-label text-[10px] font-bold tracking-normal">{t(item.labelKey)}</span>
-      </button>
+        {isActive && (
+          <motion.span
+            layoutId="airia-nav-active-pill"
+            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: "2px 4px",
+              borderRadius: 16,
+              background: "var(--phase-accent-soft)",
+              border: "1px solid color-mix(in srgb, var(--phase-accent) 28%, transparent)",
+              zIndex: 0,
+            }}
+          />
+        )}
+        <span className="mb-0.5" style={{ position: "relative", zIndex: 1 }}>{item.icon}</span>
+        <span className="airia-nav-label text-[10px] font-bold tracking-normal" style={{ position: "relative", zIndex: 1 }}>{t(item.labelKey)}</span>
+      </motion.button>
     );
   }
 
@@ -283,7 +302,7 @@ export function AuraLayout() {
 
   const hasPhaseAlert = Boolean(state.phaseTransitionAlert && !state.phaseTransitionAlert.dismissed);
   const hasFollowUp = Boolean(state.pendingFollowUp?.followUpMessage && state.pendingFollowUp.response === null);
-  const activeBanner = resolveActiveBanner({ hasPhaseAlert, showOnboarding: showOnboardingPrompt, hasFollowUp });
+  const activeBanner = resolveActiveBanner({ hasPhaseAlert, showOnboarding: false && showOnboardingPrompt, hasFollowUp });
 
   return (
     <div
@@ -291,6 +310,7 @@ export function AuraLayout() {
       data-airia-phase={moodPhase}
       style={{ ...phaseThemeStyle, color: "var(--on-surface)" }}
     >
+      <div className="airia-phase-atmosphere" aria-hidden="true" />
       <AutonomousAIEngine />
 
       {activeBanner === "onboarding" && (
@@ -304,7 +324,7 @@ export function AuraLayout() {
           marginLeft: "auto",
           marginRight: "auto",
           background: "rgba(255,255,255,.96)",
-          border: "1px solid rgba(134,183,154,.25)",
+          border: "1px solid var(--phase-border)",
           borderRadius: 18,
           boxShadow: "0 18px 32px rgba(17,24,39,.10)",
           backdropFilter: "blur(16px)",
@@ -439,7 +459,14 @@ export function AuraLayout() {
         paddingBottom: "calc(96px + env(safe-area-inset-bottom))",
       }}>
         <ErrorBoundary>
-          <Outlet />
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Outlet />
+          </motion.div>
         </ErrorBoundary>
 
         <div style={{ padding: "40px 0 20px", textAlign: "center", opacity: 0.4 }}>
@@ -449,7 +476,7 @@ export function AuraLayout() {
         </div>
       </div>
 
-      <div className="bottom-nav airia-bottom-nav" style={{
+      <div className="bottom-nav airia-bottom-nav" data-tour="nav" style={{
         position: "fixed",
         bottom: "calc(16px + env(safe-area-inset-bottom))",
         left: 0,
@@ -468,15 +495,18 @@ export function AuraLayout() {
         <div style={{ display: "flex", flex: 1, minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
           {leftNavItems.map(renderNavItem)}
         </div>
-        <button
+        <motion.button
           key={centerNavItem.route}
           type="button"
+          whileTap={{ scale: 0.92 }}
+          whileHover={{ scale: 1.04 }}
+          transition={{ type: "spring", stiffness: 420, damping: 24 }}
           className={`airia-nav-center${location.pathname === centerNavItem.route ? " active" : ""}`}
           aria-label={t(centerNavItem.labelKey)}
-          onClick={() => navigate(centerNavItem.route)}
+          onClick={() => { tapHaptic(); navigate(centerNavItem.route); }}
         >
           <AiriaMascot phase={moodPhase} size={88} decorative />
-        </button>
+        </motion.button>
         <div style={{ display: "flex", flex: 1, minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
           {rightNavItems.map(renderNavItem)}
         </div>

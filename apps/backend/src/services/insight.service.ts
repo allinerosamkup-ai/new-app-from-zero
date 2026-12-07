@@ -12,8 +12,11 @@ import { AiriaOperationalReasoningService } from './airia-operational-reasoning.
 import { AiriaCognitiveInterpreterService } from './airia-cognitive-interpreter.service';
 import { prisma } from '../lib/prisma';
 
+import { createGeminiOpenAiCompatClient, isGeminiConfigured } from '../lib/gemini';
+
 let _openai: OpenAI | null = null;
 function getOpenAI(): OpenAI {
+  if (isGeminiConfigured()) return createGeminiOpenAiCompatClient() as unknown as OpenAI;
   if (!_openai) {
     _openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || 'missing' });
   }

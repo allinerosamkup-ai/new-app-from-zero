@@ -122,13 +122,13 @@ export default function JornadaPage() {
             {doneCount} de 13 passos
           </span>
           {isLowPhase && (
-            <span style={{ fontSize: 10, fontWeight: 700, color: "var(--accent-sage)", background: "rgba(150,199,179,0.12)", borderRadius: 999, padding: "3px 9px" }}>
+            <span style={{ fontSize: 10, fontWeight: 700, color: "var(--phase-accent-text)", background: "var(--phase-accent-soft)", borderRadius: 999, padding: "3px 9px" }}>
                 {l("modo dia difícil", "difficult-day mode")}
             </span>
           )}
         </div>
-        <div style={{ height: 6, borderRadius: 999, background: "var(--warm-border)", overflow: "hidden" }}>
-          <div style={{ height: "100%", width: `${(doneCount / 13) * 100}%`, background: "var(--accent-peach)", borderRadius: 999, transition: "width 0.3s" }} />
+        <div style={{ height: 6, borderRadius: 999, background: "var(--phase-accent-soft)", overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${(doneCount / 13) * 100}%`, background: "var(--phase-accent-solid)", borderRadius: 999, transition: "width 0.3s" }} />
         </div>
       </div>
 
@@ -184,8 +184,8 @@ export default function JornadaPage() {
                     <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "var(--text-2)", fontStyle: "italic" }}>
                       “{step.reflexao}”
                     </p>
-                    <div style={{ padding: "12px 14px", borderRadius: 14, background: "rgba(134,183,154,0.06)", border: "1px solid rgba(134,183,154,0.18)" }}>
-                      <p style={{ margin: "0 0 4px", fontSize: 10, fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--accent-peach-ink)" }}>
+                    <div style={{ padding: "12px 14px", borderRadius: 14, background: "var(--phase-accent-soft)", border: "1px solid var(--phase-border)" }}>
+                      <p style={{ margin: "0 0 4px", fontSize: 10, fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--phase-accent-text)" }}>
                         {isLowPhase ? l("Hoje, só isto", "Just this today") : l("Seu passo de hoje", "Your step today")}
                       </p>
                       <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: "var(--text-1)", fontWeight: 600 }}>
@@ -197,7 +197,7 @@ export default function JornadaPage() {
                         onClick={() => navigate(FEATURE_ROUTE[step.feature])}
                         style={{
                           flex: 1, minHeight: 44, borderRadius: 999, border: "none",
-                          background: "var(--accent-peach)", color: "#fff", fontSize: 13, fontWeight: 800,
+                          background: "var(--phase-accent-solid)", color: "#fff", fontSize: 13, fontWeight: 800,
                           cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                         }}
                       >
@@ -209,8 +209,8 @@ export default function JornadaPage() {
                           disabled={saving}
                           style={{
                             minHeight: 44, padding: "0 16px", borderRadius: 999,
-                            border: "1.5px solid var(--accent-sage)", background: "transparent",
-                            color: "var(--accent-sage)", fontSize: 13, fontWeight: 800,
+                            border: "1.5px solid var(--phase-accent-solid)", background: "transparent",
+                            color: "var(--phase-accent-text)", fontSize: 13, fontWeight: 800,
                             cursor: saving ? "default" : "pointer", opacity: saving ? 0.6 : 1, whiteSpace: "nowrap",
                           }}
                         >
@@ -231,8 +231,8 @@ export default function JornadaPage() {
         )}
 
         {!loading && (
-          <div style={{ marginTop: 12, padding: "16px", borderRadius: 16, background: "rgba(150,199,179,0.07)", border: "1px solid rgba(150,199,179,0.2)", display: "flex", gap: 10, alignItems: "flex-start" }}>
-            <BookOpen size={16} color="var(--accent-sage)" style={{ flexShrink: 0, marginTop: 2 }} />
+          <div style={{ marginTop: 12, padding: "16px", borderRadius: 16, background: "var(--accent-primary-a1)", border: "1px solid var(--phase-border)", display: "flex", gap: 10, alignItems: "flex-start" }}>
+            <BookOpen size={16} color="var(--phase-accent-text)" style={{ flexShrink: 0, marginTop: 2 }} />
             <p style={{ margin: 0, fontSize: 11.5, lineHeight: 1.5, color: "var(--text-2)" }}>
           {l("Esta jornada não termina — você revisita os passos conforme seu humor cicla. Autoconhecimento é prática, não curso que se conclui.", "This journey does not end — you revisit the steps as your mood cycles. Self-knowledge is a practice, not a course you finish.")}
             </p>

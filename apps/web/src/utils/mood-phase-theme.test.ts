@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { PHASE_CONFIG } from "./mood-cycle-engine";
-import { MOOD_PHASE_THEME, getMoodPhaseTheme, toMoodPhaseCssVars } from "./mood-phase-theme";
+import {
+  MOOD_PHASE_THEME,
+  getMoodPhaseTheme,
+  resolveLiveVisualPhase,
+  resolvePhaseFromMoodEnergy,
+  toMoodPhaseCssVars,
+} from "./mood-phase-theme";
 
 function luminance(hex: string) {
   const coefficients = [0.2126, 0.7152, 0.0722];
@@ -38,13 +44,16 @@ describe("mood phase theme", () => {
       "--phase-bg": "#F4F1F8",
       "--phase-accent": "#735A99",
       "--phase-accent-ink": "#FFFFFF",
+      "--phase-accent-solid": "#5B4380",
       "--phase-focus-ring": "#584076",
     });
   });
 
-  it("keeps action text and keyboard focus perceptible across every phase", () => {
+  it("keeps action text, white-on-solid CTA, readable label text, and focus ring accessible across every phase", () => {
     Object.values(MOOD_PHASE_THEME).forEach((theme) => {
       expect(contrast(theme.accent, theme.accentInk)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(theme.accentSolid, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(theme.accentText, theme.background)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(theme.focusRing, theme.background)).toBeGreaterThanOrEqual(3);
     });
   });
@@ -53,5 +62,28 @@ describe("mood phase theme", () => {
     Object.entries(MOOD_PHASE_THEME).forEach(([phase, theme]) => {
       expect(PHASE_CONFIG[phase as keyof typeof PHASE_CONFIG].color).toBe(theme.accent);
     });
+  });
+
+  it("maps every single emotional state to its own phase immediately", () => {
+    expect(resolvePhaseFromMoodEnergy(9, 9)).toBe("elevated");
+    expect(resolvePhaseFromMoodEnergy(8, 7)).toBe("flowing");
+    expect(resolvePhaseFromMoodEnergy(6, 6)).toBe("stable");
+    expect(resolvePhaseFromMoodEnergy(5, 5)).toBe("falling");
+    expect(resolvePhaseFromMoodEnergy(4, 4)).toBe("low");
+    expect(resolvePhaseFromMoodEnergy(2, 3)).toBe("depleted");
+    expect(resolvePhaseFromMoodEnergy(6, 6, { previousComposite: 3.5 })).toBe("recovering");
+    expect(resolvePhaseFromMoodEnergy(6, 6, { previousComposite: 8.2 })).toBe("falling");
+    expect(resolvePhaseFromMoodEnergy(8, 3)).toBe("mixed");
+    expect(resolvePhaseFromMoodEnergy(6, 6, { dayType: "mixed" })).toBe("mixed");
+  });
+
+  it("reacts on the very first check-in and always uses the newest entry regardless of sort order", () => {
+    expect(resolveLiveVisualPhase([])).toBe("insufficient_data");
+    expect(resolveLiveVisualPhase([{ date: "2026-12-07", humor: 8, energia: 8 }])).toBe("flowing");
+
+    const older = { date: "2026-12-06", recordedAt: "2026-12-06T09:00:00Z", humor: 3, energia: 3 };
+    const newer = { date: "2026-12-07", recordedAt: "2026-12-07T09:00:00Z", humor: 6, energia: 6 };
+    expect(resolveLiveVisualPhase([older, newer])).toBe("recovering");
+    expect(resolveLiveVisualPhase([newer, older])).toBe("recovering");
   });
 });

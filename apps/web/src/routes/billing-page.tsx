@@ -218,7 +218,7 @@ export default function BillingPage() {
 
       <div style={{ maxWidth: 680, margin: "0 auto", padding: 20, display: "grid", gap: 16 }}>
         {verification !== "idle" && (
-          <section role="status" style={{ padding: 16, borderRadius: 16, background: "rgba(150,199,179,.12)", border: "1px solid rgba(150,199,179,.3)" }}>
+          <section role="status" style={{ padding: 16, borderRadius: 16, background: "var(--phase-accent-soft)", border: "1px solid var(--phase-border)" }}>
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
               {verification === "confirmed" ? <CheckCircle2 size={18} /> : <Sparkles size={18} />}
               <strong>
@@ -270,7 +270,7 @@ export default function BillingPage() {
         )}
 
         {showOffers && checkoutReady && (
-          <section style={{ padding: 20, borderRadius: 20, background: "rgba(255,253,249,.98)", border: "1.5px solid rgba(134,183,154,.28)" }}>
+          <section style={{ padding: 20, borderRadius: 20, background: "var(--airia-surface-strong)", border: "1.5px solid var(--phase-border)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
               <Sparkles size={17} />
               <strong>{l("Continue com a Airia Pro", "Continue with Airia Pro")}</strong>
@@ -285,7 +285,7 @@ export default function BillingPage() {
                     aria-checked={selected}
                     key={offer.plan}
                     onClick={() => setSelectedPlan(offer.plan)}
-                    style={{ minHeight: 70, padding: "12px 14px", borderRadius: 14, textAlign: "left", cursor: "pointer", background: selected ? "rgba(134,183,154,.12)" : "#fff", border: selected ? "2px solid var(--accent-peach)" : "1px solid var(--warm-border)" }}
+                    style={{ minHeight: 70, padding: "12px 14px", borderRadius: 14, textAlign: "left", cursor: "pointer", background: selected ? "var(--phase-accent-soft)" : "var(--airia-surface-strong)", border: selected ? "2px solid var(--phase-accent-solid)" : "1px solid var(--phase-border)" }}
                   >
                     <span style={{ display: "flex", justifyContent: "space-between", gap: 12, fontWeight: 900 }}>
                       <span>{offerName(offer.plan, l)}</span>
@@ -310,7 +310,7 @@ export default function BillingPage() {
               ].map((feature) => <span key={feature}><Check size={13} /> {feature}</span>)}
             </div>
 
-            <button type="button" onClick={handleCheckout} disabled={checkoutLoading} style={{ width: "100%", minHeight: 50, borderRadius: 999, border: 0, background: "var(--accent-peach)", color: "#fff", fontWeight: 900, cursor: "pointer" }}>
+            <button type="button" onClick={handleCheckout} disabled={checkoutLoading} style={{ width: "100%", minHeight: 50, borderRadius: 999, border: 0, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 900, cursor: "pointer" }}>
               {checkoutLoading ? l("Abrindo pagamento...", "Opening checkout...") : l("Escolher este plano", "Choose this plan")}
             </button>
             {checkoutError && <p role="alert">{l("Não consegui abrir o pagamento. Tente novamente.", "Checkout could not be opened. Try again.")}</p>}
@@ -323,7 +323,7 @@ export default function BillingPage() {
         )}
 
         {showCheckoutUnavailable && (
-          <section role="status" style={{ padding: 20, borderRadius: 20, background: "rgba(255,253,249,.98)", border: "1.5px solid rgba(134,183,154,.28)" }}>
+          <section role="status" style={{ padding: 20, borderRadius: 20, background: "var(--airia-surface-strong)", border: "1.5px solid var(--phase-border)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
               <Sparkles size={17} />
               <strong>{l("A compra da Airia Pro está indisponível agora", "Buying Airia Pro is unavailable right now")}</strong>

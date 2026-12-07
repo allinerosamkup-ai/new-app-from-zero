@@ -225,8 +225,8 @@ const stepNumStyle: CSSProperties = {
   minWidth: 22,
   height: 22,
   borderRadius: "50%",
-  background: "#8FC0A4",
-  color: "#274A38",
+  background: "var(--phase-accent-solid)",
+  color: "#fff",
   fontSize: 12,
   fontWeight: 800,
   display: "flex",
@@ -306,15 +306,15 @@ function InstallCard({
 }
 
 const cardStyle: CSSProperties = {
-  border: "1px solid rgba(79,138,107,.16)",
+  border: "1px solid var(--phase-border)",
   borderRadius: 8,
   padding: 13,
   display: "flex",
   flexDirection: "column",
   gap: 9,
   minHeight: 0,
-  boxShadow: "0 14px 32px rgba(107,91,87,.07)",
-  background: "linear-gradient(180deg, rgba(255,255,255,.92), rgba(143,192,164,.18))",
+  boxShadow: "0 14px 32px var(--phase-aura-glow)",
+  background: "linear-gradient(180deg, var(--airia-surface-strong), var(--phase-accent-soft))",
 };
 
 const eyebrowStyle: CSSProperties = {
@@ -323,7 +323,7 @@ const eyebrowStyle: CSSProperties = {
   fontWeight: 900,
   letterSpacing: ".16em",
   textTransform: "uppercase",
-  color: "#47795E",
+  color: "var(--phase-accent-text)",
 };
 
 const titleStyle: CSSProperties = {
@@ -353,9 +353,9 @@ const buttonStyle: CSSProperties = {
   gap: 8,
   width: "100%",
   justifyContent: "center",
-  background: "#8FC0A4",
-  color: "#274A38",
-  boxShadow: "0 18px 28px rgba(143,192,164,.22)",
+  background: "var(--phase-accent-solid)",
+  color: "#fff",
+  boxShadow: "0 18px 28px var(--phase-aura-glow)",
 };
 
 const secondaryButtonStyle: CSSProperties = {
@@ -370,15 +370,15 @@ const secondaryButtonStyle: CSSProperties = {
 };
 
 const compactCardStyle: CSSProperties = {
-  border: "1px solid rgba(79,138,107,.12)",
+  border: "1px solid var(--phase-border)",
   borderRadius: 999,
   padding: "8px 8px 8px 14px",
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
   gap: 10,
-  boxShadow: "0 12px 24px rgba(107,91,87,.055)",
-  background: "rgba(255,255,255,.72)",
+  boxShadow: "0 12px 24px var(--phase-aura-glow)",
+  background: "var(--airia-surface)",
   backdropFilter: "blur(14px)",
   maxWidth: 520,
 };
@@ -389,7 +389,7 @@ const compactEyebrowStyle: CSSProperties = {
   fontWeight: 900,
   letterSpacing: ".14em",
   textTransform: "uppercase",
-  color: "#47795E",
+  color: "var(--phase-accent-text)",
 };
 
 const compactTitleStyle: CSSProperties = {
@@ -412,9 +412,9 @@ const compactButtonStyle: CSSProperties = {
   alignItems: "center",
   gap: 6,
   justifyContent: "center",
-  background: "#8FC0A4",
-  color: "#274A38",
-  boxShadow: "0 12px 22px rgba(143,192,164,.18)",
+  background: "var(--phase-accent-solid)",
+  color: "#fff",
+  boxShadow: "0 12px 22px var(--phase-aura-glow)",
 };
 
 const compactSecondaryButtonStyle: CSSProperties = {

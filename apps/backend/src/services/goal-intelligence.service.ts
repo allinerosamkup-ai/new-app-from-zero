@@ -38,8 +38,11 @@ import { validateConcreteAction, EXECUTABLE_VERB } from '../lib/action-quality';
  *     é resposta melhor que preencher o card com qualquer coisa.
  */
 
+import { createGeminiOpenAiCompatClient, isGeminiConfigured } from '../lib/gemini';
+
 let _openai: OpenAI | null = null;
 function getOpenAI(): OpenAI {
+  if (isGeminiConfigured()) return createGeminiOpenAiCompatClient() as unknown as OpenAI;
   if (!_openai) _openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || 'missing' });
   return _openai;
 }
@@ -213,65 +216,71 @@ export function isConversationalPhrase(statement: string): boolean {
  */
 function getDomainStarters(title: string): Array<{ title: string; doneWhen: string; effortSize: 'small' | 'medium' }> {
   const t = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  
+
   if (t.match(/\b(ler|livro|leitura|estudar|curso|aula)\b/)) {
     return [
-      { title: 'Separar o material necessário', doneWhen: 'material estiver à mão', effortSize: 'small' },
-      { title: 'Definir o tempo ou a quantidade da sessão', doneWhen: 'a meta da sessão estiver definida', effortSize: 'small' },
-      { title: 'Fazer a primeira sessão focada', doneWhen: 'a sessão terminar', effortSize: 'medium' },
-      { title: 'Anotar onde parou para a próxima vez', doneWhen: 'a marcação estiver feita', effortSize: 'small' },
+      { title: 'Escolher o livro, capítulo ou aula para começar', doneWhen: 'o conteúdo inicial estiver escolhido', effortSize: 'small' },
+      { title: 'Deixar o livro ou link da aula aberto no lugar onde você vai ler', doneWhen: 'o material estiver à mão', effortSize: 'small' },
+      { title: 'Marcar um bloco curto de 15 a 25 minutos para a primeira sessão', doneWhen: 'o horário estiver marcado', effortSize: 'small' },
+      { title: 'Fazer a primeira sessão de leitura ou aula', doneWhen: 'o bloco terminar e a página estiver marcada', effortSize: 'medium' },
     ];
   }
-  
-  if (t.match(/\b(treino|academia|correr|corrida|exercicio|caminhada|yoga)\b/)) {
+
+  if (t.match(/\b(mexer|movimento|esporte|treino|academia|correr|corrida|exercicio|caminhada|yoga|pilates|natacao|danca)\b/)) {
     return [
-      { title: 'Separar a roupa e o tênis', doneWhen: 'a roupa estiver separada', effortSize: 'small' },
-      { title: 'Definir o horário exato', doneWhen: 'o horário estiver agendado', effortSize: 'small' },
-      { title: 'Realizar o treino ou atividade física', doneWhen: 'a atividade for concluída', effortSize: 'medium' },
-      { title: 'Registrar que completou a atividade', doneWhen: 'o registro for feito', effortSize: 'small' },
+      { title: 'Escolher uma atividade física para recomeçar', doneWhen: 'uma atividade estiver escolhida', effortSize: 'small' },
+      { title: 'Pesquisar um local perto, aula experimental ou vídeo curto em casa', doneWhen: 'uma opção real estiver salva', effortSize: 'small' },
+      { title: 'Marcar o dia e horário da primeira sessão leve (15 a 30 min)', doneWhen: 'a primeira sessão estiver marcada', effortSize: 'small' },
+      { title: 'Separar roupa confortável e tênis na véspera', doneWhen: 'roupa e tênis estiverem separados', effortSize: 'small' },
     ];
   }
-  
+
+  if (t.match(/\b(manha|acordar|rotina\s+matinal|despertar|sono|dormir)\b/)) {
+    return [
+      { title: 'Escolher o ritmo da sua manhã para esta semana', doneWhen: 'o formato (leve, moderado ou ativo) estiver escolhido', effortSize: 'small' },
+      { title: 'Definir a única tarefa obrigatória da primeira hora ao acordar', doneWhen: 'a prioridade da primeira hora estiver definida', effortSize: 'small' },
+      { title: 'Deixar roupa ou café da manhã adiantado na noite anterior', doneWhen: 'a base do dia seguinte estiver pronta', effortSize: 'small' },
+      { title: 'Ajustar o alarme e testar o novo formato amanhã', doneWhen: 'o alarme estiver ajustado e testado uma vez', effortSize: 'small' },
+    ];
+  }
+
   if (t.match(/\b(comprar|compra|mercado|shopping)\b/)) {
     return [
-      { title: 'Fazer a lista do que precisa comprar', doneWhen: 'a lista estiver pronta', effortSize: 'small' },
-      { title: 'Verificar o orçamento disponível', doneWhen: 'o valor máximo estiver definido', effortSize: 'small' },
-      { title: 'Ir ao local ou abrir o site para comprar', doneWhen: 'a compra for realizada', effortSize: 'medium' },
+      { title: 'Listar os itens essenciais para comprar', doneWhen: 'a lista essencial estiver pronta', effortSize: 'small' },
+      { title: 'Definir o teto de gasto desta compra', doneWhen: 'o valor máximo estiver definido', effortSize: 'small' },
+      { title: 'Comparar preços ou ir ao local/site para finalizar o pedido', doneWhen: 'a compra for concluída', effortSize: 'medium' },
     ];
   }
 
   if (t.match(/\b(cozinhar|comida|receita|refeicao|jantar|almoco|lanche)\b/)) {
     return [
-      { title: 'Escolher a receita ou refeição', doneWhen: 'a escolha estiver feita', effortSize: 'small' },
-      { title: 'Separar os ingredientes e panelas', doneWhen: 'os itens estiverem na bancada', effortSize: 'small' },
-      { title: 'Preparar a primeira parte da refeição', doneWhen: 'a etapa inicial estiver pronta', effortSize: 'medium' },
-      { title: 'Registrar o que foi cozinhado', doneWhen: 'o registro for feito', effortSize: 'small' },
+      { title: 'Escolher uma receita simples para preparar', doneWhen: 'a receita estiver escolhida', effortSize: 'small' },
+      { title: 'Checar na geladeira e despensa se falta algum ingrediente', doneWhen: 'os ingredientes disponíveis estiverem conferidos', effortSize: 'small' },
+      { title: 'Separar ingredientes e utensílios na bancada', doneWhen: 'tudo estiver na bancada', effortSize: 'small' },
+      { title: 'Preparar e montar a refeição', doneWhen: 'a refeição estiver pronta para servir', effortSize: 'medium' },
     ];
   }
 
   if (t.match(/\b(limpar|arrumar|organizar|casa|quarto|sala|faxina)\b/)) {
     return [
-      { title: 'Separar os materiais de limpeza da primeira área', doneWhen: 'os materiais estiverem na mão', effortSize: 'small' },
-      { title: 'Retirar o que está fora do lugar da primeira área', doneWhen: 'os itens soltos estiverem reunidos', effortSize: 'medium' },
-      { title: 'Guardar os itens da primeira área no lugar certo', doneWhen: 'a primeira área estiver arrumada', effortSize: 'medium' },
+      { title: 'Escolher um único cômodo ou superfície para começar', doneWhen: 'a primeira área estiver definida', effortSize: 'small' },
+      { title: 'Recolher lixo e itens fora do lugar dessa área', doneWhen: 'os itens soltos estiverem reunidos', effortSize: 'small' },
+      { title: 'Guardar o que pertence ao cômodo e limpar a superfície', doneWhen: 'a área escolhida estiver livre e limpa', effortSize: 'medium' },
     ];
   }
 
   if (t.match(/\b(projeto|trabalho|relatorio|apresentacao|reuniao)\b/)) {
     return [
-      { title: 'Abrir o documento ou ambiente de trabalho', doneWhen: 'o ambiente de trabalho estiver pronto', effortSize: 'small' },
-      { title: 'Fazer um esboço ou rascunho inicial', doneWhen: 'o rascunho estiver pronto', effortSize: 'medium' },
-      { title: 'Trabalhar na primeira parte ou seção', doneWhen: 'a primeira parte for concluída', effortSize: 'medium' },
-      { title: 'Salvar e definir o próximo passo', doneWhen: 'o progresso estiver salvo', effortSize: 'small' },
+      { title: 'Abrir o documento ou ferramenta principal do trabalho', doneWhen: 'o arquivo estiver aberto na tela', effortSize: 'small' },
+      { title: 'Montar a estrutura com 3 tópicos principais', doneWhen: 'os 3 tópicos estiverem no rascunho', effortSize: 'small' },
+      { title: 'Desenvolver o primeiro tópico até uma versão legível', doneWhen: 'a primeira seção estiver escrita e salva', effortSize: 'medium' },
     ];
   }
 
-  // Fallback genérico estruturado
   return [
-    { title: 'Separar os itens ou ferramentas necessárias', doneWhen: 'tudo estiver pronto para começar', effortSize: 'small' },
-    { title: 'Definir um pequeno primeiro passo claro', doneWhen: 'o primeiro passo estiver definido', effortSize: 'small' },
-    { title: 'Realizar uma primeira versão de __GOAL__', doneWhen: 'a primeira versão estiver concluída', effortSize: 'medium' },
-    { title: 'Registrar o progresso alcançado', doneWhen: 'o registro for feito', effortSize: 'small' },
+    { title: 'Escolher a abordagem mais simples para iniciar __GOAL__', doneWhen: 'uma forma concreta de começar estiver escolhida', effortSize: 'small' },
+    { title: 'Pesquisar ou consultar uma referência prática sobre __GOAL__', doneWhen: 'uma referência útil estiver salva', effortSize: 'small' },
+    { title: 'Marcar um bloco de 20 minutos esta semana para começar __GOAL__', doneWhen: 'o dia e horário estiverem reservados', effortSize: 'small' },
   ];
 }
 
@@ -912,7 +921,7 @@ export class GoalIntelligenceService {
     // Sem chave e sem cliente injetado, a decisão não pode parar a execução.
     // O fallback é centrado no próprio título e não transforma falas soltas em
     // tarefas inventadas.
-    if (!client && !process.env.OPENAI_API_KEY) return buildFallbackGoalDecomposition(input);
+    if (!client && !isGeminiConfigured() && !process.env.OPENAI_API_KEY) return buildFallbackGoalDecomposition(input);
     const chat = client ?? getOpenAI();
 
     try {
@@ -1028,7 +1037,7 @@ export class GoalIntelligenceService {
     input: GoalIntelligenceInput,
     client?: ChatClient,
   ): Promise<string | null> {
-    if (!client && !process.env.OPENAI_API_KEY) return null;
+    if (!client && !isGeminiConfigured() && !process.env.OPENAI_API_KEY) return null;
     try {
       const raw = await completeJson(
         client ?? getOpenAI(),
@@ -1058,7 +1067,7 @@ export class GoalIntelligenceService {
     if (input.steps.length === 0) {
       return { approved: false, failures: ['nenhum passo para validar'], missingInfo: null };
     }
-    if (!client && !process.env.OPENAI_API_KEY) {
+    if (!client && !isGeminiConfigured() && !process.env.OPENAI_API_KEY) {
       return { approved: false, failures: ['revisor sem modelo disponível'], missingInfo: null };
     }
     try {

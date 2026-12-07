@@ -23,6 +23,11 @@ import { supabase } from "../../lib/supabase";
 import { getLocalDateKey, normalizeDateKey } from "../../utils/day-context";
 import { successHaptic, tapHaptic } from "../../utils/haptics";
 import { postNativeShellMessage } from "../../utils/native-shell";
+import {
+  getMoodPhaseTheme,
+  resolveLiveVisualPhase,
+  toMoodPhaseCssVars,
+} from "../../utils/mood-phase-theme";
 import { buildCheckinSubmission, type CheckinSubmission } from "./checkin-submission";
 import { resolveMoodFromCheckin } from "./checkin-mood";
 import { hydrateCheckinEntry, reconcileCheckinHistory } from "./checkin-hydration";
@@ -59,6 +64,9 @@ type ApiHabit = Partial<Habit> & Pick<Habit, 'id' | 'title' | 'category' | 'freq
 };
 type ApiPreferences = {
   fullName?: string;
+  onboardingDone?: boolean;
+  cycleStart?: string | null;
+  cycleLength?: number | null;
   biologicalSex?: AuraState['biologicalSex'];
   medicationCurrentlyUsing?: AuraState['medicationCurrentlyUsing'];
 };
@@ -224,6 +232,19 @@ function mapCanonicalObjectives(value: unknown): Goal[] {
       aiGenerated: subgoal.aiGenerated ?? false,
       userEdited: subgoal.userEdited ?? false,
       status: subgoal.status,
+      ...(subgoal.stepKind === 'choice' || (Array.isArray(subgoal.options) && subgoal.options.length >= 2)
+        ? {
+            stepKind: 'choice' as const,
+            options: Array.isArray(subgoal.options)
+              ? subgoal.options.filter((opt): opt is string => typeof opt === 'string' && opt.trim().length > 0).slice(0, 4)
+              : undefined,
+            chosenOption: typeof subgoal.chosenOption === 'string' && subgoal.chosenOption.trim().length > 0
+              ? subgoal.chosenOption.trim()
+              : null,
+          }
+        : subgoal.stepKind === 'action'
+          ? { stepKind: 'action' as const }
+          : {}),
       };
     }) : [],
     description: objective.description ?? null,
@@ -260,6 +281,7 @@ export async function recoverGoalActionsWithCanonicalHydration(input: {
 type AuraStoreContextValue = {
   state: AuraState;
   moodPhase: MoodPhase;
+  setPreviewMoodPhase: (phase: MoodPhase | null) => void;
   hydrated: boolean;
   loading: boolean;
   checkinSyncUnavailable: boolean;
@@ -403,9 +425,14 @@ export function AuraStoreProvider({ children }: { children: ReactNode }) {
   const [checkinSyncUnavailable, setCheckinSyncUnavailable] = useState(false);
   const refreshInFlightRef = useRef<Promise<void> | null>(null);
   const objectiveCommitResolversRef = useRef<Array<() => void>>([]);
-  const moodPhase = useMemo(
+  const [previewMoodPhase, setPreviewMoodPhase] = useState<MoodPhase | null>(null);
+  const cycleMoodPhase = useMemo(
     () => computeMoodCycle(state.checkinHistory).phase,
     [state.checkinHistory],
+  );
+  const moodPhase = useMemo<MoodPhase>(
+    () => previewMoodPhase ?? resolveLiveVisualPhase(state.checkinHistory, cycleMoodPhase),
+    [previewMoodPhase, state.checkinHistory, cycleMoodPhase],
   );
 
   useEffect(() => {
@@ -417,6 +444,15 @@ export function AuraStoreProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
   }, [state.theme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.airiaPhase = moodPhase;
+    const vars = toMoodPhaseCssVars(getMoodPhaseTheme(moodPhase));
+    for (const [key, val] of Object.entries(vars)) {
+      root.style.setProperty(key, val);
+    }
+  }, [moodPhase]);
 
   useEffect(() => {
     const resolvers = objectiveCommitResolversRef.current.splice(0);
@@ -529,12 +565,23 @@ export function AuraStoreProvider({ children }: { children: ReactNode }) {
             })
             : current.habits,
           theme: current.theme,
-          cycleStart: profile?.cycle_start ? profile.cycle_start.slice(0, 10) : current.cycleStart,
-          cycleLength: profile?.cycle_length ?? current.cycleLength,
+          cycleStart:
+            profile?.cycle_start !== undefined
+              ? (profile.cycle_start ? profile.cycle_start.slice(0, 10) : undefined)
+              : preferences?.cycleStart !== undefined
+                ? (preferences.cycleStart ? preferences.cycleStart.slice(0, 10) : undefined)
+                : current.cycleStart,
+          cycleLength: profile?.cycle_length ?? preferences?.cycleLength ?? current.cycleLength,
           lutealLength: profile?.luteal_length ?? current.lutealLength,
-          biologicalSex: preferences?.biologicalSex ?? current.biologicalSex,
-          medicationCurrentlyUsing: preferences?.medicationCurrentlyUsing ?? current.medicationCurrentlyUsing,
-          onboardingDone: profile?.onboarding_done ?? current.onboardingDone,
+          biologicalSex: preferences?.biologicalSex !== undefined ? preferences.biologicalSex : current.biologicalSex,
+          medicationCurrentlyUsing:
+            preferences?.medicationCurrentlyUsing !== undefined
+              ? preferences.medicationCurrentlyUsing
+              : current.medicationCurrentlyUsing,
+          onboardingDone:
+            profile?.onboarding_done === true
+            || preferences?.onboardingDone === true
+            || current.onboardingDone,
           ...normalizeReminderPreferences(preferences, {
             morningCheckinTime: current.morningCheckinTime,
             eveningCheckinTime: current.eveningCheckinTime,
@@ -624,6 +671,7 @@ export function AuraStoreProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       moodPhase,
+      setPreviewMoodPhase,
       hydrated,
       loading,
       checkinSyncUnavailable,
@@ -892,37 +940,108 @@ export function AuraStoreProvider({ children }: { children: ReactNode }) {
       updateSubGoalTitle: async (goalId, subGoalId, title) => {
         const clean = title.trim();
         if (!clean) return;
-        const goal = state.goals.find((item) => item.id === goalId);
+        const goal = state.goals.find((item) => String(item.id) === String(goalId));
         if (!goal) return;
+        const previousGoals = state.goals;
 
-        await api.patch(`/objectives/${goalId}/actions/${subGoalId}`, {
-          expectedVersion: goal.pathVersion ?? 1,
-          title: clean,
-        });
-        await refreshData();
+        setState((current) => ({
+          ...current,
+          goals: current.goals.map((item) => {
+            if (String(item.id) !== String(goalId)) return item;
+            return {
+              ...item,
+              subtasks: item.subtasks.map((sub) =>
+                String(sub.id) === String(subGoalId) ? { ...sub, title: clean, userEdited: true } : sub,
+              ),
+            };
+          }),
+        }));
+
+        try {
+          await api.patch(`/objectives/${goalId}/actions/${subGoalId}`, {
+            expectedVersion: goal.pathVersion ?? 1,
+            title: clean,
+          });
+          await refreshObjectives();
+        } catch (error) {
+          setState((current) => ({ ...current, goals: previousGoals }));
+          throw error;
+        }
       },
       toggleSubGoal: async (goalId, subGoalId) => {
-        // localDate no fuso da pessoa: sem isso a sequência usaria a data do
-        // servidor e quem conclui às 22h no Brasil teria a ação contada amanhã.
-        const result = await api.post(
-          `/objectives/${goalId}/subgoals/${subGoalId}/complete`,
-          { localDate: getLocalDateKey() },
-        ) as GoalActionCompletion;
-        await refreshData();
-        if (result?.completedNow) {
-          window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
+        const previousGoals = state.goals;
+        // Atualização otimista imediata (<16ms) com reversão segura em caso de falha.
+        setState((current) => ({
+          ...current,
+          goals: current.goals.map((item) => {
+            if (String(item.id) !== String(goalId)) return item;
+            const nextSubtasks = item.subtasks.map((sub) =>
+              String(sub.id) === String(subGoalId) ? { ...sub, done: !sub.done } : sub,
+            );
+            const total = nextSubtasks.length;
+            const doneCount = nextSubtasks.filter((sub) => sub.done).length;
+            const completedPct = total > 0 ? Math.round((doneCount / total) * 100) : item.completedPct;
+            return {
+              ...item,
+              subtasks: nextSubtasks,
+              completedPct,
+              progress: total > 0 ? `${doneCount}/${total}` : item.progress,
+            };
+          }),
+        }));
+
+        try {
+          // localDate no fuso da pessoa: sem isso a sequência usaria a data do
+          // servidor e quem conclui às 22h no Brasil teria a ação contada amanhã.
+          const result = await api.post(
+            `/objectives/${goalId}/subgoals/${subGoalId}/complete`,
+            { localDate: getLocalDateKey() },
+          ) as GoalActionCompletion;
+          void refreshObjectives();
+          if (result?.completedNow) {
+            window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
+          }
+          return result;
+        } catch (error) {
+          setState((current) => ({ ...current, goals: previousGoals }));
+          throw error;
         }
-        return result;
       },
       removeGoal: async (goalId) => {
-        await api.delete(`/objectives/${goalId}`);
-        await refreshData();
+        const previousGoals = state.goals;
+        setState((current) => ({
+          ...current,
+          goals: current.goals.filter((item) => String(item.id) !== String(goalId)),
+        }));
+        try {
+          await api.delete(`/objectives/${goalId}`);
+          await refreshObjectives();
+        } catch (error) {
+          setState((current) => ({ ...current, goals: previousGoals }));
+          throw error;
+        }
       },
       updateGoal: async (goalId, updates) => {
-        const goal = state.goals.find(g => g.id === goalId);
+        const goal = state.goals.find((g) => String(g.id) === String(goalId));
         if (!goal) return;
-        if (updates.title !== undefined) await api.patch(`/objectives/${goalId}`, { title: updates.title });
-        await refreshData();
+        const previousGoals = state.goals;
+        if (updates.title !== undefined) {
+          const clean = updates.title.trim();
+          if (!clean) return;
+          setState((current) => ({
+            ...current,
+            goals: current.goals.map((item) =>
+              String(item.id) === String(goalId) ? { ...item, title: clean } : item,
+            ),
+          }));
+          try {
+            await api.patch(`/objectives/${goalId}`, { title: clean });
+            await refreshObjectives();
+          } catch (error) {
+            setState((current) => ({ ...current, goals: previousGoals }));
+            throw error;
+          }
+        }
       },
       recoverGoalActions: async () => {
         const refreshAlreadyRunning = refreshInFlightRef.current;

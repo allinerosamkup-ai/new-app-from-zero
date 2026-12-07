@@ -42,8 +42,6 @@ import {
   isHomeAutonomyTitleBlocked,
   readHomeAutonomyFeedback,
   rememberHomeAutonomyActionFeedback,
-  resolveHomeDayDetailsOpen,
-  hasHomeChartHistory,
   homeChartEmptyCopy,
   homeDisplayName,
   homeGreeting,
@@ -54,16 +52,33 @@ import {
 } from "./home-page.helpers";
 import { sendAiriaDecisionFeedback, useAiriaReading } from "../lib/airia-reading";
 import { SafetyProtocolCard } from "../components/aura/SafetyProtocolCard";
+import { motion } from "framer-motion";
 import {
   MessageSquareText,
   Activity,
   Target,
   TrendingUp,
   ChevronRight,
+  Wind,
+  Sparkles,
+  Pencil,
+  Check,
 } from "lucide-react";
 import { getActivationState } from "../features/aura/activation";
 import { NotificationPromptBanner } from "../components/NotificationPromptBanner";
 import { PresenceCard } from "../components/PresenceCard";
+import { PresenceAnchorSheet } from "../components/airia/PresenceAnchorSheet";
+import { FirstDayTour } from "../components/airia/FirstDayTour";
+import {
+  computePresenceFlowReading,
+  extractPresenceState,
+  getFlowSessions,
+  getSavedDailyIntention,
+  markFirstDayTourSeen,
+  saveDailyIntentionLocal,
+  shouldShowFirstDayTour,
+} from "../features/aura/presence-flow";
+import { tapHaptic } from "../utils/haptics";
 // import { ReferralCard } from "../components/ReferralCard"; // reserved for referral section
 import "../styles/aura.css";
 import "../styles/editorial.css";
@@ -417,6 +432,13 @@ export function HomePage() {
   const [chartFocusIdx, setChartFocusIdx] = useState<number | null>(null);
   useEffect(() => { setChartFocusIdx(null); }, [homeChartMode]);
 
+  // Estado presente, respiração, intenção do dia e tour animado só no 1º dia
+  const [anchorOpen, setAnchorOpen] = useState(false);
+  const [editingIntention, setEditingIntention] = useState(false);
+  const [dailyIntention, setDailyIntention] = useState("");
+  const [intentionDraft, setIntentionDraft] = useState("");
+  const [tourOpen, setTourOpen] = useState(false);
+
   // Relógio e Contexto de Tempo (necessários para IDs e filtros)
   const [clockTime, setClockTime] = useState(() => new Date());
   const dayContext = useMemo(
@@ -462,6 +484,37 @@ export function HomePage() {
     [state.goals],
   );
   const isFirstRecordedCheckin = (state.checkinHistory || []).length === 1;
+
+  useEffect(() => {
+    setDailyIntention(getSavedDailyIntention(dayContext.localDate, state.checkinHistory || []));
+  }, [dayContext.localDate, state.checkinHistory]);
+
+  useEffect(() => {
+    const key = pushUserId || state.email || null;
+    if (shouldShowFirstDayTour({ userKey: key, accountCreatedAt: state.accountCreatedAt })) {
+      const timer = window.setTimeout(() => setTourOpen(true), 420);
+      return () => window.clearTimeout(timer);
+    }
+  }, [pushUserId, state.email, state.accountCreatedAt]);
+
+  const latestRecordedCheckin = useMemo(
+    () => (state.checkinHistory || [])[0] ?? null,
+    [state.checkinHistory],
+  );
+  const recentFlowRating = useMemo(() => {
+    const sessions = getFlowSessions();
+    const todayMatch = sessions.find((s) => s.date === dayContext.localDate);
+    return todayMatch?.rating ?? null;
+  }, [dayContext.localDate, state.goals]);
+  const presenceFlowReading = useMemo(
+    () => computePresenceFlowReading({
+      humor: latestRecordedCheckin?.humor ?? null,
+      energia: latestRecordedCheckin?.energia ?? null,
+      presenceState: extractPresenceState(latestRecordedCheckin),
+      recentFlowRating,
+    }),
+    [latestRecordedCheckin, recentFlowRating],
+  );
 
   // ── Relatório semanal (domingo) ──────────────────────────
   const weeklyReport = useMemo(() => {
@@ -682,28 +735,13 @@ export function HomePage() {
   // ── UI adaptativa por fase (Onda 3) ─────────────────────────────────────────
   const density = useMemo(() => resolveHomeDensity(cycleReport.phase), [cycleReport.phase]);
 
-  // ── Today view: detalhes do dia colapsados por padrão (lembra a preferência) ──
-  const DAY_DETAILS_KEY = "airia.home.dayDetailsOpen.v1";
-  const [dayDetailsOpen, setDayDetailsOpen] = useState(true);
+  // ── Primeiro ponto: abre o gráfico em Hoje automaticamente ──────────────────
   const firstChartOpenedRef = useRef(false);
   useEffect(() => {
-    try { setDayDetailsOpen(resolveHomeDayDetailsOpen(localStorage.getItem(DAY_DETAILS_KEY))); } catch { /* keep visible */ }
-  }, []);
-  useEffect(() => {
     if (!isFirstRecordedCheckin || firstChartOpenedRef.current) return;
-    // O primeiro ponto já é dado útil: o gráfico abre em Hoje para a pessoa ver
-    // imediatamente o registro que acabou de fazer, sem procurar um acordeão.
     firstChartOpenedRef.current = true;
     setHomeChartMode("day");
-    setDayDetailsOpen(true);
   }, [isFirstRecordedCheckin]);
-  function toggleDayDetails() {
-    setDayDetailsOpen((open) => {
-      const next = !open;
-      try { localStorage.setItem(DAY_DETAILS_KEY, next ? "1" : "0"); } catch { /* ignore */ }
-      return next;
-    });
-  }
 
   // ── Primeiro insight após 7 dias — mostrado uma única vez ───────────────────
   const FIRST_INSIGHT_SEEN_KEY = "airia.firstInsight.seen.v1";
@@ -767,7 +805,6 @@ export function HomePage() {
   const hasActiveChartData = activeChartData.some(
     (point) => point.humorY !== null || point.energiaY !== null,
   );
-  const hasCheckinHistoryForChart = hasHomeChartHistory(state.checkinHistory || []);
   const homeChartSubtitle = (() => {
     if (homeChartMode === "monthly") return l("Histórico — últimos 30 dias", "History — last 30 days");
     if (homeChartMode === "forecast") return l("Previsão — próximos 7 dias", "Forecast — next 7 days");
@@ -1025,8 +1062,8 @@ export function HomePage() {
       alerts.push({
         key: "stagnant-goals",
         title: stagnantGoals.length === 1
-          ? l("Uma meta está parada", "One goal is stuck")
-          : l(`${stagnantGoals.length} metas estão paradas`, `${stagnantGoals.length} goals are stuck`),
+          ? l("Um objetivo está parado", "One goal is stuck")
+          : l(`${stagnantGoals.length} objetivos estão parados`, `${stagnantGoals.length} goals are stuck`),
         description:
           stagnantGoals.length === 1
             ? l(
@@ -1034,7 +1071,7 @@ export function HomePage() {
               `"${stagnantGoals[0].title}" has not moved yet, even though its next steps are already defined.`,
             )
             : l(
-              "Há metas com próximos passos definidos, mas sem avanço real. Talvez seja hora de reduzir o escopo ou destravar a primeira ação.",
+              "Há objetivos com próximos passos definidos, mas sem avanço real. Vale reduzir o escopo ou destravar a primeira ação.",
               "Some goals have next steps defined but no real progress. It may be time to shrink the scope or unblock the first action.",
             ),
         context:
@@ -1044,11 +1081,11 @@ export function HomePage() {
               "The first step is already defined. You can do it, adjust it, or leave it for later.",
             )
             : l(
-              "Comece por apenas uma. O restante pode esperar sem perder seu lugar.",
+              "Comece por apenas um. O restante pode esperar sem perder seu lugar.",
               "Start with just one. The rest can wait without losing their place.",
             ),
         tone: "warning",
-        actionLabel: l("Ver metas", "See goals"),
+        actionLabel: l("Ver objetivos", "See goals"),
         actionPath: "/goals",
       });
     }
@@ -1328,36 +1365,176 @@ export function HomePage() {
           );
         })()}
 
-        {/* Nível, XP e sequência. Só o que já aconteceu — sem meta diária, sem
-            aviso de sequência em risco, sem comparação com ontem. */}
+        {/* Nível, XP e sequência. */}
         <div style={{ margin: "0 0 12px" }}>
           <ProgressStrip />
         </div>
 
-        {firstCheckinPending && (
-          <Card accent="sage" style={{ marginBottom: "calc(var(--a) * 1.1)" }}>
-            <SectionTitle
-              eyebrow={l("Pra começar", "To start")}
-              accent="sage"
-              icon="✓"
-            />
-            <p style={{ margin: "8px 0 3px", fontSize: 12, color: "var(--text-3)", fontWeight: 700, letterSpacing: ".03em", textTransform: "uppercase" }}>
-              {l("Seu foco inicial", "Your first focus")}
-            </p>
-            <p style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "var(--text-1)", lineHeight: 1.35 }}>
-              {firstActiveGoal?.title ?? l("Seu objetivo está sendo preparado", "Your goal is being prepared")}
-            </p>
-            <p style={{ margin: "8px 0 14px", fontSize: 12.5, color: "var(--text-2)", lineHeight: 1.55 }}>
-              {l(
-                "Faça seu primeiro check-in para registrar como você está hoje. Depois, este espaço mostra seu gráfico de humor e energia.",
-                "Do your first check-in to record how you feel today. Then this space will show your mood and energy chart.",
-              )}
-            </p>
-            <AuraButtonV2 className="btn btn-primary btn-full" onClick={() => selectNextStep("checkin", "empty_state", "/checkin")}>
-              {l("Fazer meu primeiro check-in", "Do my first check-in")}
-            </AuraButtonV2>
-          </Card>
-        )}
+        {/* ── Estado presente, Flow & Intenção do dia ── */}
+        <section
+          data-tour="presence"
+          style={{
+            marginBottom: 12,
+            borderRadius: 22,
+            padding: "13px 15px",
+            background: presenceFlowReading ? presenceFlowReading.surfaceBg : "rgba(255,255,255,.76)",
+            border: `1px solid ${presenceFlowReading ? `${presenceFlowReading.accent}2E` : "rgba(17,24,39,.07)"}`,
+            boxShadow: presenceFlowReading ? `0 8px 22px ${presenceFlowReading.glow}` : "0 8px 20px rgba(17,24,39,.04)",
+            transition: "background .35s ease, border-color .35s ease, box-shadow .35s ease",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+              <motion.span
+                animate={{ scale: [1, 1.32, 1], opacity: [0.65, 1, 0.65] }}
+                transition={{ duration: presenceFlowReading?.breathSeconds ?? 5, repeat: Infinity, ease: "easeInOut" }}
+                style={{
+                  width: 11,
+                  height: 11,
+                  borderRadius: "50%",
+                  background: presenceFlowReading?.accent ?? "var(--phase-accent-solid)",
+                  flexShrink: 0,
+                  boxShadow: `0 0 10px ${presenceFlowReading?.glow ?? "var(--phase-aura-glow)"}`,
+                }}
+              />
+              <div style={{ minWidth: 0 }}>
+                <p style={{ margin: 0, fontSize: 13.5, fontWeight: 800, color: presenceFlowReading?.accent ?? "var(--text-1)", lineHeight: 1.2 }}>
+                  {presenceFlowReading
+                    ? l(presenceFlowReading.labelPt, presenceFlowReading.labelEn)
+                    : l("Estado presente", "Present state")}
+                </p>
+                <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--text-2)", lineHeight: 1.3 }}>
+                  {presenceFlowReading
+                    ? l(presenceFlowReading.shortCuePt, presenceFlowReading.shortCueEn)
+                    : l("Faça um check-in para ver seu nível de flow.", "Log a check-in to read your flow state.")}
+                </p>
+              </div>
+            </div>
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              onClick={() => {
+                tapHaptic();
+                setAnchorOpen(true);
+              }}
+              style={{
+                minHeight: 38,
+                padding: "0 12px",
+                borderRadius: 999,
+                border: "1px solid var(--phase-border)",
+                background: "var(--airia-surface-strong)",
+                color: "var(--phase-accent-text)",
+                fontSize: 12,
+                fontWeight: 800,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                flexShrink: 0,
+              }}
+            >
+              <Wind size={13} />
+              <span>{l("Agora", "Ground")}</span>
+            </motion.button>
+          </div>
+
+          {/* Intenção do dia (1 linha editável) */}
+          <div style={{ marginTop: 10, paddingTop: 9, borderTop: "1px solid rgba(17,24,39,.06)" }}>
+            {editingIntention ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <input
+                  type="text"
+                  autoFocus
+                  maxLength={140}
+                  value={intentionDraft}
+                  onChange={(e) => setIntentionDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      const clean = intentionDraft.trim();
+                      setDailyIntention(clean);
+                      saveDailyIntentionLocal(dayContext.localDate, clean);
+                      setEditingIntention(false);
+                      tapHaptic();
+                    } else if (e.key === "Escape") {
+                      setEditingIntention(false);
+                    }
+                  }}
+                  placeholder={l("O que você escolhe manifestar hoje?", "What do you choose to manifest today?")}
+                  style={{
+                    flex: 1,
+                    minHeight: 34,
+                    borderRadius: 10,
+                    border: "1px solid var(--phase-border)",
+                    background: "var(--airia-surface-strong)",
+                    padding: "4px 10px",
+                    fontSize: 12.5,
+                    color: "var(--text-1)",
+                    outline: "none",
+                  }}
+                />
+                <button
+                  type="button"
+                  aria-label={l("Salvar intenção", "Save intention")}
+                  onClick={() => {
+                    const clean = intentionDraft.trim();
+                    setDailyIntention(clean);
+                    saveDailyIntentionLocal(dayContext.localDate, clean);
+                    setEditingIntention(false);
+                    tapHaptic();
+                  }}
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 10,
+                    border: 0,
+                    background: "var(--phase-accent-solid)",
+                    color: "#fff",
+                    display: "grid",
+                    placeItems: "center",
+                    cursor: "pointer",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Check size={14} />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  tapHaptic();
+                  setIntentionDraft(dailyIntention);
+                  setEditingIntention(true);
+                }}
+                style={{
+                  width: "100%",
+                  border: 0,
+                  background: "transparent",
+                  padding: "2px 0",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: dailyIntention ? "var(--text-1)" : "var(--text-3)", fontWeight: dailyIntention ? 700 : 600, minWidth: 0 }}>
+                  <Sparkles size={12} color="var(--phase-accent-text)" style={{ flexShrink: 0 }} />
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {dailyIntention
+                      ? dailyIntention
+                      : l("Definir intenção de hoje...", "Set today's intention...")}
+                  </span>
+                </span>
+                <Pencil size={11} color="var(--text-3)" style={{ flexShrink: 0 }} />
+              </button>
+            )}
+          </div>
+        </section>
+
+        {firstActiveGoal === null && firstCheckinPending && null}
 
         <JornadaHomeCard />
 
@@ -1467,99 +1644,80 @@ export function HomePage() {
         )}
 
 
-        {/* ── Ver meu dia — detalhes colapsados (today view) ── */}
-        {hasCheckinHistoryForChart && <button
-          type="button"
-          onClick={toggleDayDetails}
-          aria-expanded={dayDetailsOpen}
+        {/* ── Gráfico real de Humor e Energia — SEMPRE visível (inclusive vazio) ── */}
+        <div
+          className="mini-chart-area"
+          data-tour="chart"
           style={{
-            width: "100%",
             marginTop: 4,
-            marginBottom: dayDetailsOpen ? "calc(var(--a))" : 0,
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 6,
-            color: "var(--text-3)",
-            fontSize: 13,
-            fontWeight: 700,
-            padding: "14px 0",
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            marginBottom: 12,
+            borderRadius: 22,
+            padding: "14px 14px 12px",
+            background: "var(--airia-surface)",
+            border: "1px solid var(--airia-border)",
+            boxShadow: "0 10px 24px color-mix(in srgb, var(--phase-accent) 12%, transparent)",
           }}
         >
-          {dayDetailsOpen ? l("Recolher", "Collapse") : l("Ver meu dia", "View my day")}
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ transform: dayDetailsOpen ? "rotate(180deg)" : "none", transition: "transform .2s" }} aria-hidden="true">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>}
-
-        {dayDetailsOpen && hasCheckinHistoryForChart && (<>
-
-        {/* ── Gráfico de check-ins ── */}
-        <div className="mini-chart-area" style={showActivationHome && activationState.checkinCount === 0 ? { padding: 12 } : undefined}>
-          <div className="chart-header" style={{ alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-              <TrendingUp size={13} color="var(--horizon)" />
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                  <span className="chart-title">{l("Humor e energia", "Mood and energy")}</span>
-                  {homeChartMode === "forecast" && (
-                    <span style={{
-                      fontSize: 10,
-                      fontWeight: 800,
-                      color: "var(--text-3)",
-                      background: "rgba(255,255,255,.72)",
-                      border: "1px solid var(--warm-border)",
-                      borderRadius: 999,
-                      padding: "2px 7px",
-                      lineHeight: 1.2,
-                    }}>
-                      {t("home.forecast")}
-                    </span>
-                  )}
-                </div>
-                <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--text-2)" }}>
-                  {homeChartSubtitle}
-                </p>
-              </div>
+          <div className="chart-header" style={{ alignItems: "flex-start", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <TrendingUp size={14} color="var(--horizon)" />
+              <span className="chart-title">{l("Humor e energia", "Mood and energy")}</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "flex-end", marginLeft: "auto" }}>
-              <div style={{ display: "flex", padding: 3, borderRadius: 999, background: "rgba(255,255,255,.82)", border: "1px solid var(--warm-border)" }}>
+              <div style={{ display: "flex", padding: 3, borderRadius: 999, background: "rgba(244,240,234,.95)", border: "1px solid rgba(17,24,39,.06)" }}>
                 {HOME_CHART_TABS.map((option) => {
                   const active = homeChartMode === option.id;
                   return (
                     <button
                       key={option.id}
-                      onClick={() => setHomeChartMode(option.id)}
+                      type="button"
+                      onClick={() => {
+                        tapHaptic();
+                        setHomeChartMode(option.id);
+                      }}
                       style={{
+                        position: "relative",
                         border: "none",
-                        background: active ? "var(--accent-peach)" : "transparent",
-                        color: active ? "#fff" : "var(--text-2)",
+                        background: "transparent",
+                        color: active ? "var(--phase-accent-text)" : "var(--text-2)",
                         borderRadius: 999,
-                        padding: "5px 8px",
-                        fontSize: 12,
+                        padding: "5px 9px",
+                        fontSize: 11.5,
                         fontWeight: 700,
                         cursor: "pointer",
                       }}
                     >
-                      {t(option.labelKey)}
+                      {active && (
+                        <motion.span
+                          layoutId="home-chart-tab-pill"
+                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                          style={{
+                            position: "absolute",
+                            inset: 0,
+                            borderRadius: 999,
+                            background: "var(--phase-accent-soft)",
+                            zIndex: 0,
+                          }}
+                        />
+                      )}
+                      <span style={{ position: "relative", zIndex: 1 }}>{t(option.labelKey)}</span>
                     </button>
                   );
                 })}
               </div>
               <button
                 type="button"
-                onClick={advanceHomeChartMode}
-                    aria-label={t("home.nextChartAria")}
+                onClick={() => {
+                  tapHaptic();
+                  advanceHomeChartMode();
+                }}
+                aria-label={t("home.nextChartAria")}
                 style={{
                   width: 28,
                   height: 28,
                   borderRadius: 999,
                   border: "1px solid var(--warm-border)",
-                  background: "rgba(255,255,255,.72)",
+                  background: "rgba(255,255,255,.85)",
                   color: "var(--text-3)",
                   display: "inline-flex",
                   alignItems: "center",
@@ -1570,58 +1728,53 @@ export function HomePage() {
               >
                 <ChevronRight size={14} />
               </button>
-              <div className="chart-legend">
-                <div className="legend-item">
-                  <span
-                    style={{
-                      width: "8px",
-                      height: "8px",
-                      borderRadius: "50%",
-                      background: "var(--horizon)",
-                      display: "inline-block",
-                    }}
-                  />
+            </div>
+            <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <span style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>
+                {homeChartSubtitle}
+              </span>
+              <div className="chart-legend" style={{ gap: 10 }}>
+                <div className="legend-item" style={{ fontSize: 11 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--horizon)", display: "inline-block" }} />
                   {l("Humor", "Mood")}
                 </div>
-                <div className="legend-item">
-                  <span
-                    style={{
-                      width: "10px",
-                      height: "2px",
-                      background: "var(--buttercup)",
-                      opacity: 0.6,
-                      display: "inline-block",
-                    }}
-                  />
+                <div className="legend-item" style={{ fontSize: 11 }}>
+                  <span style={{ width: 10, height: 2, background: "var(--olive)", opacity: 0.7, display: "inline-block" }} />
                   {l("Energia", "Energy")}
                 </div>
               </div>
             </div>
           </div>
 
-          {(homeChartMode === "week" || homeChartMode === "day") && (
-            !hasActiveChartData ? (
-              <div style={{
-                minHeight: 90, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6,
-                color: "var(--text-3)", fontSize: "0.82rem",
-              }}>
-                <span style={{ fontSize: 20 }}>{homeChartMode === "day" ? "🌅" : "📊"}</span>
-                <span style={{ fontStyle: "italic" }}>
-                  {l(...homeChartEmptyCopy(homeChartMode))}
-                </span>
-                {homeChartMode === "week" && (
-                  <button type="button" onClick={() => setHomeChartMode("monthly")} className="btn btn-secondary">
-                    {l("Ver histórico de 30 dias", "View 30-day history")}
-                  </button>
-                )}
-              </div>
-            ) : (
+          {(homeChartMode === "week" || homeChartMode === "day") && (() => {
+            const fallbackLabels = homeChartMode === "day"
+              ? [l("Manhã", "Morning"), l("Tarde", "Afternoon"), l("Noite", "Evening")]
+              : activeChartData.length > 0
+                ? activeChartData.map((p) => p.label)
+                : Array.from({ length: 7 }, (_, i) => {
+                    const d = new Date();
+                    d.setDate(d.getDate() - (6 - i));
+                    if (i === 6) return l("Hoje", "Today");
+                    return ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"][d.getDay()];
+                  });
+            const yTicks = [
+              { label: "10", y: 12 },
+              { label: "7", y: 29 },
+              { label: "4", y: 46 },
+              { label: "1", y: 63 },
+            ];
+            const energiaPath = hasActiveChartData ? buildSparkPath(activeChartData, (point) => point.energiaY) : "";
+            const humorPath = hasActiveChartData ? buildSparkPath(activeChartData, (point) => point.humorY) : "";
+
+            return (
               <>
                 <svg
                   width="100%"
-                  viewBox="0 0 280 72"
-                  style={{ overflow: "visible", touchAction: "pan-y" }}
+                  viewBox="0 0 280 76"
+                  style={{ overflow: "visible", touchAction: "pan-y", display: "block" }}
+                  aria-label={l("Gráfico de humor e energia", "Mood and energy chart")}
                   onPointerMove={(event) => {
+                    if (!hasActiveChartData) return;
                     const rect = event.currentTarget.getBoundingClientRect();
                     const xView = ((event.clientX - rect.left) / rect.width) * 280;
                     let best: number | null = null;
@@ -1642,69 +1795,112 @@ export function HomePage() {
                       <stop offset="100%" stopColor="var(--atomic-tangerine)" />
                     </linearGradient>
                     <linearGradient id="moodFillGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--horizon)" stopOpacity={0.18} />
+                      <stop offset="0%" stopColor="var(--horizon)" stopOpacity={0.2} />
                       <stop offset="100%" stopColor="var(--horizon)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
 
-                  {[12, 29, 46, 63].map(y => (
-                    <line key={y} x1="16" y1={y} x2="264" y2={y} stroke="rgba(0,0,0,.04)" strokeWidth="1" strokeDasharray="3,3" />
+                  {/* Eixo Y real e grade tracejada — sempre visíveis */}
+                  <line x1="20" y1="8" x2="20" y2="66" stroke="rgba(17,24,39,.10)" strokeWidth="1" />
+                  <line x1="20" y1="66" x2="268" y2="66" stroke="rgba(17,24,39,.12)" strokeWidth="1" />
+                  {yTicks.map((tick) => (
+                    <g key={tick.label}>
+                      <text
+                        x="15"
+                        y={tick.y + 3}
+                        textAnchor="end"
+                        fontSize="7.5"
+                        fontWeight="700"
+                        fill="rgba(17,24,39,.42)"
+                        style={{ fontVariantNumeric: "tabular-nums" }}
+                      >
+                        {tick.label}
+                      </text>
+                      <line
+                        x1="20"
+                        y1={tick.y}
+                        x2="268"
+                        y2={tick.y}
+                        stroke="rgba(17,24,39,.07)"
+                        strokeWidth="1"
+                        strokeDasharray="3,3"
+                      />
+                    </g>
                   ))}
 
-                  {buildSparkPath(activeChartData, (point) => point.energiaY) && (
-                    <path
-                      d={buildSparkPath(activeChartData, (point) => point.energiaY)}
+                  {energiaPath && (
+                    <motion.path
+                      key={`e-${homeChartMode}-${energiaPath.length}`}
+                      d={energiaPath}
                       fill="none"
                       stroke="var(--olive)"
-                      strokeWidth="1.5"
+                      strokeWidth="1.6"
                       strokeDasharray="4,3"
-                      opacity={0.5}
                       strokeLinecap="round"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 0.62 }}
+                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                     />
                   )}
 
-                  {buildSparkPath(activeChartData, (point) => point.humorY) && (
+                  {humorPath && (
                     <>
-                      <path
-                        d={buildSparkPath(activeChartData, (point) => point.humorY)}
+                      <motion.path
+                        key={`h-${homeChartMode}-${humorPath.length}`}
+                        d={humorPath}
                         fill="none"
                         stroke="url(#moodLineGradient)"
-                        strokeWidth="2.5"
+                        strokeWidth="2.6"
                         strokeLinecap="round"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                       />
                       {(() => {
-                        const linePath = buildSparkPath(activeChartData, (point) => point.humorY);
                         const validPts = activeChartData.filter((point) => point.humorY !== null);
                         if (validPts.length < 2) return null;
                         const first = validPts[0];
                         const last = validPts[validPts.length - 1];
                         return (
                           <path
-                            d={`${linePath} L ${last.x} 72 L ${first.x} 72 Z`}
+                            d={`${humorPath} L ${last.x} 66 L ${first.x} 66 Z`}
                             fill="url(#moodFillGradient)"
-                            opacity={0.35}
+                            opacity={0.38}
                           />
                         );
                       })()}
                     </>
                   )}
 
-                  {activeChartData.map((point, index) => {
-                    if (point.humorY === null) return null;
-                    return point.isHighlight ? (
-                      <g key={index}>
-                        <circle cx={point.x} cy={point.humorY} r="4.5" fill="var(--atomic-tangerine)" stroke="white" strokeWidth="2" />
-                        <circle cx={point.x} cy={point.humorY} r="9" fill="none" stroke="var(--atomic-tangerine)" strokeWidth="1.5" opacity={0.35}>
-                          <animate attributeName="r" values="9;14;9" dur="2.5s" repeatCount="indefinite" />
-                          <animate attributeName="opacity" values=".4;0;.4" dur="2.5s" repeatCount="indefinite" />
-                        </circle>
-                      </g>
-                    ) : (
-                      <circle key={index} cx={point.x} cy={point.humorY} r="3.5" fill="var(--horizon)" stroke="white" strokeWidth="1.5" opacity={0.75} />
-                    );
-                  })}
+                  {hasActiveChartData && activeChartData.map((point, index) => (
+                    <g key={index}>
+                      {point.energiaY !== null && (
+                        <circle
+                          cx={point.x}
+                          cy={point.energiaY}
+                          r="2.8"
+                          fill="var(--olive)"
+                          stroke="white"
+                          strokeWidth="1.2"
+                          opacity={0.78}
+                        />
+                      )}
+                      {point.humorY !== null && (
+                        point.isHighlight ? (
+                          <>
+                            <circle cx={point.x} cy={point.humorY} r="4.8" fill="var(--atomic-tangerine)" stroke="white" strokeWidth="2" />
+                            <circle cx={point.x} cy={point.humorY} r="9" fill="none" stroke="var(--atomic-tangerine)" strokeWidth="1.5" opacity={0.35}>
+                              <animate attributeName="r" values="9;14;9" dur="2.5s" repeatCount="indefinite" />
+                              <animate attributeName="opacity" values=".4;0;.4" dur="2.5s" repeatCount="indefinite" />
+                            </circle>
+                          </>
+                        ) : (
+                          <circle cx={point.x} cy={point.humorY} r="3.6" fill="var(--horizon)" stroke="white" strokeWidth="1.5" opacity={0.85} />
+                        )
+                      )}
+                    </g>
+                  ))}
 
-                  {/* Brilho tátil no ponto sob o dedo (Revolut-style, discreto) */}
                   {chartFocusIdx !== null && activeChartData[chartFocusIdx]?.humorY != null && (() => {
                     const focusPoint = activeChartData[chartFocusIdx];
                     return (
@@ -1712,17 +1908,26 @@ export function HomePage() {
                         <circle cx={focusPoint.x} cy={focusPoint.humorY!} r="11" fill={phaseColor} opacity={0.16} />
                         <circle cx={focusPoint.x} cy={focusPoint.humorY!} r="5" fill="white" stroke={phaseColor} strokeWidth="2" />
                         {focusPoint.energiaY !== null && (
-                          <circle cx={focusPoint.x} cy={focusPoint.energiaY} r="4" fill="var(--olive)" opacity={0.55} />
+                          <circle cx={focusPoint.x} cy={focusPoint.energiaY} r="4" fill="var(--olive)" opacity={0.65} />
                         )}
                       </g>
                     );
                   })()}
                 </svg>
 
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginTop: 8, paddingInline: 6 }}>
-                  {activeChartData.map((point, index) => (
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 6, marginTop: 6, paddingLeft: 18, paddingRight: 4 }}>
+                  {(hasActiveChartData ? activeChartData : fallbackLabels.map((label, idx) => ({
+                    label,
+                    isHighlight: homeChartMode === "week" && idx === fallbackLabels.length - 1,
+                    phase: undefined,
+                  }))).map((point, index) => (
                     <div key={`${point.label}-${index}`} style={{ flex: 1, textAlign: "center" }}>
-                      <span style={{ fontSize: 12, fontWeight: point.isHighlight || chartFocusIdx === index ? 700 : 500, color: point.isHighlight || chartFocusIdx === index ? "var(--text-1)" : "var(--text-2)", transition: "color .15s" }}>
+                      <span style={{
+                        fontSize: 11,
+                        fontWeight: point.isHighlight || chartFocusIdx === index ? 700 : 500,
+                        color: point.isHighlight || chartFocusIdx === index ? "var(--text-1)" : "var(--text-3)",
+                        transition: "color .15s",
+                      }}>
                         {point.label}
                       </span>
                       {point.phase && (
@@ -1733,17 +1938,75 @@ export function HomePage() {
                     </div>
                   ))}
                 </div>
+
+                {!hasActiveChartData && (
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10, paddingTop: 8, borderTop: "1px solid rgba(17,24,39,.05)", gap: 8 }}>
+                    <span style={{ fontSize: 11.5, color: "var(--text-3)" }}>
+                      {homeChartMode === "day"
+                        ? l("Sem registro hoje ainda", "No entry today yet")
+                        : l(...homeChartEmptyCopy(homeChartMode))}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        tapHaptic();
+                        selectNextStep("checkin", "empty_state", "/checkin");
+                      }}
+                      style={{ border: 0, background: "transparent", color: "var(--phase-accent-text)", fontSize: 12, fontWeight: 800, cursor: "pointer", padding: 0, whiteSpace: "nowrap" }}
+                    >
+                      {l("Registrar →", "Log now →")}
+                    </button>
+                  </div>
+                )}
               </>
-            )
-          )}
+            );
+          })()}
 
           {homeChartMode === "monthly" && (() => {
             if (monthlyHistory.length === 0) {
+              const emptyTicks = [29, 22, 15, 7, 0].map((ago) => {
+                const dt = new Date();
+                dt.setDate(dt.getDate() - ago);
+                return ago === 0 ? l("Hoje", "Today") : `${dt.getDate()}/${dt.getMonth() + 1}`;
+              });
               return (
-                <div style={{ height: 80, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 6 }}>
-                  <span style={{ fontSize: 20 }}>📊</span>
-                  <span style={{ fontSize: 11, color: "var(--text-3)", fontStyle: "italic" }}>Isso aparece depois de alguns check-ins.</span>
-                </div>
+                <>
+                  <svg width="100%" viewBox="0 0 300 92" style={{ overflow: "visible", display: "block" }} aria-label={l("Gráfico mensal de humor e energia", "Monthly mood and energy chart")}>
+                    <line x1="22" y1="10" x2="22" y2="70" stroke="rgba(17,24,39,.10)" strokeWidth="1" />
+                    <line x1="22" y1="70" x2="286" y2="70" stroke="rgba(17,24,39,.12)" strokeWidth="1" />
+                    {[
+                      { label: "10", y: 14 },
+                      { label: "7", y: 32 },
+                      { label: "4", y: 50 },
+                      { label: "1", y: 68 },
+                    ].map((tick) => (
+                      <g key={tick.label}>
+                        <text x="16" y={tick.y + 3} textAnchor="end" fontSize="8" fontWeight="700" fill="rgba(17,24,39,.42)">{tick.label}</text>
+                        <line x1="22" x2="286" y1={tick.y} y2={tick.y} stroke="rgba(17,24,39,.07)" strokeWidth="1" strokeDasharray="3,3" />
+                      </g>
+                    ))}
+                    {emptyTicks.map((lbl, i) => {
+                      const x = 30 + (i / (emptyTicks.length - 1)) * 248;
+                      return (
+                        <text key={lbl} x={x} y="85" textAnchor="middle" fontSize="8.5" fontWeight={i === emptyTicks.length - 1 ? "700" : "500"} fill="rgba(17,24,39,.5)">
+                          {lbl}
+                        </text>
+                      );
+                    })}
+                  </svg>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(17,24,39,.05)" }}>
+                    <span style={{ fontSize: 11.5, color: "var(--text-3)" }}>
+                      {l("Sem registros nos últimos 30 dias", "No entries in the last 30 days")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => selectNextStep("checkin", "empty_state", "/checkin")}
+                      style={{ border: 0, background: "transparent", color: "var(--phase-accent-text)", fontSize: 12, fontWeight: 800, cursor: "pointer", padding: 0 }}
+                    >
+                      {l("Registrar →", "Log now →")}
+                    </button>
+                  </div>
+                </>
               );
             }
 
@@ -1796,7 +2059,7 @@ export function HomePage() {
                     return <line key={pct} x1={MPX} x2={MW - MPX} y1={mToY(v)} y2={mToY(v)}
                       stroke="rgba(0,0,0,.055)" strokeWidth={0.7} strokeDasharray="3,3" />;
                   })}
-                  <path d={mArea} fill="rgba(150,199,179,.09)" />
+                  <path d={mArea} fill="var(--accent-primary-a1)" />
                   <path d={mEnergyLine} fill="none" stroke="var(--olive)" strokeWidth="1.5" strokeDasharray="4,3" opacity={0.5} strokeLinecap="round" strokeLinejoin="round" />
                   <path d={mLine} fill="none" stroke="var(--accent-sage)" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
 
@@ -1899,13 +2162,43 @@ export function HomePage() {
 
           {homeChartMode === "forecast" && (() => {
             if (moodForecast.length !== 7 || energyForecast.length !== 7) {
+              const DAY_NAMES_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+              const baseDay = new Date();
+              const remaining = Math.max(1, 3 - aggregatedCheckinHistory.length);
               return (
-                <div style={{ height: 80, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 6 }}>
-                  <span style={{ fontSize: 20 }}>📈</span>
-                  <span style={{ fontSize: 11, color: "var(--text-3)", fontStyle: "italic", textAlign: "center" }}>
-                    {t("home.forecastNeedsCheckins")}
-                  </span>
-                </div>
+                <>
+                  <svg width="100%" viewBox="0 0 300 92" style={{ overflow: "visible", display: "block" }} aria-label={l("Gráfico de previsão dos próximos 7 dias", "Next 7 days forecast chart")}>
+                    <line x1="22" y1="10" x2="22" y2="70" stroke="rgba(17,24,39,.10)" strokeWidth="1" />
+                    <line x1="22" y1="70" x2="286" y2="70" stroke="rgba(17,24,39,.12)" strokeWidth="1" />
+                    {[
+                      { label: "10", y: 14 },
+                      { label: "7", y: 32 },
+                      { label: "4", y: 50 },
+                      { label: "1", y: 68 },
+                    ].map((tick) => (
+                      <g key={tick.label}>
+                        <text x="16" y={tick.y + 3} textAnchor="end" fontSize="8" fontWeight="700" fill="rgba(17,24,39,.42)">{tick.label}</text>
+                        <line x1="22" x2="286" y1={tick.y} y2={tick.y} stroke="rgba(17,24,39,.07)" strokeWidth="1" strokeDasharray="3,3" />
+                      </g>
+                    ))}
+                    {Array.from({ length: 7 }, (_, i) => {
+                      const d = new Date(baseDay);
+                      d.setDate(baseDay.getDate() + i + 1);
+                      const x = 32 + (i / 6) * 244;
+                      return (
+                        <text key={i} x={x} y="85" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="rgba(17,24,39,.5)">
+                          {DAY_NAMES_SHORT[d.getDay()]}
+                        </text>
+                      );
+                    })}
+                  </svg>
+                  <p style={{ margin: "8px 0 0", paddingTop: 8, borderTop: "1px solid rgba(17,24,39,.05)", fontSize: 11.5, color: "var(--text-3)", textAlign: "center", fontVariantNumeric: "tabular-nums" }}>
+                    {l(
+                      `Faltam ${remaining} ${remaining === 1 ? "dia" : "dias"} de check-in para projetar os próximos 7 dias.`,
+                      `${remaining} more check-in ${remaining === 1 ? "day" : "days"} needed to estimate the next 7 days.`,
+                    )}
+                  </p>
+                </>
               );
             }
 
@@ -2028,36 +2321,27 @@ export function HomePage() {
             );
           })()}
 
-          <div className="aura-divider" style={{ marginTop: "14px" }} />
         </div>
-        </>)}
 
-          {!firstCheckinPending && <div style={{ marginTop: "12px", marginBottom: "12px", display: "flex", justifyContent: "center" }}>
+          <div style={{ marginTop: 4, marginBottom: 12, display: "flex", justifyContent: "center" }}>
             <AuraButtonV2
               variant="primary"
               size="md"
-              onClick={() => selectNextStep("checkin", "reading", "/checkin")}
-              leftIcon={
-                <span style={{
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  width: "22px", height: "22px", background: "rgba(255,255,255,0.25)",
-                  borderRadius: "50%", boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-                  fontSize: "12px", marginRight: "4px"
-                }}>
-                  😊
-                </span>
-              }
+              onClick={() => {
+                tapHaptic();
+                selectNextStep("checkin", "reading", "/checkin");
+              }}
             >
-              Check-in
+              {firstCheckinPending ? l("Fazer check-in", "Log check-in") : l("Check-in", "Check-in")}
             </AuraButtonV2>
-          </div>}
+          </div>
 
-        {/* ── Objetivo em foco → Próximas ações ──
-            A ordem é a hierarquia: primeiro o objetivo prioritário com a UMA
-            ação que importa agora, depois as demais possibilidades. Inverter
-            isso devolve a lista antes da direção, que é exatamente o que trava
-            quem já está sem combustível para escolher. ── */}
-        <DailyPrioritiesCards />
+        <DailyPrioritiesCards
+          dailyIntention={dailyIntention}
+          currentMood={latestRecordedCheckin?.humor ?? null}
+          currentEnergy={latestRecordedCheckin?.energia ?? null}
+          cyclePhase={menstrualReport?.label ?? null}
+        />
 
         {/* ── Presença sem cobrança ── */}
         {(state.checkinHistory || []).length > 0 && (
@@ -2323,11 +2607,11 @@ export function HomePage() {
           const trendText = moodTrend === "up" ? "humor subiu" : moodTrend === "down" ? "humor caiu" : "humor estável";
           return (
             <div style={{
-              background: "linear-gradient(135deg, rgba(150,199,179,0.12) 0%, rgba(200,180,210,0.08) 100%)",
-              border: "1.5px solid rgba(150,199,179,0.35)",
-              borderLeft: "4px solid var(--accent-sage, #96c7b3)",
+              background: "linear-gradient(135deg, var(--phase-accent-soft) 0%, color-mix(in srgb, var(--phase-ambient-secondary) 16%, transparent) 100%)",
+              border: "1.5px solid var(--phase-border)",
+              borderLeft: "4px solid var(--phase-accent-solid)",
               borderRadius: 16, padding: "14px 16px", marginBottom: 12,
-              boxShadow: "0 4px 16px rgba(150,199,179,0.1)",
+              boxShadow: "0 4px 16px color-mix(in srgb, var(--phase-accent) 14%, transparent)",
             }}>
               <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 10 }}>
                 <div>
@@ -2380,7 +2664,7 @@ export function HomePage() {
                 )}
               </div>
               {topFactor && (
-                <div style={{ marginTop: 10, padding: "8px 10px", background: "rgba(150,199,179,0.1)", borderRadius: 10 }}>
+                <div style={{ marginTop: 10, padding: "8px 10px", background: "var(--accent-primary-a1)", borderRadius: 10 }}>
                   <p style={{ fontSize: 11, color: "var(--text-3)", margin: "0 0 2px" }}>Fator mais presente</p>
                   <p style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", margin: 0 }}>
                     {FACTOR_LABEL[topFactor] ?? topFactor}
@@ -2391,8 +2675,8 @@ export function HomePage() {
                 onClick={() => navigate("/insights")}
                 style={{
                   marginTop: 12, display: "block", width: "100%", padding: "8px 0",
-                  background: "rgba(150,199,179,0.2)", border: "1px solid rgba(150,199,179,0.3)",
-                  borderRadius: 10, fontSize: 12, fontWeight: 600, color: "var(--accent-sage, #96c7b3)",
+                  background: "var(--phase-accent-soft)", border: "1px solid var(--phase-border)",
+                  borderRadius: 10, fontSize: 12, fontWeight: 700, color: "var(--phase-accent-text)",
                   cursor: "pointer",
                 }}
               >
@@ -2587,6 +2871,17 @@ export function HomePage() {
         open={phaseLegendOpen}
         onClose={() => setPhaseLegendOpen(false)}
         currentPhase={cycleReport.phase}
+      />
+      <PresenceAnchorSheet
+        open={anchorOpen}
+        onClose={() => setAnchorOpen(false)}
+      />
+      <FirstDayTour
+        open={tourOpen}
+        onDismiss={() => {
+          markFirstDayTourSeen(pushUserId || state.email || null);
+          setTourOpen(false);
+        }}
       />
     </div>
     </>

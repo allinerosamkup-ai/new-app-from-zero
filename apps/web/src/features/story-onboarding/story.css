@@ -1,142 +1,152 @@
-/**
- * Movimento do onboarding-história.
- *
- * A animação aqui tem uma função e só uma: marcar que alguma coisa aconteceu.
- * Linha que entra uma a uma dá tempo de ler; barra que enche mostra trabalho
- * real acontecendo; o selo que pulsa uma vez marca a conclusão. Nada gira em
- * loop e nada se move sem motivo — movimento ambiente, para quem tem TDAH,
- * compete com o conteúdo em vez de acompanhá-lo.
- *
- * Tudo desliga em `prefers-reduced-motion`: o conteúdo aparece inteiro, no
- * lugar certo, sem transição. É a mesma regra que o RewardBurst já segue.
- */
-
-/*
- * Altura real, não herdada: esta rota fica fora do AuraLayout, então não existe
- * pai esticado para `height: 100%` medir. `dvh` acompanha a barra do navegador
- * no celular, que é onde o fluxo vai ser usado.
- */
 .story-shell {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--warm-bg);
+  background: var(--warm-bg, #FDF9F5);
+  position: relative;
+  overflow-x: hidden;
 }
 
 @supports not (height: 100dvh) {
   .story-shell { min-height: 100vh; }
 }
 
-.story-progress {
-  height: 3px;
-  background: rgba(17, 24, 39, .06);
-  flex-shrink: 0;
-}
-
-.story-progress-fill {
-  height: 100%;
-  background: var(--accent-primary, #BFDCCB);
-  border-radius: 0 999px 999px 0;
-  transition: width 520ms cubic-bezier(.16, 1, .3, 1);
-}
-
-.story-stage {
-  flex: 1;
+.story-topbar {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 18px;
-  padding: 28px 20px 20px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top)) 20px 8px;
   max-width: 520px;
   width: 100%;
   margin: 0 auto;
   box-sizing: border-box;
 }
 
+.story-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 24, 39, .08);
+  background: rgba(255, 255, 255, .72);
+  color: var(--text-1, #1F2A24);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 140ms ease, background 140ms ease, opacity 140ms ease;
+}
+
+.story-back-btn:hover { background: rgba(255, 255, 255, .96); }
+.story-back-btn:active { transform: scale(.96); }
+.story-back-btn:disabled { opacity: 0; pointer-events: none; }
+
+.story-step-counter {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-3, #6B7280);
+  font-variant-numeric: tabular-nums;
+}
+
+.story-progress {
+  height: 4px;
+  background: rgba(17, 24, 39, .06);
+  flex-shrink: 0;
+  border-radius: 999px;
+  margin: 0 20px;
+  max-width: 480px;
+  width: calc(100% - 40px);
+  align-self: center;
+  overflow: hidden;
+}
+
+.story-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9EC8B1, #5A7A64);
+  border-radius: 999px;
+  transition: width 360ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.story-stage-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px 20px 16px;
+  box-sizing: border-box;
+}
+
+.story-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
 .story-eyebrow {
   margin: 0;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .14em;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--accent-primary-ink, #4F7359);
 }
 
 .story-title {
   margin: 0;
-  font-size: clamp(22px, 6vw, 29px);
+  font-size: clamp(23px, 6.2vw, 30px);
   font-weight: 800;
-  line-height: 1.22;
-  letter-spacing: -.015em;
-  color: var(--text-1);
+  line-height: 1.18;
+  letter-spacing: -.02em;
+  color: var(--text-1, #1F2A24);
   text-wrap: balance;
 }
 
 .story-body {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-2, #4B5563);
 }
 
-/* Rótulo de subgrupo, para o passo que junta duas perguntas curtas numa tela
-   só. Existe porque dividir "sexo biológico" e "usa medicação" em dois passos
-   separados alongaria o fluxo sem ganhar nada: as duas são de um toque. */
 .story-label {
-  margin: 22px 0 10px;
+  margin: 12px 0 8px;
   font-size: 13px;
   font-weight: 800;
-  color: var(--text-1);
+  color: var(--text-1, #1F2A24);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-/* ── Entrada de cada tela ──
-   O palco inteiro desliza para dentro e os elementos sobem em cascata: sem o
-   movimento do palco, trocar de passo parecia troca de texto no mesmo lugar, e
-   não avanço. ── */
-.story-stage {
-  animation: story-stage-in 340ms cubic-bezier(.16, 1, .3, 1) both;
-}
-@keyframes story-stage-in {
-  from { opacity: 0; transform: translateX(16px); }
-  to { opacity: 1; transform: none; }
+.story-label-value {
+  font-size: 16px;
+  font-weight: 800;
+  color: #3D6B52;
+  font-variant-numeric: tabular-nums;
 }
 
-.story-enter > * {
-  animation: story-rise 460ms cubic-bezier(.16, 1, .3, 1) both;
-}
-.story-enter > *:nth-child(2) { animation-delay: 60ms; }
-.story-enter > *:nth-child(3) { animation-delay: 120ms; }
-.story-enter > *:nth-child(4) { animation-delay: 180ms; }
-.story-enter > *:nth-child(5) { animation-delay: 240ms; }
-
-@keyframes story-rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* ── Linhas do espelho e da conta: uma a uma, com tempo de leitura ── */
-.story-line {
-  animation: story-line-in 520ms cubic-bezier(.16, 1, .3, 1) both;
-}
-@keyframes story-line-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* ── Escolhas ── */
 .story-choices {
   display: grid;
-  gap: 8px;
+  gap: 9px;
 }
 .story-choices.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.story-choices.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .story-choice {
   min-height: 52px;
-  border-radius: 15px;
-  border: 1.5px solid var(--warm-border-2, rgba(17, 24, 39, .1));
-  background: rgba(255, 255, 255, .78);
-  color: var(--text-1);
-  padding: 11px 14px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(17, 24, 39, .09);
+  background: rgba(255, 255, 255, .86);
+  color: var(--text-1, #1F2A24);
+  padding: 12px 15px;
   font-size: 14.5px;
   font-weight: 650;
   text-align: left;
@@ -145,48 +155,128 @@
   flex-direction: column;
   justify-content: center;
   gap: 2px;
-  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+  transition: transform 160ms cubic-bezier(.22, 1, .36, 1), border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
   font-family: inherit;
 }
-.story-choice:hover { border-color: var(--accent-primary, #BFDCCB); }
-.story-choice:active { transform: scale(.985); }
-.story-choice[aria-pressed="true"] {
-  border-color: var(--accent-primary, #BFDCCB);
-  background: var(--accent-primary-a3, rgba(191,220,203,.16));
-  color: var(--accent-primary-ink, #4F7359);
-}
-.story-choice .hint {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--text-3);
-  line-height: 1.35;
-}
-.story-choice[aria-pressed="true"] .hint { color: var(--accent-primary-ink, #4F7359); opacity: .8; }
 
-.story-choice:focus-visible,
-.story-cta:focus-visible,
-.story-skip:focus-visible,
-.story-input:focus-visible {
-  outline: 2px solid var(--accent-primary-ink, #4F7359);
-  outline-offset: 2px;
+.story-choice.compact {
+  min-height: 44px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  align-items: center;
+  text-align: center;
+}
+
+.story-choice.sex-card {
+  min-height: 68px;
+  align-items: center;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.story-choice:hover {
+  border-color: #8FC0A4;
+  background: #FFFFFF;
+}
+
+.story-choice:active { transform: scale(.97); }
+
+.story-choice[aria-pressed="true"] {
+  border-color: #5A7A64;
+  background: rgba(191, 220, 203, .28);
+  color: #244634;
+  box-shadow: 0 4px 14px rgba(90, 122, 100, .14);
+}
+
+.story-choice .hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3, #6B7280);
+  line-height: 1.3;
+}
+
+.story-choice[aria-pressed="true"] .hint {
+  color: #2F5943;
+  opacity: .9;
+}
+
+.story-slider-card {
+  background: rgba(255, 255, 255, .86);
+  border: 1px solid rgba(17, 24, 39, .08);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.story-range {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  appearance: none;
+  background: rgba(90, 122, 100, .18);
+  outline: none;
+  cursor: pointer;
+}
+
+.story-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #4F7359;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 3px 10px rgba(47, 89, 67, .28);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.story-range::-webkit-slider-thumb:active {
+  transform: scale(1.14);
+}
+
+.story-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #4F7359;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 3px 10px rgba(47, 89, 67, .28);
+  cursor: pointer;
 }
 
 .story-input {
   width: 100%;
   box-sizing: border-box;
   min-height: 52px;
-  border-radius: 15px;
-  border: 1.5px solid var(--warm-border-2, rgba(17, 24, 39, .1));
-  background: rgba(255, 255, 255, .9);
-  padding: 13px 15px;
-  font-size: 16px; /* 16px evita o zoom automático do iOS ao focar */
+  border-radius: 16px;
+  border: 1.5px solid rgba(17, 24, 39, .1);
+  background: rgba(255, 255, 255, .94);
+  padding: 13px 16px;
+  font-size: 16px;
   font-family: inherit;
-  color: var(--text-1);
+  color: var(--text-1, #1F2A24);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-/* ── Rodapé de ação ── */
+.story-input:focus {
+  outline: none;
+  border-color: #5A7A64;
+  box-shadow: 0 0 0 3px rgba(191, 220, 203, .38);
+}
+
+.story-choice:focus-visible,
+.story-cta:focus-visible,
+.story-skip:focus-visible,
+.story-back-btn:focus-visible {
+  outline: 2px solid #4F7359;
+  outline-offset: 2px;
+}
+
 .story-foot {
-  padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+  padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
   max-width: 520px;
   width: 100%;
   margin: 0 auto;
@@ -202,29 +292,51 @@
   border-radius: 999px;
   border: 0;
   background: var(--accent-primary, #BFDCCB);
-  /* Verde-escuro, não branco: o acento do app é claro (#BFDCCB) e texto branco
-     em cima dele fica em 1.7:1, ilegível. É o mesmo par que o GoalFocusCard usa.
-     Tokens canônicos (--accent-primary*), não os apelidos --accent-peach*: código
-     novo não deve nascer apoiado em alias de compatibilidade. */
-  color: #2C5340;
+  color: #214231;
   font-size: 15px;
   font-weight: 800;
   cursor: pointer;
   font-family: inherit;
-  transition: opacity 140ms ease, transform 140ms ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity 140ms ease, transform 140ms ease, background 140ms ease;
 }
-.story-cta:active { transform: scale(.99); }
+
+.story-cta:hover:not(:disabled) { background: #AECFBC; }
+.story-cta:active:not(:disabled) { transform: scale(.985); }
 .story-cta:disabled { opacity: .45; cursor: default; }
 
 .story-skip {
   background: none;
   border: 0;
-  color: var(--text-3);
+  color: var(--text-3, #6B7280);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   padding: 8px;
   font-family: inherit;
+}
+
+.story-skip:hover { color: var(--text-1, #1F2A24); }
+
+.story-error {
+  border-radius: 14px;
+  padding: 11px 14px;
+  background: rgba(185, 62, 62, .08);
+  border: 1px solid rgba(185, 62, 62, .22);
+  color: #8D2B2B;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.story-auto-hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-3, #6B7280);
+  text-align: center;
 }
 
 .story-offer-actions {
@@ -258,101 +370,42 @@
   color: var(--text-2);
 }
 
-.story-retry-action:disabled {
-  opacity: .5;
-  cursor: default;
-}
-
-/* ── A conta: o número entra com peso ── */
-.story-reckon {
-  border-radius: 18px;
-  background: var(--accent-primary-a3, rgba(191,220,203,.16));
-  border: 1.5px solid var(--accent-primary, #BFDCCB);
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.story-reckon-turn {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 750;
-  line-height: 1.45;
-  color: var(--accent-primary-ink, #4F7359);
-}
-.story-evidence {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--text-3);
-}
-
-/* ── Trabalho real acontecendo ── */
-.story-work {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.story-work-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: var(--text-3);
-  transition: color 260ms ease;
-}
-.story-work-item.done { color: var(--text-1); }
-.story-work-dot {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid var(--warm-border-2, rgba(17, 24, 39, .12));
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  font-size: 10px;
-  color: #2C5340;
-  font-weight: 900;
-  transition: background 260ms ease, border-color 260ms ease;
-}
-.story-work-item.done .story-work-dot {
-  background: var(--accent-primary, #BFDCCB);
-  border-color: var(--accent-primary, #BFDCCB);
-}
-
-/* ── Conclusão: um pulso, uma vez ── */
 .story-seal {
-  width: 74px;
-  height: 74px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--accent-primary, #BFDCCB);
-  color: #2C5340;
-  font-size: 32px;
+  color: #214231;
+  font-size: 30px;
   margin: 0 auto;
-  animation: story-seal-pop 620ms cubic-bezier(.2, 1.5, .4, 1) both;
 }
-@keyframes story-seal-pop {
-  0% { opacity: 0; transform: scale(.5); }
-  60% { opacity: 1; transform: scale(1.08); }
-  100% { opacity: 1; transform: scale(1); }
+
+.story-saving-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(191,220,203,.55), rgba(90,122,100,.14));
+  border: 2px solid #7EB092;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  animation: story-breathe 2.2s ease-in-out infinite;
+}
+
+@keyframes story-breathe {
+  0%, 100% { transform: scale(.94); opacity: .78; }
+  50% { transform: scale(1.08); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .story-stage,
-  .story-enter > *,
-  .story-line,
-  .story-seal {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
   .story-progress-fill,
   .story-choice,
   .story-cta,
-  .story-work-item,
-  .story-work-dot {
+  .story-back-btn,
+  .story-saving-ring {
+    animation: none !important;
     transition: none !important;
   }
 }

@@ -9,10 +9,16 @@ const NEW_ACCOUNT_ONBOARDING_WINDOW_DAYS = 7;
  * confirmação de onboarding não deve cair em uma Home sem contexto.
  */
 export function requiresMandatoryOnboarding(
-  state: Pick<AuraState, "onboardingDone" | "accountCreatedAt">,
+  state: Pick<AuraState, "onboardingDone" | "accountCreatedAt"> & {
+    checkinHistory?: unknown[];
+    goals?: unknown[];
+  },
   now = Date.now(),
 ): boolean {
   if (state.onboardingDone) return false;
+  if ((state.checkinHistory?.length ?? 0) > 0 || (state.goals?.length ?? 0) > 0) {
+    return false;
+  }
   if (!state.accountCreatedAt) return true;
 
   const createdAt = new Date(state.accountCreatedAt).getTime();

@@ -370,9 +370,9 @@ export function AutonomousAIEngine() {
       if (shouldThrottleSameNudge("goal_stagnant")) return;
       const nudge: ProactiveNudge = {
         type: "goal_stagnant",
-        title: "Próxima ação da sua meta",
+        title: "Próximo passo do seu objetivo",
         message: `"${activeGoal.action.title}" está pronta em "${activeGoal.goal.title}".`,
-        action: { label: "Ver metas", path: "/goals" },
+        action: { label: "Ver objetivos", path: "/goals" },
         priority: "medium",
         generatedAt: new Date().toISOString(),
       };

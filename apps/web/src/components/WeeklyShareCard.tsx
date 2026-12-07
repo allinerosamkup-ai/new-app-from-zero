@@ -105,8 +105,8 @@ export function WeeklyShareCard({
           onClick={handleShare}
           style={{
             width: "100%", height: 42, borderRadius: 999, border: "none",
-            background: shared ? "rgba(150,199,179,0.15)" : "var(--accent-peach)",
-            color: shared ? "var(--accent-sage)" : "#fff",
+            background: shared ? "var(--phase-accent-soft)" : "var(--phase-accent-solid)",
+            color: shared ? "var(--phase-accent-text)" : "#fff",
             fontSize: 13, fontWeight: 800, cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
             fontFamily: "'Plus Jakarta Sans', sans-serif",

@@ -10,9 +10,12 @@ import {
 } from '../contracts/knowledge-graph.contract';
 import { prisma } from '../lib/prisma';
 
-// Lazy OpenAI — mesmo padrão de aura-command.service.ts / airia-cognitive
+import { createGeminiOpenAiCompatClient, isGeminiConfigured } from '../lib/gemini';
+
+// Lazy AI client — usa Gemini (@google/genai) quando GEMINI_API_KEY está ativa
 let _openai: OpenAI | null = null;
 function getOpenAI(): OpenAI {
+  if (isGeminiConfigured()) return createGeminiOpenAiCompatClient() as unknown as OpenAI;
   if (!_openai) {
     _openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || 'missing' });
   }

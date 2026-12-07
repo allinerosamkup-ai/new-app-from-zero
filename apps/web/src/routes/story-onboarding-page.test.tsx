@@ -12,7 +12,11 @@ import {
   persistStoryProfile,
   type BillingAccessSummary,
 } from "./story-onboarding-page";
-import { STORY_STEPS } from "../features/story-onboarding/steps";
+import {
+  SEX_CHOICES,
+  STORY_STEPS,
+  resolveActiveOnboardingSteps,
+} from "../features/story-onboarding/steps";
 
 const trial14: BillingAccessSummary = {
   access: "pro",
@@ -31,18 +35,26 @@ describe("story onboarding completion", () => {
     await setLanguage("pt");
   });
 
-  it("keeps the active onboarding focused on core calibration and first goal", () => {
+  it("keeps the active onboarding focused on 7 steps for female and 6 for male without clinical steps", () => {
     expect(STORY_STEPS).toEqual([
-      "welcome",
-      "name",
-      "traits",
-      "feeling",
+      "identity",
+      "cycle",
+      "wellbeing",
+      "energyMap",
+      "blocker",
+      "focus",
       "goal",
-      "understanding",
-      "nextAction",
-      "building",
-      "offer",
     ]);
+    expect(resolveActiveOnboardingSteps("female")).toHaveLength(7);
+    expect(resolveActiveOnboardingSteps("male")).toEqual([
+      "identity",
+      "wellbeing",
+      "energyMap",
+      "blocker",
+      "focus",
+      "goal",
+    ]);
+    expect(SEX_CHOICES.map((c) => c.label)).toEqual(["Feminino", "Masculino"]);
   });
 
   it("completes only after core persistence and refreshes the store afterward", async () => {

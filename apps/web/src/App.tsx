@@ -99,7 +99,7 @@ const DEV_SCREENS = [
   { path: "checkin", label: "Checkin" },
   { path: "checkin-result", label: "Result" },
   { path: "journal", label: "Diário" },
-  { path: "goals", label: "Metas" },
+  { path: "goals", label: "Objetivos" },
   { path: "insights", label: "Insights" },
   { path: "daily-summary", label: "Resumo" },
   { path: "preferences", label: "Config" },

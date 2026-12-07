@@ -37,15 +37,19 @@
 
   /* Tema de fase: fallback neutro até o shell autenticado receber uma fase. */
   --phase-bg: #F5F7F9;
-  --phase-bg-subtle: #E9EDF1;
+  --phase-bg-subtle: #E4E9EF;
   --phase-surface: #FFFFFF;
-  --phase-surface-soft: #FAFBFC;
-  --phase-border: #D0D7DF;
+  --phase-surface-soft: #F8FAFC;
+  --phase-border: #C4CDD7;
   --phase-accent: #7C8796;
   --phase-accent-ink: #060D12;
-  --phase-accent-soft: #E5E9ED;
+  --phase-accent-soft: #DDE3EA;
+  --phase-accent-solid: #4E5866;
+  --phase-accent-solid-hover: #3D4550;
+  --phase-accent-text: #3F4856;
+  --phase-ambient-secondary: #AAB4C2;
   --phase-focus-ring: #5A6572;
-  --phase-aura-glow: rgba(124, 135, 150, 0.18);
+  --phase-aura-glow: rgba(124, 135, 150, 0.22);
 
   /* ──── Glassmorphism V3 (Premium) ──── */
   --glass-bg:         rgba(255, 255, 255, 0.75);
@@ -121,6 +125,14 @@ select {
 
 .app-viewport:has(.aura-layout-root) {
   background: var(--phase-bg);
+}
+
+@media (min-width: 768px) {
+  .app-viewport:has(.ow-root),
+  html.airia-native-shell .app-viewport:has(.ow-root),
+  html.airia-installed-shell .app-viewport:has(.ow-root) {
+    max-width: min(1120px, 100%);
+  }
 }
 
 a {
@@ -645,15 +657,102 @@ html.airia-installed-shell .page-transition {
   }
 }
 
-/* A fase colore a moldura autenticada. Componentes conservam conteúdo e
-   significados próprios; apenas a ambientação e o foco usam estes tokens. */
+/* A fase colore toda a atmosfera autenticada de forma imersiva e fluida. */
+html[data-airia-phase],
+html[data-airia-phase] body,
+html[data-airia-phase] #root {
+  background:
+    radial-gradient(120% 70% at 15% 0%, color-mix(in srgb, var(--phase-accent) 26%, transparent) 0%, transparent 62%),
+    radial-gradient(95% 65% at 88% 100%, color-mix(in srgb, var(--phase-ambient-secondary) 24%, transparent) 0%, transparent 64%),
+    color-mix(in srgb, var(--phase-accent) 14%, #f4f6f5);
+  transition: background 560ms ease, background-color 560ms ease;
+}
+
+:root[data-theme="dark"][data-airia-phase],
+:root[data-theme="dark"][data-airia-phase] body,
+:root[data-theme="dark"][data-airia-phase] #root {
+  background:
+    radial-gradient(110% 60% at 18% 0%, color-mix(in srgb, var(--phase-accent) 30%, transparent) 0%, transparent 58%),
+    radial-gradient(90% 60% at 86% 100%, color-mix(in srgb, var(--phase-ambient-secondary) 22%, transparent) 0%, transparent 60%),
+    color-mix(in srgb, var(--phase-accent) 12%, #0a0d0f) !important;
+}
+
 .aura-layout-root {
+  position: relative;
   min-height: 100dvh;
-  background: linear-gradient(180deg, var(--phase-bg-subtle) 0%, var(--phase-bg) 42%, var(--phase-bg) 100%);
-  transition: background-color 240ms ease, background 240ms ease;
+  background:
+    radial-gradient(125% 58% at 10% -6%, color-mix(in srgb, var(--phase-accent) 34%, transparent) 0%, transparent 58%),
+    radial-gradient(105% 52% at 96% 18%, color-mix(in srgb, var(--phase-ambient-secondary) 30%, transparent) 0%, transparent 56%),
+    radial-gradient(115% 55% at 50% 104%, color-mix(in srgb, var(--phase-accent) 22%, transparent) 0%, transparent 62%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--phase-accent) 22%, #ffffff) 0%,
+      color-mix(in srgb, var(--phase-accent) 13%, #ffffff) 46%,
+      color-mix(in srgb, var(--phase-ambient-secondary) 16%, #ffffff) 100%
+    );
+  transition: background-color 520ms ease, background 520ms ease, color 320ms ease;
+}
+
+.airia-phase-atmosphere {
+  position: fixed;
+  inset: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.airia-phase-atmosphere::before,
+.airia-phase-atmosphere::after {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(56px);
+  opacity: 0.48;
+  transition: background 620ms ease, opacity 520ms ease;
+  will-change: transform;
+}
+
+.airia-phase-atmosphere::before {
+  width: 310px;
+  height: 310px;
+  top: -110px;
+  left: -80px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--phase-accent) 62%, transparent) 0%, transparent 72%);
+  animation: airia-orb-drift-a 18s ease-in-out infinite alternate;
+}
+
+.airia-phase-atmosphere::after {
+  width: 280px;
+  height: 280px;
+  bottom: 40px;
+  right: -95px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--phase-ambient-secondary) 58%, transparent) 0%, transparent 72%);
+  animation: airia-orb-drift-b 22s ease-in-out infinite alternate;
+}
+
+:root[data-theme="dark"] .airia-phase-atmosphere::before {
+  opacity: 0.42;
+}
+
+:root[data-theme="dark"] .airia-phase-atmosphere::after {
+  opacity: 0.34;
+}
+
+@keyframes airia-orb-drift-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(38px, 28px, 0) scale(1.1); }
+}
+
+@keyframes airia-orb-drift-b {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-34px, -26px, 0) scale(1.08); }
 }
 
 .aura-layout-root .aura-layout-content {
+  position: relative;
+  z-index: 1;
   background: transparent;
 }
 
@@ -663,43 +762,48 @@ html.airia-installed-shell .page-transition {
 }
 
 [data-airia-phase="elevated"] {
-  --phase-bg: #EEF5FB; --phase-bg-subtle: #E2EFF9; --phase-surface: #FFFFFF; --phase-surface-soft: #F5FAFE; --phase-border: #B7D3E8; --phase-accent: #3E84B2; --phase-accent-ink: #060D12; --phase-accent-soft: #D9EAF6; --phase-focus-ring: #26688F; --phase-aura-glow: rgba(62, 132, 178, 0.28);
+  --phase-bg: #EEF5FB; --phase-bg-subtle: #D4E8F8; --phase-surface: #FFFFFF; --phase-surface-soft: #F1F8FE; --phase-border: #9BC6E6; --phase-accent: #3E84B2; --phase-accent-ink: #060D12; --phase-accent-soft: #CBE4F6; --phase-accent-solid: #24638E; --phase-accent-solid-hover: #1C4F72; --phase-accent-text: #19527A; --phase-ambient-secondary: #6CC0E5; --phase-focus-ring: #26688F; --phase-aura-glow: rgba(62, 132, 178, 0.34);
 }
 
 [data-airia-phase="flowing"] {
-  --phase-bg: #FEF3F0; --phase-bg-subtle: #FCE5DE; --phase-surface: #FFFFFF; --phase-surface-soft: #FFF8F6; --phase-border: #EDC5BA; --phase-accent: #D98274; --phase-accent-ink: #1F2A36; --phase-accent-soft: #F7DDD7; --phase-focus-ring: #B65E50; --phase-aura-glow: rgba(217, 130, 116, 0.26);
+  --phase-bg: #FEF3F0; --phase-bg-subtle: #FADBD1; --phase-surface: #FFFFFF; --phase-surface-soft: #FFF5F2; --phase-border: #E8B0A1; --phase-accent: #D98274; --phase-accent-ink: #1F2A36; --phase-accent-soft: #F7CFC4; --phase-accent-solid: #A8493A; --phase-accent-solid-hover: #8D3B2E; --phase-accent-text: #8C3A2D; --phase-ambient-secondary: #EAB47A; --phase-focus-ring: #B65E50; --phase-aura-glow: rgba(217, 130, 116, 0.26);
 }
 
 [data-airia-phase="stable"] {
-  --phase-bg: #F0F6F1; --phase-bg-subtle: #E1EEE4; --phase-surface: #FFFFFF; --phase-surface-soft: #F7FBF7; --phase-border: #BED7C4; --phase-accent: #5E876F; --phase-accent-ink: #060D12; --phase-accent-soft: #DCEBE0; --phase-focus-ring: #3F6A53; --phase-aura-glow: rgba(94, 135, 111, 0.25);
+  --phase-bg: #F0F6F1; --phase-bg-subtle: #D6E9DA; --phase-surface: #FFFFFF; --phase-surface-soft: #F3FAF4; --phase-border: #A3C9AC; --phase-accent: #5E876F; --phase-accent-ink: #060D12; --phase-accent-soft: #CDE4D2; --phase-accent-solid: #2F6649; --phase-accent-solid-hover: #245139; --phase-accent-text: #25543B; --phase-ambient-secondary: #8BC2A2; --phase-focus-ring: #3F6A53; --phase-aura-glow: rgba(94, 135, 111, 0.30);
 }
 
 [data-airia-phase="falling"] {
-  --phase-bg: #FBF5EA; --phase-bg-subtle: #F5E7CB; --phase-surface: #FFFFFF; --phase-surface-soft: #FFFAF1; --phase-border: #E3C796; --phase-accent: #BD8748; --phase-accent-ink: #1F2A36; --phase-accent-soft: #F2E0BF; --phase-focus-ring: #946122; --phase-aura-glow: rgba(189, 135, 72, 0.24);
+  --phase-bg: #FBF5EA; --phase-bg-subtle: #F4E0BA; --phase-surface: #FFFFFF; --phase-surface-soft: #FFF8EC; --phase-border: #DFBA7A; --phase-accent: #BD8748; --phase-accent-ink: #1F2A36; --phase-accent-soft: #F1D7A8; --phase-accent-solid: #8B5B1E; --phase-accent-solid-hover: #714917; --phase-accent-text: #734A16; --phase-ambient-secondary: #E0B46C; --phase-focus-ring: #946122; --phase-aura-glow: rgba(189, 135, 72, 0.32);
 }
 
 [data-airia-phase="low"] {
-  --phase-bg: #F6F1F8; --phase-bg-subtle: #EADFF0; --phase-surface: #FFFFFF; --phase-surface-soft: #FBF8FC; --phase-border: #D1BDDD; --phase-accent: #9275A6; --phase-accent-ink: #060D12; --phase-accent-soft: #E6D9ED; --phase-focus-ring: #705183; --phase-aura-glow: rgba(146, 117, 166, 0.23);
+  --phase-bg: #F6F1F8; --phase-bg-subtle: #E4D3EE; --phase-surface: #FFFFFF; --phase-surface-soft: #F9F4FC; --phase-border: #C4A6D6; --phase-accent: #9275A6; --phase-accent-ink: #060D12; --phase-accent-soft: #DECBE9; --phase-accent-solid: #65487B; --phase-accent-solid-hover: #513963; --phase-accent-text: #553A6A; --phase-ambient-secondary: #B696CB; --phase-focus-ring: #705183; --phase-aura-glow: rgba(146, 117, 166, 0.32);
 }
 
 [data-airia-phase="depleted"] {
-  --phase-bg: #F0F2F7; --phase-bg-subtle: #E0E4EE; --phase-surface: #FFFFFF; --phase-surface-soft: #F7F8FB; --phase-border: #BEC5D8; --phase-accent: #4A4F78; --phase-accent-ink: #FFFFFF; --phase-accent-soft: #D9DCE8; --phase-focus-ring: #343A61; --phase-aura-glow: rgba(74, 79, 120, 0.23);
+  --phase-bg: #F0F2F7; --phase-bg-subtle: #D5DBE9; --phase-surface: #FFFFFF; --phase-surface-soft: #F3F5FA; --phase-border: #A7B2CE; --phase-accent: #4A4F78; --phase-accent-ink: #FFFFFF; --phase-accent-soft: #CCD2E4; --phase-accent-solid: #3B4068; --phase-accent-solid-hover: #2E3254; --phase-accent-text: #2E3357; --phase-ambient-secondary: #6E78AD; --phase-focus-ring: #343A61; --phase-aura-glow: rgba(74, 79, 120, 0.32);
 }
 
 [data-airia-phase="recovering"] {
-  --phase-bg: #EFF8F8; --phase-bg-subtle: #DCEFEF; --phase-surface: #FFFFFF; --phase-surface-soft: #F7FCFC; --phase-border: #B8DCDD; --phase-accent: #4F9DA6; --phase-accent-ink: #1F2A36; --phase-accent-soft: #D5ECEE; --phase-focus-ring: #317E87; --phase-aura-glow: rgba(79, 157, 166, 0.24);
+  --phase-bg: #EFF8F8; --phase-bg-subtle: #CEEAEC; --phase-surface: #FFFFFF; --phase-surface-soft: #F2FAFA; --phase-border: #98CFD2; --phase-accent: #4F9DA6; --phase-accent-ink: #1F2A36; --phase-accent-soft: #C5E6E9; --phase-accent-solid: #266D75; --phase-accent-solid-hover: #1D565D; --phase-accent-text: #1E5960; --phase-ambient-secondary: #79C5C8; --phase-focus-ring: #317E87; --phase-aura-glow: rgba(79, 157, 166, 0.32);
 }
 
 [data-airia-phase="mixed"] {
-  --phase-bg: #F4F1F8; --phase-bg-subtle: #E6DFF0; --phase-surface: #FFFFFF; --phase-surface-soft: #FAF8FC; --phase-border: #C9BCDA; --phase-accent: #735A99; --phase-accent-ink: #FFFFFF; --phase-accent-soft: #E0D8EB; --phase-focus-ring: #584076; --phase-aura-glow: rgba(115, 90, 153, 0.26);
+  --phase-bg: #F4F1F8; --phase-bg-subtle: #DFD3EE; --phase-surface: #FFFFFF; --phase-surface-soft: #F7F4FB; --phase-border: #BBA6D6; --phase-accent: #735A99; --phase-accent-ink: #FFFFFF; --phase-accent-soft: #D5C6E8; --phase-accent-solid: #5B4380; --phase-accent-solid-hover: #483467; --phase-accent-text: #4A356B; --phase-ambient-secondary: #5A7AB0; --phase-focus-ring: #584076; --phase-aura-glow: rgba(115, 90, 153, 0.34);
 }
 
 [data-airia-phase="insufficient_data"] {
-  --phase-bg: #F5F7F9; --phase-bg-subtle: #E9EDF1; --phase-surface: #FFFFFF; --phase-surface-soft: #FAFBFC; --phase-border: #D0D7DF; --phase-accent: #7C8796; --phase-accent-ink: #060D12; --phase-accent-soft: #E5E9ED; --phase-focus-ring: #5A6572; --phase-aura-glow: rgba(124, 135, 150, 0.18);
+  --phase-bg: #F5F7F9; --phase-bg-subtle: #E4E9EF; --phase-surface: #FFFFFF; --phase-surface-soft: #F8FAFC; --phase-border: #C4CDD7; --phase-accent: #7C8796; --phase-accent-ink: #060D12; --phase-accent-soft: #DDE3EA; --phase-accent-solid: #4E5866; --phase-accent-solid-hover: #3D4550; --phase-accent-text: #3F4856; --phase-ambient-secondary: #AAB4C2; --phase-focus-ring: #5A6572; --phase-aura-glow: rgba(124, 135, 150, 0.22);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .aura-layout-root {
+    transition: none;
+  }
+  .airia-phase-atmosphere::before,
+  .airia-phase-atmosphere::after {
+    animation: none;
     transition: none;
   }
 }

@@ -10,11 +10,16 @@ import {
   type JournalValidationContext,
 } from '../lib/journal-reply-validator';
 
+import { createGeminiOpenAiCompatClient, isGeminiConfigured } from '../lib/gemini';
+
 let _openai: OpenAI | null = null;
 function getOpenAI(): OpenAI {
+  if (isGeminiConfigured()) {
+    return createGeminiOpenAiCompatClient() as unknown as OpenAI;
+  }
   if (!_openai) {
     const key = process.env.OPENAI_API_KEY;
-    if (!key) throw new Error('OPENAI_API_KEY is not set in environment variables');
+    if (!key) throw new Error('GEMINI_API_KEY or OPENAI_API_KEY must be set in environment variables');
     _openai = new OpenAI({ apiKey: key });
   }
   return _openai;

@@ -47,8 +47,8 @@ export function PresenceCard({ checkinHistory }: PresenceCardProps) {
     <div style={{
       padding: "16px 18px",
       borderRadius: 20,
-      background: "rgba(255,253,249,.95)",
-      border: "1px solid var(--warm-border)",
+      background: "var(--airia-surface-strong)",
+      border: "1px solid var(--phase-border)",
       display: "flex",
       flexDirection: "column",
       gap: 12,
@@ -64,7 +64,7 @@ export function PresenceCard({ checkinHistory }: PresenceCardProps) {
         </div>
         <div style={{
           width: 44, height: 44, borderRadius: "50%",
-          background: "rgba(134,183,154,0.1)",
+          background: "var(--phase-accent-soft)",
           display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: 22,
         }}>
@@ -83,22 +83,23 @@ export function PresenceCard({ checkinHistory }: PresenceCardProps) {
               <div style={{
                 width: 28, height: 28, borderRadius: "50%",
                 background: present
-                  ? "var(--accent-peach)"
+                  ? "var(--phase-accent-solid)"
                   : isPast
-                    ? "rgba(134,183,154,0.08)"
+                    ? "var(--accent-primary-a1)"
                     : "transparent",
+                color: present ? "#fff" : "var(--text-3)",
                 border: isToday && !present
-                  ? "1.5px dashed var(--accent-peach)"
+                  ? "1.5px dashed var(--phase-accent)"
                   : "none",
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}>
                 {present && (
-                  <span style={{ fontSize: 13 }}>✓</span>
+                  <span style={{ fontSize: 13, fontWeight: 800 }}>✓</span>
                 )}
               </div>
               <span style={{
                 fontSize: 9, fontWeight: 700, letterSpacing: ".06em",
-                color: isToday ? "var(--accent-peach)" : "var(--text-3)",
+                color: isToday ? "var(--phase-accent-text)" : "var(--text-3)",
               }}>
                 {l(DAY_LABELS[i], DAY_LABELS_EN[i])}
               </span>

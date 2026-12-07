@@ -45,8 +45,8 @@ export function PremiumGate({ children, feature, blurBehind = false, onDismiss }
           justifyContent: "center",
           padding: "24px 20px",
           borderRadius: 20,
-          border: "1.5px solid rgba(134,183,154,0.3)",
-          background: "rgba(255,253,249,.96)",
+          border: "1.5px solid var(--phase-border)",
+          background: "var(--airia-surface-strong)",
           textAlign: "center",
         }}
       >
@@ -56,14 +56,14 @@ export function PremiumGate({ children, feature, blurBehind = false, onDismiss }
               width: 44,
               height: 44,
               borderRadius: "50%",
-              background: "rgba(134,183,154,0.12)",
+              background: "var(--phase-accent-soft)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               margin: "0 auto 12px",
             }}
           >
-            <Lock size={18} color="var(--accent-peach)" />
+            <Lock size={18} color="var(--phase-accent-text)" />
           </div>
           <p style={{ margin: "0 0 6px", fontSize: 15, fontWeight: 900, color: "var(--text-1)" }}>
             {l("Recurso do Airia Pro", "Airia Pro feature")}
@@ -81,7 +81,7 @@ export function PremiumGate({ children, feature, blurBehind = false, onDismiss }
               padding: "0 22px",
               borderRadius: 999,
               border: "none",
-              background: "var(--accent-peach)",
+              background: "var(--phase-accent-solid)",
               color: "#fff",
               fontSize: 13.5,
               fontWeight: 900,

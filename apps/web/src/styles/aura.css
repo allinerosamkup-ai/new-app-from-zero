@@ -231,10 +231,10 @@
 .airia-button--md { min-height: 44px; }
 .airia-button--lg { min-height: 50px; padding: 0 18px; border-radius: 16px; font-size: 14px; }
 .airia-button--primary {
-  background: var(--airia-action-bg);
-  color: var(--airia-action);
-  border-color: rgba(255,255,255,.72);
-  box-shadow: 0 12px 28px rgba(191,220,203,.22), 0 1px 0 rgba(255,255,255,.76) inset;
+  background: linear-gradient(135deg, var(--phase-accent-solid) 0%, color-mix(in srgb, var(--phase-accent-solid) 78%, var(--phase-accent)) 100%);
+  color: #FFFFFF;
+  border-color: color-mix(in srgb, var(--phase-accent-solid) 75%, #FFFFFF);
+  box-shadow: 0 12px 28px var(--phase-aura-glow), 0 1px 0 rgba(255,255,255,.22) inset;
 }
 .airia-button--secondary {
   background: var(--airia-surface-strong);
@@ -243,9 +243,9 @@
   box-shadow: var(--airia-shadow-soft);
 }
 .airia-button--soft {
-  background: var(--airia-action-soft);
-  color: var(--airia-action);
-  border-color: rgba(191,220,203,.28);
+  background: var(--phase-accent-soft);
+  color: var(--phase-accent-text);
+  border-color: var(--phase-border);
   box-shadow: none;
 }
 .airia-button--ghost {
@@ -295,8 +295,8 @@
 }
 .airia-card--compact { border-radius: 18px; padding: 13px; }
 .airia-card--action {
-  border-color: rgba(191,220,203,.24);
-  background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(253,250,247,.82));
+  border-color: var(--phase-border);
+  background: linear-gradient(180deg, var(--airia-surface-strong), var(--airia-surface-soft));
   box-shadow: var(--airia-shadow);
 }
 
@@ -375,8 +375,8 @@
   width: 40px;
   height: 40px;
   border-radius: 14px;
-  background: rgba(191,220,203,.14);
-  color: var(--airia-action);
+  background: var(--phase-accent-soft);
+  color: var(--phase-accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -437,8 +437,8 @@
 .airia-empty-state__examples { display: grid; gap: 8px; }
 .airia-empty-state__example {
   border-radius: 14px;
-  background: rgba(191,220,203,.12);
-  border: 1px solid rgba(80,112,91,.12);
+  background: var(--phase-accent-soft);
+  border: 1px solid var(--phase-border);
   padding: 10px 11px;
 }
 .airia-empty-state__example strong { display: block; color: var(--text-1); font-size: 12px; line-height: 1.25; }
@@ -459,8 +459,8 @@
   transition: background 160ms ease, color 160ms ease, transform 160ms ease;
 }
 .airia-nav-item.active {
-  background: rgba(191,220,203,.30);
-  color: var(--accent-sage-ink);
+  background: var(--phase-accent-soft);
+  color: var(--phase-accent-text);
 }
 .airia-nav-item svg { opacity: .72; }
 .airia-nav-item.active svg { opacity: 1; }
@@ -473,13 +473,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.94), rgba(191,220,203,.14));
-  border: 1px solid rgba(191,220,203,.22);
-  box-shadow: 0 16px 34px rgba(17,24,39,.12);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, #FFFFFF 76%, var(--phase-accent-soft)), var(--phase-accent-soft));
+  border: 1px solid var(--phase-border);
+  box-shadow: 0 16px 34px var(--phase-aura-glow);
   cursor: pointer;
-  transition: filter 160ms ease, transform 160ms ease;
+  transition: filter 160ms ease, transform 160ms ease, background 360ms ease, border-color 360ms ease;
 }
-.airia-nav-center.active { border-color: rgba(191,220,203,.40); filter: saturate(1.06); }
+.airia-nav-center.active { border-color: var(--phase-accent); filter: saturate(1.06); }
 .airia-nav-center svg { width: 58px; height: 58px; filter: drop-shadow(0 10px 14px rgba(17,24,39,.10)); }
 @media (hover: hover) {
   .airia-nav-item:hover,
@@ -497,7 +497,7 @@
 :root[data-theme="dark"] .aura-layout-root,
 :root[data-theme="dark"] .aura-page-shell,
 :root[data-theme="dark"] .bg-white {
-  background: radial-gradient(circle at top, rgba(191,220,203,.08), transparent 36%), var(--warm-bg) !important;
+  background: radial-gradient(circle at top, color-mix(in srgb, var(--phase-accent) 18%, transparent), transparent 42%), var(--warm-bg) !important;
   color: var(--text-1);
 }
 
@@ -545,8 +545,8 @@
   box-shadow: 0 16px 42px rgba(0,0,0,.22);
 }
 
-:root[data-theme="dark"] .min-h-screen {
-  background: radial-gradient(circle at top, rgba(191,220,203,.08), transparent 36%), var(--warm-bg) !important;
+:root[data-theme="dark"] .min-h-screen:not(.result-shell) {
+  background: radial-gradient(circle at top, color-mix(in srgb, var(--phase-accent) 16%, transparent), transparent 40%), var(--warm-bg) !important;
   color: var(--text-1);
 }
 
@@ -568,8 +568,8 @@
 
 :root[data-theme="dark"] .nav-item.active,
 :root[data-theme="dark"] .bottom-nav .active {
-  background: rgba(191,220,203,.14) !important;
-  color: var(--text-1) !important;
+  background: color-mix(in srgb, var(--phase-accent) 22%, transparent) !important;
+  color: color-mix(in srgb, var(--phase-accent) 52%, #FFFFFF) !important;
 }
 
 :root[data-theme="dark"] .app-viewport [style*="background: rgba(255,255,255"],
@@ -604,12 +604,17 @@
 }
 
 :root[data-theme="dark"] .home-header {
-  background: linear-gradient(135deg, rgba(94,67,59,.72) 0%, rgba(57,75,70,.76) 60%, rgba(55,48,70,.64) 100%) !important;
-  border-color: var(--warm-border) !important;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--phase-accent) 32%, #13191c) 0%,
+    color-mix(in srgb, var(--phase-ambient-secondary) 22%, #13191c) 60%,
+    color-mix(in srgb, var(--phase-accent) 16%, #111619) 100%
+  ) !important;
+  border-color: color-mix(in srgb, var(--phase-accent) 44%, rgba(255,255,255,0.08)) !important;
 }
 
 :root[data-theme="dark"] .home-header::after {
-  background: radial-gradient(ellipse 120% 100% at 110% -20%, rgba(191,220,203,.14), transparent 58%);
+  background: radial-gradient(ellipse 120% 100% at 110% -20%, color-mix(in srgb, var(--phase-accent) 20%, transparent), transparent 58%);
 }
 
 :root[data-theme="dark"] .shortcut-card {
@@ -633,7 +638,7 @@
 }
 
 :root[data-theme="dark"] .auth-hero::after {
-  background: radial-gradient(ellipse 140% 80% at 120% -10%, rgba(191,220,203,.10), transparent 60%);
+  background: radial-gradient(ellipse 140% 80% at 120% -10%, color-mix(in srgb, var(--phase-accent) 18%, transparent), transparent 60%);
 }
 
 :root[data-theme="dark"] .insights-legend,
@@ -665,10 +670,10 @@
 }
 
 :root[data-theme="dark"] .planner-day-pill.is-selected {
-  background: linear-gradient(160deg, rgba(191,220,203,.58), rgba(191,220,203,.28)) !important;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--phase-accent) 58%, transparent), color-mix(in srgb, var(--phase-accent) 28%, transparent)) !important;
   color: #FFF7F2 !important;
-  border-color: rgba(191,220,203,.52);
-  box-shadow: 0 12px 26px rgba(191,220,203,.16);
+  border-color: var(--phase-accent);
+  box-shadow: 0 12px 26px var(--phase-aura-glow);
 }
 
 :root[data-theme="dark"] .planner-day-label {
@@ -686,7 +691,7 @@
 
 :root[data-theme="dark"] .timeline-time {
   color: var(--planner-time-color) !important;
-  text-shadow: 0 0 12px rgba(191,220,203,.12);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--phase-accent) 18%, transparent);
 }
 
 :root[data-theme="dark"] .timeline-line {
@@ -818,7 +823,7 @@ body {
   font-size: 12px;
   color: #b84f3e;
   background: rgba(255, 247, 244, .88);
-  border: 1px solid rgba(169,210,187, .24);
+  border: 1px solid color-mix(in srgb, var(--phase-accent) 32%, transparent);
   border-radius: 14px;
   padding: 10px 12px;
   margin-bottom: 12px;
@@ -877,14 +882,14 @@ body {
 }
 
 .aura-bubble-user-soft {
-  background: linear-gradient(135deg, rgba(95, 122, 100, .94), rgba(85, 112, 92, .98));
+  background: linear-gradient(135deg, var(--phase-accent-solid) 0%, color-mix(in srgb, var(--phase-accent-solid) 82%, var(--phase-accent)) 100%);
   border-radius: 24px 24px 8px 24px;
   padding: 14px 16px;
   color: #fff;
   align-self: flex-end;
   font-size: 13px;
   max-width: 84%;
-  box-shadow: 0 12px 26px rgba(90,122,100,.18);
+  box-shadow: 0 12px 26px var(--phase-aura-glow);
 }
 
 .aura-surface-row {
@@ -929,8 +934,8 @@ body {
   align-items: center;
 }
 .aura-input:focus {
-  border-color: rgba(90,122,100,.38);
-  box-shadow: 0 0 0 4px rgba(191,220,203,.45), var(--shadow-3d);
+  border-color: var(--phase-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--phase-accent) 24%, transparent), var(--shadow-3d);
 }
 .aura-input::placeholder { color: var(--text-3); font-size: 13px; }
 
@@ -965,18 +970,19 @@ body {
 .btn-lg { min-height: 52px; padding: 0 18px; font-size: 14px; border-radius: calc(var(--a) * 0.5); font-weight: 700; }
 .btn-full { width: 100%; }
 
-/* Primary — Coastal Mist Gradient (Premium & Airy) */
+/* Primary — Live Emotional Phase Solid */
 .btn-primary {
-  background: linear-gradient(135deg, #BFDCCB 0%, #CFE6D9 100%);
-  color: var(--accent-peach-ink);
-  border: 1px solid rgba(191,220,203,.55);
-  box-shadow: 0 10px 20px rgba(191,220,203,.22), 0 1px 3px rgba(17,24,39,.05);
+  background: linear-gradient(135deg, var(--phase-accent-solid) 0%, color-mix(in srgb, var(--phase-accent-solid) 78%, var(--phase-accent)) 100%);
+  color: #FFFFFF;
+  border: 1px solid color-mix(in srgb, var(--phase-accent-solid) 72%, #FFFFFF);
+  box-shadow: 0 10px 24px var(--phase-aura-glow), 0 1px 0 rgba(255,255,255,.22) inset;
   font-weight: 700;
   backdrop-filter: blur(10px);
 }
 .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--phase-accent-solid-hover) 0%, var(--phase-accent-solid) 100%);
   transform: scale(1.025);
-  box-shadow: 0 14px 24px rgba(191,220,203,.28);
+  box-shadow: 0 14px 28px var(--phase-aura-glow);
 }
 .btn-primary:active:not(:disabled) {
   filter: brightness(0.92);
@@ -984,34 +990,35 @@ body {
   box-shadow: 0 1px 4px rgba(161,165,174,.2);
 }
 
-/* Secondary — outline pill peach accent */
+/* Secondary — outline pill phase accent */
 .btn-secondary {
-  background: rgba(191,220,203,.12);
-  color: var(--accent-peach-ink);
-  border-color: rgba(191,220,203,.32);
+  background: var(--phase-accent-soft);
+  color: var(--phase-accent-text);
+  border-color: var(--phase-border);
 }
-.btn-secondary:hover:not(:disabled) { background: rgba(191,220,203,.18); border-color: rgba(191,220,203,.5); }
-.btn-secondary:active:not(:disabled) { background: rgba(191,220,203,.30); }
+.btn-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--phase-accent) 22%, transparent); border-color: var(--phase-accent); }
+.btn-secondary:active:not(:disabled) { background: color-mix(in srgb, var(--phase-accent) 30%, transparent); }
 
 /* Ghost — outline neutro pill */
 .btn-ghost {
-  background: rgba(255,255,255,.92);
+  background: var(--airia-surface);
   color: var(--text-2);
   border-color: var(--warm-border);
   box-shadow: var(--shadow-3d);
 }
 .btn-ghost:hover:not(:disabled) {
-  border-color: rgba(90,122,100,.18);
+  border-color: var(--phase-border);
+  color: var(--phase-accent-text);
   transform: scale(1.02);
 }
-.btn-ghost:active:not(:disabled) { background: rgba(198,200,212,.18); }
+.btn-ghost:active:not(:disabled) { background: var(--phase-accent-soft); }
 
-/* Sage Accent (saúde / autocuidado) */
+/* Sage Accent (herda fase atual para harmonia total) */
 .btn-sage {
-  background: var(--sweet-mint);
+  background: var(--phase-accent-solid);
   color: #fff;
   border-color: transparent;
-  box-shadow: 0 2px 10px rgba(174,205,136,.3);
+  box-shadow: 0 4px 14px var(--phase-aura-glow);
 }
 .btn-sage:hover:not(:disabled) { filter: brightness(0.95); transform: translateY(-1px); }
 .btn-sage:active:not(:disabled) { filter: brightness(0.88); transform: translateY(0); box-shadow: none; }
@@ -1029,16 +1036,16 @@ body {
 .btn-pill { border-radius: 999px !important; }
 .btn-pill.btn-sm { border-radius: 999px !important; }
 
-/* ─── Solid primary — Spring Meadow Accent ─── */
+/* ─── Solid primary — Phase Accent ─── */
 .btn-gradient {
-  background: var(--primary);
+  background: var(--phase-accent-solid);
   color: #FFFFFF; 
   border: 1px solid rgba(255,255,255,0.4);
-  box-shadow: 0 8px 16px var(--primary-light);
+  box-shadow: 0 8px 16px var(--phase-aura-glow);
 }
 .btn-gradient:hover:not(:disabled) {
-  filter: brightness(0.97);
-  box-shadow: 0 4px 14px rgba(169,210,187, 0.4);
+  background: var(--phase-accent-solid-hover);
+  box-shadow: 0 6px 18px var(--phase-aura-glow);
   transform: translateY(-1px);
 }
 .btn-gradient:active:not(:disabled) {
@@ -1139,22 +1146,22 @@ body {
 /* Legacy — mantidos para retrocompatibilidade, agora usam o sistema novo */
 .aura-btn-primary {
   width: 100%; min-height: calc(var(--a) * 4);
-  background: linear-gradient(135deg, #BFDCCB 0%, #CFE6D9 100%);
-  color: var(--accent-peach-ink); border: 1px solid rgba(191,220,203,.55);
+  background: linear-gradient(135deg, var(--phase-accent-solid) 0%, color-mix(in srgb, var(--phase-accent-solid) 78%, var(--phase-accent)) 100%);
+  color: #FFFFFF; border: 1px solid color-mix(in srgb, var(--phase-accent-solid) 72%, #FFFFFF);
   border-radius: calc(var(--a) * 0.5); font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 14px; font-weight: 700; letter-spacing: .01em; cursor: pointer;
-  box-shadow: 0 10px 20px rgba(191,220,203,.22), 0 1px 3px rgba(17,24,39,.05);
+  box-shadow: 0 10px 24px var(--phase-aura-glow), 0 1px 0 rgba(255,255,255,.22) inset;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  transition: all 150ms ease;
+  transition: all 200ms ease;
   display: flex; align-items: center; justify-content: center; gap: 6px;
   overflow: hidden;
 }
-.aura-btn-primary:hover { transform: scale(1.025); box-shadow: 0 14px 24px rgba(191,220,203,.28); }
+.aura-btn-primary:hover { background: linear-gradient(135deg, var(--phase-accent-solid-hover) 0%, var(--phase-accent-solid) 100%); transform: scale(1.025); box-shadow: 0 14px 28px var(--phase-aura-glow); }
 .aura-btn-primary:active { filter: brightness(0.92); transform: translateY(0); box-shadow: none; }
 
 .aura-btn-pill {
-  min-height: calc(var(--a) * 3.5); padding: 0 calc(var(--a) * 2); background: rgba(255,255,255,.95);
+  min-height: calc(var(--a) * 3.5); padding: 0 calc(var(--a) * 2); background: var(--airia-surface-strong);
   color: var(--text-1); border: 1px solid var(--warm-border);
   border-radius: 999px; font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 13px; font-weight: 600; cursor: pointer;
@@ -1162,10 +1169,10 @@ body {
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow-3d);
 }
-.aura-btn-pill:hover { background: rgba(229,219,247,.28); transform: scale(1.02); }
+.aura-btn-pill:hover { background: var(--phase-accent-soft); border-color: var(--phase-border); transform: scale(1.02); }
 
 .aura-btn-ghost {
-  min-height: calc(var(--a) * 3.5); padding: 0 calc(var(--a) * 1.5); background: rgba(255,255,255,.92);
+  min-height: calc(var(--a) * 3.5); padding: 0 calc(var(--a) * 1.5); background: var(--airia-surface);
   color: var(--text-2); border: 1px solid var(--warm-border);
   border-radius: calc(var(--a) * 0.5); font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 13px; font-weight: 600; cursor: pointer;
@@ -1173,7 +1180,7 @@ body {
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow-3d);
 }
-.aura-btn-ghost:hover { border-color: rgba(90,122,100,.18); transform: scale(1.02); }
+.aura-btn-ghost:hover { border-color: var(--phase-border); color: var(--phase-accent-text); transform: scale(1.02); }
 
 /* ─── Cards — Lux Glass ─── */
 .aura-card {
@@ -1242,9 +1249,9 @@ body {
   text-overflow: ellipsis;
 }
 .aura-tab.active {
-  background: linear-gradient(135deg, #BFDCCB 0%, #CFE6D9 100%);
-  color: var(--accent-peach-ink);
-  box-shadow: 0 8px 16px rgba(191,220,203,.22);
+  background: linear-gradient(135deg, var(--phase-accent-solid) 0%, color-mix(in srgb, var(--phase-accent-solid) 78%, var(--phase-accent)) 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px var(--phase-aura-glow);
 }
 
 /* ─── Icon container ─── */
@@ -1306,7 +1313,7 @@ body {
    SCREEN: AUTH
    ═══════════════════════════════════════════════════════════ */
 .auth-hero {
-  background: linear-gradient(135deg, rgba(191,220,203,.34) 0%, rgba(229,219,247,.38) 100%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--phase-accent) 26%, #FFFFFF) 0%, color-mix(in srgb, var(--phase-ambient-secondary) 26%, #FFFFFF) 100%);
   border-radius: 30px;
   padding: calc(var(--a) * 1.5) calc(var(--a) * 1.5) calc(var(--a) * 1.8);
   margin-bottom: calc(var(--a) * 1.2);
@@ -1351,7 +1358,7 @@ body {
    token não enxerga cor escrita à mão. Agora é uma rampa do verde primário
    para o azul de energia — os dois acentos que o app já usa. */
 .home-header {
-  background: linear-gradient(135deg, rgba(191,220,203,.52) 0%, rgba(191,220,203,.30) 52%, rgba(190,230,243,.42) 100%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--phase-accent) 28%, #FFFFFF) 0%, color-mix(in srgb, var(--phase-ambient-secondary) 24%, #FFFFFF) 56%, color-mix(in srgb, var(--phase-bg-subtle) 85%, #FFFFFF) 100%);
   border-radius: 28px;
   padding: calc(var(--a) * 1.2) calc(var(--a) * 1.2) calc(var(--a) * 1.3);
   margin-bottom: calc(var(--a) * 1);
@@ -1443,7 +1450,7 @@ body {
   margin-bottom: calc(var(--a));
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 12px 28px rgba(169,210,187,.08);
+  box-shadow: 0 12px 28px var(--phase-aura-glow);
 }
 
 .home-cycle-rail {
@@ -1606,7 +1613,7 @@ body {
   margin-bottom: calc(var(--a));
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 12px 28px rgba(169,210,187,.08);
+  box-shadow: 0 12px 28px var(--phase-aura-glow);
 }
 
 .home-ai-card-header {
@@ -1901,13 +1908,13 @@ body {
 }
 .bubble-user {
   align-self: flex-end;
-  background: linear-gradient(135deg, var(--accent-peach-a3), rgba(191,220,203,.18));
-  border: 1px solid rgba(191,220,203,.34);
+  background: linear-gradient(135deg, var(--phase-accent-soft), var(--accent-primary-a3));
+  border: 1px solid var(--phase-border);
   border-radius: 24px 24px 8px 24px;
   padding: 11px 13px;
   font-size: 13px; line-height: 1.6;
   color: var(--text-1);
-  box-shadow: 0 10px 20px rgba(191,220,203,.10);
+  box-shadow: 0 10px 20px var(--phase-aura-glow);
 }
 .bubble-name {
   font-size: 9.5px; font-weight: 700; letter-spacing: .06em;
@@ -1933,12 +1940,13 @@ body {
 .journal-input::placeholder { color: var(--text-3); }
 .journal-send {
   width: 32px; height: 32px;
-  background: linear-gradient(135deg, #5A7A64 0%, #4E6B57 100%);
+  background: linear-gradient(135deg, var(--phase-accent-solid) 0%, var(--phase-accent-solid-hover) 100%);
   border-radius: 12px;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer;
-  box-shadow: 0 8px 14px rgba(90,122,100,.18);
+  box-shadow: 0 8px 16px var(--phase-aura-glow);
   flex-shrink: 0;
+  transition: background 320ms ease, box-shadow 320ms ease, transform 150ms ease;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -2034,7 +2042,7 @@ body {
   cursor: pointer; flex-shrink: 0;
   transition: background 200ms;
 }
-.toggle.on  { background: #5A7A64; }
+.toggle.on  { background: var(--phase-accent-solid); }
 .toggle.off { background: rgba(180,160,160,.3); }
 .toggle-knob {
   width: 18px; height: 18px; border-radius: 50%;
@@ -2066,11 +2074,11 @@ body {
   border: none;
   background: transparent;
 }
-.nav-item.active { background: rgba(191,220,203,.42); }
+.nav-item.active { background: var(--phase-accent-soft); }
 .nav-item svg { opacity: .55; }
 .nav-item.active svg { opacity: 1; }
 .nav-label { font-size: 9.5px; font-weight: 600; color: var(--text-3); }
-.nav-item.active .nav-label { color: #4E6B57; font-weight: 700; }
+.nav-item.active .nav-label { color: var(--phase-accent-text); font-weight: 700; }
 
 /* Four destinations and the central Aura control must fit a 320px viewport. */
 .bottom-nav.airia-bottom-nav .airia-nav-item {
@@ -2176,7 +2184,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   border: 0.5px solid rgba(255,255,255,0.5);
   border-radius: 18px;
   text-align: center;
-  box-shadow: 0 6px 20px rgba(143,192,164,0.10);
+  box-shadow: 0 6px 20px var(--phase-aura-glow);
 }
 .harmony-overall-pct {
   font-size: 40px;
@@ -2199,7 +2207,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   border-radius: 24px;
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  box-shadow: 0 18px 38px rgba(169,210,187,.10), inset 0 1px 0 rgba(255,255,255,.82);
+  box-shadow: 0 18px 38px var(--phase-aura-glow), inset 0 1px 0 rgba(255,255,255,.82);
   padding: 14px 14px 12px;
   margin-bottom: 16px;
 }
@@ -2223,7 +2231,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   border-radius: 20px;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 14px 30px rgba(169,210,187,.08);
+  box-shadow: 0 14px 30px var(--phase-aura-glow);
   padding: 16px;
   margin-bottom: 16px;
 }
@@ -2309,7 +2317,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   border-radius: 14px;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 8px 16px rgba(169,210,187,.06);
+  box-shadow: 0 8px 16px var(--phase-aura-glow);
   padding: 10px 11px;
 }
 
@@ -2337,7 +2345,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   width: 100%;
   height: 5px;
   border-radius: 999px;
-  background: rgba(169,210,187,.12);
+  background: color-mix(in srgb, var(--phase-accent) 16%, transparent);
   overflow: hidden;
 }
 
@@ -2412,10 +2420,10 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 .insights-phase-history__legend-button {
   min-height: 28px;
   padding: 0 9px;
-  border: 1px solid rgba(134,183,154,.28);
+  border: 1px solid var(--phase-border);
   border-radius: 10px;
-  background: rgba(134,183,154,.08);
-  color: var(--accent-peach-ink);
+  background: var(--phase-accent-soft);
+  color: var(--phase-accent-text);
   cursor: pointer;
   font-family: inherit;
   font-size: 9px;
@@ -2426,8 +2434,8 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 }
 
 .insights-phase-history__legend-button:hover {
-  border-color: var(--accent-peach);
-  background: rgba(134,183,154,.15);
+  border-color: var(--phase-accent);
+  background: color-mix(in srgb, var(--phase-accent) 22%, transparent);
 }
 
 .insights-phase-history__description {
@@ -2500,10 +2508,10 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 .today-goal-actions {
   margin-bottom: 12px;
   padding: 15px;
-  border: 1.5px solid rgba(143,192,164,.36);
+  border: 1.5px solid var(--phase-border);
   border-radius: 18px;
-  background: rgba(255,253,250,.94);
-  box-shadow: 0 8px 24px rgba(64,100,78,.05);
+  background: var(--airia-surface);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--phase-accent) 12%, transparent);
   font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
 }
 
@@ -2517,7 +2525,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 .today-goal-actions__eyebrow,
 .today-goal-actions__goal {
   margin: 0;
-  color: var(--accent-primary-ink);
+  color: var(--phase-accent-text);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .1em;
@@ -2538,10 +2546,10 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   gap: 5px;
   min-height: 32px;
   padding: 0 9px;
-  border: 1px solid rgba(143,192,164,.36);
+  border: 1px solid var(--phase-border);
   border-radius: 10px;
-  background: rgba(143,192,164,.1);
-  color: var(--accent-primary-ink);
+  background: var(--phase-accent-soft);
+  color: var(--phase-accent-text);
   cursor: pointer;
   font: inherit;
   font-size: 11px;
@@ -2762,7 +2770,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 
 :root {
   /* Série fixa: o estado/fase não muda a cor de Humor ou Energia. */
-  --insights-mood-series: #5E876F;
+  --insights-mood-series: var(--phase-accent-solid);
   --insights-energy-series: #3E84B2;
 }
 
@@ -2796,7 +2804,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   border-radius: 18px;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 12px 24px rgba(169,210,187,.08);
+  box-shadow: 0 12px 24px var(--phase-aura-glow);
 }
 
 .insights-stat-accent {
@@ -2837,14 +2845,14 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   border-radius: 18px;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 12px 24px rgba(169,210,187,.08);
+  box-shadow: 0 12px 24px var(--phase-aura-glow);
 }
 
 .insights-loading-icon {
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  border: 2px solid rgba(169,210,187,.22);
+  border: 2px solid var(--phase-border);
   border-top-color: var(--accent-peach);
   animation: aura-spin 1s linear infinite;
 }
@@ -2863,7 +2871,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   border-left: 3px solid var(--ai-cor);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 14px 30px rgba(169,210,187,.1);
+  box-shadow: 0 14px 30px var(--phase-aura-glow);
 }
 
 .insights-ai-body {
@@ -2963,14 +2971,14 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   border-radius: 18px;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 12px 28px rgba(169,210,187,.08);
+  box-shadow: 0 12px 28px var(--phase-aura-glow);
 }
 
 .aura-inline-spinner {
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  border: 2px solid rgba(169,210,187,.22);
+  border: 2px solid var(--phase-border);
   border-top-color: var(--accent-peach);
   animation: aura-spin 1s linear infinite;
 }
@@ -2987,10 +2995,692 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   flex: 1;
   overflow-y: auto;
   min-height: 100vh;
+  background: transparent;
+  color: var(--text-1);
 }
 
-.result-screen {
-  padding-top: 32px;
+.result-screen,
+.cr-screen {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 20px 16px calc(108px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+.cr-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cr-card {
+  position: relative;
+  border-radius: 24px;
+  border: 1.5px solid var(--phase-border);
+  background: var(--airia-surface);
+  padding: 18px 18px 18px;
+  box-shadow: 0 12px 32px var(--phase-aura-glow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: background-color 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.cr-card--hero {
+  padding: 20px;
+  border-radius: 26px;
+}
+
+.cr-card--step {
+  background: var(--airia-surface-strong);
+  box-shadow: 0 14px 34px var(--phase-aura-glow), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.cr-card--fresh {
+  background: var(--airia-surface);
+  box-shadow: 0 8px 24px var(--phase-aura-glow);
+}
+
+:root[data-theme="dark"] .cr-card,
+:root[data-theme="dark"] .cr-card--step {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34), 0 0 24px var(--phase-aura-glow), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.cr-hero-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cr-mascot-tile {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  background: var(--phase-accent-soft);
+  border: 1px solid var(--phase-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.cr-hero-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.cr-period-cue {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--phase-accent-text);
+  line-height: 1.25;
+}
+
+.cr-headline {
+  margin: 4px 0 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.cr-metrics-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+.cr-metrics-row strong {
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.cr-metrics-dot {
+  color: var(--text-3);
+  user-select: none;
+}
+
+.cr-zone-label {
+  color: var(--text-2);
+}
+
+.cr-zone-label--positive {
+  font-weight: 700;
+  color: var(--phase-accent-text);
+}
+
+.cr-meter {
+  margin-top: 11px;
+}
+
+.cr-meter-track {
+  position: relative;
+  height: 7px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--phase-accent-soft);
+  overflow: visible;
+}
+
+.cr-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--phase-accent), var(--phase-accent-solid));
+}
+
+.cr-meter-marker {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 15px;
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+  background: var(--phase-accent-text);
+  opacity: 0.65;
+}
+
+.cr-meter-scale {
+  position: relative;
+  margin-top: 6px;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+.cr-meter-target-label {
+  position: absolute;
+  left: 70%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: var(--phase-accent-text);
+  font-weight: 700;
+}
+
+.cr-diagnosis {
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid var(--phase-border);
+}
+
+.cr-diagnosis-text {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cr-diagnosis-main {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--text-1);
+}
+
+.cr-diagnosis-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.cr-error-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cr-error-copy {
+  margin: 0;
+  flex: 1 1 190px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.cr-shimmer-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cr-shimmer-line {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--phase-accent-soft);
+  animation: cr-pulse 1.5s ease-in-out infinite;
+}
+
+.cr-shimmer-line--lg {
+  height: 16px;
+}
+
+.cr-shimmer-line--sm {
+  height: 10px;
+  opacity: 0.72;
+}
+
+@keyframes cr-pulse {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 0.92; }
+}
+
+.cr-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cr-kicker {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--phase-accent-text);
+  line-height: 1.25;
+}
+
+.cr-kicker--muted {
+  color: var(--text-2);
+}
+
+.cr-kicker-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.cr-swap-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--phase-accent-soft);
+  color: var(--phase-accent-text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+
+.cr-swap-btn:hover {
+  border-color: var(--phase-border);
+}
+
+.cr-swap-btn:active {
+  transform: scale(0.97);
+}
+
+.cr-step-body {
+  margin-top: 11px;
+}
+
+.cr-step-meta {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.cr-step-title {
+  margin: 5px 0 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.34;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.cr-step-reason {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.cr-actions-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cr-empty-row {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cr-empty-copy {
+  margin: 0;
+  flex: 1 1 180px;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--text-2);
+}
+
+.cr-done-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--phase-accent-soft);
+  color: var(--phase-accent-text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease, transform 120ms ease, box-shadow 160ms ease;
+  box-sizing: border-box;
+}
+
+.cr-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.cr-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cr-btn--sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+.cr-btn--lg {
+  height: 44px;
+  padding: 0 16px;
+  font-size: 13px;
+  border-radius: 16px;
+  width: 100%;
+}
+
+.cr-btn--primary {
+  background: var(--phase-accent-solid);
+  color: #ffffff;
+  box-shadow: 0 8px 20px var(--phase-aura-glow);
+}
+
+.cr-btn--primary:hover:not(:disabled) {
+  background: var(--phase-accent-solid-hover);
+}
+
+.cr-btn--soft {
+  background: var(--phase-accent-soft);
+  border-color: var(--phase-border);
+  color: var(--phase-accent-text);
+}
+
+.cr-btn--soft:hover:not(:disabled) {
+  background: var(--accent-primary-a3);
+}
+
+.cr-btn--outline {
+  background: var(--airia-surface-soft);
+  border-color: var(--phase-border);
+  color: var(--text-1);
+}
+
+.cr-btn--outline:hover:not(:disabled) {
+  background: var(--phase-accent-soft);
+  color: var(--phase-accent-text);
+}
+
+.cr-btn svg,
+.cr-kicker svg,
+.cr-period-cue svg,
+.cr-swap-btn svg,
+.cr-done-tag svg {
+  flex-shrink: 0;
+}
+
+.cr-footer {
+  margin-top: 2px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 360px) {
+  .cr-footer {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── Quick Capture Cards (Diário & Aura Chat) ─── */
+.qcc-list {
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qcc-list--indented {
+  margin-left: 0;
+}
+
+@media (min-width: 640px) {
+  .qcc-list--indented {
+    margin-left: 33px;
+  }
+}
+
+.qcc-card {
+  border-radius: 18px;
+  border: 1.5px solid var(--phase-border);
+  background: var(--airia-surface-strong);
+  padding: 12px 14px;
+  box-shadow: 0 8px 22px var(--phase-aura-glow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-sizing: border-box;
+}
+
+.qcc-head {
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qcc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--phase-accent-text);
+  min-width: 0;
+}
+
+.qcc-kicker--muted {
+  color: var(--text-2);
+}
+
+.qcc-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.qcc-icon-btn:hover {
+  background: var(--phase-accent-soft);
+  color: var(--text-1);
+}
+
+.qcc-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qcc-title {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.36;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.qcc-input {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1.5px solid var(--phase-accent);
+  background: var(--airia-surface-strong);
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+  outline: none;
+}
+
+.qcc-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.44;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.qcc-quote {
+  margin: 0;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.46;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.qcc-done-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.qcc-done-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--phase-accent-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qcc-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.qcc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease, color 150ms ease;
+}
+
+.qcc-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.qcc-btn--primary {
+  background: var(--phase-accent-solid);
+  color: #ffffff;
+}
+
+.qcc-btn--primary:hover:not(:disabled) {
+  background: var(--phase-accent-solid-hover);
+}
+
+.qcc-btn--soft {
+  background: var(--phase-accent-soft);
+  border-color: var(--phase-border);
+  color: var(--phase-accent-text);
+}
+
+.qcc-btn--outline {
+  background: transparent;
+  border-color: var(--phase-border);
+  color: var(--text-1);
+}
+
+.qcc-btn--outline:hover:not(:disabled) {
+  background: var(--phase-accent-soft);
+  color: var(--phase-accent-text);
+}
+
+.qcc-btn--ghost {
+  background: transparent;
+  color: var(--text-3);
+  padding: 0 8px;
+  font-weight: 600;
+}
+
+.qcc-btn--ghost:hover:not(:disabled) {
+  color: var(--text-1);
 }
 
 .result-hero-icon {
@@ -3095,7 +3785,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   right: 0;
   background: rgba(255,253,249,.92);
   border-radius: 20px 20px 0 0;
-  box-shadow: 0 -4px 24px rgba(169,210,187,.12);
+  box-shadow: 0 -4px 24px var(--phase-aura-glow);
   padding: 20px;
   z-index: 30;
   max-height: 90vh;
@@ -3214,63 +3904,161 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   max-width: 240px;
 }
 
-/* ─── Tema visual da fase atual ───────────────────────────── */
+/* ─── Tema visual imersivo da fase atual ──────────────────── */
 .aura-layout-root {
-  --airia-surface: color-mix(in srgb, var(--phase-surface) 90%, var(--phase-bg));
-  --airia-surface-strong: var(--phase-surface);
-  --airia-surface-soft: var(--phase-surface-soft);
-  --airia-border: color-mix(in srgb, var(--phase-border) 72%, transparent);
-  --airia-border-strong: var(--phase-border);
-  --airia-action: var(--phase-accent);
-  --airia-action-bg: linear-gradient(135deg, var(--phase-accent) 0%, color-mix(in srgb, var(--phase-accent) 80%, #FFFFFF) 100%);
-  --airia-action-soft: var(--phase-accent-soft);
-  --shadow-primary: 0 12px 28px var(--phase-aura-glow);
+  /* Cascata universal: todos os componentes que leem --accent-primary, --primary,
+     --accent-peach, --accent-sage, --terracotta, --nectarine ou --warm-* herdam
+     automaticamente a cor do estado emocional atual. */
+  --herald-of-spring:      var(--phase-accent-solid);
+  --olive:                 var(--phase-accent-text);
+  --terracotta:            var(--phase-accent-solid);
+  --coral:                 var(--phase-accent);
+  --peach:                 color-mix(in srgb, var(--phase-accent) 34%, #FFFFFF);
+  --apricot:               color-mix(in srgb, var(--phase-accent) 28%, #FFFFFF);
+  --spanish-green:         var(--phase-accent);
+  --rose:                  color-mix(in srgb, var(--phase-accent) 32%, #FFFFFF);
+  --atomic-tangerine:      var(--phase-accent);
+  --sweet-mint:            color-mix(in srgb, var(--phase-accent) 28%, #FFFFFF);
+  --primary-container:     var(--phase-accent-soft);
+  --primary-grad-1:        var(--phase-accent-solid);
+  --primary-grad-2:        var(--phase-accent);
+  --primary-dim:           color-mix(in srgb, var(--phase-accent-text) 72%, #FFFFFF);
+  --secondary:             var(--phase-accent);
+  --satin-gradient:        linear-gradient(135deg, var(--phase-accent) 0%, var(--phase-ambient-secondary) 100%);
+  --accent-sage:           color-mix(in srgb, var(--phase-accent) 44%, #FFFFFF);
+  --accent-sage-ink:       var(--phase-accent-text);
+  --accent-sage-a3:        color-mix(in srgb, var(--phase-accent) 20%, transparent);
+  --menthe:                var(--phase-accent);
+  --planner-timeline-line: color-mix(in srgb, var(--phase-accent) 14%, transparent);
+  --planner-empty-plus:    color-mix(in srgb, var(--phase-accent) 42%, transparent);
+  --planner-empty-slot-border: color-mix(in srgb, var(--phase-accent) 18%, transparent);
+  --bg-dark:               var(--phase-accent-solid);
+  --bg-dark-hover:         var(--phase-accent-solid-hover);
+  --accent-green:          color-mix(in srgb, var(--phase-accent) 44%, #FFFFFF);
+  --accent-teal:           color-mix(in srgb, var(--phase-accent) 44%, #FFFFFF);
+  --accent-orange:         color-mix(in srgb, var(--phase-accent) 44%, #FFFFFF);
+  --accent-rose:           color-mix(in srgb, var(--phase-accent) 34%, #FFFFFF);
+  --accent-9:              var(--phase-accent);
+  --accent-10:             var(--phase-accent-solid);
+  --accent-11:             var(--phase-accent-text);
+  --accent-surface:        var(--phase-accent-soft);
+  --border-interactive:    var(--phase-border);
+  --shadow-glow:           0 0 30px var(--phase-aura-glow);
+
+  --accent-primary:        color-mix(in srgb, var(--phase-accent) 42%, #FFFFFF);
+  --accent-primary-strong: var(--phase-accent);
+  --accent-primary-ink:    var(--phase-accent-text);
+  --accent-primary-a1:     color-mix(in srgb, var(--phase-accent) 10%, transparent);
+  --accent-primary-a3:     color-mix(in srgb, var(--phase-accent) 20%, transparent);
+  --accent-primary-a5:     color-mix(in srgb, var(--phase-accent) 32%, transparent);
+  --primary:               var(--phase-accent-solid);
+  --primary-hover:         var(--phase-accent-solid-hover);
+  --primary-light:         color-mix(in srgb, var(--phase-accent) 18%, transparent);
+  --warm-bg:               color-mix(in srgb, var(--phase-accent) 12%, #FFFFFF);
+  --warm-surface:          color-mix(in srgb, #FFFFFF 84%, var(--phase-bg-subtle));
+  --warm-border:           color-mix(in srgb, var(--phase-accent) 22%, rgba(17, 24, 39, 0.06));
+  --warm-border-2:         color-mix(in srgb, var(--phase-accent) 34%, rgba(17, 24, 39, 0.08));
+  --card-bg:               color-mix(in srgb, #FFFFFF 80%, var(--phase-bg-subtle));
+
+  --airia-surface:         color-mix(in srgb, #FFFFFF 78%, var(--phase-bg-subtle));
+  --airia-surface-strong:  color-mix(in srgb, #FFFFFF 88%, var(--phase-bg-subtle));
+  --airia-surface-soft:    color-mix(in srgb, var(--phase-accent) 11%, #FFFFFF);
+  --airia-border:          color-mix(in srgb, var(--phase-border) 82%, transparent);
+  --airia-border-strong:   var(--phase-border);
+  --airia-action:          var(--phase-accent-solid);
+  --airia-action-bg:       linear-gradient(135deg, var(--phase-accent-solid) 0%, var(--phase-accent) 100%);
+  --airia-action-soft:     color-mix(in srgb, var(--phase-accent) 16%, #FFFFFF);
+  --shadow-primary:        0 12px 28px var(--phase-aura-glow);
 }
 
-.aura-layout-root .airia-button--primary {
-  background: var(--phase-accent);
-  color: var(--phase-accent-ink);
-  border-color: color-mix(in srgb, var(--phase-accent) 72%, #FFFFFF);
-  box-shadow: 0 12px 28px var(--phase-aura-glow), 0 1px 0 rgba(255,255,255,.24) inset;
+.aura-layout-root .airia-card {
+  backdrop-filter: blur(14px);
+  transition: background 420ms ease, border-color 420ms ease, box-shadow 420ms ease;
+}
+
+.aura-layout-root .airia-button--primary,
+.aura-layout-root .btn-primary {
+  background: linear-gradient(135deg, var(--phase-accent-solid) 0%, color-mix(in srgb, var(--phase-accent-solid) 78%, var(--phase-accent)) 100%);
+  color: #FFFFFF;
+  border-color: color-mix(in srgb, var(--phase-accent-solid) 75%, #FFFFFF);
+  box-shadow: 0 12px 28px var(--phase-aura-glow), 0 1px 0 rgba(255,255,255,.22) inset;
+  transition: background 360ms ease, border-color 360ms ease, box-shadow 360ms ease, transform 160ms ease;
+}
+
+.aura-layout-root .airia-button--primary:hover:not(:disabled),
+.aura-layout-root .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--phase-accent-solid-hover) 0%, var(--phase-accent-solid) 100%);
+  box-shadow: 0 14px 32px var(--phase-aura-glow);
+}
+
+.aura-layout-root .btn-secondary {
+  background: color-mix(in srgb, var(--phase-accent) 15%, transparent);
+  color: var(--phase-accent-text);
+  border-color: color-mix(in srgb, var(--phase-accent) 34%, transparent);
+}
+
+.aura-layout-root .btn-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--phase-accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--phase-accent) 50%, transparent);
+}
+
+.aura-layout-root .bubble-user {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--phase-accent) 22%, #FFFFFF) 0%,
+    color-mix(in srgb, var(--phase-ambient-secondary) 24%, #FFFFFF) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--phase-accent) 36%, transparent);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--phase-accent) 14%, transparent);
 }
 
 .aura-layout-root .airia-button--soft,
 .aura-layout-root .airia-card--action {
-  background: var(--phase-surface-soft);
+  background: var(--airia-surface-soft);
   border-color: var(--phase-border);
 }
 
 .aura-layout-root .airia-button--soft,
 .aura-layout-root .airia-section-header__eyebrow {
-  color: var(--phase-accent);
+  color: var(--phase-accent-text);
 }
 
 .aura-layout-root .bottom-nav.airia-bottom-nav {
-  background: color-mix(in srgb, var(--phase-surface) 88%, var(--phase-bg-subtle));
-  border-color: color-mix(in srgb, var(--phase-border) 70%, #FFFFFF);
-  box-shadow: 0 18px 42px rgba(17,24,39,.12), 0 1px 0 rgba(255,255,255,.90) inset;
+  background: color-mix(in srgb, var(--phase-surface) 80%, var(--phase-bg-subtle));
+  border-color: color-mix(in srgb, var(--phase-border) 82%, #FFFFFF);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--phase-accent) 18%, rgba(17,24,39,.10)), 0 1px 0 rgba(255,255,255,.88) inset;
+  transition: background 420ms ease, border-color 420ms ease, box-shadow 420ms ease;
 }
 
 .aura-layout-root .airia-nav-item.active {
-  background: var(--phase-accent-soft);
-  color: var(--phase-accent);
+  background: transparent;
+  color: var(--phase-accent-text);
 }
 
 .aura-layout-root .airia-nav-center,
 .aura-layout-root .airia-nav-center.active {
-  background: radial-gradient(circle at 50% 40%, var(--phase-surface), var(--phase-accent-soft));
-  border-color: var(--phase-border);
-  box-shadow: 0 16px 34px var(--phase-aura-glow);
+  background: radial-gradient(circle at 38% 30%, color-mix(in srgb, #FFFFFF 70%, var(--phase-accent-soft)), var(--phase-accent-soft));
+  border-color: var(--phase-accent);
+  box-shadow: 0 16px 36px var(--phase-aura-glow);
+  transition: background 420ms ease, border-color 420ms ease, box-shadow 420ms ease;
 }
 
 .aura-layout-root .home-header {
-  background: linear-gradient(135deg, var(--phase-accent-soft) 0%, var(--phase-bg-subtle) 56%, var(--phase-surface-soft) 100%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--phase-accent) 28%, #FFFFFF) 0%,
+    color-mix(in srgb, var(--phase-ambient-secondary) 24%, #FFFFFF) 56%,
+    color-mix(in srgb, var(--phase-bg-subtle) 85%, #FFFFFF) 100%
+  );
   border-color: var(--phase-border);
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--phase-accent) 18%, transparent);
+  transition: background 500ms ease, border-color 420ms ease, box-shadow 420ms ease;
 }
 
 .aura-layout-root .home-header-eyebrow,
 .aura-layout-root .chart-checkin-btn {
-  color: var(--phase-accent);
+  color: var(--phase-accent-text);
 }
 
 .aura-layout-root .chart-checkin-btn {
@@ -3279,18 +4067,106 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 }
 
 .aura-layout-root .home-cycle-card {
-  background: color-mix(in srgb, var(--phase-surface) 93%, var(--phase-bg-subtle));
+  background: color-mix(in srgb, #FFFFFF 82%, var(--phase-bg-subtle));
   border: 1px solid var(--phase-border);
-  box-shadow: 0 12px 28px var(--phase-aura-glow);
+  box-shadow: 0 14px 32px var(--phase-aura-glow);
+  backdrop-filter: blur(14px);
+  transition: background 420ms ease, border-color 420ms ease, box-shadow 420ms ease;
 }
 
 :root[data-theme="dark"] .aura-layout-root {
-  --airia-surface: color-mix(in srgb, var(--phase-accent) 10%, #17201F);
-  --airia-surface-strong: color-mix(in srgb, var(--phase-accent) 13%, #17201F);
-  --airia-surface-soft: color-mix(in srgb, var(--phase-accent) 8%, #17201F);
-  --airia-border: color-mix(in srgb, var(--phase-accent) 34%, rgba(238,244,240,.12));
-  --airia-border-strong: color-mix(in srgb, var(--phase-accent) 54%, rgba(238,244,240,.22));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--phase-accent) 15%, #101716), #101716 48%) !important;
+  --phase-accent-text:     color-mix(in srgb, var(--phase-accent) 52%, #FFFFFF);
+  --herald-of-spring:      var(--phase-accent);
+  --olive:                 color-mix(in srgb, var(--phase-accent) 52%, #FFFFFF);
+  --terracotta:            var(--phase-accent);
+  --coral:                 var(--phase-accent);
+  --accent-sage:           color-mix(in srgb, var(--phase-accent) 68%, #FFFFFF);
+  --accent-sage-ink:       color-mix(in srgb, var(--phase-accent) 52%, #FFFFFF);
+  --accent-sage-a3:        color-mix(in srgb, var(--phase-accent) 24%, transparent);
+  --accent-peach-ink:      color-mix(in srgb, var(--phase-accent) 52%, #FFFFFF);
+  --menthe:                var(--phase-accent);
+  --dark-surface-1:        color-mix(in srgb, var(--phase-accent) 16%, rgba(19, 24, 27, 0.88));
+  --dark-surface-2:        color-mix(in srgb, var(--phase-accent) 20%, rgba(23, 29, 33, 0.82));
+  --dark-surface-3:        color-mix(in srgb, var(--phase-accent) 14%, rgba(238, 244, 240, 0.06));
+  --harmony-radar-dot-stroke: color-mix(in srgb, var(--phase-accent) 16%, #13181b);
+  --planner-timeline-line: color-mix(in srgb, var(--phase-accent) 24%, transparent);
+  --planner-empty-plus:    color-mix(in srgb, var(--phase-accent) 72%, #FFFFFF);
+  --planner-empty-slot-border: color-mix(in srgb, var(--phase-accent) 34%, transparent);
+
+  --accent-primary:        color-mix(in srgb, var(--phase-accent) 72%, #FFFFFF);
+  --accent-primary-strong: var(--phase-accent);
+  --accent-primary-ink:    color-mix(in srgb, var(--phase-accent) 52%, #FFFFFF);
+  --accent-primary-a1:     color-mix(in srgb, var(--phase-accent) 14%, transparent);
+  --accent-primary-a3:     color-mix(in srgb, var(--phase-accent) 24%, transparent);
+  --accent-primary-a5:     color-mix(in srgb, var(--phase-accent) 36%, transparent);
+  --primary:               var(--phase-accent);
+  --primary-hover:         var(--phase-accent-solid);
+  --primary-light:         color-mix(in srgb, var(--phase-accent) 22%, transparent);
+  --warm-bg:               color-mix(in srgb, var(--phase-accent) 14%, #0d1113);
+  --warm-surface:          color-mix(in srgb, var(--phase-accent) 15%, #13181b);
+  --warm-border:           color-mix(in srgb, var(--phase-accent) 36%, rgba(238,244,240,.10));
+  --warm-border-2:         color-mix(in srgb, var(--phase-accent) 48%, rgba(238,244,240,.16));
+  --card-bg:               color-mix(in srgb, var(--phase-accent) 15%, rgba(19, 24, 27, 0.88));
+
+  --airia-surface:         color-mix(in srgb, var(--phase-accent) 16%, rgba(19, 24, 27, 0.86));
+  --airia-surface-strong:  color-mix(in srgb, var(--phase-accent) 20%, rgba(22, 28, 31, 0.92));
+  --airia-surface-soft:    color-mix(in srgb, var(--phase-accent) 13%, #121719);
+  --airia-border:          color-mix(in srgb, var(--phase-accent) 40%, rgba(238,244,240,.10));
+  --airia-border-strong:   color-mix(in srgb, var(--phase-accent) 60%, rgba(238,244,240,.18));
+  --airia-action-soft:     color-mix(in srgb, var(--phase-accent) 22%, #121719);
+
+  background:
+    radial-gradient(125% 58% at 14% -4%, color-mix(in srgb, var(--phase-accent) 38%, transparent) 0%, transparent 56%),
+    radial-gradient(100% 52% at 92% 20%, color-mix(in srgb, var(--phase-ambient-secondary) 28%, transparent) 0%, transparent 54%),
+    radial-gradient(110% 54% at 48% 102%, color-mix(in srgb, var(--phase-accent) 26%, transparent) 0%, transparent 60%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--phase-accent) 24%, #0c1012) 0%,
+      color-mix(in srgb, var(--phase-accent) 13%, #0b0f11) 48%,
+      color-mix(in srgb, var(--phase-ambient-secondary) 14%, #0a0d0f) 100%
+    ) !important;
+}
+
+:root[data-theme="dark"] .aura-layout-root .bubble-user {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--phase-accent) 32%, #151b1e) 0%,
+    color-mix(in srgb, var(--phase-ambient-secondary) 24%, #151b1e) 100%
+  );
+  border-color: color-mix(in srgb, var(--phase-accent) 48%, rgba(255,255,255,0.08));
+}
+
+:root[data-theme="dark"] .aura-layout-root .bottom-nav.airia-bottom-nav {
+  background: color-mix(in srgb, var(--phase-accent) 18%, rgba(16, 21, 24, 0.88));
+  border-color: color-mix(in srgb, var(--phase-accent) 42%, rgba(255,255,255,0.10));
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 28px color-mix(in srgb, var(--phase-accent) 18%, transparent);
+}
+
+:root[data-theme="dark"] .aura-layout-root .airia-nav-center,
+:root[data-theme="dark"] .aura-layout-root .airia-nav-center.active {
+  background: radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--phase-accent) 42%, #182024), color-mix(in srgb, var(--phase-accent) 22%, #101518));
+  border-color: color-mix(in srgb, var(--phase-accent) 68%, #FFFFFF);
+}
+
+:root[data-theme="dark"] .aura-layout-root .home-header {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--phase-accent) 32%, #13191c) 0%,
+    color-mix(in srgb, var(--phase-ambient-secondary) 22%, #13191c) 60%,
+    color-mix(in srgb, var(--phase-accent) 16%, #111619) 100%
+  );
+  border-color: color-mix(in srgb, var(--phase-accent) 44%, rgba(255,255,255,0.08));
+}
+
+:root[data-theme="dark"] .aura-layout-root .home-cycle-card {
+  background: color-mix(in srgb, var(--phase-accent) 16%, rgba(18, 23, 26, 0.90));
+  border-color: color-mix(in srgb, var(--phase-accent) 42%, rgba(255,255,255,0.08));
+}
+
+:root[data-theme="dark"] .aura-layout-root .chart-checkin-btn {
+  background: color-mix(in srgb, var(--phase-accent) 24%, #13191c);
+  border-color: color-mix(in srgb, var(--phase-accent) 48%, rgba(255,255,255,0.10));
+  color: color-mix(in srgb, var(--phase-accent) 48%, #FFFFFF);
 }
 
 .goal-workspace-split {

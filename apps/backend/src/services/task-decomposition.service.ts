@@ -16,8 +16,11 @@ import { validateConcreteAction } from '../lib/action-quality';
  * é vago ou longo, ele já nasce dividido.
  */
 
+import { createGeminiOpenAiCompatClient, isGeminiConfigured } from '../lib/gemini';
+
 let _openai: OpenAI | null = null;
 function getOpenAI(): OpenAI {
+  if (isGeminiConfigured()) return createGeminiOpenAiCompatClient() as unknown as OpenAI;
   if (!_openai) _openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || 'missing' });
   return _openai;
 }
@@ -203,7 +206,7 @@ export class TaskDecompositionService {
     client: Pick<OpenAI, 'chat'> = openai,
   ): Promise<DecompositionStep[]> {
     if (!shouldDecompose(input)) return [];
-    if (!process.env.OPENAI_API_KEY && client === openai) return [];
+    if (!isGeminiConfigured() && !process.env.OPENAI_API_KEY && client === openai) return [];
 
     try {
       const response = await client.chat.completions.create({
@@ -225,7 +228,7 @@ export class TaskDecompositionService {
       const shape = decompositionShape(input);
       return parsed.data.steps
         .slice(0, shape.maxSteps)
-        .filter((step) => validateConcreteAction(step).ok)
+        .filter((step) => validateConcreteAction({ ...step, goalTitle: input.title }).ok)
         .map((step) => ({
           title: step.title,
           durationMinutes: Math.min(

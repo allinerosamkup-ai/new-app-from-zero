@@ -84,9 +84,9 @@ export function RewardBurst({ reward, onDone }: { reward: Reward | null; onDone?
           gap: 10px;
           padding: 10px 16px;
           border-radius: 999px;
-          background: rgba(255, 255, 255, 0.94);
-          border: 1px solid rgba(169,210,187, 0.36);
-          box-shadow: 0 14px 34px rgba(169,210,187, 0.22);
+          background: var(--airia-surface-strong, rgba(255, 255, 255, 0.94));
+          border: 1px solid var(--phase-border);
+          box-shadow: 0 14px 34px var(--phase-aura-glow);
           backdrop-filter: blur(18px);
           pointer-events: none;
           animation: rewardIn 260ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -98,8 +98,8 @@ export function RewardBurst({ reward, onDone }: { reward: Reward | null; onDone?
           flex-shrink: 0;
           padding: 3px 9px;
           border-radius: 999px;
-          background: var(--accent-primary-a3, rgba(191,220,203,.16));
-          color: var(--accent-primary-ink, #4F7359);
+          background: var(--phase-accent-soft);
+          color: var(--phase-accent-text);
           font-size: 11px;
           font-weight: 800;
           font-variant-numeric: tabular-nums;
@@ -118,7 +118,7 @@ export function RewardBurst({ reward, onDone }: { reward: Reward | null; onDone?
         .reward-burst__sparks i {
           position: absolute; left: 50%; top: 50%;
           width: 6px; height: 6px; border-radius: 50%;
-          background: rgba(169,210,187, 0.9);
+          background: var(--phase-accent-solid);
           animation: rewardSpark 900ms ease-out forwards;
           animation-delay: calc(var(--i) * 40ms);
           transform: rotate(calc(var(--i) * 60deg)) translateY(0);

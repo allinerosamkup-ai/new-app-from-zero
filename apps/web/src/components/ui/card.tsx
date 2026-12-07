@@ -8,16 +8,16 @@ import { cn } from "../../utils/class-names";
 export type CardAccent = "neutral" | "peach" | "sage" | "sky" | "lilac";
 
 const ACCENT_STYLE: Record<Exclude<CardAccent, "neutral">, { border: string; background: string }> = {
-  peach: { border: "1.5px solid rgba(134,183,154,0.35)", background: "rgba(134,183,154,0.08)" },
-  sage: { border: "1.5px solid rgba(150,199,179,0.5)", background: "rgba(150,199,179,0.10)" },
+  peach: { border: "1.5px solid var(--phase-border)", background: "var(--phase-accent-soft)" },
+  sage: { border: "1.5px solid var(--phase-border)", background: "var(--accent-primary-a1)" },
   sky: { border: "1.5px solid rgba(99,152,169,0.4)", background: "rgba(99,152,169,0.08)" },
   lilac: { border: "1.5px solid rgba(181,164,200,0.4)", background: "rgba(181,164,200,0.10)" },
 };
 
 export const ACCENT_INK: Record<CardAccent, string> = {
-  neutral: "var(--accent-peach-ink)",
-  peach: "var(--accent-peach-ink)",
-  sage: "var(--accent-sage)",
+  neutral: "var(--phase-accent-text)",
+  peach: "var(--phase-accent-text)",
+  sage: "var(--phase-accent-text)",
   sky: "var(--accent-sky)",
   lilac: "#8B7BA8",
 };

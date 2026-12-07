@@ -77,7 +77,7 @@ export function CapturesPage() {
           </div>
         )}
         {captures.map((capture) => (
-          <article key={capture.id} style={{ background: "rgba(255,255,255,.76)", border: "1px solid rgba(255,255,255,.9)", borderRadius: 18, padding: 14, boxShadow: "0 12px 28px rgba(54,96,74,.06)" }}>
+          <article key={capture.id} style={{ background: "var(--airia-surface)", border: "1px solid var(--phase-border)", borderRadius: 18, padding: 14, boxShadow: "0 12px 28px var(--phase-aura-glow)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
               <div style={{ minWidth: 0 }}>
                 <p style={{ margin: "0 0 3px", color: "var(--text-3)", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em" }}>
@@ -91,9 +91,9 @@ export function CapturesPage() {
                 onClick={() => updateCapture(capture, { status: "archived" })}
                 style={{
                   flexShrink: 0,
-                  border: "1px solid rgba(155,191,168,.24)",
-                  background: "rgba(255,250,247,.86)",
-                  color: "var(--accent-peach-ink)",
+                  border: "1px solid var(--phase-border)",
+                  background: "var(--airia-surface-strong)",
+                  color: "var(--phase-accent-text)",
                   borderRadius: 10,
                   minHeight: 32,
                   padding: "0 12px",

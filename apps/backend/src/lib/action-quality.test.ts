@@ -66,4 +66,34 @@ describe('contrato compartilhado de ação concreta', () => {
     assert.deepEqual(validateVisibleConcreteAction(text), { ok: true });
     assert.equal(validateVisibleConcreteAction('Revisar uma pendência financeira.').ok, false);
   });
+
+  it('aceita decisão real com objeto concreto e bloqueia meta-tarefas burocráticas', () => {
+    assert.deepEqual(
+      validateConcreteAction({
+        title: 'Escolher uma atividade física para recomeçar',
+        doneWhen: 'uma atividade estiver escolhida',
+      }),
+      { ok: true },
+    );
+    const meta1 = validateConcreteAction({
+      title: 'Escreva o resultado que fará ter uma manhã que caiba na sua energia',
+      doneWhen: 'o resultado estiver escrito',
+    });
+    assert.equal(meta1.ok, false);
+    assert.equal(meta1.ok ? '' : meta1.reason, 'bureaucratic_meta_task');
+
+    const meta2 = validateConcreteAction({
+      title: 'Registre o que foi feito',
+      doneWhen: 'o registro estiver salvo',
+    });
+    assert.equal(meta2.ok, false);
+    assert.equal(meta2.ok ? '' : meta2.reason, 'bureaucratic_meta_task');
+
+    const meta3 = validateConcreteAction({
+      title: 'Identifique o que está disponível',
+      doneWhen: 'os recursos estiverem listados',
+    });
+    assert.equal(meta3.ok, false);
+    assert.equal(meta3.ok ? '' : meta3.reason, 'bureaucratic_meta_task');
+  });
 });

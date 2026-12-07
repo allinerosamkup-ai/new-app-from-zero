@@ -5,14 +5,38 @@ import { recordInitialConsents } from '../services/consent.service';
 
 // Lazy singleton — criado na primeira requisição, quando dotenv já carregou os env vars
 let _client: SupabaseClient | null = null;
-function getClient(): SupabaseClient {
+function resolveSupabaseUrl(): string | null {
+  const candidates = [
+    process.env.SUPABASE_URL,
+    process.env.EXPO_PUBLIC_SUPABASE_URL,
+    process.env.SUPABASE_JWKS_URL,
+  ];
+  for (const raw of candidates) {
+    const trimmed = raw?.trim();
+    if (!trimmed) continue;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return parsed.origin;
+      }
+    } catch {
+      // skip malformed candidate
+    }
+  }
+  return null;
+}
+
+function getClient(): SupabaseClient | null {
   if (!_client) {
-    // Always use ANON_KEY for user token verification (getUser).
-    // SERVICE_ROLE_KEY bypasses RLS and should NOT be used here.
-    _client = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_ANON_KEY!,
-    );
+    const url = resolveSupabaseUrl();
+    const publicKey =
+      process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
+      process.env.SUPABASE_ANON_KEY?.trim() ||
+      process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
+    if (!url || !publicKey) return null;
+    // Always use ANON/PUBLISHABLE key for user token verification (getUser).
+    // SECRET_KEY / SERVICE_ROLE_KEY bypasses RLS and must NOT be used here.
+    _client = createClient(url, publicKey);
   }
   return _client;
 }
@@ -111,8 +135,14 @@ export async function requireAuth(
     return;
   }
 
+  const client = getClient();
+  if (!client) {
+    res.status(503).json({ error: 'Autenticação indisponível: Supabase não configurado no servidor.' });
+    return;
+  }
+
   const token = authHeader.slice(7);
-  const { data, error } = await getClient().auth.getUser(token);
+  const { data, error } = await client.auth.getUser(token);
 
   if (error || !data.user) {
     res.status(401).json({ error: 'Token inválido ou expirado.' });

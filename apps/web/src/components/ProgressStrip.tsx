@@ -59,9 +59,9 @@ export function ProgressStrip() {
       style={{
         display: "flex", alignItems: "center", gap: 12,
         padding: "12px 14px", borderRadius: 18,
-        background: "rgba(255,255,255,.66)",
-        border: "1px solid rgba(255,255,255,.82)",
-        boxShadow: "0 10px 22px rgba(169,210,187,.07)",
+        background: "var(--airia-surface)",
+        border: "1px solid var(--phase-border)",
+        boxShadow: "0 10px 22px var(--phase-aura-glow)",
       }}
     >
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -79,9 +79,9 @@ export function ProgressStrip() {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={l("Progresso do nível", "Level progress")}
-          style={{ height: 6, borderRadius: 999, background: "rgba(169,210,187,.18)", overflow: "hidden" }}
+          style={{ height: 6, borderRadius: 999, background: "var(--phase-accent-soft)", overflow: "hidden" }}
         >
-          <div style={{ width: `${percent}%`, height: "100%", borderRadius: 999, background: "var(--accent-peach, #A9D2BB)", transition: "width 420ms cubic-bezier(.16,1,.3,1)" }} />
+          <div style={{ width: `${percent}%`, height: "100%", borderRadius: 999, background: "var(--phase-accent-solid)", transition: "width 420ms cubic-bezier(.16,1,.3,1)" }} />
         </div>
       </div>
 

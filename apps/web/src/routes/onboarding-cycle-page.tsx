@@ -78,7 +78,7 @@ export function OnboardingCyclePage() {
         {/* Gate: define se o resto desta etapa faz sentido para esta pessoa. */}
         <fieldset style={{ margin: "0 0 24px", padding: 0, border: 0 }}>
           <legend style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--text-3)", marginBottom: 10, padding: 0 }}>
-            {l("Sexo biológico", "Biological sex")}
+            {l("Sexo", "Sex")}
           </legend>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
             {BIOLOGICAL_SEX_OPTIONS.map((option) => {

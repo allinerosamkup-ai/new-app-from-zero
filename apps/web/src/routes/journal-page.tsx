@@ -8,8 +8,10 @@ import { SafetyProtocolCard, type RiskSafety } from "../components/aura/SafetyPr
 import { useToast } from "../components/Toast";
 import { CommandPlanCard } from "../components/aura/CommandPlanCard";
 import { AiriaMascot } from "../components/airia/AiriaMascot";
+import { JournalObjectiveCards } from "../components/airia/QuickCaptureCards";
 import { shouldRenderCommandPlan } from "../features/aura/command-checkin-receipt";
 import type { AuraCommandPlan } from "../features/aura/command-types";
+import { isDuplicateObjectiveTitle, type DetectedObjectiveSuggestion } from "../lib/airia-interlink";
 import { SmartEmptyState } from "../components/activation/SmartEmptyState";
 import { useAuraStore } from "../features/aura/store";
 import { api, getClientTimeContext, getAdaptiveSnapshot } from "../lib/api";
@@ -133,6 +135,7 @@ export function JournalPage() {
   // contado. Fica esperando confirmação — o diário nunca aplica sozinho.
   const [commandPlan, setCommandPlan] = useState<AuraCommandPlan | null>(null);
   const [applyingPlan, setApplyingPlan] = useState(false);
+  const [detectedObjectives, setDetectedObjectives] = useState<DetectedObjectiveSuggestion[]>([]);
 
   function updatePlanOperation(
     operationId: string,
@@ -207,7 +210,7 @@ export function JournalPage() {
   const hasAutoOpenedRef = useRef(false);
   const journalOpenedRef = useRef(false);
 
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
+  const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
 
   useEffect(() => {
     void loadSessions();
@@ -347,6 +350,7 @@ export function JournalPage() {
         headers: {
           Authorization: `Bearer ${authSession?.access_token}`,
           "Content-Type": "application/json",
+          Accept: "text/event-stream",
         },
         body: JSON.stringify({
           sessionId,
@@ -357,62 +361,107 @@ export function JournalPage() {
         }),
       });
 
-      if (!response.ok || !response.body) {
+      const contentType = (response.headers.get("content-type") ?? "").toLowerCase();
+      if (!response.ok || !response.body || contentType.includes("text/html")) {
         throw new Error("Não foi possível continuar a sessão agora.");
       }
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let assistantMessage = "";
+      let sseBuffer = "";
       setMessages((prev) => [...prev, { role: "assistant", content: "" }]);
+
+      const processLine = (line: string) => {
+        if (!line.startsWith("data: ")) return;
+        try {
+          const data = JSON.parse(line.slice(6));
+          if (data.chunk) {
+            assistantMessage += data.chunk;
+            setMessages((prev) => {
+              const next = [...prev];
+              next[next.length - 1] = { role: "assistant", content: assistantMessage };
+              return next;
+            });
+          } else if (data.message) {
+            setMessages((prev) => {
+              const next = [...prev];
+              next[next.length - 1] = data.message;
+              return next;
+            });
+          }
+
+          // O diário propõe check-in e objetivo a partir do que foi contado.
+          // Chega como cartão para confirmar em 1 toque — nunca gravado sozinho.
+          if (data.plan) {
+            setCommandPlan(data.plan as AuraCommandPlan);
+          }
+
+          const incomingRisk = data.riskSafety as RiskSafety | undefined;
+          const isCrisisOrSupport =
+            incomingRisk?.route === "human_support" ||
+            incomingRisk?.route === "crisis_protocol";
+
+          if (incomingRisk) {
+            setLastRiskSafety(incomingRisk);
+            if (isCrisisOrSupport) {
+              setDetectedObjectives([]);
+              trackEvent("risk_protocol_triggered", {
+                surface: "journal",
+                action: "protocol_shown",
+                riskLevel: incomingRisk.riskLevel,
+                route: incomingRisk.route,
+                signals: incomingRisk.signals ?? [],
+              });
+            }
+          }
+
+          if (!isCrisisOrSupport && Array.isArray(data.detectedObjectives) && data.detectedObjectives.length > 0) {
+            const activeGoalTitles = (state.goals || [])
+              .filter((g) => !g.pausedAt && g.completedPct < 100)
+              .map((g) => g.title);
+            const incoming = (data.detectedObjectives as DetectedObjectiveSuggestion[])
+              .filter((item) => item && typeof item.title === "string" && item.title.trim().length >= 2)
+              .map((item, idx) => ({
+                ...item,
+                id: item.id || `j-obj-${Date.now()}-${idx}`,
+                title: item.title.trim(),
+                sourceQuote: item.sourceQuote ?? text,
+              }));
+
+            if (incoming.length > 0) {
+              setDetectedObjectives((prev) => {
+                const seenTitles = [...activeGoalTitles, ...prev.map((p) => p.title)];
+                const fresh: DetectedObjectiveSuggestion[] = [];
+                for (const cand of incoming) {
+                  if (isDuplicateObjectiveTitle(cand.title, seenTitles)) continue;
+                  seenTitles.push(cand.title);
+                  fresh.push(cand);
+                }
+                return fresh.length > 0 ? [...prev, ...fresh].slice(-3) : prev;
+              });
+            }
+          }
+        } catch {
+          return;
+        }
+      };
 
       for (;;) {
         const { done, value } = await reader.read();
-        if (done) break;
-
-        const chunk = decoder.decode(value);
-        for (const line of chunk.split("\n")) {
-          if (!line.startsWith("data: ")) continue;
-
-          try {
-            const data = JSON.parse(line.slice(6));
-            if (data.chunk) {
-              assistantMessage += data.chunk;
-              setMessages((prev) => {
-                const next = [...prev];
-                next[next.length - 1] = { role: "assistant", content: assistantMessage };
-                return next;
-              });
-            } else if (data.message) {
-              setMessages((prev) => {
-                const next = [...prev];
-                next[next.length - 1] = data.message;
-                return next;
-              });
-            }
-
-            // O diário propõe check-in e meta a partir do que foi contado.
-            // Chega como plano para revisar — nunca aplicado sozinho.
-            if (data.plan) {
-              setCommandPlan(data.plan as AuraCommandPlan);
-            }
-
-            if (data.riskSafety) {
-              const riskSafety = data.riskSafety as RiskSafety;
-              setLastRiskSafety(riskSafety);
-              if (riskSafety.route === "human_support" || riskSafety.route === "crisis_protocol") {
-                trackEvent("risk_protocol_triggered", {
-                  surface: "journal",
-                  action: "protocol_shown",
-                  riskLevel: riskSafety.riskLevel,
-                  route: riskSafety.route,
-                  signals: riskSafety.signals ?? [],
-                });
-              }
-            }
-          } catch {
-            continue;
+        if (done) {
+          sseBuffer += decoder.decode();
+          if (sseBuffer.trim()) {
+            for (const line of sseBuffer.split("\n")) processLine(line.trim());
           }
+          break;
+        }
+
+        sseBuffer += decoder.decode(value, { stream: true });
+        const lines = sseBuffer.split("\n");
+        sseBuffer = lines.pop() ?? "";
+        for (const line of lines) {
+          processLine(line.trim());
         }
       }
     } catch (error) {
@@ -607,7 +656,7 @@ export function JournalPage() {
           </button>
         </div>
 
-        <div style={{ background: "rgba(255, 251, 246, .9)", borderRadius: 14, border: "1px solid rgba(155,191,168,.24)", padding: "12px 13px" }}>
+        <div style={{ background: "var(--airia-surface-soft)", borderRadius: 14, border: "1px solid var(--phase-border)", padding: "12px 13px" }}>
           <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--text-3)" }}>
             {l("Resumo do dia", "Day summary")}
           </p>
@@ -618,10 +667,10 @@ export function JournalPage() {
 
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: "var(--text-3)" }}>{l("Base de contexto:", "Context base:")}</span>
-          <span style={{ fontSize: 11, padding: "4px 8px", borderRadius: 999, background: "rgba(150,199,179,.16)", color: "var(--text-1)", fontWeight: 700 }}>
+          <span style={{ fontSize: 11, padding: "4px 8px", borderRadius: 999, background: "var(--phase-accent-soft)", color: "var(--phase-accent-text)", fontWeight: 700 }}>
             Check-in: {cycleReport.phaseLabel}
           </span>
-          <span style={{ fontSize: 11, padding: "4px 8px", borderRadius: 999, background: "rgba(99,152,169,.14)", color: "var(--text-1)", fontWeight: 700 }}>
+          <span style={{ fontSize: 11, padding: "4px 8px", borderRadius: 999, background: "var(--accent-primary-a1)", color: "var(--text-1)", fontWeight: 700 }}>
             Janela: {finalizationResult.temporalLabel}
           </span>
         </div>
@@ -638,7 +687,7 @@ export function JournalPage() {
               const added = addedToPlanner.has(key);
               const fakeTask: SuggestedTask = { title: item.replace(/^(Hoje|Amanhã|[^:]+):\s*/, ""), category: "rotina" };
               return (
-                <div key={item} style={{ borderRadius: 12, border: "1px solid rgba(155,191,168,.24)", background: "#fff", padding: "10px 12px", display: "flex", flexDirection: "column", gap: 8 }}>
+                <div key={item} style={{ borderRadius: 12, border: "1px solid var(--phase-border)", background: "var(--airia-surface-strong)", padding: "10px 12px", display: "flex", flexDirection: "column", gap: 8 }}>
                   <p style={{ margin: 0, fontSize: 12.5, color: "var(--text-1)", lineHeight: 1.5 }}>{item}</p>
                   <button
                     onClick={() => { if (!added) void addSuggestionToNextActions(key, fakeTask); }}
@@ -646,8 +695,8 @@ export function JournalPage() {
                     style={{
                       alignSelf: "flex-start", border: "none", borderRadius: 8, cursor: added ? "default" : "pointer",
                       padding: "5px 12px", fontSize: 11, fontWeight: 700,
-                      background: added ? "rgba(150,199,179,.18)" : "rgba(143,192,164,.15)",
-                      color: added ? "var(--accent-sage)" : "var(--accent-peach)",
+                      background: "var(--phase-accent-soft)",
+                      color: "var(--phase-accent-text)",
                       transition: "all 200ms",
                     }}
                   >
@@ -670,17 +719,17 @@ export function JournalPage() {
               const key = `task-${index}`;
               const added = addedToPlanner.has(key);
               return (
-                <div key={`${task.title}-${index}`} style={{ borderRadius: 12, border: "1px solid rgba(150,199,179,.28)", background: "rgba(150,199,179,.09)", padding: "10px 12px", display: "flex", flexDirection: "column", gap: 8 }}>
+                <div key={`${task.title}-${index}`} style={{ borderRadius: 12, border: "1px solid var(--phase-border)", background: "var(--phase-accent-soft)", padding: "10px 12px", display: "flex", flexDirection: "column", gap: 8 }}>
                   <p style={{ margin: 0, fontSize: 13, color: "var(--text-1)", fontWeight: 700 }}>{task.title}</p>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                    <span style={{ fontSize: 10.5, padding: "3px 7px", borderRadius: 999, background: "#fff", border: "1px solid rgba(99,152,169,.24)", color: "var(--text-2)", fontWeight: 700 }}>
+                    <span style={{ fontSize: 10.5, padding: "3px 7px", borderRadius: 999, background: "var(--airia-surface-strong)", border: "1px solid var(--phase-border)", color: "var(--text-2)", fontWeight: 700 }}>
                       {finalizationResult.temporalLabel}
                     </span>
-                    <span style={{ fontSize: 10.5, padding: "3px 7px", borderRadius: 999, background: "#fff", border: "1px solid rgba(99,152,169,.24)", color: "var(--text-2)", fontWeight: 700 }}>
+                    <span style={{ fontSize: 10.5, padding: "3px 7px", borderRadius: 999, background: "var(--airia-surface-strong)", border: "1px solid var(--phase-border)", color: "var(--text-2)", fontWeight: 700 }}>
                       {task.category}
                     </span>
                     {task.time ? (
-                      <span style={{ fontSize: 10.5, padding: "3px 7px", borderRadius: 999, background: "#fff", border: "1px solid rgba(99,152,169,.24)", color: "var(--text-2)", fontWeight: 700 }}>
+                      <span style={{ fontSize: 10.5, padding: "3px 7px", borderRadius: 999, background: "var(--airia-surface-strong)", border: "1px solid var(--phase-border)", color: "var(--text-2)", fontWeight: 700 }}>
                         {task.time}
                       </span>
                     ) : null}
@@ -690,9 +739,9 @@ export function JournalPage() {
                       style={{
                         marginLeft: "auto", border: "none", borderRadius: 8, cursor: added ? "default" : "pointer",
                         padding: "5px 12px", fontSize: 11, fontWeight: 700,
-                        background: added ? "rgba(150,199,179,.18)" : "var(--accent-peach)",
-                        color: added ? "var(--accent-sage)" : "#fff",
-                        boxShadow: added ? "none" : "0 2px 8px rgba(143,192,164,.35)",
+                        background: added ? "var(--phase-accent-soft)" : "var(--phase-accent-solid)",
+                        color: added ? "var(--phase-accent-text)" : "#fff",
+                        boxShadow: added ? "none" : "0 2px 8px var(--phase-aura-glow)",
                         transition: "all 200ms",
                       }}
                     >
@@ -848,9 +897,9 @@ export function JournalPage() {
           {journalTab === "today" && latestSummary && (
             <div
               style={{
-                background: "rgba(255,255,255,.9)",
+                background: "var(--airia-surface-strong)",
                 borderRadius: "22px",
-                border: "1.5px solid rgba(155,191,168,.28)",
+                border: "1.5px solid var(--phase-border)",
                 padding: "16px 18px",
                 boxShadow: "0 8px 24px rgba(31,42,54,0.04)",
                 display: "flex",
@@ -858,7 +907,7 @@ export function JournalPage() {
                 gap: 10,
               }}
             >
-              <p style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--accent-peach)", margin: 0 }}>
+              <p style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--phase-accent-text)", margin: 0 }}>
                 {t("journal.recentlySaved")}
               </p>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--text-1)", margin: 0 }}>
@@ -871,8 +920,8 @@ export function JournalPage() {
                     style={{
                       padding: "6px 10px",
                       borderRadius: 999,
-                      background: "rgba(169,210,187,.14)",
-                      color: "var(--text-1)",
+                      background: "var(--phase-accent-soft)",
+                      color: "var(--phase-accent-text)",
                       fontSize: 11,
                       fontWeight: 700,
                     }}
@@ -886,7 +935,7 @@ export function JournalPage() {
                     style={{
                       padding: "6px 10px",
                       borderRadius: 999,
-                      background: "rgba(150,199,179,.16)",
+                      background: "var(--accent-primary-a1)",
                       color: "var(--text-1)",
                       fontSize: 11,
                       fontWeight: 700,
@@ -952,9 +1001,9 @@ export function JournalPage() {
                             flexShrink: 0,
                             padding: "5px 11px",
                             borderRadius: 999,
-                            border: `1.5px solid ${filterEmotion === em ? "var(--accent-peach)" : "var(--warm-border)"}`,
-                            background: filterEmotion === em ? "rgba(134,183,154,0.12)" : "#fff",
-                            color: filterEmotion === em ? "var(--accent-peach)" : "var(--text-3)",
+                            border: `1.5px solid ${filterEmotion === em ? "var(--phase-accent)" : "var(--phase-border)"}`,
+                            background: filterEmotion === em ? "var(--phase-accent-soft)" : "var(--airia-surface-strong)",
+                            color: filterEmotion === em ? "var(--phase-accent-text)" : "var(--text-3)",
                             fontSize: 11,
                             fontWeight: 700,
                             cursor: "pointer",
@@ -1052,8 +1101,8 @@ export function JournalPage() {
                         style={{
                           padding: "6px 10px",
                           borderRadius: 999,
-                          background: isActive ? "rgba(150,199,179,.16)" : "rgba(169,210,187,.14)",
-                          color: "var(--text-1)",
+                          background: isActive ? "var(--phase-accent-soft)" : "var(--accent-primary-a1)",
+                          color: isActive ? "var(--phase-accent-text)" : "var(--text-1)",
                           fontSize: 10.5,
                           fontWeight: 700,
                         }}
@@ -1076,8 +1125,8 @@ export function JournalPage() {
                                 style={{
                                   padding: "6px 10px",
                                   borderRadius: 999,
-                                  background: "rgba(169,210,187,.12)",
-                                  color: "var(--text-1)",
+                                  background: "var(--phase-accent-soft)",
+                                  color: "var(--phase-accent-text)",
                                   fontSize: 11,
                                   fontWeight: 700,
                                 }}
@@ -1091,7 +1140,7 @@ export function JournalPage() {
                                 style={{
                                   padding: "6px 10px",
                                   borderRadius: 999,
-                                  background: "rgba(150,199,179,.16)",
+                                  background: "var(--accent-primary-a1)",
                                   color: "var(--text-1)",
                                   fontSize: 11,
                                   fontWeight: 700,
@@ -1210,14 +1259,14 @@ export function JournalPage() {
                 style={{
                   alignSelf: "flex-end",
                   maxWidth: "88%",
-                  background: "linear-gradient(135deg, var(--accent-peach-a3), rgba(191,220,203,.18))",
-                  border: "1px solid rgba(191,220,203,.34)",
+                  background: "var(--accent-primary-a3)",
+                  border: "1px solid var(--airia-border-strong)",
                   color: "var(--text-1)",
                   borderRadius: "20px 20px 4px 20px",
                   padding: "14px 16px",
                   fontSize: "14px",
                   lineHeight: "1.55",
-                  boxShadow: "0 10px 20px rgba(191,220,203,.10)",
+                  boxShadow: "0 10px 20px var(--phase-aura-glow)",
                 }}
               >
                 {message.content}
@@ -1230,7 +1279,7 @@ export function JournalPage() {
               <div
                 className="bubble-ai"
                 style={{
-                  background: "#fff",
+                  background: "var(--airia-surface-strong)",
                   border: "1.2px solid var(--warm-border)",
                   borderRadius: "20px 20px 20px 4px",
                   padding: "14px 16px",
@@ -1254,6 +1303,17 @@ export function JournalPage() {
             />
           )}
 
+          {sharedRiskSafety?.route !== "human_support" &&
+            sharedRiskSafety?.route !== "crisis_protocol" &&
+            detectedObjectives.length > 0 && (
+              <JournalObjectiveCards
+                items={detectedObjectives}
+                onDismiss={(id) =>
+                  setDetectedObjectives((prev) => prev.filter((item) => item.id !== id))
+                }
+              />
+            )}
+
           <SafetyProtocolCard
             riskSafety={sharedRiskSafety}
             surface="journal"
@@ -1267,8 +1327,9 @@ export function JournalPage() {
           <div
             className="journal-input-row"
             style={{
-              background: "#fff",
+              background: "var(--airia-surface-strong)",
               border: "1.5px solid var(--warm-border-2)",
+              backdropFilter: "blur(14px)",
               borderRadius: "24px",
               padding: "8px 8px 8px 16px",
               boxShadow: "0 8px 24px rgba(31,42,54,0.06)",
@@ -1300,7 +1361,7 @@ export function JournalPage() {
                 gap: 8,
               }}>
                 <span style={{ fontSize: 11, color: "var(--text-3)", display: "flex", alignItems: "center", gap: 5 }}>
-                  <span style={{ display: "inline-block", width: 6, height: 6, borderRadius: "50%", background: "var(--accent-sage, #96c7b3)", animation: "voicePulse 1.4s ease-in-out infinite" }} />
+                  <span style={{ display: "inline-block", width: 6, height: 6, borderRadius: "50%", background: "var(--phase-accent-solid)", animation: "voicePulse 1.4s ease-in-out infinite" }} />
                   {t("journal.responding")}
                 </span>
                 <button

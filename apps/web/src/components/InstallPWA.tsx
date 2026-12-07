@@ -321,7 +321,7 @@ const subtitleStyle: CSSProperties = {
 };
 
 const installButtonStyle: CSSProperties = {
-  background: "#8FC0A4",
+  background: "var(--phase-accent-solid)",
   color: "#fff",
   border: "none",
   borderRadius: 8,
@@ -331,7 +331,7 @@ const installButtonStyle: CSSProperties = {
   cursor: "pointer",
   whiteSpace: "nowrap",
   flexShrink: 0,
-  boxShadow: "0 6px 14px rgba(143,192,164, 0.35)",
+  boxShadow: "0 6px 14px var(--phase-aura-glow)",
 };
 
 const dismissButtonStyle: CSSProperties = {
@@ -405,8 +405,8 @@ const stepNumStyle: CSSProperties = {
   minWidth: 22,
   height: 22,
   borderRadius: "50%",
-  background: "#8FC0A4",
-  color: "#274A38",
+  background: "var(--phase-accent-solid)",
+  color: "#fff",
   fontSize: 12,
   fontWeight: 800,
   display: "flex",

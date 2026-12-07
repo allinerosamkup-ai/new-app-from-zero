@@ -6,7 +6,14 @@ import { Check, ChevronDown, ChevronLeft, Loader, Mic, MicOff } from "lucide-rea
 import { AuraButtonV2 } from "../components/editorial/AuraButtonV2";
 import { useAuraStore } from "../features/aura/store";
 import { tracksMenstrualCycle } from "../features/aura/onboarding";
-import { averageCycleLength, cycleFlowStarts, daysSinceISO } from "../utils/cycle-history";
+import {
+  computePresenceFlowReading,
+  computeSmartCyclePrompt,
+  getSavedDailyIntention,
+  saveDailyIntentionLocal,
+  type PresenceState,
+} from "../features/aura/presence-flow";
+import { PRESENCE_CHOICES } from "../features/story-onboarding/steps";
 import type { MoodOption } from "../features/aura/types";
 import {
   type BrowserSpeechWindow,
@@ -22,6 +29,7 @@ import { api } from "../lib/api";
 import { trackEvent, trackProductEvent } from "../lib/track";
 import { successHaptic, tapHaptic } from "../utils/haptics";
 import { getClientDayContext, normalizeDateKey } from "../utils/day-context";
+import { resolvePhaseFromMoodEnergy } from "../utils/mood-phase-theme";
 import { mergeVoiceFactors } from "./checkin-page.helpers";
 import {
   buildContextualCheckinEntry,
@@ -124,12 +132,13 @@ function ChoiceButton({ active, onClick, children, ariaLabel }: {
       style={{
         minHeight: 42,
         borderRadius: 12,
-        border: `1.5px solid ${active ? "var(--accent-peach)" : "var(--warm-border-2)"}`,
-        background: active ? "var(--accent-peach-a3)" : "rgba(255,255,255,.78)",
-        color: active ? "var(--accent-peach-ink)" : "var(--text-2)",
+        border: `1.5px solid ${active ? "var(--phase-accent)" : "var(--airia-border)"}`,
+        background: active ? "var(--phase-accent-soft)" : "var(--airia-surface)",
+        color: active ? "var(--phase-accent-text)" : "var(--text-2)",
         padding: "8px 10px",
         fontWeight: active ? 800 : 600,
         cursor: "pointer",
+        transition: "background 220ms ease, border-color 220ms ease, color 220ms ease",
       }}
     >
       {children}
@@ -180,7 +189,7 @@ function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", e
           style={{
             fontSize: answered ? 18 : 13,
             fontWeight: 800,
-            color: answered ? "var(--accent-peach-ink)" : "var(--text-3)",
+            color: answered ? "var(--phase-accent-text)" : "var(--text-3)",
             fontVariantNumeric: "tabular-nums",
           }}
         >
@@ -214,7 +223,7 @@ function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", e
           height: 34,
           margin: 0,
           cursor: "pointer",
-          accentColor: answered ? "var(--accent-peach-strong)" : "var(--warm-border-2)",
+          accentColor: answered ? "var(--phase-accent-solid)" : "var(--warm-border-2)",
           background: "transparent",
           opacity: answered ? 1 : 0.55,
           // Sem isso o Android não repassa o arrasto horizontal para o input,
@@ -287,64 +296,36 @@ export function CheckinPage() {
   const { t, i18n } = useTranslation();
   const l = useLocalizedCopy();
   const navigate = useNavigate();
-  const { state, setMood, addCheckin } = useAuraStore();
+  const { state, setMood, addCheckin, setPreviewMoodPhase } = useAuraStore();
   const showMenstrualBlock = tracksMenstrualCycle(state.biologicalSex);
-  /**
-   * Pergunta de medicação só para quem declarou usar.
-   *
-   * Antes ela era feita a todo mundo, todo dia, e o campo não tinha nenhum
-   * leitor no backend — pergunta cara para quem não toma remédio e inútil para
-   * quem toma. `null` (nunca respondeu) mantém visível, mesma regra do bloco
-   * menstrual: sumir com um campo por causa de uma pergunta que a pessoa nunca
-   * viu seria perder dado em silêncio.
-   */
-  const showMedicationQuestion = state.medicationCurrentlyUsing !== false;
-
-  /**
-   * Quando perguntar sobre o ciclo.
-   *
-   * A regra espelha `shouldAskFlowStart` do backend: perto da janela prevista,
-   * ou depois de muito tempo sem marcação. Fora disso o app já sabe onde a
-   * pessoa está no ciclo e não tem por que perguntar de novo — era isso que
-   * transformava um fato por mês em pergunta diária.
-   */
-  const { showCycleQuestion, cycleQuestionLegend, cycleQuestionLabel } = useMemo(() => {
-    const inicio = {
-      legend: l("Ciclo", "Cycle"),
-      label: l("Minha menstruação começou hoje", "My period started today"),
-    };
-    const emFluxo = {
-      legend: l("Ciclo", "Cycle"),
-      label: l("Ainda estou menstruada", "I'm still menstruating"),
-    };
-    const oculto = { showCycleQuestion: false, cycleQuestionLegend: "", cycleQuestionLabel: "" };
-
-    const flowStarts = cycleFlowStarts(state.checkinHistory ?? []);
-    const last = flowStarts.length > 0 ? flowStarts[flowStarts.length - 1] : null;
-    if (!last) return { showCycleQuestion: true, cycleQuestionLegend: inicio.legend, cycleQuestionLabel: inicio.label };
-
-    const elapsed = daysSinceISO(last);
-    const average = averageCycleLength(flowStarts);
-    // Registrou o começo há poucos dias: o marcador serve para dizer que o
-    // fluxo continua, e a intensidade é o que muda de um dia para o outro.
-    if (elapsed <= 6) {
-      return { showCycleQuestion: true, cycleQuestionLegend: emFluxo.legend, cycleQuestionLabel: emFluxo.label };
-    }
-    // No meio do ciclo o app já sabe onde ela está. Perguntar seria pedir que
-    // ela confirmasse um cálculo que ele acabou de fazer.
-    if (elapsed < 21) return oculto;
-    if (average !== null && elapsed < average - 3) return oculto;
-    return { showCycleQuestion: true, cycleQuestionLegend: inicio.legend, cycleQuestionLabel: inicio.label };
-  }, [state.checkinHistory, l]);
-  // Português flexiona adjetivo por gênero: "cansada" e "cansado" são a mesma
-  // emoção. O app já sabe a resposta do onboarding, então escreve a palavra
-  // certa em vez de recorrer a "cansado(a)".
+  // Medicação no check-in diário é estritamente opt-in (ativável em Preferências).
+  const showMedicationQuestion = state.medicationCurrentlyUsing === true;
   const emotionLabelNamespace = state.biologicalSex === "male"
     ? "checkin.emotionsMale"
     : "checkin.emotions";
   const dayContext = getClientDayContext(new Date(), resolveIntlLocale(i18n.language));
+
+  const smartCycle = useMemo(
+    () => computeSmartCyclePrompt({
+      biologicalSex: state.biologicalSex,
+      cycleStart: state.cycleStart,
+      cycleLength: state.cycleLength,
+      checkinHistory: state.checkinHistory ?? [],
+      todayIso: dayContext.localDate,
+    }),
+    [state.biologicalSex, state.cycleStart, state.cycleLength, state.checkinHistory, dayContext.localDate],
+  );
+  const cycleQuestionLabel = smartCycle.mode === "active_flow"
+    ? l("Ainda estou menstruada", "I'm still menstruating")
+    : l("Sua menstruação veio hoje?", "Did your period start today?");
+
   const [humor, setHumor] = useState<number | null>(null);
   const [energia, setEnergia] = useState<number | null>(null);
+  const [presenceState, setPresenceState] = useState<PresenceState | null>(null);
+  const [dailyIntention, setDailyIntention] = useState<string>(() =>
+    getSavedDailyIntention(dayContext.localDate, state.checkinHistory ?? []),
+  );
+  const [earlyPeriodOpen, setEarlyPeriodOpen] = useState(false);
   const [emotions, setEmotions] = useState<string[]>(INITIAL_EMOTIONS_SELECTED);
   const [factors, setFactors] = useState<string[]>([]);
   const [noFactorIdentified, setNoFactorIdentified] = useState(false);
@@ -367,6 +348,31 @@ export function CheckinPage() {
   const [contextOpen, setContextOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const liveReading = useMemo(
+    () => computePresenceFlowReading({ humor, energia, presenceState }),
+    [humor, energia, presenceState],
+  );
+
+  // Ambientação viva: muda suavemente a cor de todo o app enquanto a usuária
+  // ajusta humor e energia no check-in, voltando ao estado salvo se cancelar.
+  useEffect(() => {
+    if (humor === null && energia === null) {
+      setPreviewMoodPhase(null);
+      return;
+    }
+    const h = humor ?? energia ?? 6;
+    const e = energia ?? humor ?? 6;
+    const preview = resolvePhaseFromMoodEnergy(h, e, {
+      dayType,
+      emotion: emotions[0] ?? null,
+    });
+    setPreviewMoodPhase(preview);
+  }, [humor, energia, dayType, emotions, setPreviewMoodPhase]);
+
+  useEffect(() => {
+    return () => setPreviewMoodPhase(null);
+  }, [setPreviewMoodPhase]);
 
   const [isListening, setIsListening] = useState(false);
   const [voiceLoading, setVoiceLoading] = useState(false);
@@ -497,6 +503,11 @@ export function CheckinPage() {
         optionalFieldsCount,
         inputMode,
       });
+      const cleanIntention = dailyIntention.trim().slice(0, 180);
+      const signalMetadata: Record<string, unknown> = {
+        ...(presenceState ? { presenceState } : {}),
+        ...(cleanIntention ? { dailyIntention: cleanIntention } : {}),
+      };
       const entry = buildContextualCheckinEntry({
         humor,
         energia,
@@ -512,6 +523,12 @@ export function CheckinPage() {
         ...(isFlowing !== null ? { isFlowing } : {}),
         ...(flowDay !== null ? { flowDay } : {}),
         ...(flowIntensity !== null ? { flowIntensity } : {}),
+        ...(showMenstrualBlock && smartCycle.cycleDay !== null
+          ? { cycleDay: isFlowing === true && flowDay === 1 ? 1 : smartCycle.cycleDay }
+          : {}),
+        ...(showMenstrualBlock && smartCycle.phaseKey
+          ? { cyclePhase: isFlowing === true && flowDay === 1 ? "menstrual" : smartCycle.phaseKey }
+          : {}),
         ...(Object.keys(symptomLevels).length > 0 ? { symptomLevels } : {}),
         ...(medicationTakenToday !== null ? { medicationTakenToday } : {}),
         ...(focusScore !== null ? { focusScore } : {}),
@@ -519,6 +536,7 @@ export function CheckinPage() {
         ...(dayType !== null ? { dayType } : {}),
         ...(mixedEpisodeNote.trim() ? { mixedEpisodeNote } : {}),
         ...(note.trim() ? { note } : {}),
+        ...(Object.keys(signalMetadata).length > 0 ? { signalMetadata } : {}),
       });
       const outcome = await addCheckin(entry);
       if (outcome.status === "queued") {
@@ -544,6 +562,7 @@ export function CheckinPage() {
           // Retorno tátil só aqui: o registro já voltou confirmado do servidor.
           // Vibrar no toque do botão comemoraria algo que ainda pode falhar.
           successHaptic();
+          if (cleanIntention) saveDailyIntentionLocal(dayContext.localDate, cleanIntention);
           if (entry.emotion) setMood(EMOTION_TO_MOOD[entry.emotion] ?? "equilibrada");
           trackProductEvent("checkin.completed.v1", "checkin", {
             checkinId: outcome.checkinId,
@@ -618,32 +637,154 @@ export function CheckinPage() {
           </div>
         </Section>
 
-        <Section section="mood-energy" title={l("Humor e energia", "Mood and energy")} subtitle={l("Escolha como estão agora. Nenhum valor é presumido.", "Choose how they are now. No value is assumed.")}>
+        <Section section="mood-energy" title={l("Humor e energia", "Mood and energy")}>
           <ScoreSlider label={l("Humor", "Mood")} value={humor} onChange={setHumor} emptyHint={l("arraste", "drag")} />
           <ScoreSlider label={l("Energia", "Energy")} value={energia} onChange={setEnergia} emptyHint={l("arraste", "drag")} />
+          {liveReading && (
+            <div
+              role="status"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                borderRadius: 14,
+                padding: "10px 13px",
+                background: liveReading.surfaceBg,
+                border: `1.5px solid ${liveReading.glow}`,
+                transition: "all 260ms ease",
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: "50%",
+                  background: liveReading.accent,
+                  flexShrink: 0,
+                }}
+              />
+              <div>
+                <strong style={{ display: "block", fontSize: 13, color: "var(--text-1)" }}>
+                  {l(liveReading.labelPt, liveReading.labelEn)}
+                </strong>
+                <span style={{ display: "block", fontSize: 11.5, color: "var(--text-2)" }}>
+                  {l(liveReading.shortCuePt, liveReading.shortCueEn)}
+                </span>
+              </div>
+            </div>
+          )}
         </Section>
 
-        {/* A Airia interpreta capacidade e foco a partir dos sinais registrados.
-            A pessoa pode corrigir a proposta depois, mas não precisa operar o
-            sistema escolhendo tamanho de tarefa e objetivo prioritário. */}
-        {humor !== null && energia !== null && (
+        <Section
+          section="presence"
+          title={l("Onde está sua mente agora?", "Where is your mind right now?")}
+        >
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+            {PRESENCE_CHOICES.map((choice) => {
+              const active = presenceState === choice.id;
+              const enLabel = choice.id === "past" ? "In the past" : choice.id === "present" ? "In the present" : "In the future";
+              return (
+                <ChoiceButton
+                  key={choice.id}
+                  active={active}
+                  onClick={() => setPresenceState(active ? null : choice.id)}
+                >
+                  <span style={{ display: "block", fontSize: 12, fontWeight: active ? 800 : 700 }}>
+                    {l(choice.label, enLabel)}
+                  </span>
+                </ChoiceButton>
+              );
+            })}
+          </div>
+          <input
+            type="text"
+            value={dailyIntention}
+            onChange={(event) => setDailyIntention(event.target.value)}
+            maxLength={180}
+            placeholder={l("Intenção de hoje (opcional) — ex.: terminar com leveza", "Today's intention (optional) — e.g. finish with ease")}
+            aria-label={l("Intenção de hoje", "Today's intention")}
+            style={{
+              width: "100%",
+              boxSizing: "border-box",
+              marginTop: 10,
+              padding: "11px 12px",
+              borderRadius: 12,
+              border: "1.5px solid var(--warm-border-2)",
+              background: "rgba(255,255,255,.78)",
+              fontSize: 13,
+              color: "var(--text-1)",
+              fontFamily: "inherit",
+            }}
+          />
+        </Section>
+
+        {showMenstrualBlock && smartCycle.showDirectly && (
           <Section
-            section="airia-interpretation"
-            title={l("A Airia cuida da próxima decisão", "Airia handles the next decision")}
-            subtitle={l("Vou cruzar seu estado de agora com seu histórico e seus objetivos ativos.", "I’ll combine your current state with your history and active goals.")}
+            section="cycle-window"
+            title={l("Ciclo", "Cycle")}
+            subtitle={
+              smartCycle.cycleDay !== null && smartCycle.phaseLabelPt
+                ? l(
+                    `Dia ${smartCycle.cycleDay} · Fase ${smartCycle.phaseLabelPt}`,
+                    `Day ${smartCycle.cycleDay} · ${smartCycle.phaseLabelEn ?? smartCycle.phaseLabelPt} phase`,
+                  )
+                : undefined
+            }
           >
-            <div role="status" style={{ borderRadius: 14, padding: 14, background: "rgba(255,255,255,.72)", border: "1.5px solid var(--warm-border-2)" }}>
-              <strong style={{ display: "block", fontSize: 13, color: "var(--text-1)" }}>
-                {l("Depois do registro, eu proponho um próximo passo proporcional à sua energia.", "After you check in, I’ll propose a next step matched to your energy.")}
-              </strong>
-              <span style={{ display: "block", marginTop: 5, fontSize: 12, lineHeight: 1.5, color: "var(--text-3)" }}>
-                {l("Você poderá confirmar, corrigir ou recusar — sem precisar montar a análise.", "You can confirm, correct, or reject it — without having to build the analysis yourself.")}
-              </span>
+            <div data-choice-group="menstrual-status">
+              <ChoiceButton
+                active={isFlowing === true}
+                ariaLabel={cycleQuestionLabel}
+                onClick={() => {
+                  const next = isFlowing === true ? null : true;
+                  setIsFlowing(next);
+                  if (next === true) {
+                    setFlowDay(smartCycle.mode === "active_flow" && smartCycle.cycleDay ? smartCycle.cycleDay : 1);
+                  } else {
+                    setFlowDay(null);
+                    setFlowIntensity(null);
+                    setSymptomLevels({});
+                  }
+                }}
+              >
+                {isFlowing === true ? `✓ ${cycleQuestionLabel}` : cycleQuestionLabel}
+              </ChoiceButton>
+              {isFlowing === true && (
+                <div style={{ marginTop: 12, display: "grid", gap: 12 }}>
+                  <fieldset data-choice-group="flow-intensity" style={{ margin: 0, padding: 0, border: 0 }}>
+                    <legend style={{ margin: "0 0 8px", padding: 0, fontSize: 12, fontWeight: 700 }}>{l("Intensidade do fluxo", "Flow intensity")}</legend>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
+                      {(["leve", "moderado", "intenso"] as FlowIntensity[]).map((intensity) => (
+                        <ChoiceButton key={intensity} active={flowIntensity === intensity} onClick={() => setFlowIntensity(flowIntensity === intensity ? null : intensity)}>
+                          {{ leve: l("Leve", "Light"), moderado: l("Moderado", "Moderate"), intenso: l("Intenso", "Heavy") }[intensity]}
+                        </ChoiceButton>
+                      ))}
+                    </div>
+                  </fieldset>
+                  {(["colica", "dorCabeca"] as const).map((symptom) => (
+                    <div key={symptom}>
+                      <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 700 }}>{symptom === "colica" ? l("Cólica", "Cramps") : l("Dor de cabeça", "Headache")}</p>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
+                        {([1, 2, 3] as const).map((level) => (
+                          <ChoiceButton
+                            key={level}
+                            active={symptomLevels[symptom] === level}
+                            onClick={() => setSymptomLevels((current) => ({ ...current, [symptom]: current[symptom] === level ? undefined : level }))}
+                          >
+                            {level}
+                          </ChoiceButton>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </Section>
         )}
 
-        <Section section="influences" title={l("Fatores de influência", "Influencing factors")} subtitle={l("Marque o que realmente contribuiu para este estado.", "Select what actually contributed to this state.")}>
+        <Section section="influences" title={l("O que influenciou?", "What influenced this?")}>
           {(["positive", "negative"] as const).map((category) => (
             <div key={category} style={{ marginBottom: 14 }}>
               <p style={{ margin: "0 0 8px", fontSize: 11, fontWeight: 800, color: category === "positive" ? "var(--accent-sage)" : "#C44444" }}>
@@ -754,50 +895,72 @@ export function CheckinPage() {
                 ela toca; se não começou, ela não toca em nada, e a ausência do
                 toque já é a resposta. Pedir um segundo toque para dizer "não"
                 é cobrar trabalho para registrar um não-evento. ── */}
-            {showMenstrualBlock && showCycleQuestion && (
-            <div data-choice-group="menstrual-status">
-              <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 800 }}>{cycleQuestionLegend}</p>
-              <ChoiceButton
-                active={isFlowing === true}
-                ariaLabel={cycleQuestionLabel}
-                onClick={() => {
-                  const next = isFlowing === true ? null : true;
-                  setIsFlowing(next);
-                  if (next === true) {
-                    // Marcou o começo: dia 1 por definição, sem perguntar.
-                    setFlowDay(1);
-                  } else {
-                    setFlowDay(null);
-                    setFlowIntensity(null);
-                    setSymptomLevels({});
-                  }
-                }}
-              >
-                {isFlowing === true ? `✓ ${cycleQuestionLabel}` : cycleQuestionLabel}
-              </ChoiceButton>
-              {isFlowing === true && (
-                <div style={{ marginTop: 12, display: "grid", gap: 12 }}>
-                  <fieldset data-choice-group="flow-intensity" style={{ margin: 0, padding: 0, border: 0 }}>
-                    <legend style={{ margin: "0 0 8px", padding: 0, fontSize: 12, fontWeight: 700 }}>{l("Intensidade do fluxo", "Flow intensity")}</legend>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
-                      {(["leve", "moderado", "intenso"] as FlowIntensity[]).map((intensity) => (
-                        <ChoiceButton key={intensity} active={flowIntensity === intensity} onClick={() => setFlowIntensity(flowIntensity === intensity ? null : intensity)}>
-                          {{ leve: l("Leve", "Light"), moderado: l("Moderado", "Moderate"), intenso: l("Intenso", "Heavy") }[intensity]}
-                        </ChoiceButton>
-                      ))}
-                    </div>
-                  </fieldset>
-                  {(["colica", "dorCabeca"] as const).map((symptom) => (
-                    <div key={symptom}>
-                      <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 700 }}>{symptom === "colica" ? l("Cólica", "Cramps") : l("Dor de cabeça", "Headache")}</p>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
-                        {([1, 2, 3] as const).map((level) => <ChoiceButton key={level} active={symptomLevels[symptom] === level} onClick={() => setSymptomLevels((current) => ({ ...current, [symptom]: current[symptom] === level ? undefined : level }))}>{level}</ChoiceButton>)}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            {showMenstrualBlock && !smartCycle.showDirectly && (
+              <div data-choice-group="menstrual-early">
+                {smartCycle.cycleDay !== null && smartCycle.phaseLabelPt && (
+                  <p style={{ margin: "0 0 6px", fontSize: 11.5, color: "var(--text-3)", fontWeight: 600 }}>
+                    {l(
+                      `Ciclo: dia ${smartCycle.cycleDay} · ${smartCycle.phaseLabelPt}`,
+                      `Cycle: day ${smartCycle.cycleDay} · ${smartCycle.phaseLabelEn ?? smartCycle.phaseLabelPt}`,
+                    )}
+                  </p>
+                )}
+                {!earlyPeriodOpen && isFlowing !== true ? (
+                  <button
+                    type="button"
+                    onClick={() => { tapHaptic(); setEarlyPeriodOpen(true); }}
+                    style={{
+                      border: 0,
+                      background: "transparent",
+                      padding: "4px 0",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: "var(--accent-peach-ink)",
+                      textDecoration: "underline",
+                      cursor: "pointer",
+                      fontFamily: "inherit",
+                    }}
+                  >
+                    {smartCycle.mode === "unconfigured"
+                      ? l("Registrar início da menstruação", "Log period start")
+                      : l("Menstruação veio antes? Registrar", "Period started early? Log it")}
+                  </button>
+                ) : (
+                  <div style={{ display: "grid", gap: 10 }}>
+                    <ChoiceButton
+                      active={isFlowing === true}
+                      ariaLabel={l("Minha menstruação começou hoje", "My period started today")}
+                      onClick={() => {
+                        const next = isFlowing === true ? null : true;
+                        setIsFlowing(next);
+                        if (next === true) {
+                          setFlowDay(1);
+                        } else {
+                          setFlowDay(null);
+                          setFlowIntensity(null);
+                          setSymptomLevels({});
+                        }
+                      }}
+                    >
+                      {isFlowing === true
+                        ? `✓ ${l("Menstruação começou hoje", "Period started today")}`
+                        : l("Menstruação começou hoje", "Period started today")}
+                    </ChoiceButton>
+                    {isFlowing === true && (
+                      <fieldset data-choice-group="flow-intensity" style={{ margin: 0, padding: 0, border: 0 }}>
+                        <legend style={{ margin: "0 0 8px", padding: 0, fontSize: 12, fontWeight: 700 }}>{l("Intensidade do fluxo", "Flow intensity")}</legend>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
+                          {(["leve", "moderado", "intenso"] as FlowIntensity[]).map((intensity) => (
+                            <ChoiceButton key={intensity} active={flowIntensity === intensity} onClick={() => setFlowIntensity(flowIntensity === intensity ? null : intensity)}>
+                              {{ leve: l("Leve", "Light"), moderado: l("Moderado", "Moderate"), intenso: l("Intenso", "Heavy") }[intensity]}
+                            </ChoiceButton>
+                          ))}
+                        </div>
+                      </fieldset>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
 
             {showMedicationQuestion && (
@@ -807,7 +970,7 @@ export function CheckinPage() {
             )}
             <ScoreSlider label={l("Foco", "Focus")} value={focusScore} onChange={setFocusScore} emptyHint={l("arraste", "drag")} />
             <div>
-              <BooleanChoice value={hyperfocusOccurred} onChange={setHyperfocusOccurred} legend={l("Teve hiperfoco?", "Did hyperfocus occur?")} group="hyperfocus-status" yes={l("Sim", "Yes")} no={l("Não", "No")} />
+              <BooleanChoice value={hyperfocusOccurred} onChange={setHyperfocusOccurred} legend={l("Entrou em foco profundo?", "Did you enter deep focus?")} group="hyperfocus-status" yes={l("Sim", "Yes")} no={l("Não", "No")} />
             </div>
             <fieldset data-choice-group="day-type" style={{ margin: 0, padding: 0, border: 0 }}>
               <legend style={{ margin: "0 0 8px", padding: 0, fontSize: 12, fontWeight: 800 }}>{l("Tipo do dia", "Day type")}</legend>

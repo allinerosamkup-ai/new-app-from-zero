@@ -584,7 +584,7 @@ export function ConteudoPage() {
           <ArrowLeft size={20} />
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <BookOpen size={18} style={{ color: "var(--nectarine, #86B79A)" }} />
+          <BookOpen size={18} style={{ color: "var(--phase-accent-text)" }} />
           <h1 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "var(--text-primary, #1a1a1a)" }}>
             {l("Biblioteca", "Library")}
           </h1>
@@ -609,9 +609,9 @@ export function ConteudoPage() {
               padding: "6px 14px",
               borderRadius: 20,
               border: "1.5px solid",
-              borderColor: filter === cat ? CATEGORY_COLORS[cat as ContentCard["category"]] ?? "var(--nectarine, #86B79A)" : "var(--border-subtle, #E2E8E4)",
-              background: filter === cat ? (CATEGORY_COLORS[cat as ContentCard["category"]] ?? "var(--nectarine, #86B79A)") + "18" : "transparent",
-              color: filter === cat ? (CATEGORY_COLORS[cat as ContentCard["category"]] ?? "var(--nectarine, #86B79A)") : "var(--text-muted, #888)",
+              borderColor: filter === cat ? "var(--phase-accent-solid)" : "var(--phase-border)",
+              background: filter === cat ? "var(--phase-accent-soft)" : "transparent",
+              color: filter === cat ? "var(--phase-accent-text)" : "var(--text-3)",
               fontSize: 13,
               fontWeight: 600,
               cursor: "pointer",

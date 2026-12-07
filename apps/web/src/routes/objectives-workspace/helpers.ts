@@ -1,4 +1,11 @@
+import {
+  inspectGoalForLegacyMetaTasks,
+  isMetaTaskTitle,
+  type LegacyBreakdownSummary,
+} from "../../../../backend/src/lib/meta-task-guard";
 import type { Goal, GoalNote, SubGoal } from "../../features/aura/types";
+
+export { isMetaTaskTitle, type LegacyBreakdownSummary };
 
 export type ComposerMode = "ai-goal" | "note" | "reschedule" | "manual" | null;
 
@@ -12,6 +19,9 @@ export type TreeNode = {
   doneWhen?: string | null;
   conflict: boolean;
   actionId?: string;
+  stepKind?: "action" | "choice";
+  options?: string[];
+  chosenOption?: string | null;
   children: TreeNode[];
 };
 
@@ -25,12 +35,28 @@ export type PreviewTask = {
   milestoneId?: string;
   parentId?: string | null;
   basedOn: "stated" | "inferred";
+  stepKind?: "action" | "choice";
+  options?: string[];
+  chosenOption?: string | null;
 };
 
 const EFFORT_MINUTES = { small: 25, medium: 60, large: 120 } as const;
 
 export function effortToMinutes(effort?: SubGoal["effortSize"]): number {
   return EFFORT_MINUTES[effort ?? "small"];
+}
+
+export function isChoiceAction(
+  item: { stepKind?: "action" | "choice"; options?: string[] } | null | undefined,
+): boolean {
+  if (!item) return false;
+  return Array.isArray(item.options) && item.options.length >= 2;
+}
+
+export function inspectLegacyGoal(
+  goal: Pick<Goal, "title" | "subtasks">,
+): LegacyBreakdownSummary {
+  return inspectGoalForLegacyMetaTasks(goal.title, goal.subtasks ?? []);
 }
 
 export function readWideLayout(query?: { matches: boolean } | null): boolean {
@@ -122,6 +148,15 @@ export function buildTaskTree(goal: Goal): TreeNode[] {
     doneWhen: action.doneWhen,
     conflict: conflicts.has(String(action.id)),
     actionId: String(action.id),
+    ...(isChoiceAction(action)
+      ? {
+          stepKind: "choice" as const,
+          options: action.options,
+          chosenOption: action.chosenOption ?? null,
+        }
+      : action.stepKind
+        ? { stepKind: action.stepKind }
+        : {}),
     children: (byParent.get(String(action.id)) ?? []).map((child) => toActionNode(child, 3)),
   });
 
@@ -131,7 +166,8 @@ export function buildTaskTree(goal: Goal): TreeNode[] {
       .map((action) => toActionNode(action, 2));
   }
 
-  return milestones.map((milestone) => ({
+  const milestoneIds = new Set(milestones.map((milestone) => milestone.id));
+  const milestoneNodes: TreeNode[] = milestones.map((milestone) => ({
     id: milestone.id,
     title: milestone.title,
     level: 1 as const,
@@ -143,23 +179,91 @@ export function buildTaskTree(goal: Goal): TreeNode[] {
       .filter((action) => action.milestoneId === milestone.id && !action.parentId)
       .map((action) => toActionNode(action, 2)),
   }));
+
+  const unlinkedActions = actions
+    .filter((action) => !action.parentId && (!action.milestoneId || !milestoneIds.has(action.milestoneId)))
+    .map((action) => toActionNode(action, 2));
+
+  return [...milestoneNodes, ...unlinkedActions];
 }
 
-export function previewToSubgoals(tasks: PreviewTask[]) {
+export function countGoalProgress(goal: Pick<Goal, "subtasks" | "completedPct">): {
+  done: number;
+  total: number;
+  pct: number;
+} {
+  const subtasks = goal.subtasks ?? [];
+  const total = subtasks.length;
+  if (total === 0) {
+    return { done: 0, total: 0, pct: Math.max(0, Math.min(100, Math.round(goal.completedPct ?? 0))) };
+  }
+  const done = subtasks.filter((item) => item.done).length;
+  return { done, total, pct: Math.round((done / total) * 100) };
+}
+
+export function pickNextAction(goal: Pick<Goal, "subtasks">): SubGoal | null {
+  const actions = [...(goal.subtasks ?? [])].sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
+  const pending = actions.filter((action) => !action.done);
+  if (pending.length === 0) return null;
+
+  const parentsWithOpenChildren = new Set(
+    pending.filter((action) => action.parentId).map((action) => String(action.parentId)),
+  );
+  const leaves = pending.filter((action) => !parentsWithOpenChildren.has(String(action.id)));
+  const candidates = leaves.length > 0 ? leaves : pending;
+
+  const scheduled = candidates
+    .filter((action) => typeof action.scheduledFor === "string" && action.scheduledFor.length >= 10)
+    .sort((left, right) => (left.scheduledFor ?? "").localeCompare(right.scheduledFor ?? ""));
+
+  return scheduled[0] ?? candidates[0] ?? null;
+}
+
+export type MappedPreviewSubgoal = {
+  id: string;
+  title: string;
+  done: boolean;
+  milestoneId: string | null;
+  parentId: string | null;
+  doneWhen: string;
+  effortSize: "small" | "medium" | "large";
+  aiGenerated: boolean;
+  basedOn: "stated" | "inferred";
+  stepKind?: "action" | "choice";
+  options?: string[];
+  chosenOption?: string | null;
+  order: number;
+};
+
+export function previewToSubgoals(
+  tasks: PreviewTask[],
+  selectedChoices?: Record<string, string>,
+): MappedPreviewSubgoal[] {
   return tasks
     .filter((task) => task.level !== 1)
-    .map((task, index) => ({
-      id: task.id,
-      title: task.title,
-      done: false,
-      milestoneId: task.milestoneId ?? null,
-      parentId: task.level === 3 ? task.parentId ?? null : null,
-      doneWhen: task.doneWhen,
-      effortSize: task.effortSize,
-      aiGenerated: true,
-      basedOn: task.basedOn,
-      order: index,
-    }));
+    .map((task, index) => {
+      const picked = selectedChoices?.[task.id]?.trim() || task.chosenOption?.trim() || null;
+      const choice = isChoiceAction(task);
+      return {
+        id: task.id,
+        title: task.title,
+        done: Boolean(choice && picked),
+        milestoneId: task.milestoneId ?? null,
+        parentId: task.level === 3 ? task.parentId ?? null : null,
+        doneWhen: task.doneWhen || task.title,
+        effortSize: task.effortSize,
+        aiGenerated: true,
+        basedOn: task.basedOn,
+        ...(choice
+          ? {
+              stepKind: "choice" as const,
+              options: task.options,
+              chosenOption: picked,
+            }
+          : { stepKind: "action" as const }),
+        order: index,
+      };
+    });
 }
 
 // The strict write contract uses array position for order; preview order is
@@ -168,4 +272,180 @@ export function previewToWriteSubgoals<T extends { order: number }>(subgoals: T[
   return [...subgoals]
     .sort((left, right) => left.order - right.order)
     .map(({ order: _order, ...action }) => action);
+}
+
+export type GoalStatusFilter = "active" | "paused" | "completed";
+
+export function isGoalCompleted(goal: Pick<Goal, "completedPct" | "subtasks">): boolean {
+  const subtasks = goal.subtasks ?? [];
+  if (subtasks.length > 0) {
+    return subtasks.every((item) => item.done);
+  }
+  return (goal.completedPct ?? 0) >= 100;
+}
+
+export function partitionGoalsByStatus<T extends Pick<Goal, "completedPct" | "subtasks" | "pausedAt">>(
+  goals: readonly T[],
+): { active: T[]; paused: T[]; completed: T[] } {
+  const active: T[] = [];
+  const paused: T[] = [];
+  const completed: T[] = [];
+  for (const item of goals) {
+    if (isGoalCompleted(item)) {
+      completed.push(item);
+    } else if (item.pausedAt) {
+      paused.push(item);
+    } else {
+      active.push(item);
+    }
+  }
+  return { active, paused, completed };
+}
+
+export function computeRemainingMinutes(goal: Pick<Goal, "subtasks">): number {
+  const pending = (goal.subtasks ?? []).filter((action) => !action.done);
+  if (pending.length === 0) return 0;
+  const parentsWithOpenChildren = new Set(
+    pending.filter((action) => action.parentId).map((action) => String(action.parentId)),
+  );
+  const leaves = pending.filter((action) => !parentsWithOpenChildren.has(String(action.id)));
+  return (leaves.length > 0 ? leaves : pending).reduce(
+    (sum, action) => sum + effortToMinutes(action.effortSize),
+    0,
+  );
+}
+
+export function formatDurationShort(totalMinutes: number): string {
+  const clean = Math.max(0, Math.round(totalMinutes));
+  if (clean === 0) return "0 min";
+  if (clean < 60) return `${clean} min`;
+  const hours = Math.floor(clean / 60);
+  const mins = clean % 60;
+  return mins === 0 ? `${hours}h` : `${hours}h ${mins}min`;
+}
+
+export type EnergyMatchedAction = {
+  action: SubGoal;
+  matchKind: "light" | "choice" | "balanced" | "deep" | "next";
+  reasonPt: string;
+  reasonEn: string;
+};
+
+export function pickEnergyMatchedAction(
+  goal: Pick<Goal, "subtasks">,
+  energy?: number | null,
+): EnergyMatchedAction | null {
+  const actions = [...(goal.subtasks ?? [])].sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
+  const pending = actions.filter((action) => !action.done);
+  if (pending.length === 0) return null;
+
+  const parentsWithOpenChildren = new Set(
+    pending.filter((action) => action.parentId).map((action) => String(action.parentId)),
+  );
+  const leaves = pending.filter((action) => !parentsWithOpenChildren.has(String(action.id)));
+  const candidates = leaves.length > 0 ? leaves : pending;
+
+  const hasEnergy = typeof energy === "number" && Number.isFinite(energy) && energy >= 1 && energy <= 10;
+  if (!hasEnergy) {
+    const fallback = pickNextAction(goal) ?? candidates[0];
+    return {
+      action: fallback,
+      matchKind: "next",
+      reasonPt: "Próximo passo do caminho",
+      reasonEn: "Next step on your path",
+    };
+  }
+
+  if (energy <= 4) {
+    const quickChoice = candidates.find((item) => isChoiceAction(item) && !item.chosenOption);
+    if (quickChoice) {
+      return {
+        action: quickChoice,
+        matchKind: "choice",
+        reasonPt: "Decisão rápida para energia baixa",
+        reasonEn: "Quick decision for low energy",
+      };
+    }
+    const lightStep = candidates.find((item) => (item.effortSize ?? "small") === "small");
+    if (lightStep) {
+      return {
+        action: lightStep,
+        matchKind: "light",
+        reasonPt: "Mais leve para sua energia de hoje",
+        reasonEn: "Lightest fit for today's energy",
+      };
+    }
+  }
+
+  if (energy >= 7) {
+    const deepStep = candidates.find((item) => item.effortSize === "large" || item.effortSize === "medium");
+    if (deepStep) {
+      return {
+        action: deepStep,
+        matchKind: "deep",
+        reasonPt: "Energia alta · bom momento para avançar",
+        reasonEn: "High energy · great moment to advance",
+      };
+    }
+    const first = pickNextAction(goal) ?? candidates[0];
+    return {
+      action: first,
+      matchKind: "deep",
+      reasonPt: "Energia boa · pronto para entrar em flow",
+      reasonEn: "Good energy · ready for flow",
+    };
+  }
+
+  const balancedChoice = candidates.find((item) => isChoiceAction(item) && !item.chosenOption);
+  if (balancedChoice) {
+    return {
+      action: balancedChoice,
+      matchKind: "choice",
+      reasonPt: "Escolha rápida para destravar o resto",
+      reasonEn: "Quick choice to unlock the next steps",
+    };
+  }
+  const balanced = candidates.find((item) => item.effortSize !== "large") ?? pickNextAction(goal) ?? candidates[0];
+  return {
+    action: balanced,
+    matchKind: "balanced",
+    reasonPt: "Cabe bem no seu ritmo agora",
+    reasonEn: "Fits your current pace well",
+  };
+}
+
+export function splitTreeByCompletion(nodes: readonly TreeNode[]): {
+  pendingNodes: TreeNode[];
+  completedItems: TreeNode[];
+  completedCount: number;
+} {
+  const completedItems: TreeNode[] = [];
+
+  const filterPending = (list: readonly TreeNode[]): TreeNode[] => {
+    const out: TreeNode[] = [];
+    for (const node of list) {
+      if (node.level === 1) {
+        const openChildren = filterPending(node.children);
+        if (openChildren.length > 0) {
+          out.push({ ...node, children: openChildren });
+        }
+        continue;
+      }
+
+      const openChildren = filterPending(node.children);
+      if (node.done && openChildren.length === 0) {
+        completedItems.push({ ...node, children: [] });
+        continue;
+      }
+      out.push({ ...node, children: openChildren });
+    }
+    return out;
+  };
+
+  const pendingNodes = filterPending(nodes);
+  return {
+    pendingNodes,
+    completedItems,
+    completedCount: completedItems.length,
+  };
 }

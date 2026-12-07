@@ -8,22 +8,22 @@
       "ogLocale": "pt_BR",
       "currency": "BRL",
       "url": "https://airia.pro/",
-      "title": "Airia — App de humor e energia para TDAH, bipolaridade e ciclotimia",
-      "description": "Acompanhe humor e energia, entenda seu padrão de dias bons e ruins e receba a próxima ação possível — do tamanho do que cabe hoje. Feito para TDAH, ciclotimia e bipolaridade tipo II. Grátis no beta.",
-      "shortDescription": "Acompanhe humor e energia, entenda seu padrão de dias bons e ruins e receba a próxima ação possível — do tamanho do que cabe hoje. Grátis no beta.",
-      "keywords": "app de humor, diário de humor, rastreador de humor, energia, TDAH, ciclotimia, bipolaridade tipo 2, saúde mental, autoconhecimento, produtividade neurodivergente",
-      "imageAlt": "Tela inicial da Airia mostrando a fase do ciclo de humor e a próxima ação"
+      "title": "Airia — Humor, energia, estado presente e flow",
+      "description": "Acompanhe seu humor, energia e ciclo, volte ao estado presente, entre em flow e transforme intenções e objetivos em ações reais no seu ritmo.",
+      "shortDescription": "Acompanhe humor, energia e ciclo, volte ao estado presente, entre em flow e transforme intenções em ações reais.",
+      "keywords": "app de humor, energia, estado presente, flow, manifestação intencional, ciclo, diário, bem-estar, autoconhecimento, objetivos",
+      "imageAlt": "Tela inicial da Airia mostrando o gráfico de humor e energia, estado de presença e próxima ação"
     },
     "en": {
       "htmlLang": "en-US",
       "ogLocale": "en_US",
       "currency": "USD",
       "url": "https://airia.pro/?lang=en",
-      "title": "Airia — Mood and energy tracker for ADHD, bipolar and cyclothymia",
-      "description": "Track mood and energy, understand your pattern of good and hard days, and get the next possible action — sized to what fits today. Built for ADHD, cyclothymia and bipolar II. Free during beta.",
-      "shortDescription": "Track mood and energy, understand your pattern of good and hard days, and get the next possible action — sized to what fits today. Free during beta.",
-      "keywords": "mood tracker, mood journal, energy tracker, ADHD, cyclothymia, bipolar 2, mental health, self-awareness, neurodivergent productivity",
-      "imageAlt": "Airia home screen showing the current mood cycle phase and the next action"
+      "title": "Airia — Mood, energy, presence and flow",
+      "description": "Track your mood, energy and cycle, ground yourself in the present moment, enter flow and turn intentions and goals into real actions at your pace.",
+      "shortDescription": "Track mood, energy and cycle, stay in the present moment, enter flow and turn intentions into real actions.",
+      "keywords": "mood tracker, energy tracker, present moment, flow state, intentional manifestation, cycle, journal, wellbeing, self-awareness, goals",
+      "imageAlt": "Airia home screen showing the mood and energy chart, presence state and next action"
     }
   }
 }

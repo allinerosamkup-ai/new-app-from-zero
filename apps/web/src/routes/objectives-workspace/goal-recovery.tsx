@@ -30,9 +30,9 @@ export function GoalRecoveryNotice({
       style={{
         marginBottom: 14,
         padding: '13px 14px',
-        border: '1px solid rgba(134,183,154,.35)',
+        border: '1px solid var(--phase-border)',
         borderRadius: 16,
-        background: 'rgba(255,255,255,.9)',
+        background: 'var(--airia-surface-strong)',
       }}
     >
       <p style={{ margin: '0 0 10px', color: 'var(--text-2)', fontSize: 12, lineHeight: 1.45 }}>
@@ -44,10 +44,10 @@ export function GoalRecoveryNotice({
         onClick={onRetry}
         style={{
           minHeight: 40,
-          border: '1px solid var(--nectarine)',
+          border: '1px solid var(--phase-accent-solid)',
           borderRadius: 12,
           background: 'transparent',
-          color: 'var(--nectarine)',
+          color: 'var(--phase-accent-text)',
           padding: '8px 12px',
           fontSize: 12,
           fontWeight: 800,

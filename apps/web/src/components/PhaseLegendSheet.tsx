@@ -153,12 +153,12 @@ export function PhaseLegendSheet({ open, onClose, currentPhase }: PhaseLegendShe
                   gap: 14,
                   padding: 14,
                   borderRadius: 18,
-                  background: isCurrent ? "rgba(191,220,203,.14)" : "var(--warm-surface)",
+                  background: isCurrent ? "var(--phase-accent-soft)" : "var(--warm-surface)",
                   border: isCurrent
-                    ? "1.5px solid rgba(191,220,203,.46)"
+                    ? "1.5px solid var(--phase-border)"
                     : "1px solid var(--warm-border)",
                   boxShadow: isCurrent
-                    ? "0 10px 24px rgba(191,220,203,.13)"
+                    ? "0 10px 24px var(--phase-aura-glow)"
                     : "var(--shadow-3d)",
                   transition: "all 200ms ease",
                 }}
@@ -206,8 +206,8 @@ export function PhaseLegendSheet({ open, onClose, currentPhase }: PhaseLegendShe
                           fontWeight: 700,
                           letterSpacing: "0.12em",
                           textTransform: "uppercase",
-                          color: "var(--accent-peach-ink)",
-                          background: "rgba(191,220,203,.18)",
+                          color: "var(--phase-accent-text)",
+                          background: "var(--phase-accent-soft)",
                           padding: "3px 8px",
                           borderRadius: 999,
                           fontFamily: "var(--font-sans, sans-serif)",

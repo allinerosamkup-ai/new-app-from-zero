@@ -36,9 +36,9 @@ export function ReferralCard() {
   }
 
   return (
-    <section style={{ padding: "16px 18px", borderRadius: 20, background: "rgba(255,253,249,.95)", border: "1px solid var(--warm-border)", display: "grid", gap: 12 }}>
+    <section style={{ padding: "16px 18px", borderRadius: 20, background: "var(--airia-surface-strong)", border: "1px solid var(--phase-border)", display: "grid", gap: 12 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ width: 38, height: 38, borderRadius: "50%", background: "rgba(150,199,179,.12)", display: "grid", placeItems: "center" }}>
+        <span style={{ width: 38, height: 38, borderRadius: "50%", background: "var(--phase-accent-soft)", color: "var(--phase-accent-text)", display: "grid", placeItems: "center" }}>
           <UserPlus size={17} />
         </span>
         <div>
@@ -48,7 +48,7 @@ export function ReferralCard() {
           </p>
         </div>
       </div>
-      <button type="button" onClick={share} style={{ minHeight: 42, borderRadius: 999, border: 0, background: "var(--accent-sage)", color: "#fff", fontWeight: 800, cursor: "pointer" }}>
+      <button type="button" onClick={share} style={{ minHeight: 42, borderRadius: 999, border: 0, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 800, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
         <Share2 size={14} /> {copied ? <><Check size={14} /> {l("Link copiado", "Link copied")}</> : l("Compartilhar", "Share")}
       </button>
       <small style={{ color: "var(--text-3)" }}>

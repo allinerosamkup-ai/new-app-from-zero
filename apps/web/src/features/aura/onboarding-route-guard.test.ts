@@ -32,4 +32,20 @@ describe("mandatory onboarding route guard", () => {
       accountCreatedAt: null,
     }, NOW)).toBe(true);
   });
+
+  it("never bounces returning accounts with existing check-ins back to onboarding", () => {
+    expect(requiresMandatoryOnboarding({
+      onboardingDone: false,
+      accountCreatedAt: "2026-08-20T11:59:00.000Z",
+      checkinHistory: [{ date: "2026-08-20" }],
+    }, NOW)).toBe(false);
+  });
+
+  it("never bounces returning accounts with existing goals back to onboarding", () => {
+    expect(requiresMandatoryOnboarding({
+      onboardingDone: false,
+      accountCreatedAt: "2026-08-20T11:59:00.000Z",
+      goals: [{ id: "g1" }],
+    }, NOW)).toBe(false);
+  });
 });

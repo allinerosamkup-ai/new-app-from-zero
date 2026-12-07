@@ -59,8 +59,8 @@ export function FirstRunGuide({ activation, userId }: Props) {
         margin: "0 auto",
         zIndex: 420,
         borderRadius: 22,
-        background: "rgba(255,255,255,.97)",
-        border: "1px solid rgba(191,220,203,.26)",
+        background: "var(--airia-surface-strong)",
+        border: "1px solid var(--phase-border)",
         boxShadow: "0 22px 44px rgba(17,24,39,.16)",
         padding: 14,
         backdropFilter: "blur(16px)",
@@ -68,7 +68,7 @@ export function FirstRunGuide({ activation, userId }: Props) {
     >
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, marginBottom: 10 }}>
         <div>
-          <p style={{ margin: "0 0 4px", fontSize: 10, fontWeight: 900, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--accent-peach-ink)" }}>
+          <p style={{ margin: "0 0 4px", fontSize: 10, fontWeight: 900, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--phase-accent-text)" }}>
             {l("Primeiro caminho Airia", "Your first Airia path")}
           </p>
           <h2 style={{ margin: 0, fontSize: 16, fontWeight: 900, color: "var(--text-1)", lineHeight: 1.25 }}>

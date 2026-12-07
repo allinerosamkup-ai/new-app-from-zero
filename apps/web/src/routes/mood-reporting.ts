@@ -30,6 +30,7 @@ export type FactorAssociation = {
   averageWith: number;
   averageWithout: number;
   difference: number;
+  compositeDifference: number;
   withFactorCount: number;
   withoutFactorCount: number;
   sampleCount: number;
@@ -53,6 +54,17 @@ type DailyMoodRecord = {
 
 const MIN_PATTERN_DAYS = 7;
 const MIN_COMPARISON_DAYS = 3;
+
+export const MOOD_WEIGHT = 0.6;
+export const ENERGY_WEIGHT = 0.4;
+
+/**
+ * Escore composto canônico da Airia (PRODUCT_CONSTITUTION.md §5.1):
+ * humor × 0,6 + energia × 0,4.
+ */
+export function computeCompositeMoodScore(humor: number, energia: number): number {
+  return humor * MOOD_WEIGHT + energia * ENERGY_WEIGHT;
+}
 
 function finiteScore(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 10;
@@ -127,7 +139,7 @@ export function classifyStability(records: MoodRecord[]): StabilityReading {
     };
   }
 
-  const values = daily.map((entry) => (entry.humor + entry.energia) / 2);
+  const values = daily.map((entry) => computeCompositeMoodScore(entry.humor, entry.energia));
   const volatility = standardDeviation(values)!;
   const midpoint = Math.ceil(values.length / 2);
   const trend = average(values.slice(midpoint))! - average(values.slice(0, midpoint))!;
@@ -213,6 +225,9 @@ export function buildFactorAssociations(records: MoodRecord[]): FactorAssociatio
     const averageWith = average(withFactor.map((entry) => entry.humor))!;
     const averageWithout = average(withoutFactor.map((entry) => entry.humor))!;
     const difference = averageWith - averageWithout;
+    const compositeWith = average(withFactor.map((entry) => computeCompositeMoodScore(entry.humor, entry.energia)))!;
+    const compositeWithout = average(withoutFactor.map((entry) => computeCompositeMoodScore(entry.humor, entry.energia)))!;
+    const compositeDifference = compositeWith - compositeWithout;
     const sampleCount = withFactor.length + withoutFactor.length;
     const confidence = confidenceFor(sampleCount);
     if (confidence === "insufficient") return [];
@@ -221,6 +236,7 @@ export function buildFactorAssociations(records: MoodRecord[]): FactorAssociatio
       averageWith,
       averageWithout,
       difference,
+      compositeDifference,
       withFactorCount: withFactor.length,
       withoutFactorCount: withoutFactor.length,
       sampleCount,

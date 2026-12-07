@@ -46,12 +46,12 @@ export function ActivationChecklist({ activation }: Props) {
             style={{
               minHeight: 92,
               borderRadius: 16,
-              border: `1.5px solid ${done ? "rgba(80,112,91,.26)" : current ? "rgba(191,220,203,.42)" : "var(--warm-border)"}`,
+              border: `1.5px solid ${done || current ? "var(--phase-border)" : "var(--warm-border)"}`,
               background: done
-                ? "rgba(191,220,203,.14)"
+                ? "var(--phase-accent-soft)"
                 : current
-                  ? "rgba(191,220,203,.12)"
-                  : "rgba(255,255,255,.72)",
+                  ? "var(--accent-primary-a1)"
+                  : "var(--airia-surface)",
               padding: "10px 8px",
               display: "flex",
               flexDirection: "column",
@@ -59,11 +59,11 @@ export function ActivationChecklist({ activation }: Props) {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-              <Icon size={16} color={done ? "var(--accent-sage-ink)" : current ? "var(--accent-peach-ink)" : "var(--text-3)"} />
+              <Icon size={16} color={done || current ? "var(--phase-accent-text)" : "var(--text-3)"} />
               {done ? (
-                <CheckCircle2 size={15} color="var(--accent-sage-ink)" />
+                <CheckCircle2 size={15} color="var(--phase-accent-text)" />
               ) : (
-                <Circle size={14} color={current ? "var(--accent-peach-ink)" : "var(--text-3)"} />
+                <Circle size={14} color={current ? "var(--phase-accent-text)" : "var(--text-3)"} />
               )}
             </div>
             <div>

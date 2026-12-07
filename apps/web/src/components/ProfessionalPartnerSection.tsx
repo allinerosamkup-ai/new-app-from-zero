@@ -135,7 +135,7 @@ export function ProfessionalPartnerSection({ load, apply }: Props) {
           {partner.verificationNote && <p style={{ margin: 0, fontSize: 12 }}>{partner.verificationNote}</p>}
           {referralLink ? (
             <>
-              <div style={{ padding: 12, borderRadius: 12, background: "rgba(134,183,154,.08)", wordBreak: "break-all" }}>
+              <div style={{ padding: 12, borderRadius: 12, background: "var(--phase-accent-soft)", wordBreak: "break-all" }}>
                 <strong>{partner.referralCode}</strong><br />{referralLink}
               </div>
               <button type="button" onClick={shareLink} style={{ minHeight: 42, borderRadius: 999, border: 0, background: "var(--accent-sage)", color: "#fff", fontWeight: 800 }}>

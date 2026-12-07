@@ -4,6 +4,7 @@ import { describe, it } from "vitest";
 import {
   buildTemporalRhythmSignal,
   buildInsightActionDecision,
+  buildWeekdayChartData,
   formatEstimatedMenstrualPhase,
   resolveMoodDayHighlights,
 } from "./insights-page.helpers.ts";
@@ -92,5 +93,35 @@ describe("insights page helpers", () => {
     assert.equal(formatEstimatedMenstrualPhase("Ovulação", 14), "Estimativa: Ovulação · D14");
     assert.equal(formatEstimatedMenstrualPhase("TPM", 24), "Estimativa: TPM · D24");
     assert.equal(formatEstimatedMenstrualPhase("TPM", null), "Estimativa: TPM");
+  });
+
+  it("averages weekday bars across distinct days instead of picking only the first record", () => {
+    // 2026-08-03 and 2026-08-10 are both Mondays (day index 1)
+    const chart = buildWeekdayChartData([
+      { date: "2026-08-03", humor: 2, energia: 4 },
+      { date: "2026-08-03", humor: 6, energia: 4 }, // daily avg: humor 4, energy 4
+      { date: "2026-08-10", humor: 8, energia: 6 }, // weekday avg across 2 Mondays: humor 6, energy 5
+    ]);
+
+    assert.equal(chart[1]?.hasData, true);
+    assert.equal(chart[1]?.sampleCount, 2);
+    assert.equal(chart[1]?.avgHumor, 6);
+    assert.equal(chart[1]?.avgEnergy, 5);
+    assert.equal(chart[1]?.humor, 60);
+    assert.equal(chart[1]?.energia, 50);
+    assert.equal(chart[2]?.hasData, false);
+  });
+
+  it("requires at least 2 distinct days even when 3 check-ins happen on one day", () => {
+    const decision = buildInsightActionDecision({
+      checkins: 3,
+      distinctDays: 1,
+      action: "Reduzir a carga de hoje",
+      actionTitle: "Reduzir carga",
+      category: "rotina",
+      source: "gemini_endpoint",
+    });
+
+    assert.equal(decision.canSaveToPlanner, false);
   });
 });

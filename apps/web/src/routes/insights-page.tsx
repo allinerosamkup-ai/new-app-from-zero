@@ -20,10 +20,12 @@ import { PhaseLegendSheet } from "../components/PhaseLegendSheet";
 import { AiriaMascot } from "../components/airia/AiriaMascot";
 import { buildPeriodReportData, resolvePeriodRange, type PeriodPreset } from "../utils/period-report";
 import { getLocalDateKey, normalizeDateKey } from "../utils/day-context";
-import { BarChart3, ClipboardCheck } from "lucide-react";
+import { computeFlowInsights, getFlowSessions } from "../features/aura/presence-flow";
+import { BarChart3, ClipboardCheck, Network, Sparkles } from "lucide-react";
 import {
   buildInsightActionDecision,
   buildTemporalRhythmSignal,
+  buildWeekdayChartData,
   formatEstimatedMenstrualPhase,
   type InsightActionDecision,
 } from "./insights-page.helpers";
@@ -32,6 +34,7 @@ import {
   buildMoodReportEvidence,
   buildNumericAssociation,
   classifyStability,
+  computeCompositeMoodScore,
 } from "./mood-reporting";
 import { WeeklyShareCard } from "../components/WeeklyShareCard";
 import { resolveIntlLocale, useLocalizedCopy } from "../i18n";
@@ -98,50 +101,79 @@ function polygonPoints(r: number): string {
 
 // ── SVG Line Chart ─────────────────────────────────────────────────
 function MoodLineChart({ data }: { data: Array<{ date: string; humor: number; energia: number }> }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
+  const l = useLocalizedCopy();
   const shortDate = new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), { day: "numeric", month: "numeric" });
-  if (data.length < 3) {
-    return (
-      <div style={{ padding: "24px", textAlign: "center", color: "var(--text-3)", fontSize: 12 }}>
-        {t("insights.needThree")}
-      </div>
-    );
-  }
   const sorted = [...data].sort((a, b) => a.date.localeCompare(b.date));
   const W = 320, H = 110, PX = 28, PY = 12;
   const w = W - PX * 2, h = H - PY * 2;
-  const toX = (i: number) => PX + (i / (sorted.length - 1)) * w;
   const toY = (v: number) => PY + h - (v / 10) * h;
-  const humorPath = sorted.map((d, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)} ${toY(d.humor).toFixed(1)}`).join(' ');
-  const energyPath = sorted.map((d, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)} ${toY(d.energia).toFixed(1)}`).join(' ');
-  // X-axis: up to 6 evenly spaced labels
+
+  if (sorted.length === 0) {
+    const today = new Date();
+    const emptyDates = Array.from({ length: 5 }, (_, idx) => {
+      const dt = new Date(today);
+      dt.setDate(today.getDate() - (4 - idx) * 6);
+      return dt;
+    });
+    return (
+      <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ overflow: "visible", display: "block" }} role="img" aria-label={l("Gráfico de humor e energia", "Mood and energy chart")}>
+        {[0, 0.25, 0.5, 0.75, 1].map((pct) => (
+          <line key={pct} x1={PX} x2={W - PX} y1={PY + h * (1 - pct)} y2={PY + h * (1 - pct)}
+            stroke="rgba(55,69,61,.09)" strokeWidth={1} strokeDasharray={pct === 0 ? undefined : "3,3"} />
+        ))}
+        {emptyDates.map((dt, idx) => (
+          <text key={idx} x={PX + (idx / 4) * w} y={H - 1} textAnchor="middle" fontSize={7.5} fill="var(--text-3)" fontFamily="Plus Jakarta Sans, sans-serif">
+            {shortDate.format(dt)}
+          </text>
+        ))}
+        {[1, 5, 10].map((v) => (
+          <text key={v} x={PX - 4} y={toY(v) + 3} textAnchor="end" fontSize={7.5} fill="var(--text-3)" fontFamily="Plus Jakarta Sans, sans-serif">
+            {v}
+          </text>
+        ))}
+      </svg>
+    );
+  }
+
+  const toX = (i: number) => sorted.length === 1 ? PX + w / 2 : PX + (i / (sorted.length - 1)) * w;
+  const humorPath = sorted.map((d, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)} ${toY(d.humor).toFixed(1)}`).join(" ");
+  const energyPath = sorted.map((d, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)} ${toY(d.energia).toFixed(1)}`).join(" ");
   const step = Math.max(1, Math.floor(sorted.length / 5));
-  const xIdxs = Array.from({ length: sorted.length }, (_, i) => i).filter(i => i % step === 0 || i === sorted.length - 1);
+  const xIdxs = Array.from({ length: sorted.length }, (_, i) => i).filter((i) => i % step === 0 || i === sorted.length - 1);
   const uniqueXIdxs = [...new Set(xIdxs)];
   return (
-    <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ overflow: 'visible', display: 'block' }}>
-      {[0, 0.25, 0.5, 0.75, 1].map(pct => (
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ overflow: "visible", display: "block" }}>
+      {[0, 0.25, 0.5, 0.75, 1].map((pct) => (
         <line key={pct} x1={PX} x2={W - PX} y1={PY + h * (1 - pct)} y2={PY + h * (1 - pct)}
-          stroke="rgba(0,0,0,.05)" strokeWidth={1} />
+          stroke="rgba(55,69,61,.08)" strokeWidth={1} strokeDasharray={pct === 0 ? undefined : "3,3"} />
       ))}
-      {/* Area fill under humor */}
-      <path
-        d={`${humorPath} L${toX(sorted.length - 1).toFixed(1)} ${(PY + h).toFixed(1)} L${toX(0).toFixed(1)} ${(PY + h).toFixed(1)} Z`}
-        fill="rgba(150,199,179,0.10)"
-      />
-      <path d={energyPath} fill="none" stroke="rgba(99,152,169,0.6)" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4,2" />
-      <path d={humorPath} fill="none" stroke="var(--accent-sage)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-      {sorted.map((d, i) => <circle key={i} cx={toX(i)} cy={toY(d.humor)} r={i === sorted.length - 1 ? 4 : 2} fill="var(--accent-sage)" />)}
-      {uniqueXIdxs.map(i => {
-        const dt = new Date(sorted[i].date + 'T12:00:00');
+      {sorted.length >= 2 && (
+        <>
+          <path
+            d={`${humorPath} L${toX(sorted.length - 1).toFixed(1)} ${(PY + h).toFixed(1)} L${toX(0).toFixed(1)} ${(PY + h).toFixed(1)} Z`}
+            fill="var(--accent-primary-a1)"
+          />
+          <path d={energyPath} fill="none" stroke="rgba(99,152,169,0.65)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4,2" />
+          <path d={humorPath} fill="none" stroke="var(--accent-sage)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+      {sorted.map((d, i) => (
+        <g key={i}>
+          <circle cx={toX(i)} cy={toY(d.energia)} r={i === sorted.length - 1 ? 3 : 2} fill="rgba(99,152,169,0.8)" />
+          <circle cx={toX(i)} cy={toY(d.humor)} r={i === sorted.length - 1 ? 4 : 2.3} fill="var(--accent-sage)" />
+        </g>
+      ))}
+      {uniqueXIdxs.map((i) => {
+        const dt = new Date(sorted[i].date + "T12:00:00");
         return (
           <text key={i} x={toX(i)} y={H - 1} textAnchor="middle" fontSize={7.5} fill="var(--text-3)" fontFamily="Plus Jakarta Sans, sans-serif">
             {shortDate.format(dt)}
           </text>
         );
       })}
-      {[0, 5, 10].map(v => (
-        <text key={v} x={PX - 3} y={toY(v) + 3} textAnchor="end" fontSize={7.5} fill="var(--text-3)" fontFamily="Plus Jakarta Sans, sans-serif">
+      {[1, 5, 10].map((v) => (
+        <text key={v} x={PX - 4} y={toY(v) + 3} textAnchor="end" fontSize={7.5} fill="var(--text-3)" fontFamily="Plus Jakarta Sans, sans-serif">
           {v}
         </text>
       ))}
@@ -229,6 +261,10 @@ export function InsightsPage() {
     () => buildPeriodReportData(allHistory, periodRange),
     [allHistory, periodRange],
   );
+  const flowInsights = useMemo(() => {
+    const sessions = getFlowSessions().filter((s) => s.date >= periodRange.start && s.date <= periodRange.end);
+    return computeFlowInsights(sessions, history);
+  }, [history, periodRange]);
   // #4 — CycleEstimate via MoodCycleEngine
   const cycleReport = useMemo(() => computeMoodCycle(history), [history]);
   const localizedCanonicalDecisionTitle = canonicalReading?.decision
@@ -302,18 +338,11 @@ export function InsightsPage() {
     return sorted.map(h => ({ date: h.date, humor: h.humor, energia: h.energia }));
   }, [allHistory]);
 
-  // Map history to chart data (last 7 entries, pad with zeros)
-  const chartData = weekdayLabels.map((_, dayIndex) => {
-    const entry = history.find(h => {
-      const d = toLocalNoon(h.date);
-      return d.getDay() === dayIndex;
-    });
-    return {
-      humor: entry ? (entry.humor / 10) * 100 : 0,
-      energia: entry ? (entry.energia / 10) * 100 : 0,
-      hasData: !!entry,
-    };
-  });
+  // Média por dia da semana a partir de dias distintos na janela selecionada
+  const chartData = useMemo(
+    () => buildWeekdayChartData(history.map((h) => ({ date: h.date, humor: h.humor, energia: h.energia }))),
+    [history],
+  );
 
   // ── Distribuição descritiva — sem inferência de calendário ───
   const patterns = useMemo(() => {
@@ -362,7 +391,7 @@ export function InsightsPage() {
   const harmonyDimensions = [
     { emoji: "😊", label: l("Humor", "Mood"), cor: "var(--sweet-mint)", valor: avgHarmonyMood ?? 0, noData: avgHarmonyMood === null },
     { emoji: "⚡", label: l("Energia", "Energy"), cor: "var(--atomic-tangerine)", valor: avgHarmonyEnergy ?? 0, noData: avgHarmonyEnergy === null },
-    { emoji: "🎯", label: l("Metas", "Goals"), cor: "var(--accent-sky)", valor: avgGoalPct ?? 0, noData: avgGoalPct === null },
+    { emoji: "🎯", label: l("Objetivos", "Goals"), cor: "var(--accent-sky)", valor: avgGoalPct ?? 0, noData: avgGoalPct === null },
     { emoji: "👥", label: l("Social", "Social"), cor: "var(--horizon)", valor: avgHarmonySocial ?? 0, noData: avgHarmonySocial === null },
     { emoji: "💪", label: l("Força", "Strength"), cor: "var(--terracotta)", valor: avgHarmonyFisico ?? 0, noData: avgHarmonyFisico === null },
     { emoji: "🌙", label: l("Sono", "Sleep"), cor: "var(--aquamarine)", valor: avgHarmonySono ?? 0, noData: avgHarmonySono === null },
@@ -426,81 +455,93 @@ export function InsightsPage() {
       windowDays: Math.min(90, Math.max(7, periodDays)),
     });
     setInsightPhase("loading");
+    const categoryMap: Record<string, string> = {
+      planning: "rotina",
+      "self-care": "autocuidado",
+      social: "social",
+    };
+
     try {
       const res = await api.get(`/insights/weekly?weekStart=${getWeekStartIso()}`) as WeeklyInsightsResponse;
       const topRecommendation = res.insights.recommendations[0];
-      const categoryMap: Record<string, string> = {
-        planning: "rotina",
-        "self-care": "autocuidado",
-        social: "social",
-      };
       const parsed: AiInsight = {
         insight: res.insights.aiAnalysis,
-        action: topRecommendation?.text ?? "Continue observando seu ritmo e escolha um pequeno passo para esta semana.",
+        action: topRecommendation?.text ?? l("Continue observando seu ritmo e escolha um pequeno passo para esta semana.", "Keep observing your rhythm and pick one small step for this week."),
         category: categoryMap[topRecommendation?.category ?? "planning"] ?? "rotina",
-        actionTitle: topRecommendation?.text?.slice(0, 40) ?? "Revisar minha semana",
+        actionTitle: topRecommendation?.text?.slice(0, 40) ?? l("Revisar minha semana", "Review my week"),
       };
       setAiInsight(parsed);
       setInsightDecision(buildInsightActionDecision({
         ...parsed,
         checkins: history.length,
+        distinctDays: reportEvidence.observedDays,
         source: "weekly_endpoint",
       }));
       setWeeklyQuestion(res.insights.weeklyQuestion ?? null);
       setHighlights(res.insights.highlights ?? []);
       setInsightPhase("done");
       trackProductEvent("patterns.report_resolved.v1", "patterns", { outcome: "ready" });
-    } catch (error) {
-      console.warn("[insights] weekly AI failed, using local fallback.", error);
-      const localAction = cycleReport.phase === "depleted" || cycleReport.phase === "low"
-        ? l(
-          "Se couber hoje, escolha uma tarefa leve e proteja o sono.",
-          "If it fits today, choose one light task and protect your sleep.",
-        )
-        : cycleReport.phase === "elevated" || cycleReport.phase === "mixed"
-          ? l(
-            "Se ajudar, reduza os estímulos e escolha uma decisão antes de abrir outra frente.",
-            "If it helps, lower the stimulation and settle one decision before opening another front.",
-          )
-          : l(
-            "Se fizer sentido, escolha uma ação concreta que mantenha o ritmo sem esticar o dia.",
-            "If it feels useful, choose one concrete action that keeps the pace without stretching the day.",
-          );
-      const fallbackInsight: AiInsight = {
-        insight: l(
-          `Olhando os últimos ${periodDays} dias, aparece uma fase ${currentPhaseLabel.toLowerCase()}, estabilidade de ${cycleReport.stabilityScore}% e humor médio de ${avgHumor}. Isso é uma fotografia dos seus registros, não uma previsão.`,
-          `Looking at the last ${periodDays} days, your records show a ${currentPhaseLabel.toLowerCase()} phase, ${cycleReport.stabilityScore}% stability, and an average mood of ${avgHumor}. This is a snapshot of your records, not a prediction.`,
-        ),
-        action: localAction,
-        category: "rotina",
-        actionTitle: localAction.slice(0, 40),
+      return;
+    } catch {
+      // Fall through to dedicated server-side Gemini pattern reading endpoint.
+    }
+
+    try {
+      const avgComposite = history.length > 0
+        ? Number(computeCompositeMoodScore(avgHumorNum, avgEnergiaNum).toFixed(1))
+        : null;
+      const geminiRes = await api.post("/gemini/patterns-reading", {
+        locale: navigator.language || "pt-BR",
+        periodDays: reportEvidence.windowDays,
+        observedDays: reportEvidence.observedDays,
+        sampleCount: reportEvidence.sampleCount,
+        confidence: reportEvidence.confidence,
+        phaseLabel: currentPhaseLabel,
+        stabilityScore: cycleReport.stabilityScore,
+        stabilityKind: stabilityReading.kind,
+        avgMood: history.length > 0 ? Number(avgHumorNum.toFixed(1)) : null,
+        avgEnergy: history.length > 0 ? Number(avgEnergiaNum.toFixed(1)) : null,
+        avgComposite,
+        warningFlags: cycleReport.warningFlags,
+        factorAssociations: factorAssociations.slice(0, 6).map((item) => ({
+          factor: item.factor,
+          difference: Number(item.difference.toFixed(2)),
+          sampleCount: item.sampleCount,
+          confidence: item.confidence,
+        })),
+        recentGoals: goals.filter((g) => g.completedPct < 100 && !g.pausedAt).slice(0, 5).map((g) => g.title),
+      }) as WeeklyInsightsResponse & { insights: { limitationNote?: string; evidenceNote?: string } };
+
+      const topRecommendation = geminiRes.insights.recommendations?.[0];
+      const parsed: AiInsight = {
+        insight: geminiRes.insights.aiAnalysis,
+        action: topRecommendation?.text ?? l("Continue registrando para consolidar a leitura antes de mudar a carga.", "Keep logging to consolidate this reading before shifting load."),
+        category: categoryMap[topRecommendation?.category ?? "planning"] ?? "rotina",
+        actionTitle: topRecommendation?.text?.slice(0, 40) ?? l("Revisar meu ritmo", "Review my rhythm"),
       };
-      setAiInsight(fallbackInsight);
+      setAiInsight(parsed);
       setInsightDecision(buildInsightActionDecision({
-        ...fallbackInsight,
+        ...parsed,
         checkins: history.length,
-        source: "local_fallback",
+        distinctDays: reportEvidence.observedDays,
+        source: "gemini_endpoint",
       }));
-      setWeeklyQuestion(l(
-        "Qual pequeno ajuste de hoje impediria que esse padrão se repetisse amanhã?",
-        "Which small adjustment today would keep this pattern from repeating tomorrow?",
-      ));
-      setHighlights([
-        l(
-          `${history.length} registros no período selecionado`,
-          `${history.length} entries in the selected period`,
-        ),
-        l(
-          `Humor médio ${avgHumor} · energia média ${avgEnergia}`,
-          `Average mood ${avgHumor} · average energy ${avgEnergia}`,
-        ),
-        l(
-          `Fase que aparece hoje: ${currentPhaseLabel}`,
-          `Phase showing up today: ${currentPhaseLabel}`,
-        ),
-      ]);
+      setWeeklyQuestion(geminiRes.insights.weeklyQuestion ?? null);
+      const nextHighlights = [...(geminiRes.insights.highlights ?? [])];
+      if (geminiRes.insights.limitationNote) {
+        nextHighlights.push(geminiRes.insights.limitationNote);
+      }
+      setHighlights(nextHighlights);
       setInsightPhase("done");
       trackProductEvent("patterns.report_resolved.v1", "patterns", { outcome: "ready" });
+    } catch (error) {
+      showError(
+        error instanceof Error
+          ? error.message
+          : l("Não foi possível gerar a leitura de padrões com Gemini agora.", "Could not generate the Gemini pattern reading right now."),
+      );
+      setInsightPhase("idle");
+      trackProductEvent("patterns.report_resolved.v1", "patterns", { outcome: "error" });
     }
   }
 
@@ -594,8 +635,8 @@ export function InsightsPage() {
         <SafetyProtocolCard riskSafety={canonicalReading?.riskSafety} surface="insights" />
 
         {canonicalReading?.decision && (
-          <section style={{ marginBottom: 12, padding: 14, borderRadius: 16, background: "rgba(255,253,249,.97)", border: "1.5px solid rgba(143,192,164,.32)" }}>
-            <p style={{ margin: "0 0 5px", fontSize: 10, fontWeight: 800, color: "var(--accent-primary-ink)", textTransform: "uppercase", letterSpacing: ".1em" }}>{l("Proposta atual da Airia", "Airia's current proposal")}</p>
+          <section style={{ marginBottom: 12, padding: 14, borderRadius: 16, background: "var(--airia-surface-strong)", border: "1.5px solid var(--phase-border)" }}>
+            <p style={{ margin: "0 0 5px", fontSize: 10, fontWeight: 800, color: "var(--phase-accent-text)", textTransform: "uppercase", letterSpacing: ".1em" }}>{l("Proposta atual da Airia", "Airia's current proposal")}</p>
             <p style={{ margin: 0, fontSize: 14, fontWeight: 800, color: "var(--text-1)" }}>{localizedCanonicalDecisionTitle}</p>
             <p style={{ margin: "6px 0 10px", fontSize: 12, lineHeight: 1.45, color: "var(--text-2)" }}>{localizedCanonicalDecisionReason}</p>
             {canonicalReading.decision.requiresConfirmation && <AuraButtonV2 className="btn btn-primary btn-full" disabled={canonicalFeedbackPending} onClick={() => void applyCanonicalDecision()}>{l("Faz sentido", "That fits")}</AuraButtonV2>}
@@ -633,8 +674,8 @@ export function InsightsPage() {
                   style={{
                     padding: "5px 14px", borderRadius: "999px", fontSize: "12px", fontWeight: 700,
                     fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
-                    border: active ? "1.5px solid var(--accent-peach)" : "1.5px solid var(--warm-border-2)",
-                    background: active ? "var(--accent-peach)" : "rgba(255,255,255,.62)",
+                    border: active ? "1.5px solid var(--phase-accent-solid)" : "1.5px solid var(--phase-border)",
+                    background: active ? "var(--phase-accent-solid)" : "var(--airia-surface)",
                     color: active ? "#fff" : "var(--text-2)",
                     backdropFilter: "blur(14px)",
                     transition: "all 150ms",
@@ -656,6 +697,19 @@ export function InsightsPage() {
               ↓ CSV
             </button>
             <button
+              onClick={() => navigate("/contexto")}
+              style={{
+                padding: "5px 12px", borderRadius: "999px", fontSize: "11px",
+                fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
+                border: "1.5px solid var(--phase-border)", background: "var(--phase-accent-soft)",
+                color: "var(--phase-accent-text)", backdropFilter: "blur(14px)", transition: "all 150ms",
+                display: "flex", alignItems: "center", gap: 4,
+              }}
+            >
+              <Network size={13} strokeWidth={2.3} />
+              {l("Contexto", "Context")}
+            </button>
+            <button
               onClick={() => navigate("/daily-summary")}
               style={{
                 padding: "5px 12px", borderRadius: "999px", fontSize: "11px",
@@ -667,6 +721,53 @@ export function InsightsPage() {
             >
               <ClipboardCheck size={13} strokeWidth={2.4} />
               {t("insights.closeDay")}
+            </button>
+          </div>
+
+          <div
+            style={{
+              marginTop: 10,
+              padding: "10px 12px",
+              borderRadius: 12,
+              background: "var(--airia-surface)",
+              border: "1px solid var(--phase-border)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              flexWrap: "wrap",
+            }}
+          >
+            <div style={{ minWidth: 0 }}>
+              <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "var(--phase-accent-text)" }}>
+                {reportEvidence.label}
+                {reportEvidence.sampleCount > 0
+                  ? ` · ${reportEvidence.sampleCount} ${reportEvidence.sampleCount === 1 ? "check-in" : "check-ins"}`
+                  : ""}
+              </p>
+              <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--text-3)", lineHeight: 1.35 }}>
+                {l(
+                  "Índice composto: 60% humor + 40% energia. Mínimo de 3 check-ins em 2 dias distintos para sugerir ação. Associação não prova causa.",
+                  "Composite score: 60% mood + 40% energy. Minimum 3 check-ins across 2 distinct days before suggesting action. Association does not prove causation.",
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate("/contexto")}
+              style={{
+                padding: "5px 10px",
+                borderRadius: 10,
+                border: "1px solid var(--phase-border)",
+                background: "var(--airia-surface-strong)",
+                color: "var(--phase-accent-text)",
+                fontSize: 11,
+                fontWeight: 700,
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {l("Revisar memória →", "Review memory →")}
             </button>
           </div>
 
@@ -729,30 +830,16 @@ export function InsightsPage() {
         </div>
 
         {history.length < 3 && (
-          <div style={{ marginBottom: 16 }}>
+          <div style={{ marginBottom: 14 }}>
             <SmartEmptyState
               icon={BarChart3}
-              title={l("Seus padrões aparecem com repetição", "Your patterns show up through repetition")}
+              title={l(`${history.length}/3 registros no período`, `${history.length}/3 records in this window`)}
               description={l(
-                `Você tem ${history.length} check-in${history.length === 1 ? "" : "s"}. Com 3 check-ins, a Airia já começa a mostrar leitura mais útil de humor e energia.`,
-                `You have ${history.length} check-in${history.length === 1 ? "" : "s"}. At 3 check-ins, Airia already starts showing a more useful reading of mood and energy.`,
+                "Registre seu estado para liberar comparações mais firmes.",
+                "Log your state to unlock steadier comparisons.",
               )}
               ctaLabel={l("Fazer check-in", "Do a check-in")}
               route="/checkin"
-              examples={[
-                {
-                  title: l("Depois de 3 check-ins", "After 3 check-ins"),
-                  description: l("Aparecem médias simples e comparação inicial.", "Simple averages and a first comparison appear."),
-                },
-                {
-                  title: l("Depois de 7 check-ins", "After 7 check-ins"),
-                  description: l("A leitura de fase fica mais confiável.", "The phase reading becomes more reliable."),
-                },
-                {
-                  title: l("Depois de 30 dias", "After 30 days"),
-                  description: l("Insights semanais ficam bem mais precisos.", "Weekly insights get considerably more precise."),
-                },
-              ]}
             />
           </div>
         )}
@@ -836,6 +923,7 @@ export function InsightsPage() {
 
         {/* ── Stats row — 3 cards ── */}
         {insightTab === "agora" && (
+        <>
         <div className="insights-stats-row">
           {[
             { value: avgHumor, label: l("Humor", "Mood") },
@@ -852,6 +940,66 @@ export function InsightsPage() {
             </div>
           ))}
         </div>
+
+        <div
+          style={{
+            borderRadius: 18,
+            border: "1px solid var(--phase-border)",
+            background: "var(--accent-primary-a1)",
+            padding: "13px 14px",
+            marginBottom: "calc(var(--a))",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--accent-primary-ink)" }}>
+              <Sparkles size={13} aria-hidden="true" />
+              {l("Presença e flow", "Presence & flow")}
+            </span>
+            {flowInsights.bestCyclePhase && (
+              <span style={{ fontSize: 11, fontWeight: 700, color: "var(--text-2)" }}>
+                {l(`Mais flow: ${flowInsights.bestCyclePhase}`, `Top flow: ${flowInsights.bestCyclePhase}`)}
+              </span>
+            )}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+            <div style={{ borderRadius: 12, background: "rgba(255,255,255,.78)", padding: "9px 10px" }}>
+              <p style={{ margin: 0, fontSize: 10.5, color: "var(--text-3)", fontWeight: 700 }}>
+                {l("No presente", "Present")}
+              </p>
+              <p style={{ margin: "2px 0 0", fontSize: 18, fontWeight: 800, color: "var(--text-1)", fontVariantNumeric: "tabular-nums" }}>
+                {flowInsights.presentPct !== null ? `${flowInsights.presentPct}%` : "—"}
+              </p>
+            </div>
+            <div style={{ borderRadius: 12, background: "rgba(255,255,255,.78)", padding: "9px 10px" }}>
+              <p style={{ margin: 0, fontSize: 10.5, color: "var(--text-3)", fontWeight: 700 }}>
+                {l("Em flow", "In flow")}
+              </p>
+              <p style={{ margin: "2px 0 0", fontSize: 18, fontWeight: 800, color: "var(--text-1)", fontVariantNumeric: "tabular-nums" }}>
+                {flowInsights.totalSessions > 0 ? flowInsights.inFlowCount : "—"}
+              </p>
+            </div>
+            <div style={{ borderRadius: 12, background: "rgba(255,255,255,.78)", padding: "9px 10px" }}>
+              <p style={{ margin: 0, fontSize: 10.5, color: "var(--text-3)", fontWeight: 700 }}>
+                {l("Energia flow", "Flow energy")}
+              </p>
+              <p style={{ margin: "2px 0 0", fontSize: 18, fontWeight: 800, color: "var(--text-1)", fontVariantNumeric: "tabular-nums" }}>
+                {flowInsights.avgEnergyInFlow !== null ? `${flowInsights.avgEnergyInFlow}` : "—"}
+              </p>
+            </div>
+          </div>
+          <p style={{ margin: "8px 0 0", fontSize: 11, color: "var(--text-3)", lineHeight: 1.4 }}>
+            {flowInsights.totalSessions > 0 || flowInsights.trackedPresenceTotal > 0
+              ? l(
+                  `${flowInsights.trackedPresenceTotal} check-ins com presença · ${flowInsights.totalSessions} sessões iniciadas (${flowInsights.totalFocusMinutes} min). Associação observada, não causa.`,
+                  `${flowInsights.trackedPresenceTotal} presence check-ins · ${flowInsights.totalSessions} focus sessions (${flowInsights.totalFocusMinutes} min). Observed association, not causation.`,
+                )
+              : l(
+                  "Use Começar em uma tarefa e marque onde está sua mente no check-in.",
+                  "Tap Start on a task and log where your mind is during check-in.",
+                )}
+          </p>
+        </div>
+        </>
         )}
 
         {/* ── Comparativo Semana a Semana (7.3) ── */}
@@ -1584,8 +1732,8 @@ export function InsightsPage() {
                     return (
                       <span key={flag} style={{
                         fontSize: 10, padding: "3px 8px", borderRadius: 999,
-                        background: "rgba(134,183,154,.12)", color: "var(--accent-peach)",
-                        border: "1px solid rgba(134,183,154,.25)", fontWeight: 600,
+                        background: "var(--phase-accent-soft)", color: "var(--phase-accent-text)",
+                        border: "1px solid var(--phase-border)", fontWeight: 600,
                       }}>
                         ⚠ {localizeWarningFlag(flag)}
                       </span>
@@ -1690,12 +1838,12 @@ export function InsightsPage() {
               {bestHabit && bestHabit.bestStreak > 0 && (
                 <div style={{
                   padding: "8px 10px", borderRadius: 10,
-                  background: "rgba(134,183,154,0.08)", border: "1px solid rgba(134,183,154,0.20)",
+                  background: "var(--phase-accent-soft)", border: "1px solid var(--phase-border)",
                   display: "flex", alignItems: "center", gap: 10, marginBottom: 0,
                 }}>
                   <span style={{ fontSize: 18 }}>🏆</span>
                   <div>
-                    <p style={{ fontSize: 10, color: "var(--accent-peach)", fontWeight: 700, margin: "0 0 1px", textTransform: "uppercase" }}>
+                    <p style={{ fontSize: 10, color: "var(--phase-accent-text)", fontWeight: 700, margin: "0 0 1px", textTransform: "uppercase" }}>
                       {t("insights.bestStreak")}
                     </p>
                     <p style={{ fontSize: 12, fontWeight: 700, color: "var(--text-1)", margin: 0 }}>
@@ -1784,12 +1932,12 @@ export function InsightsPage() {
         {insightTab === "agora" && insightPhase === "done" && highlights.length > 0 && (
           <div style={{
             borderRadius: 18,
-            border: "1.5px solid rgba(150,199,179,0.28)",
-            background: "rgba(150,199,179,0.07)",
+            border: "1.5px solid var(--phase-border)",
+            background: "var(--accent-primary-a1)",
             padding: "14px 16px",
             marginBottom: "calc(var(--a))",
           }}>
-            <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--accent-sage)", margin: "0 0 12px" }}>
+            <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--phase-accent-text)", margin: "0 0 12px" }}>
                 {l("🌟 O que apareceu nesta semana", "🌟 What showed up this week")}
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -1797,12 +1945,12 @@ export function InsightsPage() {
                 <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                   <div style={{
                     width: 22, height: 22, borderRadius: "50%", flexShrink: 0,
-                    background: "rgba(150,199,179,0.20)",
-                    border: "1.5px solid rgba(150,199,179,0.40)",
+                    background: "var(--phase-accent-soft)",
+                    border: "1.5px solid var(--phase-border)",
                     display: "flex", alignItems: "center", justifyContent: "center",
                     marginTop: 1,
                   }}>
-                    <span style={{ fontSize: 11, color: "var(--accent-sage)", fontWeight: 800 }}>✓</span>
+                    <span style={{ fontSize: 11, color: "var(--phase-accent-text)", fontWeight: 800 }}>✓</span>
                   </div>
                   <p style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", margin: 0, lineHeight: 1.5, flex: 1 }}>
                     {h}
@@ -1817,12 +1965,12 @@ export function InsightsPage() {
         {insightTab === "agora" && insightPhase === "done" && weeklyQuestion && (
           <div style={{
             borderRadius: 18,
-            background: "linear-gradient(135deg, rgba(134,183,154,0.10) 0%, rgba(150,199,179,0.08) 100%)",
-            border: "1.5px solid rgba(134,183,154,0.20)",
+            background: "linear-gradient(135deg, var(--phase-accent-soft) 0%, var(--accent-primary-a1) 100%)",
+            border: "1.5px solid var(--phase-border)",
             padding: "18px 20px",
             marginBottom: "calc(var(--a))",
           }}>
-            <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--accent-peach)", margin: "0 0 10px" }}>
+            <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--phase-accent-text)", margin: "0 0 10px" }}>
               {l("💭 Pergunta da semana", "💭 Weekly question")}
             </p>
             <p style={{ fontSize: 17, fontWeight: 700, color: "var(--text-1)", margin: "0 0 14px", lineHeight: 1.45 }}>
@@ -1832,7 +1980,7 @@ export function InsightsPage() {
               onClick={() => window.location.href = "/journal"}
               style={{
                 background: "none", border: "none", padding: 0, cursor: "pointer",
-                fontSize: 12, fontWeight: 700, color: "var(--accent-peach)",
+                fontSize: 12, fontWeight: 700, color: "var(--phase-accent-text)",
                 display: "flex", alignItems: "center", gap: 4,
               }}
             >
@@ -1874,8 +2022,8 @@ export function InsightsPage() {
 
             {temporalRhythm.confidence !== "insufficient" && (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginBottom: 12 }}>
-                <div style={{ padding: "8px 9px", borderRadius: 12, background: "rgba(150,199,179,0.12)", border: "1px solid rgba(150,199,179,0.30)" }}>
-                  <p style={{ fontSize: 9, fontWeight: 800, color: "var(--accent-sage)", margin: "0 0 3px", textTransform: "uppercase", letterSpacing: ".07em" }}>{l("Humor recente", "Recent mood")}</p>
+                <div style={{ padding: "8px 9px", borderRadius: 12, background: "var(--phase-accent-soft)", border: "1px solid var(--phase-border)" }}>
+                  <p style={{ fontSize: 9, fontWeight: 800, color: "var(--phase-accent-text)", margin: "0 0 3px", textTransform: "uppercase", letterSpacing: ".07em" }}>{l("Humor recente", "Recent mood")}</p>
                   <p style={{ fontSize: 15, fontWeight: 850, color: "var(--text-1)", margin: 0 }}>
                     {temporalRhythm.moodChange === null ? "—" : `${temporalRhythm.moodChange > 0 ? "+" : ""}${temporalRhythm.moodChange}`}
                   </p>
@@ -1886,8 +2034,8 @@ export function InsightsPage() {
                     {temporalRhythm.energyChange === null ? "—" : `${temporalRhythm.energyChange > 0 ? "+" : ""}${temporalRhythm.energyChange}`}
                   </p>
                 </div>
-                <div style={{ padding: "8px 9px", borderRadius: 12, background: "rgba(225,154,104,0.10)", border: "1px solid rgba(225,154,104,0.25)" }}>
-                  <p style={{ fontSize: 9, fontWeight: 800, color: "var(--accent-peach)", margin: "0 0 3px", textTransform: "uppercase", letterSpacing: ".07em" }}>{l("Dias mais pesados", "Heavier days")}</p>
+                <div style={{ padding: "8px 9px", borderRadius: 12, background: "var(--accent-primary-a1)", border: "1px solid var(--phase-border)" }}>
+                  <p style={{ fontSize: 9, fontWeight: 800, color: "var(--phase-accent-text)", margin: "0 0 3px", textTransform: "uppercase", letterSpacing: ".07em" }}>{l("Dias mais pesados", "Heavier days")}</p>
                   <p style={{ fontSize: 15, fontWeight: 850, color: "var(--text-1)", margin: 0 }}>
                     {temporalRhythm.lowerRhythmStreak > 0
                       ? l(`${temporalRhythm.lowerRhythmStreak} registros`, `${temporalRhythm.lowerRhythmStreak} records`)
@@ -1898,7 +2046,7 @@ export function InsightsPage() {
             )}
 
             {temporalRhythm.recovery !== null && (
-              <p style={{ margin: "0 0 12px", padding: "8px 10px", borderRadius: 10, background: "rgba(150,199,179,0.08)", border: "1px solid rgba(150,199,179,0.20)", fontSize: 11, lineHeight: 1.45, color: "var(--text-2)" }}>
+              <p style={{ margin: "0 0 12px", padding: "8px 10px", borderRadius: 10, background: "var(--accent-primary-a1)", border: "1px solid var(--phase-border)", fontSize: 11, lineHeight: 1.45, color: "var(--text-2)" }}>
                 {l(`Depois do ponto mais baixo, seu humor subiu ${temporalRhythm.recovery} pontos nos registros seguintes.`, `After the lowest point, your mood rose ${temporalRhythm.recovery} points in the following records.`)}
               </p>
             )}

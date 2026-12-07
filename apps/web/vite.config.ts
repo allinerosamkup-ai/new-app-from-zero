@@ -5,6 +5,32 @@ import path from "path";
 
 const appRelease = process.env.VITE_APP_RELEASE?.trim() ?? "";
 
+function originFromUrl(value?: string): string {
+  const trimmed = value?.trim();
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.origin : "";
+  } catch {
+    return "";
+  }
+}
+
+// Public browser config only — NEVER read SUPABASE_SECRET_KEY or SERVICE_ROLE_KEY here.
+const resolvedPublicSupabaseUrl =
+  originFromUrl(process.env.VITE_SUPABASE_URL) ||
+  originFromUrl(process.env.SUPABASE_URL) ||
+  originFromUrl(process.env.EXPO_PUBLIC_SUPABASE_URL) ||
+  originFromUrl(process.env.SUPABASE_JWKS_URL);
+
+const resolvedPublicSupabaseKey =
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+  process.env.VITE_SUPABASE_ANON_KEY?.trim() ||
+  process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
+  process.env.SUPABASE_ANON_KEY?.trim() ||
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+  "";
+
 const releaseMetadataPlugin = (): Plugin => ({
   name: "airia-release-metadata",
   generateBundle() {
@@ -17,6 +43,7 @@ const releaseMetadataPlugin = (): Plugin => ({
 });
 
 export default defineConfig({
+  envDir: path.resolve(__dirname, "../.."),
   plugins: [
     react(),
     releaseMetadataPlugin(),
@@ -28,7 +55,7 @@ export default defineConfig({
       // O SW navega clientes antigos para a release exata. O modo automático
       // também recarregaria no evento activated e poderia disputar essa navegação.
       registerType: 'prompt',
-      includeAssets: ['icons/icon.svg', 'mascot/phases/airia-orbital-stable.webp', 'mascot/phases/airia-orbital-stable@640.webp'],
+      includeAssets: ['icons/icon.svg', 'mascot/phases/airia-orbital-stable@640.webp'],
       manifest: {
         id: '/',
         name: 'Airia — Ciclagem de Humor',
@@ -46,12 +73,6 @@ export default defineConfig({
         prefer_related_applications: false,
         categories: ['health', 'lifestyle', 'productivity'],
         icons: [
-          {
-            src: '/mascot/phases/airia-orbital-stable.webp',
-            sizes: '320x320',
-            type: 'image/webp',
-            purpose: 'any',
-          },
           {
             src: '/mascot/phases/airia-orbital-stable@640.webp',
             sizes: '640x640',
@@ -112,6 +133,12 @@ export default defineConfig({
   ],
   define: {
     "import.meta.env.VITE_APP_RELEASE": JSON.stringify(appRelease),
+    ...(resolvedPublicSupabaseUrl
+      ? { "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(resolvedPublicSupabaseUrl) }
+      : {}),
+    ...(resolvedPublicSupabaseKey
+      ? { "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(resolvedPublicSupabaseKey) }
+      : {}),
   },
   resolve: {
     alias: {
@@ -157,8 +184,10 @@ export default defineConfig({
     },
   },
   server: {
-    port: Number(process.env.PORT) || 5051,
-    strictPort: false,
-    allowedHosts: [".manus.computer"],
+    host: "0.0.0.0",
+    port: Number(process.env.PORT) || 3000,
+    strictPort: true,
+    allowedHosts: true,
+    hmr: process.env.DISABLE_HMR === "true" ? false : undefined,
   }
 });
