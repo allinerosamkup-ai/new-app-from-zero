@@ -48,3 +48,8 @@ scratch/
 !apps/mobile/*.js
 !apps/mobile/plugins/**/*.js
 !packages/**/*.js
+
+# Logs de desenvolvimento (nunca versionar — os arquivos antigos saíram do repo neste PR)
+*.log
+# Saída de sessão do Playwright MCP (logs, snapshots e prints de teste)
+.playwright-mcp/
