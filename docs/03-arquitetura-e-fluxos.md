@@ -1,13 +1,16 @@
 # Documento 3 — Arquitetura de Software e Fluxo de Dados (MVP)
 
-> **Status:** arquitetura fundadora. Os fluxos descritos continuam sendo
-> referência para a integração futura, mas o destino operacional ativo hoje é
-> Objetivo/Ação. Qualquer agenda, hábito ou Planner citado está preservado e
-> condicionado à reativação explícita e à validação pelo contrato global.
+> **Status:** arquitetura fundadora, com nota de posicionamento atualizada em
+> 20/12/2026. Os fluxos descritos continuam sendo referência para a integração
+> futura, mas o destino operacional ativo hoje é Objetivo/Ação. Qualquer
+> agenda, hábito ou Planner citado está preservado e condicionado à reativação
+> explícita e à validação pelo contrato global.
 
 ## 1. Visão Geral da Arquitetura
 
-O produto atual roda como PWA web em produção, com backend Express/Prisma e Supabase. A arquitetura separa frontend, backend, banco e camada de IA, mas a regra principal agora é que toda sugestão operacional passe por um contexto diário único.
+A Airia é um aplicativo de manifestação baseado no estado: humor e energia altos indicam flow; caindo, queda energética. O produto atual roda como PWA web em produção, com backend Express/Prisma e Supabase. A arquitetura separa frontend, backend, banco, State Engine e camada de IA, mas a regra principal é que toda sugestão operacional passe por um contexto diário único.
+
+**Fronteira de responsabilidade:** o algoritmo (State Engine e regras de decisão) lê sinais, baseline individual, tendência, capacidade e segurança. A IA só traduz essa leitura e direciona o dia em linguagem clara. Ela não é uma “IA que entende você”, não mede vibração espiritual por sensor e não manifesta pela pessoa.
 
 **Principais Princípios:**
 
@@ -39,8 +42,8 @@ Esta é a recomendação oficial baseada nas discussões e na priorização por 
 
 ### 2.3 Camada de Inteligência Artificial (AI Layer)
 
-- **Provedor LLM:** OpenAI GPT-4o / gpt-4o-mini (Melhor balanço de custo e raciocínio).
-- **Técnica de Prompting:** Zero-shot e Few-shot encapsulados no backend (Frontend não consome API da OpenAI direto por segurança).
+- **Provedor LLM:** OpenAI GPT-4o / gpt-4o-mini na recomendação fundadora; em qualquer configuração, o modelo de linguagem é camada de tradução e conversa, não a fonte da leitura de estado.
+- **Técnica de Prompting:** prompts encapsulados no backend (frontend não consome API de LLM direto por segurança), recebendo estado, evidências, limitações e decisão já calculados.
 - **RAG:** `MemoryService` recupera memórias relevantes. Essas memórias explicam padrão, mas não autorizam tarefa sem âncora atual.
 - **Compreensão do Diário:** `JournalUnderstandingService` monta um modelo de situação antes da resposta: cronologia, fato, emoção, interpretação, decisão em jogo e temas reais.
 - **Crítico de relevância:** memórias recuperadas para o Diário passam por filtro de relação com a situação e status real de metas. Meta concluída/arquivada não entra como pendência viva.
@@ -153,9 +156,9 @@ model TimelineBlock {
 
 1. **APP:** Usuária abre o app e vai em "Check-in Rápido".
 2. **APP:** Submete um JSON `{"mood": 2, "energy": 1, "irritability": 4}` para o Backend.
-3. **BACKEND:** Salva `DailyCheckin`. Aciona a Camada de IA (via Service Interno).
-4. **AI LAYER:** Recebe o perfil, injeta no Prompt de Estado: "Considerando X, y, Z, defina um rótulo e uma sugestão leve".
-5. **BACKEND:** Recebe "Dia Sensível - Evite tarefas densas à tarde". Salva em `aiCalculatedState`.
+3. **BACKEND/STATE ENGINE:** Salva `DailyCheckin`, lê sinais e baseline individual de 7 a 14 dias e classifica estado, tendência, capacidade e segurança.
+4. **AI LAYER:** Recebe a leitura já calculada e traduz em rótulo e direção prática, sem recalcular o estado nem alegar compreensão da pessoa.
+5. **BACKEND:** Persiste a leitura e a devolução, por exemplo "queda energética — alivie a tarde" ou "flow — janela segura para criar e decidir".
 6. **APP:** A Tela Home atualiza o cabeçalho com esse estado e muda os tons visuais (se programado).
 
 ### 5.2 Fluxo de Sessão com IA (Diário)

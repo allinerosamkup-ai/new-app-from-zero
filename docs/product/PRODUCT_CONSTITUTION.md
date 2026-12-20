@@ -2,23 +2,47 @@
 
 **Status:** fonte canônica de decisões de produto
 **Escopo:** todos os agentes, plataformas e sessões que trabalham neste repositório
-**Atualizado:** 2026-08-13
+**Atualizado:** 2026-12-20
 
 Este documento define o que a Airia é, como sua inteligência deve agir e quais
-soluções são incompatíveis com o produto. Ele complementa o contrato técnico
-em [`airia-product-contract.md`](airia-product-contract.md), o sistema de
-prompts em [`airia-prompt-system.md`](airia-prompt-system.md) e a arquitetura
-de memória em [`airia-memory-architecture.md`](airia-memory-architecture.md).
+soluções são incompatíveis com o produto. Ele complementa o posicionamento
+canônico em [`../07-marketing-posicionamento.md`](../07-marketing-posicionamento.md),
+o contrato técnico em [`airia-product-contract.md`](airia-product-contract.md),
+o sistema de prompts em [`airia-prompt-system.md`](airia-prompt-system.md) e a
+arquitetura de memória em
+[`airia-memory-architecture.md`](airia-memory-architecture.md).
 Quando uma decisão de produto entrar em conflito com documentação histórica,
 marketing, protótipo ou implementação antiga, este documento e as decisões
 mais recentes do projeto prevalecem.
 
 ## 1. O que é a Airia
 
-A Airia é uma camada de inteligência adaptativa que observa sinais da pessoa ao
-longo do tempo, cruza contexto, reconhece padrões e transforma essa leitura em
-orientação e ação útil, reduzindo a carga cognitiva necessária para decidir o
-próximo passo.
+A Airia é um **aplicativo de manifestação baseado no estado**.
+
+Humor e energia altos indicam flow e campo vibracional alto — momento de
+manifestar, criar e produzir. Humor e energia caindo indicam queda energética
+— momento de aliviar, proteger energia e não se forçar contra o próprio
+estado. Tudo é energia: humor e energia são a frequência que a pessoa apresenta
+ao mundo, e a Airia torna esse estado visível antes da queda.
+
+O **algoritmo (State Engine)** lê o check-in rápido de humor e energia e,
+quando disponíveis e autorizados, sono, passos e frequência cardíaca do
+celular/relógio (Health Connect/HealthKit), contra o baseline individual de 7
+a 14 dias, sem comparar com a média de ninguém. A **IA só traduz** essa leitura
+e direciona o dia o menos pesado possível, reduzindo a carga cognitiva
+necessária para decidir o próximo passo. A tecnologia não manifesta pela
+pessoa; mede e traduz o estado, como um termômetro mostra a febre sem curar.
+
+O nicho principal de divulgação é quem pratica manifestação — lei da atração,
+meditação, afirmações e referências como Neville Goddard, Bashar e Hélio Couto.
+A Airia também é funcional para TDAH, perimenopausa, menopausa e oscilações de
+humor e energia, mas esse não é o ângulo principal. Não há ângulo biográfico:
+o produto se sustenta pelo valor dele.
+
+Modelo comercial fechado em 20/12/2026: **14 dias grátis**, depois **R$ 29,90
+por mês** ou **R$ 199 por ano**. Divergências de implementação de cobrança
+devem ser registradas e alinhadas; não autorizam divulgar outro preço como se
+fosse a decisão vigente.
 
 Ela não é, isoladamente:
 
@@ -26,9 +50,12 @@ Ela não é, isoladamente:
 - uma lista tradicional de tarefas;
 - um chatbot terapêutico;
 - um diário passivo;
-- um rastreador de humor sem interpretação;
+- “mais um app de humor” ou um rastreador sem direção;
+- só conteúdo de manifestação;
+- uma “IA que entende você” ou “entende seu humor”;
 - um questionário de autogerenciamento;
-- uma assistente genérica que devolve escolhas para a pessoa resolver.
+- uma assistente genérica que devolve escolhas para a pessoa resolver;
+- promessa terapêutica, de cura ou de resultado externo garantido.
 
 Mood, Diário, Objetivos, Check-in, Padrões e Aura são superfícies e fontes de
 sinal dentro de um mesmo sistema. Nenhum módulo deve agir como aplicativo
@@ -36,15 +63,16 @@ isolado quando existe contexto relevante em outro módulo.
 
 ## 2. Princípio constitucional: retirar decisões, não criar decisões
 
-O usuário fornece sinais. A Airia constrói contexto, interpreta, antecipa,
-propõe e aprende com a resposta.
+O usuário fornece sinais. O algoritmo constrói contexto, lê estado e padrões,
+antecipa queda e classifica capacidade/segurança; a IA traduz essa leitura em
+proposta concreta e aprende com a resposta.
 
 ```text
 SINAIS DA PESSOA
   → CONTEXTO ATUAL
-  → PADRÕES E HISTÓRICO
-  → INTERPRETAÇÃO DA AIRIA
-  → PROPOSTA CONCRETA
+  → BASELINE INDIVIDUAL, PADRÕES E HISTÓRICO
+  → LEITURA DO ALGORITMO (STATE ENGINE)
+  → TRADUÇÃO DA IA EM DIREÇÃO PRÁTICA
   → CONFIRMAÇÃO, CORREÇÃO OU REJEIÇÃO DA PESSOA
 ```
 
@@ -268,9 +296,12 @@ A capacidade é inferida pela combinação de estado atual, fase, energia, humor
 sono, volatilidade e contexto. Ela dimensiona a Ação; não muda o resultado do
 Objetivo. Regras comportamentais mínimas:
 
-- humor baixo: ação pequena, concreta e iniciável;
+- humor baixo ou queda energética: ação pequena, concreta e iniciável, ou
+  proteção/pausa proporcional;
+- flow estável e seguro: criar, decidir e manifestar dentro da capacidade;
 - elevação ou possível redução da necessidade de sono: contenção, sem ampliar
-  impulsividade ou grandiosidade;
+  impulsividade ou grandiosidade e sem chamar o estado de janela de
+  manifestação;
 - estado misto: proteger de decisões rápidas e consequências irreversíveis;
 - estabilidade: permitir construção e continuidade proporcionais;
 - risco humano ou clínico: acionar o protocolo de segurança e não improvisar
@@ -312,8 +343,15 @@ DIÁRIO → CONTEXTO E PADRÕES → AIRIA → AÇÃO / INSIGHT
 
 ### `CURRENT`
 
-- Airia como assistente de humor, energia e agenda adaptativa.
-- Redução de carga cognitiva por interpretação contextual.
+- Airia como aplicativo de manifestação baseado no estado.
+- Algoritmo lê humor, energia, sinais do corpo e baseline individual; IA só
+  traduz e direciona o dia.
+- Flow seguro para criar/decidir/manifestar; queda energética para aliviar,
+  adiar e proteger.
+- Nicho principal de manifestação; TDAH, perimenopausa e menopausa como
+  contextos funcionais secundários, não manchete.
+- Preço fechado: 14 dias grátis, R$ 29,90/mês ou R$ 199/ano.
+- Redução de carga cognitiva por leitura contextual traduzida com clareza.
 - Check-in, Objetivos, Diário, Padrões e Aura como núcleo atual do produto.
 - Memória longitudinal com proveniência, limites de autoridade e bloqueio de
   itens concluídos, rejeitados ou excluídos.
@@ -323,9 +361,11 @@ DIÁRIO → CONTEXTO E PADRÕES → AIRIA → AÇÃO / INSIGHT
 ### `SUPERSEDED` ou `HISTORICAL`
 
 Documentos de marketing, protótipos e planos antigos que tratam Energy Mood,
-planner, produtividade linear, badges, streaks ou escolhas manuais como centro
-do produto são contexto histórico. Eles podem explicar a origem, mas não
-autorizam novas funcionalidades nem contradizem esta Constituição.
+ciclagem de humor/TDAH como ângulo principal, “IA que entende você”, biografia
+de quem fez o app, planner, produtividade linear, badges, streaks ou escolhas
+manuais como centro do produto são contexto histórico. Eles podem explicar a
+origem, mas não autorizam novas funcionalidades nem contradizem esta
+Constituição.
 
 Os nomes `Energy Mood`, `Mood Energy` e outras identidades anteriores podem
 aparecer em material histórico. A implementação atual é Airia. A ocorrência de
@@ -372,7 +412,7 @@ Uma feature falha mesmo com build, schema e HTTP 200 se:
 
 Para cada mudança de produto, o verificador deve responder com evidência:
 
-- A Airia fez trabalho real de interpretação ou apenas rearranjou respostas?
+- O algoritmo fez leitura real de estado/baseline e a IA traduziu com clareza, ou apenas rearranjou respostas?
 - A saída corresponde ao pedido e ao contexto atual?
 - A proposta é executável, específica e proporcional ao estado da pessoa?
 - A pessoa precisa pensar menos para receber ajuda?
@@ -391,6 +431,8 @@ entrada, não o critério de aprovação.
 Esta Constituição é a fonte de decisão de produto. Para detalhes técnicos,
 consultar:
 
+- [`../07-marketing-posicionamento.md`](../07-marketing-posicionamento.md):
+  posicionamento, argumento central, objeções, preço e kit de divulgação;
 - [`airia-product-contract.md`](airia-product-contract.md): contratos de
   check-in, agenda, memória e persistência;
 - [`airia-prompt-system.md`](airia-prompt-system.md): lente de contexto,

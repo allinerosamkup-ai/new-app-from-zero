@@ -1,22 +1,26 @@
 # Documento 2 — PRD do MVP (Product Requirements Document)
 
-> **Status:** PRD histórico/fundador. A tese de transformar sinais subjetivos e
-> biométricos em adaptação prática continua sendo requisito de produto. A
-> implementação ativa foi reduzida a Check-in, Objetivos, Ações, Diário,
-> Padrões e Aura; Planner, Hábitos e agenda descritos como módulos do MVP estão
-> isolados/desligados, não removidos do histórico. O contrato vigente está em
-> [`docs/product/PRODUCT_CONSTITUTION.md`](product/PRODUCT_CONSTITUTION.md).
+> **Status:** PRD histórico/fundador, atualizado em 20/12/2026 para a
+> vertente de manifestação baseada no estado. Os requisitos históricos abaixo
+> foram preservados; a implementação ativa foi reduzida a Check-in, Objetivos,
+> Ações, Diário, Padrões e Aura, e Planner, Hábitos e agenda estão
+> isolados/desligados. O contrato vigente está em
+> [`docs/product/PRODUCT_CONSTITUTION.md`](product/PRODUCT_CONSTITUTION.md) e o
+> posicionamento canônico em
+> [`docs/07-marketing-posicionamento.md`](07-marketing-posicionamento.md).
 
 ## 1. Resumo executivo
 
-O MVP é um aplicativo mobile (com visão futura web) que combina:
+O MVP é a Airia: aplicativo de **manifestação baseado no estado**. Humor e energia altos indicam flow e campo vibracional alto; caindo, indicam queda energética. O algoritmo (State Engine) lê os dados contra o baseline individual de 7 a 14 dias; a IA só traduz e direciona o dia o menos pesado possível.
+
+O produto combina:
 
 - leitura de estado atual (humor, energia, sono, contexto),
 - diário guiado com IA,
 - planner diário visual adaptativo,
 - painel semanal de ciclos.
 
-O objetivo do MVP é validar a tese central: dados (biométricos + subjetivos) podem ser usados para reorganizar o dia da pessoa a favor da energia psíquica e da ciclagem de humor, de forma prática, respeitosa e com baixa fricção.
+O objetivo do MVP é validar a tese central: quem pratica manifestação consegue ver o próprio estado — flow ou queda energética — e usar essa leitura para criar/manifestar no estado alto e aliviar na baixa, de forma prática, respeitosa e com baixa fricção.
 
 ## 2. Objetivo do MVP
 
@@ -29,9 +33,10 @@ Entregar uma primeira versão que:
 
 Validar com usuárias reais se:
 
-- Elas se sentem compreendidas nos ciclos.
+- Elas reconhecem flow e queda energética na leitura do próprio estado.
 - As recomendações de ajuste de dia fazem sentido.
 - A experiência é leve o suficiente para ser usada em dias ruins.
+- O período de 14 dias grátis basta para o baseline individual mostrar valor antes da assinatura de R$ 29,90/mês ou R$ 199/ano.
 
 ## 3. Escopo do MVP
 
@@ -96,15 +101,16 @@ Validar com usuárias reais se:
 
 ## 4. Personas resumidas
 
-**Usuária Ciclo & Trabalho:** Mulher em idade fértil, com variações fortes de humor/energia ligadas ao ciclo, tentando encaixar rotina profissional e pessoal.
-**Usuária Neurodivergente:** Pessoa com TDAH/bipolaridade que sente dias muito diferentes entre si e se frustra com planners tradicionais “idealistas”.
-**Usuária Menopausa/Climatério:** Mulher em transição hormonal, com sono irregular, irritabilidade, ondas de calor e crashes de energia.
+**Usuária Manifestação (principal):** pratica lei da atração, meditação ou afirmações; sabe que manifestação é estado, mas não sabe se hoje está em flow ou se forçando, e quer uma ferramenta prática em vez de só conteúdo.
+**Usuária Ciclo & Trabalho:** mulher com variações fortes de humor/energia ligadas ao ciclo, tentando encaixar rotina profissional e pessoal.
+**Usuária Neurodivergente:** pessoa com TDAH ou oscilações intensas que sente dias muito diferentes entre si e se frustra com planners tradicionais “idealistas”. Contexto funcional e de segurança, não ângulo principal de divulgação.
+**Usuária Perimenopausa/Menopausa:** mulher em transição hormonal, com sono irregular, irritabilidade, ondas de calor e quedas de energia. Também contexto funcional, não manchete do produto.
 
 ## 5. Jornada principal do MVP
 
 1. Usuária instala e faz onboarding rápido (3–5 minutos).
 2. Faz primeiro check-in Estado de Hoje.
-3. App calcula um rótulo simples de estado (ex.: “hoje é dia de gentileza com você”, “você está em modo estável”, “dia mais sensível”).
+3. O algoritmo calcula um rótulo simples de estado e a IA traduz (ex.: “você está em flow”, “sua energia está caindo”, “hoje é dia de aliviar, não de forçar”).
 4. IA sugere estrutura de dia compatível a partir do contexto real do dia.
 5. Usuária ajusta timeline (arrasta blocos, adiciona tarefas).
 6. Opcionalmente, faz uma sessão de diário com IA.
@@ -151,7 +157,7 @@ Validar com usuárias reais se:
 - RF-02 (P0) — Usuária consegue registrar energia psíquica (baixa, média, alta).
 - RF-03 (P0) — Usuária consegue registrar clareza mental, irritabilidade e estado físico em escalas simples.
 - RF-04 (P1) — Campo opcional de texto livre.
-- RF-05 (P0) — IA combina inputs em um rótulo simples de estado (texto + cor/ícone).
+- RF-05 (P0) — O algoritmo combina inputs e baseline individual em um rótulo simples de estado; a IA traduz em texto + cor/ícone, sem alegar que “entende” a pessoa.
 - RF-06 (P1) — Check-in de fim de dia (como você está agora?).
 
 **7.2 Diário com IA**
@@ -192,17 +198,17 @@ Validar com usuárias reais se:
 
 **8.1 Papéis principais da IA**
 
-- Interpretar check-ins → classificar “estado de hoje”.
+- Traduzir a leitura do algoritmo sobre check-ins e baseline em estado de hoje compreensível: flow, estabilidade ou queda energética.
 - Conduzir sessão de diário.
 - Resumir sessão e extrair emoções/temas.
-- Sugerir estrutura do dia no planner com base em estado energético + histórico.
+- Direcionar estrutura do dia com base em estado, objetivo, histórico, capacidade e segurança.
 - Gerar insights semanais no painel.
-- Classificar segurança mínima com `riskSafety` e rotear para autoapoio, adaptação do dia, apoio humano ou protocolo de crise.
+- Classificar segurança mínima com `riskSafety` e rotear para autoapoio, adaptação do dia, apoio humano ou protocolo de crise. Estado alto com elevação, estado misto ou redução da necessidade de sono não vira janela de manifestação: contenção vence.
 
 **8.2 Memória mínima**
 
 - Armazenar últimos N dias de check-ins e últimas N sessões de diário.
-- Entender padrões simples (ex.: “dia X costuma ser pesado”).
+- Reconhecer padrões simples contra o baseline individual (ex.: “dia X costuma ser de queda energética”).
 - Separar memória de padrão de memória operacional: histórico explica, mas só contexto de hoje vira ação.
 - Guardar feedback leve sobre sugestões da IA para reduzir repetição.
 

@@ -3,9 +3,11 @@
 **Data:** 2026-10-02 · **Ticket:** AIRIA-SI-20261002 · **Base inspecionada:** `5dcf2ad`.
 **Natureza:** entrega documental. Nenhum cálculo, sensor, intervenção, tela ou benefício descrito aqui foi implementado ou validado por esta tarefa. A [constituição](../PRODUCT_CONSTITUTION.md) continua canônica; este dossiê não cria uma segunda constituição.
 
+**Atualização de posicionamento (20/12/2026):** a Airia passou a ser descrita e divulgada como aplicativo de manifestação baseado no estado, conforme [`../../07-marketing-posicionamento.md`](../../07-marketing-posicionamento.md). Isso não valida sensor, cálculo ou benefício deste dossiê: experiências específicas de imaginação/reflexão continuam opcionais, dependentes de preferência e segurança, e as lacunas científicas abaixo permanecem.
+
 ## Decisão executiva
 
-Evoluir a fonte comum de contexto da Airia, sem um motor paralelo. Investigar manifestação como experiência opcional de intenção, imaginação e ação possível; não como predição de eventos externos. Recomendar um primeiro piloto web sem sensores obrigatórios, com uma direção contextual e uma proposta corrigível.
+Evoluir a fonte comum de contexto da Airia, sem um motor paralelo. A vertente do produto é manifestação baseada no estado — flow seguro versus queda energética — sem predição de eventos externos nem garantia de resultado. Investigar experiências específicas de intenção, imaginação e ação possível como recursos opcionais a validar. Recomendar um primeiro piloto web sem sensores obrigatórios, com uma direção contextual e uma proposta corrigível.
 
 **Quatro direções autorais** — Acolher, Regular, Alinhar e Expandir — são a apresentação recomendada para teste. Elas não substituem as oito fases atuais, não formam uma hierarquia e não classificam identidade ou consciência. A apresentação numérica fica em experimentos de pesquisa, não no primeiro fluxo consumidor. Nenhuma experiência fica bloqueada por “vibração baixa”.
 

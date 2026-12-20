@@ -2,11 +2,16 @@
 
 Data de consulta: 2026-10-02. Tarefa: AIRIA-SI-20261002.
 Status: pesquisa entregue pelo executor; revisão independente pendente.
-Este documento recomenda comportamento futuro; não altera constituição, prompts ou produto ativo.
+Este documento recomenda comportamento futuro e não valida cálculo, sensor ou
+benefício. Atualização em 20/12/2026: manifestação baseada no estado é a
+vertente aprovada do produto e da divulgação; as referências abaixo continuam
+sendo contexto cultural, sem endosso, parceria ou autorização dos titulares, e
+qualquer prática específica segue opcional, consentida e subordinada à
+segurança.
 
 ## 1. Decisão central
 
-A Airia pode oferecer uma prática autoral opcional de reflexão e imaginação, vinculada a um Objetivo ou intenção atual.
+Dentro da vertente de manifestação baseada no estado, a Airia pode oferecer uma prática autoral opcional de reflexão e imaginação, vinculada a um Objetivo ou intenção atual e à preferência explícita da pessoa.
 O efeito a investigar é utilidade percebida, clareza e capacidade de realizar um próximo passo concreto.
 Resultado externo continua sujeito a outras pessoas, condições materiais, acaso e barreiras reais.
 A doutrina dos autores não fornece validação empírica do motor, sensores ou eficácia da experiência proposta.

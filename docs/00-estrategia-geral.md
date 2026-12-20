@@ -1,38 +1,41 @@
 # Documento 0 — Estratégia e Núcleo do Produto
 
-> **Status:** documento fundador. A tese de sincronizar humor, energia,
-> contexto e organização continua vigente. Planner, Hábitos, agenda e
+> **Status:** documento fundador, atualizado em 20/12/2026 para a vertente
+> aprovada de manifestação baseada no estado. Planner, Hábitos, agenda e
 > wearables descritos abaixo são capacidades históricas, futuras ou desligadas
 > na versão ativa; não devem ser tratados como páginas atuais sem decisão
 > explícita. A definição operacional vigente está em
-> [`docs/product/PRODUCT_CONSTITUTION.md`](product/PRODUCT_CONSTITUTION.md).
+> [`docs/product/PRODUCT_CONSTITUTION.md`](product/PRODUCT_CONSTITUTION.md) e o
+> posicionamento canônico em
+> [`docs/07-marketing-posicionamento.md`](07-marketing-posicionamento.md).
 
 *Este documento consolida os insights valiosos gerados nas reuniões iniciais de concepção (do Perplexity), servindo de bússola para o projeto.*
 
 ## 1. Núcleo do Aplicativo
 
-A ideia é forte: o app não deve ser “mais um planner para TDAH”, e sim uma **plataforma de gestão de ciclagem de humor e energia psíquica**, conectando biometria, autopercepção e organização do dia.
-O conceito central é atuar como um **“sincronizador biológico”**, usando sinais fisiológicos e sinais subjetivos para antecipar mudanças de energia e ajudar a pessoa a se adaptar antes de um crash, aceleração ou desregulação maior.
+A Airia é um **aplicativo de manifestação baseado no estado**. Humor e energia altos indicam flow e campo vibracional alto — momento de manifestar, criar e produzir. Humor e energia caindo indicam queda energética — momento de aliviar, proteger energia e não se forçar contra o próprio estado.
 
-Público-alvo claro: pessoas com TDAH, bipolaridade e mulheres em ciclo menstrual, perimenopausa ou menopausa.
+O conceito central é tornar visível a frequência que a pessoa apresenta ao mundo: o algoritmo (State Engine) lê check-in e sinais do corpo disponíveis e autorizados, compara com o baseline individual de 7 a 14 dias e antecipa a queda; a IA traduz essa leitura em direção prática para o dia menos pesado possível. A tecnologia não manifesta pela pessoa — mede e traduz o estado, como um termômetro mostra a febre sem curar.
+
+Público principal: pessoas que praticam manifestação — lei da atração, meditação, afirmações e referências como Neville Goddard, Bashar e Hélio Couto — e querem uma ferramenta prática de estado, não só conteúdo. A Airia também é funcional para TDAH, perimenopausa, menopausa e oscilações de humor e energia, mas esse não é o ângulo principal de divulgação.
 
 ## 2. Diferencial Real (Tese do Produto)
 
-O diferencial do seu produto está em juntar referências em uma lógica única: **o planner não organiza apenas tarefas, ele reorganiza o dia conforme o estado energético e o momento do ciclo da pessoa.**
-A melhor definição para o seu app é: um sincronizador de ciclo, humor e energia que entende o estado atual da pessoa e reorganiza o dia a favor dela.
+O diferencial está em juntar manifestação e leitura de estado numa lógica única: **o mercado de manifestação é dominado por conteúdo; a Airia é a ferramenta prática que mostra em que estado a pessoa está e direciona o dia a partir dele.**
+A melhor definição é: manifestação não é só pensar positivo; é estado — e estado dá pra medir. No flow, criar, decidir e manifestar; na queda energética, aliviar, adiar e proteger.
 
-Tem uma arquitetura de “dual input”: combinando wearables com input humano, para calibrar o “estado de energia”.
+A arquitetura é de “dual input”: check-in humano de humor e energia combinado, quando disponível e autorizado, com sono, passos e frequência cardíaca de celular/relógio (Health Connect/HealthKit), sempre contra o baseline individual, nunca contra a média de outras pessoas.
 
-## 3. O que a IA de fato decide (Loop de Inteligência)
+## 3. Como algoritmo e IA trabalham (Loop de Inteligência)
 
 O app deve operar em um ciclo simples de quatro passos:
 
-1. **Captar sinais** (sono, HRV, check-ins de humor/energia, conversa).
-2. **Interpretar padrão**.
-3. **Classificar capacidade do momento**.
-4. **Sugerir o próximo melhor comportamento** ou formato de agenda.
+1. **Captar sinais** (check-in de humor/energia e, quando disponíveis e autorizados, sono, passos, frequência cardíaca, HRV válido e conversa).
+2. **O algoritmo lê e classifica** estado, tendência, queda e capacidade contra o baseline individual.
+3. **A IA traduz** essa leitura em linguagem clara, sem fingir que “entende” a pessoa.
+4. **Direcionar o próximo passo**: aproveitar o flow ou aliviar/proteger na baixa, conforme objetivo, contexto e segurança.
 
-A inteligência deve sempre responder três perguntas: “como ela está agora?”, “o que isso provavelmente significa?” e “como o dia precisa ser adaptado?”.
+A leitura deve sempre responder três perguntas: “em que estado ela está agora?”, “está em flow ou entrando em queda energética?” e “como o dia precisa ser adaptado a partir disso?”.
 
 Regra atual de produto: **contexto antigo explica padrão; contexto de hoje decide ação**. A Airia pode usar memória longitudinal para entender recorrência, mas só deve sugerir uma tarefa quando houver âncora operacional atual: agenda pendente, hábito devido, meta ativa ou ação aceita pela usuária.
 
@@ -47,7 +50,7 @@ O algoritmo operacional é o **Airia Decision Brain**:
 3. **Candidate Layer:** manter, mover, reduzir, pausar, converter, sugerir, notificar ou apenas explicar.
 4. **Decision Layer:** pontua por âncora, urgência, fase, horário viável, repetição, carga e impacto em meta.
 5. **Critic Layer:** bloqueia vencido, feito, rejeitado, genérico, repetido, sem base ou notificação inventada.
-6. **Narrative Layer:** transforma decisão permitida em linguagem natural, script, manobra ou pedido de confirmação.
+6. **Narrative Layer:** a IA traduz a decisão permitida em linguagem natural, script, manobra ou pedido de confirmação; ela não substitui a leitura do algoritmo.
 
 ## 4. O que clonar (Estratégia de Produto)
 
@@ -94,4 +97,10 @@ Implementações de robustez adicionadas:
 
 Regra de produto: não existe modo demo no app final. Qualquer conversa com investidor deve mostrar o produto real funcionando como a usuária usaria.
 
-Regra de posicionamento: Airia não é médica, terapeuta nem promessa de cura. Airia é assistente de ciclagem de humor, energia e agenda adaptativa.
+Regra de posicionamento: Airia não é médica, terapeuta nem promessa de cura e não substitui acompanhamento profissional. Airia é manifestação baseada no estado: o algoritmo lê humor, energia e sinais do corpo; a IA traduz e direciona o dia. Estado alto não é automaticamente janela de manifestação quando houver elevação, estado misto ou redução da necessidade de sono — segurança e contenção vencem a leitura de flow.
+
+## 9. Modelo comercial fechado
+
+- **14 dias grátis**, tempo de aprender o padrão individual da pessoa.
+- **R$ 29,90 por mês** ou **R$ 199 por ano**.
+- Sem ângulo biográfico na divulgação: o produto se sustenta pelo valor dele.

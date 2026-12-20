@@ -1,19 +1,32 @@
 # Contrato técnico central da Airia
 
 > A fonte canônica de decisões de produto é
-> [`PRODUCT_CONSTITUTION.md`](PRODUCT_CONSTITUTION.md). Este arquivo mantém os
-> contratos técnicos e comportamentais de implementação, persistência e
-> integração. Não crie aqui uma interpretação divergente do produto.
+> [`PRODUCT_CONSTITUTION.md`](PRODUCT_CONSTITUTION.md), e o posicionamento
+> canônico está em
+> [`../07-marketing-posicionamento.md`](../07-marketing-posicionamento.md).
+> Este arquivo mantém os contratos técnicos e comportamentais de
+> implementação, persistência e integração. Não crie aqui uma interpretação
+> divergente do produto.
 
 ## Entrega principal
 
-No centro está o MoodCycleEngine. Ele acompanha humor e energia e posiciona a pessoa em uma de oito fases claras: Voo Alto, Fluindo, Estável, Desacelerando, Recolhimento, Pausa, Retomada e Turbulência.
+A Airia é um aplicativo de manifestação baseado no estado. No centro está o
+State Engine — hoje implementado em torno do MoodCycleEngine — que lê humor,
+energia, baseline individual de 7 a 14 dias, contexto, capacidade e segurança e
+posiciona a pessoa em uma de oito fases claras: Voo Alto, Fluindo, Estável,
+Desacelerando, Recolhimento, Pausa, Retomada e Turbulência.
 
-A partir da fase atual, a Airia protege a energia e oferece uma adaptação prática
-do dia. Na versão ativa, o destino operacional é um Objetivo e uma Ação; a
-agenda adaptativa, o Planner, os Hábitos e os wearables permanecem capacidades
+Humor e energia altos e seguros são lidos como flow/campo vibracional alto;
+caindo, como queda energética. A IA só traduz essa leitura e direciona o dia:
+criar, decidir e manifestar no flow; aliviar, adiar e proteger na baixa. Ela
+não é uma “IA que entende você”, não mede vibração espiritual por sensor e não
+manifesta pela pessoa.
+
+Na versão ativa, o destino operacional é um Objetivo e uma Ação; a agenda
+adaptativa, o Planner, os Hábitos e os wearables permanecem capacidades
 preservadas para fases futuras ou desligadas por configuração. A essência não
-muda: o estado interno precisa virar orientação concreta e proporcional.
+muda: o estado interno precisa virar orientação concreta e proporcional, com
+segurança vencendo qualquer leitura de expansão.
 
 ## Regra de decisão
 
@@ -104,7 +117,7 @@ Gamificação incentiva; não cobra. São coisas diferentes, e a linha entre ela
 
 ## Diferença do produto
 
-A Airia se adapta; não cobra. A fase descreve onde a pessoa está hoje, não rotula quem ela é. A Aura lê padrões e oferece uma manobra concreta por vez, usando linguagem natural e sem diagnóstico.
+A Airia se adapta; não cobra. A fase descreve onde a pessoa está hoje, não rotula quem ela é. O algoritmo lê estado e padrões contra o baseline individual; a Aura traduz essa leitura e oferece uma manobra concreta por vez, usando linguagem natural e sem diagnóstico. O nicho principal é manifestação; TDAH, perimenopausa e menopausa são contextos funcionais secundários, não a manchete do produto.
 
 Para quem tem agenda livre, a Airia pode tomar mais iniciativa e propor estrutura. Para quem tem compromissos rígidos, ela protege essas âncoras e adapta somente o restante. O foco continua sendo facilitar a vida autônoma sem excluir quem possui horários fixos.
 
@@ -178,22 +191,22 @@ Na aplicação:
 
 ## Acesso, cobrança e profissionais verificadas
 
-O onboarding canônico termina em `/comecar` e concede uma única experiência Pro
-confirmada pelo servidor: 7 dias no fluxo normal ou 14 dias quando uma indicação
-profissional verificada foi atribuída antes da primeira concessão. Refazer o
-onboarding recalibra o perfil, mas não reinicia período, troca indicação nem apaga
-histórico.
+**Decisão comercial fechada em 20/12/2026:** **14 dias grátis** para o baseline
+individual se formar, depois **R$ 29,90 por mês** ou **R$ 199 por ano**. Esse é
+o preço que documentação, divulgação e interface devem comunicar.
 
-Existem três ofertas comerciais explícitas:
+**Divergência de implementação a alinhar:** o contrato/implementação
+documentado abaixo ainda descreve concessão Pro de 7 dias no fluxo normal ou
+14 dias com indicação profissional verificada, anual de R$ 249 e oferta
+vitalícia de R$ 99. Isso é estado documentado a corrigir em código/configuração
+e testes antes de divulgar a oferta como ativa; não é uma segunda decisão de
+preço. Direitos já adquiridos por quem pagou devem ser preservados em qualquer
+migração.
 
-- mensal: R$ 29,90 por mês;
-- anual: R$ 249 por ano;
-- vitalícia especial: R$ 99 em pagamento único.
-
-Mensal e anual são assinaturas; vitalícia é compra única e pode ser fechada para
-novas vendas sem retirar o acesso de quem já pagou. A interface nunca ativa Pro
-por parâmetro de URL: retorno de Checkout fica pendente até o servidor confirmar
-propriedade e estado, e o webhook Stripe é a fonte de verdade para cobrança.
+O onboarding canônico termina em `/comecar`. Refazer o onboarding recalibra o
+perfil, mas não reinicia período, troca indicação nem apaga histórico. A
+interface nunca ativa Pro por parâmetro de URL: retorno de Checkout fica
+pendente até o servidor confirmar propriedade e estado, e o webhook Stripe é a fonte de verdade para cobrança.
 
 Psicólogas com CRP ativo podem solicitar verificação. A aprovação concede Pro sem
 custo e libera um código persistente que oferece 14 dias Pro a uma nova usuária.

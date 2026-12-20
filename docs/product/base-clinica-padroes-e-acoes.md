@@ -9,6 +9,12 @@ Este documento existe para **fundamentar duas coisas**: como o motor lê padrão
 o que a Airia pode sugerir em cada estado. Não é material clínico para a usuária e
 não deve virar texto de tela — o app não diagnostica. É a régua interna.
 
+**Nota de posicionamento (20/12/2026):** a Airia é divulgada como manifestação
+baseada no estado, mas isso não altera esta régua. Humor e energia altos só são
+lidos como flow/janela de manifestação quando estáveis e seguros. Elevação,
+estado misto, grandiosidade, impulsividade ou redução da necessidade de sono
+ativam contenção e segurança antes de qualquer linguagem de expansão.
+
 ---
 
 ## 1. O instrumento que descreve o que o app faz
@@ -153,7 +159,8 @@ sustentam fora daquele estado.
 
 **Não sugerir:** meta ambiciosa, compromisso novo de alto custo, nada que
 estimule grandiosidade ou comportamento de risco. Elevar mais quem já está
-elevado é contraproducente antes de estabilizar.
+elevado é contraproducente antes de estabilizar. Também não chamar esse estado
+de flow, campo alto ou janela de manifestação.
 
 Este é o ponto onde a Airia mais erra hoje: fase alta parece o momento perfeito
 para propor coisa grande, e é exatamente o contrário.

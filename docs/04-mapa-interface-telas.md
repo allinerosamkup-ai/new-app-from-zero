@@ -1,6 +1,7 @@
 # Documento 4 — Mapa de Telas e Interface (Wireframing Textual)
 
-> **Status:** wireframe fundador. Mantém a tese de Home, Diário, Padrões e
+> **Status:** wireframe fundador, com copy atualizada em 20/12/2026 para a
+> vertente de manifestação baseada no estado. Mantém Home, Diário, Padrões e
 > organização adaptativa, mas Planner, Tarefas, Hábitos e timeline são
 > históricos/desligados na superfície atual. Hoje, o destino operacional é
 > Objetivo/Ação e toda tela deve consumir o contrato global da Airia.
@@ -34,7 +35,7 @@ O app terá um número muito reduzido de guias principais:
 - **Header (Saudação):** "Bom dia, Nome."
 - **Card Principal "Estado de Hoje":**
   - *Se não fez check-in:* Botão grande "Como você amanheceu? → Fazer Check-in rápido".
-  - *Se fez check-in:* Mostra o Rótulo calculado pela IA (ex: "Dia Sensível 🌧️") e uma frase curta de sugestão (ex: "Priorize tarefas curtas e muito descanso após o almoço.").
+  - *Se fez check-in:* Mostra o estado lido pelo algoritmo e traduzido pela IA (ex.: "Você está em flow" ou "Sua energia está caindo") e uma frase curta de direção (ex.: "Janela segura para criar e decidir" ou "Hoje é dia de aliviar, não de forçar.").
 - **Container Planner (Timeline):**
   - Uma linha vertical contínua conectando as horas do lado esquerdo.
   - Blocos (Cards) empilháveis representando as tarefas.
@@ -43,7 +44,7 @@ O app terá um número muito reduzido de guias principais:
 
 ### 3.2 Tela de Check-in Rápido ("Estado de Hoje")
 
-**Objetivo:** Captar 4 ou 5 sinais subjetivos com zero digitação obrigatória em 15 segundos.
+**Objetivo:** Captar humor e energia — e sinais opcionais — com zero digitação obrigatória, em menos de um minuto.
 **Componentes Top-Down:**
 
 - **Título:** "Check-in Matinal"
@@ -53,9 +54,9 @@ O app terá um número muito reduzido de guias principais:
 - **Botão Opcional:** "Quer escrever algo a mais?" (Abre textarea).
 - **Botão Fixo Base:** "Salvar Estado".
 
-### 3.3 Tela Diário Guiado (O Chat Coach)
+### 3.3 Tela Diário Guiado
 
-**Objetivo:** Uma sessão terapêutico-comportamental para aliviar carga ou ajustar rota.
+**Objetivo:** Uma conversa para registrar contexto, aliviar carga e ajustar rota. Não é terapia nem promessa de cura.
 **Componentes Top-Down:**
 
 - **Header contextual:** Indica o modo que a IA assumiu hoje (ligado ao check-in).
@@ -73,11 +74,11 @@ O app terá um número muito reduzido de guias principais:
 - **Grande Card Superior:** Título (ex: "A carga de hoje foi sobre ansiedade de entregas").
 - **Seção "Emoções Detectadas":** Tags ou pilulas coloridas (Pressionada, Acelerada).
 - **Seção "O que isso significa":** 2 parágrafos curtos resumindo a conversa em 3ª pessoa ("Você notou que...").
-- **Call-to-Action:** Botão "Ajustar o Planner com base nisso".
+- **Call-to-Action:** Botão "Ajustar meu próximo passo com base nisso".
 
 ### 3.5 Tela de Padrões (Dashboard Semanal)
 
-**Objetivo:** Entregar a promessa do "Sincronizador Biológico" olhando para o passado recente.
+**Objetivo:** Mostrar baseline individual, janelas de flow e quedas energéticas olhando para o passado recente, sem comparar a pessoa com a média de ninguém.
 **Componentes:**
 
 - **Seletor de Tempo:** Semana atual / Mês.
@@ -94,6 +95,10 @@ O app terá um número muito reduzido de guias principais:
 
 ## 4. Estados e Feedbacks Vazios (Empty States)
 
-**Primeiro dia sem dados na Home:** "Bem-vinda ao seu novo ritmo. Para seu planner se moldar a você, vamos fazer o primeiro check-in de energia?"
-**Diário sem sessões:** Ilustração relaxante, "O Diário é o seu espaço seguro. A IA não julga, apenas escuta e ajusta o relógio interno."
-**Padrões vazios:** "A mágica acontece com o tempo. Preencha seus check-ins por 5 dias para ver seu ciclo se desenhar aqui."
+**Primeiro dia sem dados na Home:** "Manifestação é estado. Vamos fazer seu primeiro check-in para a Airia começar a ler seu flow e suas quedas de energia?"
+**Diário sem sessões:** Ilustração relaxante, "O Diário é seu espaço de contexto. A Airia traduz seu estado sem julgar — e sem prometer cura."
+**Padrões vazios:** "Seu baseline individual leva de 7 a 14 dias para se formar. Continue registrando para ver seu padrão de flow e queda energética."
+
+## 5. Copy comercial aprovada
+
+Quando houver tela de assinatura, o texto de referência é: **14 dias grátis** para a Airia aprender seu padrão individual; depois **R$ 29,90 por mês** ou **R$ 199 por ano**. Sem ângulo biográfico e sem promessa terapêutica.
