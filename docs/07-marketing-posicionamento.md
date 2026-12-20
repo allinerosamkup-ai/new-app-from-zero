@@ -47,3 +47,65 @@ Frases prontas, no tom da casa:
 - A biografia de quem fez o app como argumento de venda.
 - Promessa terapêutica ou de cura. O Airia é estado, organização do dia e prática de manifestação.
 - Comparação com a média dos outros: o baseline é individual, sempre.
+
+---
+
+# Anexo — kit de divulgação aprovado (20/12/2026)
+
+Aprovado pela Alinê em 20/12/2026: a chamada de fim de vídeo entra no próximo vídeo do canal.
+
+# Airia — kit de divulgação pronto para usar
+
+Base: posicionamento aprovado pela Alinê em 20/12/2026 + 3ª simulação MiroFish (objeção "manifestação com algoritmo?" caiu quando o argumento central entrou de frente). Sem biografia, sem "IA que entende você", sem promessa de cura.
+
+## 1. Chamada de fim de vídeo — versão A (25–30s, falada)
+
+> Manifestação não é só pensar positivo. É estado. Quando o seu humor e a sua energia estão altos, você está em flow — é a hora de criar, decidir e manifestar. Quando estão caindo, forçar só pesa o dia. O Airia mede o seu estado e te mostra essa queda antes de você cair de vez, para você viver o dia do jeito mais leve possível. Tudo é energia. O Airia lê a sua.
+
+Tela final: **Airia — tudo é energia. O Airia lê a sua.** + [link/QR quando o destino estiver fechado]
+
+## 2. Chamada de fim de vídeo — versão B (15s, para vídeo já longo)
+
+> Seu humor e sua energia são a frequência que você apresenta pro mundo. O Airia te mostra essa frequência — e te ajuda a agir a partir dela, sem se forçar no dia de baixa.
+
+Tela final: mesma da versão A.
+
+## 3. Short/Reels só da objeção (40–50s)
+
+Gancho (primeiro frame, texto grande): **Manifestação com algoritmo?**
+
+> Manifestação com algoritmo? Tem tudo a ver. Porque manifestação sempre foi sobre estado: frequência, vibração, campo. Humor e energia altos, você vibrando na alegria, campo alto — hora de manifestar. Humor e energia caindo, queda energética — hora de aliviar, não de forçar. A tecnologia não manifesta por você. Ela mede e traduz o seu estado, como um termômetro mostra a febre sem curar. Quem manifesta continua sendo você. Só que agora vendo a própria frequência antes de cair. Cuidar do bem-estar e cuidar da frequência são a mesma coisa.
+
+Legenda TikTok/Instagram:
+Manifestação é estado. E estado dá pra medir. 🌊 Tudo é energia — o Airia lê a sua. #manifestacao #leidaatracao #frequencia #flow #bemestar
+
+Shorts YouTube: só título — **Manifestação com algoritmo? Tem tudo a ver**
+
+## 4. Bloco para descrição de vídeo longo
+
+> 🌊 **Airia** — manifestação baseada no seu estado. O algoritmo lê seu humor, sua energia e os dados do seu corpo; a IA só traduz e te direciona: o que fazer no flow, o que aliviar na baixa, com o dia o menos pesado possível. Tudo é energia. O Airia lê a sua.
+> [link]
+
+## 5. Respostas prontas para comentários
+
+**"Manifestação com tecnologia? Isso não combina."**
+Combina porque manifestação é estado — frequência, vibração, campo. O Airia não manifesta por ninguém: ele mede humor e energia e mostra quando você está em flow e quando está entrando em queda energética. Quem manifesta continua sendo você, só que vendo a própria frequência antes de cair.
+
+**"É mais um app de humor?"**
+App de humor registra o que você sentiu. O Airia direciona o que fazer com isso: no estado alto, janela de criar/manifestar/decidir; na baixa, o que aliviar ou adiar. E ele aprende o seu padrão em 7 a 14 dias, sem comparar você com a média de ninguém.
+
+**"E a privacidade dos meus dados?"**
+Pergunta certa. O Airia lê check-in de humor/energia e, com a sua permissão, sono, passos e frequência cardíaca do celular/relógio — é isso que alimenta o seu baseline individual e o direcionamento do dia. [Completar com a política real antes de publicar: onde os dados ficam, o que nunca é vendido/compartilhado e como apagar a conta. Não prometer o que ainda não estiver implementado.]
+
+**"Quanto custa?"**
+[Preço ainda não fechado — não responder valor até a Alinê decidir. Direção estudada: período gratuito + assinatura mensal acessível, usando o celular que a pessoa já tem, sem hardware caro.]
+
+**"Isso substitui terapia/tratamento?"**
+Não. O Airia é estado, organização do dia e prática de manifestação. Não é tratamento e não substitui acompanhamento profissional.
+
+## Pendências para fechar antes de publicar
+
+1. Destino do CTA: link/QR final (landing, lista de espera ou loja) — hoje o canal fala "em breve".
+2. Texto real de privacidade (item 5) conferido contra o que o app faz de verdade.
+3. Preço e período gratuito, quando a Alinê decidir.
+4. Depois de aprovado, anexar este kit ao `docs/07-marketing-posicionamento.md` no GitHub, onde a documentação do Airia mora.
