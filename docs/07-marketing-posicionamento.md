@@ -48,6 +48,18 @@ Frases prontas, no tom da casa:
 - Promessa terapêutica ou de cura. O Airia é estado, organização do dia e prática de manifestação.
 - Comparação com a média dos outros: o baseline é individual, sempre.
 
+## Preço (fechado pela Alinê em 20/12/2026)
+
+- **14 dias grátis** — o tempo de o app aprender o padrão individual da pessoa; ela só paga depois de ver valor.
+- **R$ 29,90 por mês** ou **R$ 199 por ano**.
+- Base: teste de preço na simulação MiroFish de 20/12/2026 — R$ 19,90 desvalorizou (lido como tecnologia fraca), R$ 49,90 espantou (caro para app sem hardware), R$ 29,90 converteu e o anual de R$ 199 pareceu vantajoso perto de cursos de manifestação e de anel/pulseira de recuperação.
+
+## Preço (fechado pela Alinê em 20/12/2026)
+
+- **14 dias grátis** — o tempo de o app aprender o padrão individual da pessoa; ela só paga depois de ver valor.
+- **R$ 29,90 por mês** ou **R$ 199 por ano**.
+- Base: teste de preço na simulação MiroFish de 20/12/2026 — R$ 19,90 desvalorizou (lido como tecnologia fraca), R$ 49,90 espantou (caro para app sem hardware), R$ 29,90 converteu e o anual de R$ 199 pareceu vantajoso perto de cursos de manifestação e de anel/pulseira de recuperação.
+
 ---
 
 # Anexo — kit de divulgação aprovado (20/12/2026)
@@ -98,7 +110,7 @@ App de humor registra o que você sentiu. O Airia direciona o que fazer com isso
 Pergunta certa. O Airia lê check-in de humor/energia e, com a sua permissão, sono, passos e frequência cardíaca do celular/relógio — é isso que alimenta o seu baseline individual e o direcionamento do dia. [Completar com a política real antes de publicar: onde os dados ficam, o que nunca é vendido/compartilhado e como apagar a conta. Não prometer o que ainda não estiver implementado.]
 
 **"Quanto custa?"**
-[Preço ainda não fechado — não responder valor até a Alinê decidir. Direção estudada: período gratuito + assinatura mensal acessível, usando o celular que a pessoa já tem, sem hardware caro.]
+14 dias grátis para o app aprender o seu padrão, depois R$ 29,90 por mês ou R$ 199 por ano. Sem hardware: usa o celular e o relógio que você já tem.
 
 **"Isso substitui terapia/tratamento?"**
 Não. O Airia é estado, organização do dia e prática de manifestação. Não é tratamento e não substitui acompanhamento profissional.
@@ -107,5 +119,5 @@ Não. O Airia é estado, organização do dia e prática de manifestação. Não
 
 1. Destino do CTA: link/QR final (landing, lista de espera ou loja) — hoje o canal fala "em breve".
 2. Texto real de privacidade (item 5) conferido contra o que o app faz de verdade.
-3. Preço e período gratuito, quando a Alinê decidir.
+3. ~~Preço e período gratuito~~ — fechado em 20/12/2026: 14 dias grátis, R$ 29,90/mês ou R$ 199/ano.
 4. Depois de aprovado, anexar este kit ao `docs/07-marketing-posicionamento.md` no GitHub, onde a documentação do Airia mora.
