@@ -12,8 +12,7 @@ async function run() {
   const caktoWebhookCalls: any[] = [];
   const offers: BillingOffer[] = [
     { plan: 'monthly', amountCents: 2990, currency: 'BRL', billingPeriod: 'month', enabled: true },
-    { plan: 'annual', amountCents: 24900, currency: 'BRL', billingPeriod: 'year', enabled: true },
-    { plan: 'lifetime', amountCents: 9900, currency: 'BRL', billingPeriod: 'once', enabled: true },
+    { plan: 'annual', amountCents: 19900, currency: 'BRL', billingPeriod: 'year', enabled: true },
   ];
   const billingProvider = {
     name: 'cakto' as const,
@@ -39,8 +38,8 @@ async function run() {
     provider: null,
     plan: null,
     periodEnd: null,
-    trialEndsAt: '2026-08-17T00:00:00.000Z',
-    daysRemaining: 7,
+    trialEndsAt: '2026-08-24T00:00:00.000Z',
+    daysRemaining: 14,
     checkoutAvailable: true,
   };
   const app = createApp({
@@ -83,7 +82,7 @@ async function run() {
     assert.equal(invalid.status, 400);
     assert.equal(checkoutCalls.length, 0);
 
-    for (const plan of ['monthly', 'annual', 'lifetime']) {
+    for (const plan of ['monthly', 'annual']) {
       const response = await fetch(`${baseUrl}/api/billing/checkout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'idempotency-key': `attempt-${plan}` },
@@ -94,8 +93,8 @@ async function run() {
         url: `https://checkout/${plan}`, verificationId: `attempt-${plan}`,
       });
     }
-    assert.deepEqual(checkoutCalls.map((call) => call.userId), [USER_ID, USER_ID, USER_ID]);
-    assert.deepEqual(checkoutCalls.map((call) => call.plan), ['monthly', 'annual', 'lifetime']);
+    assert.deepEqual(checkoutCalls.map((call) => call.userId), [USER_ID, USER_ID]);
+    assert.deepEqual(checkoutCalls.map((call) => call.plan), ['monthly', 'annual']);
 
     const bodyIdempotency = await fetch(`${baseUrl}/api/billing/checkout`, {
       method: 'POST',

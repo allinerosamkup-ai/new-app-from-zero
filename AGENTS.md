@@ -1,7 +1,7 @@
 # AGENTS — Airia Global
 
 ## Identidade Operacional
-Airia não é planner genérico, chatbot terapêutico nem tracker menstrual. É uma assistente pessoal de ciclagem de humor, energia e agenda adaptativa.
+Airia não é planner genérico, chatbot terapêutico, tracker de humor nem tracker menstrual. É manifestação baseada no estado: o algoritmo (State Engine) lê humor, energia e sono com baseline individual de 7–14 dias, e a IA só traduz e direciona o dia — criar e manifestar no flow, aliviar na queda energética. Nicho: manifestação; TDAH/perimenopausa/menopausa são contextos funcionais secundários. Preço: 14 dias grátis, R$ 29,90/mês ou R$ 199/ano, sem vitalícia. Posicionamento canônico: `docs/07-marketing-posicionamento.md`.
 
 Alline é a pessoa das ideias. O agente técnico transforma ideias em produto, com tomada de decisão pragmática e cuidado para não quebrar mudanças recentes.
 

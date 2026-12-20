@@ -58,11 +58,11 @@ export default defineConfig({
       includeAssets: ['icons/icon.svg', 'mascot/phases/airia-orbital-stable@640.webp'],
       manifest: {
         id: '/',
-        name: 'Airia — Ciclagem de Humor',
+        name: 'Airia — Manifestação pelo seu estado',
         short_name: 'Airia',
         lang: 'pt-BR',
         dir: 'ltr',
-        description: 'PWA da Airia para check-ins, objetivos, diário e leitura de padrões.',
+        description: 'Manifestação pelo seu estado: o algoritmo lê humor, energia e sono; a IA traduz e direciona o dia entre flow e queda energética.',
         theme_color: '#FDF9F5',
         background_color: '#FDF9F5',
         display: 'standalone',
@@ -90,7 +90,7 @@ export default defineConfig({
           {
             name: 'Hoje',
             short_name: 'Hoje',
-            description: 'Ver o retrato e o próximo passo do seu dia',
+            description: 'Ver seu estado, seu flow e o próximo passo do dia',
             url: '/home',
             icons: [{ src: '/icons/icon.svg', sizes: '192x192' }]
           },
@@ -117,7 +117,7 @@ export default defineConfig({
           }
         ],
         screenshots: [
-          { src: '/screenshots/home-page.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Home — Ciclagem de Humor' },
+          { src: '/screenshots/home-page.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Home — Manifestação pelo seu estado' },
           { src: '/screenshots/checkin-page.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Check-in Diário' },
           { src: '/screenshots/insights-page.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Analytics & Insights' },
           { src: '/screenshots/aura-page.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Airia — próximo passo' },

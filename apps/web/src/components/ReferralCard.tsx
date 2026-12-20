@@ -25,8 +25,8 @@ export function ReferralCard() {
       await navigator.share({
         title: "Airia",
         text: l(
-          "Estou usando a Airia para organizar humor, energia e rotina. Se fizer sentido para você, dá uma olhada.",
-          "I use Airia to organize mood, energy, and routine. Take a look if it sounds useful.",
+          "Estou usando a Airia para manifestar a partir do meu estado: ela lê meu humor e minha energia e me mostra quando estou em flow e quando estou entrando em queda. Dá uma olhada.",
+          "I use Airia to manifest from my state: it reads my mood and energy and shows me when I am in flow and when my energy is dropping. Take a look.",
         ),
         url: PUBLIC_AIRIA_LINK,
       }).catch(() => undefined);

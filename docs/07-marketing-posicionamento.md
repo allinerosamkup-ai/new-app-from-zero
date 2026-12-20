@@ -54,12 +54,6 @@ Frases prontas, no tom da casa:
 - **R$ 29,90 por mês** ou **R$ 199 por ano**.
 - Base: teste de preço na simulação MiroFish de 20/12/2026 — R$ 19,90 desvalorizou (lido como tecnologia fraca), R$ 49,90 espantou (caro para app sem hardware), R$ 29,90 converteu e o anual de R$ 199 pareceu vantajoso perto de cursos de manifestação e de anel/pulseira de recuperação.
 
-## Preço (fechado pela Alinê em 20/12/2026)
-
-- **14 dias grátis** — o tempo de o app aprender o padrão individual da pessoa; ela só paga depois de ver valor.
-- **R$ 29,90 por mês** ou **R$ 199 por ano**.
-- Base: teste de preço na simulação MiroFish de 20/12/2026 — R$ 19,90 desvalorizou (lido como tecnologia fraca), R$ 49,90 espantou (caro para app sem hardware), R$ 29,90 converteu e o anual de R$ 199 pareceu vantajoso perto de cursos de manifestação e de anel/pulseira de recuperação.
-
 ---
 
 # Anexo — kit de divulgação aprovado (20/12/2026)

@@ -1,4 +1,4 @@
-// Profile Page v2 — Padrões / Ciclagem
+// Profile Page v2 — Padrões / Estado
 import { useAuraStore } from "../features/aura/store";
 import { useLocalizedCopy } from "../i18n";
 import "../styles/aura.css";
@@ -59,7 +59,7 @@ export function ProfilePage() {
           {l("Padrões", "Patterns")}
           </h2>
           <p style={{ fontSize: "11px", color: "var(--text-3)", margin: "2px 0 0" }}>
-            Ciclagem de humor e energia · {displayName}
+            {l("Manifestação pelo seu estado", "Manifestation through your state")} · {displayName}
           </p>
         </div>
 

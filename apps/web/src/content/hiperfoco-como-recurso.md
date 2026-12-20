@@ -1,5 +1,8 @@
 # Hiperfoco como recurso
 
+> Na Airia, o centro é manifestação baseada no estado: o algoritmo lê humor, energia e sono, e a IA traduz e direciona o dia. Este texto é contexto secundário para quem vive essa condição — não é o ângulo do app, nem promessa de tratamento.
+
+
 Hiperfoco não é concentração normal elevada. É um estado neurológico de **absorção total** — onde fome, cansaço e tempo deixam de existir temporariamente.
 
 ## Por que acontece no TDAH

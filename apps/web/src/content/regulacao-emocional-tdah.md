@@ -1,5 +1,8 @@
 # Regulação emocional no TDAH
 
+> Na Airia, o centro é manifestação baseada no estado: o algoritmo lê humor, energia e sono, e a IA traduz e direciona o dia. Este texto é contexto secundário para quem vive essa condição — não é o ângulo do app, nem promessa de tratamento.
+
+
 O TDAH é frequentemente descrito como déficit de atenção. Mas uma das características mais impactantes é a **disregulação emocional** — reações intensas, rápidas e difíceis de modular.
 
 ## Como se manifesta

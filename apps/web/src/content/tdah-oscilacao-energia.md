@@ -1,5 +1,8 @@
 # TDAH e oscilação de energia
 
+> Na Airia, o centro é manifestação baseada no estado: o algoritmo lê humor, energia e sono, e a IA traduz e direciona o dia. Este texto é contexto secundário para quem vive essa condição — não é o ângulo do app, nem promessa de tratamento.
+
+
 O TDAH adulto não é só dificuldade de foco. É uma **regulação inconsistente de energia** — momentos de hiperfoco intenso alternados com paralisia, mesmo quando a tarefa importa.
 
 ## O que acontece no ciclo

@@ -128,9 +128,12 @@ export class CaktoService implements BillingProvider {
   }
 
   isConfigured(): boolean {
+    // Vitalícia saiu da oferta (decisão de 20/12/2026): só mensal e anual
+    // precisam estar configurados para vender. A config legada da vitalícia
+    // continua lida para validar webhook/cancelamento de quem já comprou.
     return Boolean(
       this.config.clientId && this.config.clientSecret && this.config.webhookSecret
-      && CAKTO_BILLING_PLANS.every((plan) => this.config.offers[plan].offerId && this.config.offers[plan].productId),
+      && (['monthly', 'annual'] as const).every((plan) => this.config.offers[plan].offerId && this.config.offers[plan].productId),
     );
   }
 
@@ -141,8 +144,7 @@ export class CaktoService implements BillingProvider {
   getOfferCatalog(): BillingOffer[] {
     return [
       { plan: 'monthly', amountCents: 2990, currency: 'BRL', billingPeriod: 'month', enabled: Boolean(this.config.offers.monthly.offerId) },
-      { plan: 'annual', amountCents: 24900, currency: 'BRL', billingPeriod: 'year', enabled: Boolean(this.config.offers.annual.offerId) },
-      { plan: 'lifetime', amountCents: 9900, currency: 'BRL', billingPeriod: 'once', enabled: Boolean(this.config.offers.lifetime.offerId) },
+      { plan: 'annual', amountCents: 19900, currency: 'BRL', billingPeriod: 'year', enabled: Boolean(this.config.offers.annual.offerId) },
     ];
   }
 
@@ -160,6 +162,10 @@ export class CaktoService implements BillingProvider {
     attemptKey: string,
   ): Promise<CheckoutResult> {
     this.requireConfigured();
+    // Sem vitalícia na oferta atual: compra nova é recusada aqui, mesmo que
+    // a oferta antiga ainda exista na Cakto. Webhook de compra legada segue
+    // validado em handleWebhook.
+    if (plan === 'lifetime') throw new Error('billing_plan_unavailable');
     const offer = this.offerFor(plan);
     const attempt = await (this.prisma as any).billingCheckoutAttempt.upsert({
       where: { userId_provider_attemptKey: { userId, provider: 'cakto', attemptKey } },
@@ -441,7 +447,7 @@ export function createCaktoServiceFromEnv(
       webhookSecret: env.CAKTO_WEBHOOK_SECRET,
       offers: {
         monthly: { offerId: env.CAKTO_MONTHLY_OFFER_ID, productId: env.CAKTO_SUBSCRIPTION_PRODUCT_ID, amountCents: 2990 },
-        annual: { offerId: env.CAKTO_ANNUAL_OFFER_ID, productId: env.CAKTO_SUBSCRIPTION_PRODUCT_ID, amountCents: 24900 },
+        annual: { offerId: env.CAKTO_ANNUAL_OFFER_ID, productId: env.CAKTO_SUBSCRIPTION_PRODUCT_ID, amountCents: 19900 },
         lifetime: { offerId: env.CAKTO_LIFETIME_OFFER_ID, productId: env.CAKTO_LIFETIME_PRODUCT_ID, amountCents: 9900 },
       },
     },

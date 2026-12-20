@@ -1,11 +1,12 @@
 # Airia — Monorepo
 
 ## IDENTIDADE DO APP (CRÍTICO)
-**Não é:** planner genérico, tracker menstrual, chatbot terapêutico.
-**É:** assistente pessoal de ciclagem de humor, energia e agenda adaptativa.
+**Não é:** planner genérico, tracker de humor, tracker menstrual, chatbot terapêutico.
+**É:** manifestação baseada no estado. O algoritmo (State Engine) lê humor, energia e sono com baseline individual de 7–14 dias; a IA só traduz e direciona o dia — criar e manifestar no flow, aliviar na queda energética. Nunca "IA que entende você".
 - **Ciclo primário:** ciclo de humor/energia (EWMA + desvio padrão + tendência de 7 dias).
 - **Ciclo secundário:** ciclo menstrual como modulador biológico, não como identidade principal.
-- **Público-alvo:** pessoas com TDAH, ciclotimia, transtorno depressivo, bipolar tipo II e variações hormonais/cíclicas.
+- **Público-alvo:** praticantes de manifestação (lei da atração, Neville Goddard, Bashar, Hélio Couto). TDAH, perimenopausa, menopausa e oscilações são contextos funcionais secundários, não o ângulo.
+- **Preço:** 14 dias grátis, R$ 29,90/mês ou R$ 199/ano, sem vitalícia. Posicionamento canônico: `docs/07-marketing-posicionamento.md`.
 - **Princípio operacional:** contexto antigo explica padrão; contexto de hoje decide ação. Padrões verificados podem alimentar a ação quando são relevantes, ancorados e rastreáveis.
 
 ## Módulo Core — MoodCycleEngine

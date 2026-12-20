@@ -62,85 +62,85 @@ const AIRIA_SERIF = "'Playfair Display', Georgia, serif";
 
 const audienceCards: InfoCard[] = [
   {
-    title: "A Airia cruza o que você sente com o que já vinha acontecendo",
+    title: "Seu humor e sua energia são a frequência que você apresenta pro mundo",
     description:
-      "Para quem percebe tarde demais que entrou em queda, aceleração ou exaustão. A Airia lê humor, energia, sono, agenda, diário e histórico para construir baseline pessoal, EWMA e leitura mais fiel do seu momento.",
+      "Humor e energia altos, você vibrando na alegria, campo alto: hora de criar, decidir e manifestar. Caindo, é queda energética: hora de aliviar, não de forçar. O algoritmo lê check-in, sono e sinais do corpo e aprende seu padrão individual em 7 a 14 dias, sem comparar você com a média de ninguém.",
   },
   {
-    title: "Um espaço onde fato, história e decisão ficam separados",
+    title: "Manifestação não é pensar positivo. É estado",
     description:
-      "Em vez de responder com frases genéricas, a Airia ajuda a entender o que aconteceu, qual interpretação tomou conta e qual decisão concreta está sendo evitada, protegida ou adiada.",
+      "Manifestação sempre foi sobre estado: frequência, vibração, campo. A tecnologia não manifesta por você — ela mede e traduz o seu estado, como um termômetro mostra a febre sem curar. Quem manifesta continua sendo você, vendo a própria frequência antes de cair.",
   },
   {
-    title: "Bio-previsibilidade para ajustar o dia antes do atrito",
+    title: "A queda energética aparece antes de você cair",
     description:
-      "Quando o app percebe que sua energia está mudando, os alertas e o tamanho do que ele sugere mudam junto. Não é cobrança de rotina: é leitura de ritmo para escolher melhor o próximo movimento.",
+      "O algoritmo apresenta quando seu humor e sua energia estão caindo, e a IA traduz isso em direcionamento: o que aliviar ou adiar na baixa, o que aproveitar no flow. Dia o menos pesado possível, sem se forçar contra o próprio estado.",
   },
   {
-    title: "Histórico organizado para conversar melhor sobre você",
+    title: "Seu padrão, só seu",
     description:
-      "Sensações vagas viram registros de ciclo, estabilidade, quedas, pré-quedas, decisões e padrões recorrentes. Se você faz terapia ou acompanhamento médico, chega com contexto em vez de memória solta.",
+      "Baseline individual, histórico de flow e de quedas, padrões recorrentes. Funciona também para quem vive TDAH, perimenopausa, menopausa ou oscilações — como contexto, sem virar rótulo nem promessa de tratamento.",
   },
 ];
 
 const flowSteps: StepCard[] = [
   {
     eyebrow: "01",
-    title: "Check-in de 30 segundos",
+    title: "Check-in de menos de um minuto",
     description:
-      "Você registra humor, energia, sono e sinais do corpo sem transformar isso em obrigação. É o dado mínimo para o app começar a entender seu dia real.",
+      "Você registra humor e energia, e o app lê sono, passos e frequência cardíaca do celular ou relógio, com a sua permissão. É o dado mínimo para ler o seu estado real.",
   },
   {
     eyebrow: "02",
-    title: "O app calcula padrão, tendência e estabilidade",
+    title: "O algoritmo lê o seu estado",
     description:
-      "O Mood Cycle Engine cruza EWMA individual, baseline pessoal, variação, sono e tendência de 7 dias para estimar sua faixa atual sem depender de média genérica.",
+      "O State Engine cruza baseline individual de 7 a 14 dias, variação, sono e tendência para mostrar se você está em flow ou entrando em queda energética — sem média genérica.",
   },
   {
     eyebrow: "03",
-    title: "A Airia transforma leitura em movimento",
+    title: "A IA traduz e direciona o dia",
     description:
-      "Com contexto e memória, a Airia separa fato de interpretação, reconhece padrões e propõe uma manobra pequena: avançar, reduzir estímulo, reorganizar ou se expor gradualmente.",
+      "A IA só traduz os dados em direção prática: no estado alto, janela de criar, produzir, decidir e manifestar; na baixa, o que aliviar ou adiar. Tudo é energia — a Airia lê a sua.",
   },
 ];
 
 const features: FeatureCard[] = [
   {
     icon: Waves,
-    title: "Humor e energia em 8 fases",
+    title: "Flow e queda energética, visíveis",
     description:
-      "O app mostra se você está em voo alto, fluxo, estabilidade, desaceleração, recolhimento, pausa, retomada ou turbulência.",
+      "O app mostra seu estado em fases — de voo alto e fluxo a desaceleração, pausa e turbulência — para você agir a partir dele, não contra ele.",
   },
   {
     icon: CalendarRange,
-    title: "Objetivos que viram a próxima ação",
+    title: "Intenções que viram a próxima ação",
     description:
       "Você diz onde quer chegar e a Airia quebra em passos pequenos, na ordem. A tela mostra só o próximo — e cada um concluído tem recompensa.",
   },
   {
     icon: BrainCircuit,
-    title: "Airia com memória de padrões",
+    title: "IA que traduz, não que decide por você",
     description:
-      "A IA usa diário, check-ins, objetivos e sugestões recentes para reconhecer repetição, custo oculto e decisão pendente.",
+      "O algoritmo lê os dados; a IA traduz em linguagem clara e direcionamento do dia. Quem manifesta continua sendo você.",
   },
   {
     icon: HeartHandshake,
     title: "Diário que vira check-in e objetivo",
     description:
-      "Conte como foi o dia do seu jeito. A Airia lê o estado e propõe registrar, percebe uma intenção e propõe montar como objetivo — sempre perguntando antes.",
+      "Conte como foi o dia do seu jeito. A Airia propõe registrar o estado, percebe uma intenção e propõe montar como objetivo — sempre perguntando antes.",
   },
   {
     icon: ClipboardList,
-    title: "Histórico para ver suas fases ao longo do tempo",
+    title: "Histórico do seu estado ao longo do tempo",
     description:
-      "Gráficos semanais, mensais e previsões mostram humor e energia juntos, com faixas, baseline pessoal e alertas baseados em dados do próprio uso.",
+      "Gráficos e previsões mostram humor e energia juntos, com baseline individual e alertas de queda baseados nos seus próprios dados.",
   },
 ];
 
 const screenshots: ScreenshotCard[] = [
   {
     title: "Home com leitura do dia",
-    description: "Abertura com estado atual, sinais da semana e leitura rápida do que pede mais cuidado agora.",
+    description: "Abertura com seu estado atual: flow ou queda energética, e o direcionamento do dia.",
     src: "/screenshots/home-page.png",
   },
   {
@@ -150,12 +150,12 @@ const screenshots: ScreenshotCard[] = [
   },
   {
     title: "Insights e padrões",
-    description: "Visualizações para perceber fases, quedas, estabilidade e sinais recorrentes.",
+    description: "Visualizações para perceber flow, quedas e o seu padrão individual.",
     src: "/screenshots/insights-page.png",
   },
   {
-    title: "Airia: padrões, decisões e fases",
-    description: "Uma conversa que lê contexto, reconhece padrões e transforma clareza emocional em ação prática.",
+    title: "Airia: estado, flow e direcionamento",
+    description: "Uma conversa que traduz seu estado em direção prática para o dia.",
     src: "/screenshots/aura-page.png",
   },
 ];
@@ -163,7 +163,7 @@ const screenshots: ScreenshotCard[] = [
 const testimonials = [
   {
     name: "Mariana G.",
-    role: "Designer (TDAH)",
+    role: "Designer",
     content: "A Airia é o primeiro app que não me faz sentir culpado por mudar o plano quando minha energia cai. Ele quebra o objetivo em passos do tamanho do meu dia.",
   },
   {
@@ -174,75 +174,75 @@ const testimonials = [
   {
     name: "Julia W.",
     role: "Escritora",
-    content: "Não é só um tracker genérico, é uma conversa que faz sentido. A IA realmente entende meus padrões e me ajuda a decidir o próximo passo.",
+    content: "Não é só um tracker genérico: ver meu estado e minha janela de flow muda como eu organizo o dia e onde coloco minha intenção.",
   },
 ];
 
 const faqs = [
   {
-    question: "Meus dados de humor estão seguros?",
-    answer: "Sim. Seus registros são privados e usados apenas pela IA para te dar contexto. Não vendemos dados nem usamos para treinar modelos públicos.",
+    question: "Meus dados estão seguros?",
+    answer: "Seus registros são privados e servem para ler o seu estado e direcionar o seu dia. Não vendemos dados nem usamos para treinar modelos públicos.",
   },
   {
-    question: "O que é Bio-sincronia?",
-    answer: "É a técnica de ajustar suas tarefas e expectativas à sua biologia real (energia, sono, fases de humor) em vez de seguir uma agenda rígida.",
+    question: "Manifestação com algoritmo? Isso combina?",
+    answer: "Combina porque manifestação é estado: frequência, vibração, campo. Seu humor e sua energia são a frequência que você apresenta pro mundo. A tecnologia não manifesta por você — ela mede e traduz esse estado, como um termômetro mostra a febre sem curar.",
   },
   {
-    question: "Por que o app está grátis?",
-    answer: "Estamos em fase Beta Privada. Queremos construir a base do produto com usuários reais antes de definir o modelo de assinatura futuro.",
+    question: "Quanto custa?",
+    answer: "14 dias grátis, o tempo de o app aprender o seu padrão individual. Depois, R$ 29,90 por mês ou R$ 199 por ano, sem hardware: usa o celular e o relógio que você já tem.",
   },
 ];
 
 const heroHighlights = [
-  "Perceba queda, aceleração e exaustão antes que virem apagão",
-  "Entenda o padrão por trás do problema, não só o sentimento do momento",
-  "Receba uma próxima ação possível para a fase em que você está",
+  "Veja sua janela de flow: hora de criar, decidir e manifestar",
+  "Perceba a queda energética antes de cair de vez",
+  "Receba o direcionamento do dia a partir do seu estado real",
 ];
 
 const audienceCardsEn: InfoCard[] = [
-  { title: "Airia connects how you feel with what was already happening", description: "For people who notice too late that they are dropping, accelerating, or exhausted. Airia reads mood, energy, sleep, agenda, journal, and history to build a personal baseline and a more faithful reading of the moment." },
-  { title: "A space where facts, stories, and decisions stay separate", description: "Instead of generic phrases, Airia helps you understand what happened, which interpretation took over, and which concrete decision is being avoided, protected, or postponed." },
-  { title: "Biological predictability to adjust the day before friction", description: "When the app notices your energy changing, the alerts and the size of what it suggests change with it. It reads your rhythm so you can choose the next move more intelligently." },
-  { title: "Organized history for better conversations about you", description: "Vague sensations become records of cycles, stability, drops, early signals, decisions, and recurring patterns. You can bring useful context to therapy or medical care instead of relying on scattered memory." },
+  { title: "Your mood and energy are the frequency you present to the world", description: "High mood and energy mean flow: time to create, decide, and manifest. When they drop, it is an energy drop: time to ease off, not force it. The algorithm reads your check-in, sleep, and body signals and learns your personal pattern in 7 to 14 days, without comparing you to anyone else's average." },
+  { title: "Manifestation is not positive thinking. It is state", description: "Manifestation has always been about state: frequency, vibration, field. Technology does not manifest for you — it measures and translates your state, like a thermometer shows a fever without curing it. You still manifest, seeing your own frequency before you drop." },
+  { title: "The energy drop shows up before you crash", description: "The algorithm shows when your mood and energy are dropping, and AI translates that into direction: what to ease off or postpone when low, what to use in flow. The lightest possible day, without forcing yourself against your own state." },
+  { title: "Your pattern, yours alone", description: "A personal baseline, a history of flow and drops, recurring patterns. It also works for people living with ADHD, perimenopause, menopause, or fluctuations — as context, never as a label or a treatment promise." },
 ];
 
 const flowStepsEn: StepCard[] = [
-  { eyebrow: "01", title: "A 30-second check-in", description: "Record mood, energy, sleep, and body signals without turning it into an obligation. It is the minimum data Airia needs to begin understanding your real day." },
-  { eyebrow: "02", title: "The app calculates patterns, trends, and stability", description: "The Mood Cycle Engine combines your personal baseline, individual EWMA, variation, sleep, and seven-day trend instead of relying on a generic average." },
-  { eyebrow: "03", title: "Airia turns the reading into movement", description: "With context and memory, Airia separates facts from interpretation, recognizes patterns, and suggests a small maneuver: move forward, reduce stimulation, reorganize, or expose yourself gradually." },
+  { eyebrow: "01", title: "A check-in under one minute", description: "Record mood and energy, and the app reads sleep, steps, and heart rate from your phone or watch, with your permission. That is the minimum data needed to read your real state." },
+  { eyebrow: "02", title: "The algorithm reads your state", description: "The State Engine combines your 7-to-14-day personal baseline, variation, sleep, and trend to show whether you are in flow or entering an energy drop — no generic average." },
+  { eyebrow: "03", title: "AI translates and directs the day", description: "AI only translates the data into practical direction: in a high state, a window to create, produce, decide, and manifest; when low, what to ease off or postpone. Everything is energy — Airia reads yours." },
 ];
 
 const featuresEn: Array<Omit<FeatureCard, "icon">> = [
-  { title: "Mood and energy across eight phases", description: "See whether you are in high flight, flow, stability, slowdown, retreat, pause, resumption, or turbulence." },
-  { title: "Goals that become the next action", description: "You say where you want to get to and Airia breaks it into small steps, in order. The screen shows only the next one — and every step completed earns a reward." },
-  { title: "Airia with pattern memory", description: "AI uses your journal, check-ins, goals, and recent suggestions to recognize repetition, hidden cost, and pending decisions." },
-  { title: "A journal that becomes a check-in and a goal", description: "Tell it how the day went in your own words. Airia reads your state and offers to log it, spots an intention and offers to build it into a goal — always asking first." },
-  { title: "History that shows your phases over time", description: "Weekly and monthly charts and forecasts show mood and energy together, with personal baselines and alerts grounded in your own usage." },
+  { title: "Flow and energy drops, made visible", description: "See your state in phases — from high flight and flow to slowdown, pause, and turbulence — so you act from it, not against it." },
+  { title: "Intentions that become the next action", description: "You say where you want to get to and Airia breaks it into small steps, in order. The screen shows only the next one — and every step completed earns a reward." },
+  { title: "AI that translates, not decides for you", description: "The algorithm reads the data; AI translates it into clear language and direction for the day. You are still the one who manifests." },
+  { title: "A journal that becomes a check-in and a goal", description: "Tell it how the day went in your own words. Airia offers to log your state, spots an intention and offers to build it into a goal — always asking first." },
+  { title: "Your state history over time", description: "Charts and forecasts show mood and energy together, with a personal baseline and drop alerts grounded in your own data." },
 ];
 
 const screenshotsEn: Array<Omit<ScreenshotCard, "src" | "imageTransform">> = [
-  { title: "Home with a reading of your day", description: "Open to your current state, weekly signals, and a quick reading of what needs care now." },
+  { title: "Home with your state today", description: "Open to your current state: flow or energy drop, and direction for the day." },
   { title: "A fast, tactile check-in", description: "A simple flow for recording mood and energy without unnecessary friction." },
-  { title: "Insights and patterns", description: "Visualizations for noticing phases, drops, stability, and recurring signals." },
-  { title: "Airia: patterns, decisions, and phases", description: "A conversation that reads context, recognizes patterns, and turns emotional clarity into practical action." },
+  { title: "Insights and patterns", description: "Visualizations for noticing flow, drops, and your personal pattern." },
+  { title: "Airia: state, flow, and direction", description: "A conversation that translates your state into practical direction for the day." },
 ];
 
 const testimonialsEn = [
-  { role: "Designer (ADHD)", content: "Airia is the first app that does not make me feel guilty for changing the plan when my energy drops. It breaks the goal into steps the size of my day." },
+  { role: "Designer", content: "Airia is the first app that does not make me feel guilty for changing the plan when my energy drops. It breaks the goal into steps the size of my day." },
   { role: "Entrepreneur", content: "Noticing the exhaustion signal three days early changed everything. Fewer blackouts and more clarity about my limits." },
-  { role: "Writer", content: "It is not another generic tracker; it is a conversation that makes sense. The AI understands my patterns and helps me choose the next step." },
+  { role: "Writer", content: "It is not another generic tracker: seeing my state and my flow window changes how I organize the day and where I put my intention." },
 ];
 
 const faqsEn = [
-  { question: "Is my mood data secure?", answer: "Yes. Your records are private and used to give you context. We do not sell your data or use it to train public models." },
-  { question: "What is bio-synchrony?", answer: "It is the practice of aligning tasks and expectations with your real biology — energy, sleep, and mood phases — instead of forcing a rigid agenda." },
-  { question: "Why is the app free?", answer: "Airia is in private beta. We are building the product foundation with real users before defining a future subscription model." },
+  { question: "Is my data secure?", answer: "Your records are private and used to read your state and direct your day. We do not sell your data or use it to train public models." },
+  { question: "Manifestation with an algorithm? Does that fit?", answer: "It fits because manifestation is state: frequency, vibration, field. Your mood and energy are the frequency you present to the world. Technology does not manifest for you — it measures and translates that state, like a thermometer shows a fever without curing it." },
+  { question: "How much does it cost?", answer: "14 days free, the time the app needs to learn your personal pattern. Then R$29.90 per month or R$199 per year, with no hardware: it uses the phone and watch you already have." },
 ];
 
 const heroHighlightsEn = [
-  "Notice drops, acceleration, and exhaustion before they become a blackout",
-  "Understand the pattern behind the problem, not only the feeling of the moment",
-  "Get a possible next action for the phase you are in",
+  "See your flow window: time to create, decide, and manifest",
+  "Notice the energy drop before you crash",
+  "Get direction for the day from your real state",
 ];
 
 const sectionTitleStyle = {
@@ -588,7 +588,7 @@ export function SplashPage() {
               }}
             >
               <Sparkles size={14} color="#4F8A6B" />
-              {l("BIO-SINCRONIA · NEURODIVERGENTES · IA QUE ACOLHE", "BIO-SYNCHRONY · NEURODIVERGENCE · SUPPORTIVE AI")}
+              {l("MANIFESTAÇÃO · ESTADO · FLOW", "MANIFESTATION · STATE · FLOW")}
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -604,7 +604,7 @@ export function SplashPage() {
                   maxWidth: "100%",
                 }}
               >
-                  {l("Sincronize seu dia com sua energia real, não com o relógio.", "Sync your day with your real energy, not the clock.")}
+                  {l("Manifeste a partir do seu estado, não contra ele.", "Manifest from your state, not against it.")}
               </h1>
               <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 660 }}>
                 <p
@@ -615,7 +615,7 @@ export function SplashPage() {
                     color: BRAND.textSoft,
                   }}
                 >
-                  {l("O tracker de humor que entende seu ritmo, prevê quedas de energia e transforma cada objetivo na próxima ação possível.", "The mood tracker that understands your rhythm, anticipates energy drops, and turns each goal into the next possible action.")}
+                  {l("Manifestação baseada no seu estado: o algoritmo lê humor, energia e sono, a IA traduz e direciona seu dia — criar e manifestar no flow, aliviar na queda energética.", "State-based manifestation: the algorithm reads mood, energy, and sleep, and AI translates it into direction for your day — create and manifest in flow, ease off when your energy drops.")}
                 </p>
                 <p
                   style={{
@@ -625,7 +625,7 @@ export function SplashPage() {
                     color: "var(--text-3)",
                   }}
                 >
-                  {l("Gratuito durante o Beta • 100% Privado • Sem cartão de crédito.", "Free during Beta • 100% private • No credit card.")}
+                  {l("14 dias grátis • Depois R$ 29,90/mês ou R$ 199/ano • Seus dados são privados.", "14 days free • Then R$29.90/month or R$199/year • Your data stays private.")}
                 </p>
               </div>
             </div>
@@ -689,7 +689,7 @@ export function SplashPage() {
               }}
             >
               <Sparkles size={14} color="#50705B" />
-              {l("Acesso Beta: Gratuito hoje", "Beta access: Free today")}
+              {l("14 dias grátis para aprender seu padrão", "14 days free to learn your pattern")}
             </div>
 
             <div
@@ -905,8 +905,8 @@ export function SplashPage() {
 
         <SplashSection
           kicker={l("Para quem é", "Who it is for")}
-          title={l("Feito para pessoas que sentem o dia mudar por dentro.", "Made for people who feel the day change from within.")}
-          subtitle={l("A Airia faz sentido para quem vive oscilações de humor, energia, foco e regulação ao longo do tempo e quer parar de descobrir tudo tarde demais.", "Airia is for people whose mood, energy, focus, and regulation fluctuate over time and who want to stop noticing everything too late.")}
+          title={l("Feito para quem manifesta — e quer ver o próprio estado.", "Made for people who manifest — and want to see their own state.")}
+          subtitle={l("Para praticantes de manifestação que querem saber, no dia concreto, se estão no estado de criar ou só se forçando. TDAH, perimenopausa e menopausa também funcionam aqui, como contexto.", "For manifestation practitioners who want to know, on a concrete day, whether they are in a state to create or just forcing it. ADHD, perimenopause, and menopause also work here, as context.")}
         >
           <div
             style={{
@@ -955,7 +955,7 @@ export function SplashPage() {
 
         <SplashSection
           kicker={l("O que dizem", "What people say")}
-          title={l("Quem já está usando para entender seus ciclos.", "People already using Airia to understand their cycles.")}
+          title={l("Quem já usa para ver o próprio estado.", "People already using Airia to see their own state.")}
         >
           <div
             style={{
@@ -1020,7 +1020,7 @@ export function SplashPage() {
             {l("Diferenciais", "What makes Airia different")}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-            {[l("Tracker genérico", "Generic tracker"), l("Meta parada na lista", "Goals stuck on a list"), l("Métricas vazias", "Empty metrics")].map((label) => (
+            {[l("Conteúdo sem ferramenta", "Content without a tool"), l("Tracker genérico", "Generic tracker"), l("Forçar no dia de baixa", "Forcing it on a low day")].map((label) => (
               <div
                 key={label}
                 style={{
@@ -1056,10 +1056,10 @@ export function SplashPage() {
             <Sparkles size={20} color="#5A7A64" style={{ flexShrink: 0, marginTop: 2 }} />
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <p style={{ margin: 0, fontSize: "clamp(17px, 2.2vw, 22px)", fontWeight: 700, color: BRAND.textWarm, lineHeight: 1.3 }}>
-                Bio-Sincronia: Onde o plano encontra o corpo.
+                Tudo é energia. A Airia lê a sua.
               </p>
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.8, color: BRAND.textSoft }}>
-                {l("Enquanto outros apps te cobram rotinas que você não consegue cumprir, a Airia recalcula sua carga cognitiva baseada no seu humor e energia real. Menos atrito, mais sustentabilidade.", "While other apps demand routines you cannot sustain, Airia recalculates your cognitive load from your real mood and energy. Less friction, more sustainability.")}
+                {l("O mercado de manifestação é cheio de conteúdo e quase não tem ferramenta prática de estado. A Airia é essa ferramenta: o algoritmo lê, a IA traduz, você manifesta a partir do estado certo.", "The manifestation market is full of content and almost no practical state tool. Airia is that tool: the algorithm reads, AI translates, you manifest from the right state.")}
               </p>
             </div>
           </div>
@@ -1067,8 +1067,8 @@ export function SplashPage() {
 
         <SplashSection
           kicker={l("Como funciona", "How it works")}
-          title={l("Menos surpresa. Mais clareza antes do atrito.", "Fewer surprises. More clarity before friction.")}
-          subtitle={l("Tudo começa com uma leitura honesta do agora. Depois, os registros revelam o que se repete. E, com isso, fica muito mais fácil entender quando seguir, quando reduzir e quando se proteger.", "It begins with an honest reading of the present. Records then reveal what repeats, making it easier to know when to move forward, slow down, or protect yourself.")}
+          title={l("Check-in, leitura do estado, direcionamento do dia.", "Check-in, state reading, direction for the day.")}
+          subtitle={l("Em 7 a 14 dias o app aprende seu padrão individual. A partir daí, cada dia vem com a leitura do seu estado e o que fazer com ele.", "In 7 to 14 days the app learns your personal pattern. From then on, each day comes with a reading of your state and what to do with it.")}
         >
           <div
             style={{
@@ -1115,8 +1115,8 @@ export function SplashPage() {
 
         <SplashSection
           kicker={l("Funções", "Features")}
-          title={l("O que começa a mudar quando você entende o seu ritmo", "What starts to change when you understand your rhythm")}
-          subtitle={l("Menos escuro sobre o que está acontecendo por dentro. Mais clareza para agir melhor, se relacionar melhor e trabalhar melhor.", "Less uncertainty about what is happening inside. More clarity to act, relate, and work better.")}
+          title={l("O que muda quando você vê a própria frequência", "What changes when you see your own frequency")}
+          subtitle={l("Criar e decidir no flow. Aliviar e adiar na queda. Sem se forçar contra o próprio estado.", "Create and decide in flow. Ease off and postpone in the drop. Without forcing yourself against your own state.")}
         >
           <div
             style={{
@@ -1199,8 +1199,8 @@ export function SplashPage() {
 
         <SplashSection
           kicker={l("Veja o app em ação", "See the app in action")}
-          title={l("Clareza que aparece na tela e muda o dia", "Clarity on screen that changes your day")}
-          subtitle={l("Cada tela existe para te mostrar mais cedo o que está acontecendo por dentro e o que fazer com isso na prática.", "Every screen helps you notice sooner what is happening inside and what to do with it in practice.")}
+          title={l("Seu estado na tela, seu dia direcionado", "Your state on screen, your day directed")}
+          subtitle={l("Cada tela mostra onde você está — flow ou queda energética — e o que fazer com isso na prática.", "Every screen shows where you are — flow or energy drop — and what to do with it in practice.")}
         >
           <div
             style={{
@@ -1252,10 +1252,10 @@ export function SplashPage() {
                 fontWeight: 800,
               }}
             >
-              {l("O fim da montanha-russa emocional para quem faz acontecer.", "Step off the emotional roller coaster without giving up your drive.")}
+              {l("Pare de manifestar contra o próprio estado.", "Stop manifesting against your own state.")}
             </h2>
             <p style={{ margin: 0, fontSize: 16, lineHeight: 1.8, color: BRAND.textSoft, maxWidth: 620 }}>
-              {l("A Airia te ajuda a reconhecer padrão, ajustar o dia e decidir o próximo movimento com menos culpa, menos repetição e mais clareza sobre si.", "Airia helps you recognize patterns, adjust your day, and choose the next move with less guilt, less repetition, and more self-clarity.")}
+              {l("14 dias grátis para o app aprender seu padrão. Depois, R$ 29,90 por mês ou R$ 199 por ano. Tudo é energia — comece a ler a sua.", "14 days free for the app to learn your pattern. Then R$29.90 per month or R$199 per year. Everything is energy — start reading yours.")}
             </p>
           </div>
 
@@ -1277,7 +1277,7 @@ export function SplashPage() {
                 maxWidth: 400,
               }}
             >
-              {l("Começar minha leitura de ritmo", "Start my rhythm reading")}
+              {l("Começar 14 dias grátis", "Start 14 days free")}
             </button>
             <button
               type="button"

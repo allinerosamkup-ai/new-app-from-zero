@@ -1,8 +1,8 @@
-# Sono e ciclagem de humor
+# Sono, estado e queda energética
 
-Sono e humor são bidirecional — humor ruim piora o sono, sono ruim piora o humor. Para quem tem ciclos, essa relação é ainda mais intensa.
+Sono e estado se influenciam nos dois sentidos: sono ruim derruba humor e energia, e estado em queda também bagunça o sono. Na Airia, sono é um dos dados que o algoritmo lê para mostrar flow e queda energética — a IA traduz e direciona o dia a partir disso.
 
-## Por que sono importa mais para mentes que ciclam
+## Por que sono importa para o seu estado
 
 - Privação de sono pode desencadear episódios hipomaníacos no bipolar II
 - No TDAH, sono ruim amplifica impulsividade e disregulação emocional
@@ -27,4 +27,4 @@ Sono e humor são bidirecional — humor ruim piora o sono, sono ruim piora o hu
 
 ## O que a Airia faz com isso
 
-A Airia usa seu sono reportado no check-in para ajustar a leitura do ciclo e as sugestões do dia. Sono ruim reduz a carga operacional automaticamente.
+O algoritmo usa seu sono (check-in e, com permissão, Health Connect/HealthKit) na leitura do estado; a IA traduz isso em direcionamento: sono ruim pede aliviar, não forçar. Redução da necessidade de sono com energia alta não é janela de manifestação — é sinal para proteger o sono e buscar limite.

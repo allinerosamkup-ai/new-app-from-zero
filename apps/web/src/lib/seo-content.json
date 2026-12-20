@@ -8,22 +8,22 @@
       "ogLocale": "pt_BR",
       "currency": "BRL",
       "url": "https://airia.pro/",
-      "title": "Airia — Humor, energia, estado presente e flow",
-      "description": "Acompanhe seu humor, energia e ciclo, volte ao estado presente, entre em flow e transforme intenções e objetivos em ações reais no seu ritmo.",
-      "shortDescription": "Acompanhe humor, energia e ciclo, volte ao estado presente, entre em flow e transforme intenções em ações reais.",
-      "keywords": "app de humor, energia, estado presente, flow, manifestação intencional, ciclo, diário, bem-estar, autoconhecimento, objetivos",
-      "imageAlt": "Tela inicial da Airia mostrando o gráfico de humor e energia, estado de presença e próxima ação"
+      "title": "Airia — Manifestação pelo seu estado",
+      "description": "Manifestação baseada no seu estado: o algoritmo lê humor, energia e sono, a IA traduz e direciona seu dia — criar e manifestar no flow, aliviar na queda energética.",
+      "shortDescription": "O algoritmo lê seu estado, a IA traduz: manifestar no flow, aliviar na queda energética.",
+      "keywords": "manifestação, lei da atração, estado, flow, frequência, humor, energia, queda energética, baseline individual, bem-estar, autoconhecimento",
+      "imageAlt": "Tela inicial da Airia mostrando estado, flow, queda energética e o direcionamento do dia"
     },
     "en": {
       "htmlLang": "en-US",
       "ogLocale": "en_US",
       "currency": "USD",
       "url": "https://airia.pro/?lang=en",
-      "title": "Airia — Mood, energy, presence and flow",
-      "description": "Track your mood, energy and cycle, ground yourself in the present moment, enter flow and turn intentions and goals into real actions at your pace.",
-      "shortDescription": "Track mood, energy and cycle, stay in the present moment, enter flow and turn intentions into real actions.",
-      "keywords": "mood tracker, energy tracker, present moment, flow state, intentional manifestation, cycle, journal, wellbeing, self-awareness, goals",
-      "imageAlt": "Airia home screen showing the mood and energy chart, presence state and next action"
+      "title": "Airia — Manifestation through your state",
+      "description": "State-based manifestation: the algorithm reads mood, energy, and sleep, and AI translates it into direction for your day — create and manifest in flow, ease off when your energy drops.",
+      "shortDescription": "The algorithm reads your state, AI translates it: manifest in flow, ease off as energy drops.",
+      "keywords": "manifestation, law of attraction, state, flow, frequency, mood, energy, energy drop, personal baseline, wellbeing, self-awareness",
+      "imageAlt": "Airia home screen showing state, flow, energy drop, and direction for the day"
     }
   }
 }

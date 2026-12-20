@@ -35,7 +35,7 @@ const freeSummary: BillingAccessSummary = {
   checkoutAvailable: true,
   offers: [
     { plan: "monthly", amountCents: 2990, currency: "BRL", billingPeriod: "month", enabled: true },
-    { plan: "annual", amountCents: 24900, currency: "BRL", billingPeriod: "year", enabled: true },
+    { plan: "annual", amountCents: 19900, currency: "BRL", billingPeriod: "year", enabled: true },
     { plan: "lifetime", amountCents: 9900, currency: "BRL", billingPeriod: "once", enabled: true },
   ],
 };
@@ -114,16 +114,17 @@ describe("BillingPage", () => {
     await act(async () => root.unmount());
   });
 
-  it("shows all three enabled offers with the server amounts", async () => {
+  it("shows monthly and annual offers and hides lifetime from new purchases", async () => {
     mocks.get.mockResolvedValue(freeSummary);
     const host = document.createElement("div");
     const root = createRoot(host);
     await act(async () => root.render(<MemoryRouter><BillingPage /></MemoryRouter>));
     await act(async () => { await Promise.resolve(); });
     expect(host.textContent).toContain("R$ 29,90");
-    expect(host.textContent).toContain("R$ 249,00");
-    expect(host.textContent).toContain("R$ 99,00");
-    expect(host.textContent).toContain("Oferta vitalícia");
+    expect(host.textContent).toContain("R$ 199,00");
+    expect(host.textContent).not.toContain("R$ 99,00");
+    expect(host.textContent).not.toContain("Oferta vitalícia");
+    expect(host.textContent).toContain("14 dias grátis");
     expect(host.textContent).toContain("Continuar gratuitamente");
     await act(async () => root.unmount());
   });

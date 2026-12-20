@@ -1,6 +1,7 @@
 /**
  * Conteúdo — Biblioteca de mini-conteúdo estático
- * Cartões educativos sobre TDAH, bipolar II, ciclotimia e produtividade cíclica.
+ * Cartões educativos: estado e flow primeiro (manifestação baseada no estado);
+ * TDAH, bipolar II e ciclotimia como contextos secundários, sem promessa de tratamento.
  */
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -35,7 +36,7 @@ Energia pode mudar em horas, não em dias. A "preguiça" muitas vezes é exaust�
 - Pausas curtas e frequentes mantêm mais do que sessões longas forçadas
 
 **Na Airia**
-Quando seu ciclo mostra hiperfoco, a Airia não empilha tarefas novas. Ela sugere usar o estado no que já está em andamento — protegendo a janela real de entrega.`,
+Quando a leitura do estado mostra hiperfoco, a Airia não empilha tarefas novas. Ela sugere usar o estado no que já está em andamento — protegendo a janela real de entrega.`,
   },
   {
     id: "hiperfoco-recurso",
@@ -98,7 +99,7 @@ Alta: sono reduzido sem cansaço, muita produtividade, otimismo exagerado, decis
 Baixa: lentidão cognitiva, dificuldade de iniciar, sensação de vazio mesmo sem evento claro.
 
 **Na Airia**
-A Airia registra seu ciclo ao longo do tempo. Quando detecta 3+ dias elevados, o alerta aparece antes da queda — para você usar a alta com inteligência, não até o fundo.`,
+A Airia registra seu estado ao longo do tempo. Elevação, estado misto ou redução da necessidade de sono não são janela de manifestação: a leitura pede limite e proteção do sono, antes da queda.`,
   },
   {
     id: "ciclotimia-explicada",
@@ -169,10 +170,10 @@ A Airia lê sua fase de ciclo e sugere o tipo de tarefa que combina com o estado
   },
   {
     id: "sono-humor",
-    title: "Sono e ciclagem de humor",
+    title: "Sono, estado e queda energética",
     emoji: "😴",
     category: "produtividade",
-    summary: "A relação bidirecional entre sono e oscilações de humor.",
+    summary: "Como o sono aparece na leitura do seu estado — flow e queda energética.",
     body: `Sono e humor são bidirecionais — humor ruim piora o sono, sono ruim piora o humor. Para quem tem ciclos, essa relação é ainda mais intensa.
 
 **Por que sono importa mais para mentes que ciclam**
@@ -186,7 +187,7 @@ A Airia lê sua fase de ciclo e sugere o tipo de tarefa que combina com o estado
 - Tela fora 40 min antes de dormir — não 10, 40
 
 **Na Airia**
-A Airia usa seu sono reportado no check-in para ajustar a leitura do ciclo e as sugestões do dia. Sono ruim reduz a carga operacional automaticamente.`,
+O algoritmo usa seu sono na leitura do estado; a IA traduz e direciona: sono ruim pede aliviar, não forçar. Redução da necessidade de sono com energia alta não é janela de manifestação — é sinal para proteger o sono.`,
   },
   {
     id: "ciclos-produtividade",
@@ -331,7 +332,7 @@ Try: “My system asked for a pause, and I responded.” That is intelligent res
 Airia reads your current phase and suggests work that matches it.`,
   },
   "sono-humor": {
-    title: "Sleep and mood cycling",
+    title: "Sleep, state, and energy drops",
     summary: "The two-way relationship between sleep and mood fluctuations.",
     body: `Sleep and mood affect each other. Poor sleep can intensify impulsivity, emotional dysregulation, and mood shifts.
 
@@ -375,7 +376,7 @@ const CATEGORY_LABELS: Record<ContentCard["category"], string> = {
   tdah: "TDAH",
   bipolar: "Bipolar II",
   ciclotimia: "Ciclotimia",
-  produtividade: "Produtividade",
+  produtividade: "Estado e flow",
 };
 
 const CATEGORY_COLORS: Record<ContentCard["category"], string> = {
@@ -433,7 +434,7 @@ function CardDetail({ card, onClose }: { card: ContentCard; onClose: () => void 
                 color: accentColor,
               }}
             >
-              {{ tdah: "ADHD", bipolar: "Bipolar II", ciclotimia: l("Ciclotimia", "Cyclothymia"), produtividade: l("Produtividade", "Productivity") }[card.category]}
+              {{ tdah: "ADHD", bipolar: "Bipolar II", ciclotimia: l("Ciclotimia", "Cyclothymia"), produtividade: l("Estado e flow", "State and flow") }[card.category]}
             </span>
             <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: "var(--text-primary, #1a1a1a)", lineHeight: 1.3 }}>
               {card.emoji} {card.title}
@@ -537,13 +538,13 @@ export function ConteudoPage() {
   });
   const filtered = filter === "all" ? localizedCards : localizedCards.filter((c) => c.category === filter);
 
-  const categories: FilterCategory[] = ["all", "tdah", "bipolar", "ciclotimia", "produtividade"];
+  const categories: FilterCategory[] = ["all", "produtividade", "tdah", "bipolar", "ciclotimia"];
   const categoryLabels: Record<FilterCategory, string> = {
     all: l("Todos", "All"),
     tdah: "ADHD",
     bipolar: "Bipolar II",
     ciclotimia: l("Ciclotimia", "Cyclothymia"),
-    produtividade: l("Produtividade", "Productivity"),
+    produtividade: l("Estado e flow", "State and flow"),
   };
 
   return (
@@ -590,6 +591,13 @@ export function ConteudoPage() {
           </h1>
         </div>
       </div>
+
+      <p style={{ margin: 0, padding: "12px 20px 0", fontSize: 13, lineHeight: 1.6, color: "var(--text-muted, #888)" }}>
+        {l(
+          "Manifestação baseada no estado: o algoritmo lê humor, energia e sono, e a IA traduz e direciona o dia. Os textos de TDAH, bipolar II e ciclotimia são contexto secundário para quem vive essas condições — não são o ângulo do app nem promessa de tratamento.",
+          "State-based manifestation: the algorithm reads mood, energy, and sleep, and AI translates it into direction for the day. The ADHD, bipolar II, and cyclothymia texts are secondary context for people living with those conditions — not the app's angle or a treatment promise.",
+        )}
+      </p>
 
       {/* Filter chips */}
       <div

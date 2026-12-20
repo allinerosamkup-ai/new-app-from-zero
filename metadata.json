@@ -1,6 +1,6 @@
 {
   "name": "Airia",
-  "description": "Acompanhe seu humor, energia e ciclo, volte ao estado presente, entre em flow e transforme intenções e objetivos em ações reais no seu ritmo.",
+  "description": "Manifestação baseada no seu estado: o algoritmo lê humor, energia e sono, a IA traduz e direciona seu dia — criar e manifestar no flow, aliviar na queda energética.",
   "requestFramePermissions": [
     "microphone"
   ],

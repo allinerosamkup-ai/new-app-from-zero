@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@app/database';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const STANDARD_TRIAL_DAYS = 7;
+const STANDARD_TRIAL_DAYS = 14;
 const REFERRED_TRIAL_DAYS = 14;
 const PAID_STATUSES = new Set(['active', 'trialing']);
 

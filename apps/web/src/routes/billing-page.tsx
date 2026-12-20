@@ -109,7 +109,9 @@ export default function BillingPage() {
   const navigate = useNavigate();
   const subscription = useSubscription();
   const enabledOffers = useMemo(
-    () => subscription.offers.filter((offer) => offer.enabled),
+    // Vitalícia saiu da oferta (20/12/2026): mesmo que um catálogo antigo
+    // ainda a traga, ela não aparece para compra nova.
+    () => subscription.offers.filter((offer) => offer.enabled && offer.plan !== "lifetime"),
     [subscription.offers],
   );
   const [selectedPlan, setSelectedPlan] = useState<BillingPlan>("annual");
@@ -275,6 +277,12 @@ export default function BillingPage() {
               <Sparkles size={17} />
               <strong>{l("Continue com a Airia Pro", "Continue with Airia Pro")}</strong>
             </div>
+            <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--text-2)" }}>
+              {l(
+                "14 dias grátis para o app aprender seu padrão individual. Depois, R$ 29,90/mês ou R$ 199/ano.",
+                "14 days free for the app to learn your personal pattern. Then R$29.90/month or R$199/year.",
+              )}
+            </p>
             <div role="radiogroup" aria-label={l("Escolha um plano", "Choose a plan")} style={{ display: "grid", gap: 10 }}>
               {enabledOffers.map((offer) => {
                 const selected = selectedPlan === offer.plan;

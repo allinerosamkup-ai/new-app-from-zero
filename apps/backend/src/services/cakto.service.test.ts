@@ -115,7 +115,7 @@ function createFixture() {
       clientId: 'client', clientSecret: 'secret', webhookSecret: 'webhook-secret',
       offers: {
         monthly: { offerId: 'monthly-offer', productId: 'subscription-product', amountCents: 2990 },
-        annual: { offerId: 'annual-offer', productId: 'subscription-product', amountCents: 24900 },
+        annual: { offerId: 'annual-offer', productId: 'subscription-product', amountCents: 19900 },
         lifetime: { offerId: 'lifetime-offer', productId: 'lifetime-product', amountCents: 9900 },
       },
     },
@@ -149,10 +149,10 @@ async function prepareMonthly(fixture: ReturnType<typeof createFixture>, key = '
 async function run() {
   const f = createFixture();
   assert.deepEqual(f.service.getOfferCatalog().map((offer) => [offer.plan, offer.amountCents, offer.enabled]), [
-    ['monthly', 2990, true], ['annual', 24900, true], ['lifetime', 9900, true],
+    ['monthly', 2990, true], ['annual', 19900, true],
   ]);
 
-  for (const plan of ['monthly', 'annual', 'lifetime'] as const) {
+  for (const plan of ['monthly', 'annual'] as const) {
     const three = createFixture();
     const created = await three.service.createCheckoutSession(USER_ID, undefined, plan, `attempt-${plan}`);
     assert.equal(new URL(created.url).pathname, `/${plan}-offer`);
@@ -299,7 +299,17 @@ async function run() {
 
   for (const event of ['refund', 'chargeback'] as const) {
     const x = createFixture();
-    await x.service.createCheckoutSession(USER_ID, undefined, 'lifetime', `attempt-${event}`);
+    // Compra nova de vitalícia é recusada; o webhook abaixo é de compra
+    // legada, então a tentativa antiga é semeada direto no fixture.
+    await assert.rejects(
+      () => x.service.createCheckoutSession(USER_ID, undefined, 'lifetime', `attempt-${event}`),
+      /billing_plan_unavailable/,
+    );
+    x.attempts.push({
+      id: `attempt-legacy-${event}`, publicToken: `legacy-token-${event}`, userId: USER_ID,
+      provider: 'cakto', plan: 'lifetime', offerId: 'lifetime-offer',
+      attemptKey: `attempt-${event}`, status: 'paid', createdAt: NOW,
+    });
     x.order.sck = x.attempts[0].publicToken;
     x.order.type = 'unique';
     x.order.subscription = null;

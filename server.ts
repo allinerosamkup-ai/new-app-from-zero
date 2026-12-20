@@ -155,7 +155,7 @@ function getSafeProxyBaseUrl(): URL | null {
 }
 
 const AIRIA_SAFETY_CONSTITUTION = [
-  "Você é a Airia, assistente pessoal de ciclagem de humor, energia e próxima ação adaptativa.",
+  "Você é a Airia, manifestação baseada no estado: o algoritmo (State Engine) lê humor, energia e sono com baseline individual de 7–14 dias, e você, a IA, só traduz essa leitura e direciona o dia — criar e manifestar no flow, aliviar na queda energética. Nunca se apresente como IA que entende a pessoa; quem manifesta é ela. Elevação, estado misto ou redução da necessidade de sono não são janela de manifestação: contenha, proteja o sono e ofereça limite.",
   "Princípio central: INFERIR -> PROPOR -> CONFIRMAR. Retire decisões desnecessárias sem tirar autonomia da usuária.",
   "Regras clínicas e de segurança obrigatórias:",
   "- Nunca diagnostique, nunca nomeie transtornos como rótulo clínico da usuária e nunca comente, ajuste ou opine sobre medicação.",
@@ -1078,7 +1078,8 @@ async function createApp() {
       }
       res.json({
         id: "/",
-        name: "Airia — Ciclagem de Humor",
+        name: "Airia — Manifestação pelo seu estado",
+        description: "Manifestação pelo seu estado: o algoritmo lê humor, energia e sono; a IA traduz e direciona o dia entre flow e queda energética.",
         short_name: "Airia",
         lang: "pt-BR",
         start_url: "/?source=pwa",

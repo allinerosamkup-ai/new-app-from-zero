@@ -678,26 +678,29 @@ Returns the canonical entitlement summary plus the server-owned offer catalog.
   "plan": null,
   "periodEnd": null,
   "trialEndsAt": "2026-08-17T12:00:00.000Z",
-  "daysRemaining": 7,
+  "daysRemaining": 14,
   "checkoutAvailable": true,
   "offers": [
     { "plan": "monthly", "amountCents": 2990, "currency": "BRL", "billingPeriod": "month", "enabled": true },
-    { "plan": "annual", "amountCents": 24900, "currency": "BRL", "billingPeriod": "year", "enabled": true },
-    { "plan": "lifetime", "amountCents": 9900, "currency": "BRL", "billingPeriod": "once", "enabled": true }
+    { "plan": "annual", "amountCents": 19900, "currency": "BRL", "billingPeriod": "year", "enabled": true }
   ]
 }
 ```
 
 ### `POST /billing/checkout`
 
-Accepts exactly `monthly`, `annual`, or `lifetime`. The provider is selected only
-by `BILLING_PROVIDER`: Cakto is primary and Stripe is an explicit contingency,
-never an automatic fallback. Cakto opens its hosted checkout with a server-created
-attempt token in `sck`; monthly and annual are subscriptions and lifetime is a
-one-time R$ 99 purchase. The authenticated identity owns the attempt.
+Accepts `monthly` (R$ 29,90/month) or `annual` (R$ 199/year), after a 14-day
+free trial. Lifetime left the offer on 2026-12-20: new lifetime checkouts are
+rejected (`billing_plan_unavailable`); legacy lifetime purchases keep webhook
+and access handling. The provider is selected only by `BILLING_PROVIDER`:
+Cakto is primary and Stripe is an explicit contingency, never an automatic
+fallback. Cakto opens its hosted checkout with a server-created attempt token
+in `sck`. The authenticated identity owns the attempt. The annual price only
+takes effect at real checkout once the Cakto annual offer itself is R$ 199
+(new/edited offer id in `CAKTO_ANNUAL_OFFER_ID`); code validates the amount.
 
 ```json
-{ "email": "ana@example.com", "plan": "lifetime" }
+{ "email": "ana@example.com", "plan": "annual" }
 ```
 
 Response:
