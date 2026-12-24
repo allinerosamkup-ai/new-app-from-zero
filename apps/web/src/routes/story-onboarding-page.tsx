@@ -543,12 +543,8 @@ export default function StoryOnboardingPage() {
           energyScore: energia,
           emotions: feelings.length > 0 ? feelings : [humor >= 7 ? "Em paz" : humor <= 4 ? "Cansada" : "Equilibrada"],
           factors: [...drains.slice(0, 3), ...restorers.slice(0, 3)],
-          source: "onboarding",
-          signalMetadata: {
-            presenceState,
-            ...(trimmedIntention ? { dailyIntention: trimmedIntention } : {}),
-            fromOnboarding: true,
-          },
+          source: "screen",
+          signalMetadata: { surface: "screen" },
         };
         if (liveCyclePreview) {
           checkinPayload.cycleDay = liveCyclePreview.cycleDay;
