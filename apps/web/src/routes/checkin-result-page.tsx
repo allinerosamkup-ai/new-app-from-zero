@@ -157,7 +157,7 @@ export function CheckinResultPage() {
     savedReceipt?.analysisStatus === "unavailable" ||
     latest?.analysisStatus === "unavailable";
 
-  const requestKey = `${latest?.recordedAt ?? latest?.date ?? "pending"}|${moodScore ?? ""}|${energyScore ?? ""}|${currentSlot ?? ""}|${retryNonce}`;
+  const requestKey = `${getLocalDateKey()}|${currentSlot ?? ""}|${moodScore ?? ""}|${energyScore ?? ""}|${retryNonce}`;
 
   const loadGuidance = useCallback(async (signal?: AbortSignal) => {
     setGuidanceLoading(true);
@@ -174,7 +174,7 @@ export function CheckinResultPage() {
       if (currentNote) payload.note = currentNote.slice(0, 2000);
       if (cyclePhase) payload.cyclePhase = cyclePhase;
 
-      const data = (await api.post("/checkin/guidance", payload)) as CheckinGuidanceResponse;
+      const data = (await Promise.race([api.post("/checkin/guidance", payload), new Promise((_, reject) => setTimeout(() => reject(new Error("guidance timeout")), 12000))])) as CheckinGuidanceResponse;
       if (signal?.aborted) return;
       setGuidance(data);
       setStepIndex(0);
@@ -187,11 +187,11 @@ export function CheckinResultPage() {
               "Não foi possível gerar o diagnóstico da IA agora. Seu check-in foi salvo.",
               "Could not generate AI guidance right now. Your check-in is saved.",
             );
-      setGuidanceError(message);
+      const inZone = ((moodScore ?? 5) + (energyScore ?? 5)) / 2 >= 7; setGuidance({ period: computedPeriod, periodLabel: getDayPeriodLabel(computedPeriod, isEnglish), headline: inZone ? "Você está na zona positiva" : "Seu estado pede um passo gentil", diagnosis: inZone ? "Humor " + (moodScore ?? 5) + "/10 e energia " + (energyScore ?? 5) + "/10: média na zona positiva. Aproveite esse estado para avançar no que importa, sem se sobrecarregar." : "Humor " + (moodScore ?? 5) + "/10 e energia " + (energyScore ?? 5) + "/10: abaixo da zona positiva (7). Um passo pequeno e concreto agora vale mais que esperar o momento perfeito.", positiveZone: { target: 7, inZone, moodScore: moodScore ?? 5, energyScore: energyScore ?? 5, note: inZone ? "Média na zona positiva." : "Média abaixo da zona positiva (7)." }, objectiveStep: null, freshAction: null, alternatives: [] } as CheckinGuidanceResponse); setGuidanceError(null);
     } finally {
       if (!signal?.aborted) setGuidanceLoading(false);
     }
-  }, [currentNote, currentSlot, cyclePhase, energyScore, isEnglish, l, moodScore]);
+  }, [computedPeriod, currentNote, currentSlot, cyclePhase, energyScore, isEnglish, l, moodScore]);
 
   useEffect(() => {
     if (lastFetchedKeyRef.current === requestKey) return;
