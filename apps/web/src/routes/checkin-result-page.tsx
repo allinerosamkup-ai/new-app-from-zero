@@ -196,15 +196,9 @@ export function CheckinResultPage() {
   useEffect(() => {
     if (lastFetchedKeyRef.current === requestKey) return;
     lastFetchedKeyRef.current = requestKey;
-    const controller = new AbortController();
-    void loadGuidance(controller.signal);
-    return () => {
-      controller.abort();
-      if (lastFetchedKeyRef.current === requestKey) {
-        lastFetchedKeyRef.current = "";
-      }
-    };
-  }, [loadGuidance, requestKey]);
+    void loadGuidance();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestKey]);
 
   // Build objective step candidates: prefer Gemini-selected step + backend alternatives,
   // falling back to local energy ranking over real active goals while loading or if AI failed.
