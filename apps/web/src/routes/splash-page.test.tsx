@@ -13,12 +13,13 @@ describe("SplashPage", () => {
       </MemoryRouter>,
     );
 
-    expect(html).toContain("EWMA individual");
-    expect(html).toContain("baseline pessoal");
+    expect(html).toContain("padrão individual em 7 a 14 dias");
+    expect(html).toContain("baseline individual de 7 a 14 dias");
     expect(html).toContain("Como funciona");
     expect(html).toContain("Veja o app em ação");
-    expect(html).toContain("Começar minha leitura de ritmo");
-    expect(html).toContain("Acesso Beta: Gratuito hoje");
+    expect(html).toContain("Começar 14 dias grátis");
+    expect(html).toContain("14 dias grátis");
+    expect(html).toContain("R$ 29,90/mês ou R$ 199/ano");
   });
 
   it("renders the complete sales landing in English", async () => {
@@ -29,9 +30,9 @@ describe("SplashPage", () => {
       </MemoryRouter>,
     );
 
-    expect(html).toContain("The app calculates patterns, trends, and stability");
+    expect(html).toContain("14 days free");
     expect(html).toContain("See the app in action");
-    expect(html).toContain("Start my rhythm reading");
+    expect(html).toContain("Start 14 days free");
     expect(html).not.toContain("Veja o app em ação");
   });
 });

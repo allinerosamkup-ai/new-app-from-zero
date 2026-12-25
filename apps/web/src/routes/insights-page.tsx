@@ -643,6 +643,18 @@ export function InsightsPage() {
           </section>
         )}
 
+        {(cycleReport.energyForecast === "low" || cycleReport.energyForecast === "rest" || cycleReport.warningFlags.length > 0) && (
+          <section role="status" style={{ marginBottom: 12, padding: 16, borderRadius: 18, background: "var(--phase-accent-soft)", border: "1.5px solid var(--phase-border)" }}>
+            <strong style={{ fontSize: 16 }}>{l("Previsão de queda", "Dip forecast")}</strong>
+            <p style={{ margin: "6px 0 0", color: "var(--text-2)", lineHeight: 1.5 }}>
+              {localizedEnergyForecast}
+              {cycleReport.warningFlags.length > 0 && <> · {cycleReport.warningFlags.map(localizeWarningFlag).join(" · ")}</>}
+              {factorAssociations.filter((f) => f.compositeDifference < 0).slice(0, 2).map((f) => <> · {f.factor}</>)}
+            </p>
+            <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--text-3)" }}>{l("Motivo lido dos seus registros — associação, não certeza. Alivie antes de forçar.", "Reason read from your records — association, not certainty. Ease off before pushing.")}</p>
+          </section>
+        )}
+
         {/* ── Header ── */}
         <div className="aura-page-header insights-header">
           {/* Padrões é a tela onde a Airia observa, não age — daí o movimento de

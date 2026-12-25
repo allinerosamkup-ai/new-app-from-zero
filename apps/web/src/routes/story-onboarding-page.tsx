@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, Loader2, Sparkles } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 
 import { api } from "../lib/api";
 import { previewToWriteSubgoals, type MappedPreviewSubgoal } from "./objectives-workspace/helpers";
@@ -33,6 +33,7 @@ import {
   type StoryStepId,
 } from "../features/story-onboarding/steps";
 import "../features/story-onboarding/story.css";
+import { AiLoading } from "../components/airia/AiLoading";
 
 const MAX_GOALS = 2;
 const AUTO_ADVANCE_MS = 240;
@@ -627,7 +628,7 @@ export default function StoryOnboardingPage() {
       });
 
       await withTimeout(refreshData(), 5000);
-      navigate("/home", { replace: true });
+      navigate("/checkin", { replace: true });
     } catch {
       setSaveError(
         l(
@@ -682,13 +683,10 @@ export default function StoryOnboardingPage() {
             className="story-stage"
             style={{ textAlign: "center", alignItems: "center", gap: 18 }}
           >
-            <div className="story-saving-ring">
-              <Sparkles size={26} color="#2F5943" />
-            </div>
+            <AiLoading english={l("pt", "en") === "en"} />
             <h1 className="story-title" style={{ textAlign: "center" }}>
               {savingLabel || l("Preparando seu espaço...", "Setting up your space...")}
             </h1>
-            <Loader2 size={18} className="animate-spin" color="#5A7A64" />
           </motion.div>
         ) : (
           <AnimatePresence mode="wait" custom={direction}>

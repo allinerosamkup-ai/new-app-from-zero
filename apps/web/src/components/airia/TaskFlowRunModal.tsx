@@ -356,9 +356,9 @@ export function TaskFlowRunModal({
                   </p>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
                     {([
-                      { id: "yes", labelPt: "Sim", labelEn: "Yes" },
-                      { id: "partial", labelPt: "Um pouco", labelEn: "A bit" },
-                      { id: "no", labelPt: "Não", labelEn: "No" },
+                      { id: "yes", label: l("Sim", "Yes") },
+                      { id: "partial", label: l("Um pouco", "A bit") },
+                      { id: "no", label: l("Não", "No") },
                     ] as const).map((opt) => (
                       <button
                         key={opt.id}
@@ -376,7 +376,7 @@ export function TaskFlowRunModal({
                           cursor: "pointer",
                         }}
                       >
-                        {l(opt.labelPt, opt.labelEn)}
+                        {opt.label}
                       </button>
                     ))}
                   </div>

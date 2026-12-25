@@ -428,6 +428,7 @@ export function HomePage() {
   const [addedActionTitles, setAddedActionTitles] = useState<Set<string>>(new Set());
   const [skippedActionTitles, setSkippedActionTitles] = useState<Set<string>>(new Set());
   const [homeChartMode, setHomeChartMode] = useState<HomeChartMode>("week");
+  const [dayDetailsOpen, setDayDetailsOpen] = useState(false);
   // Gráfico tátil (design emocional P3): dedo/cursor sobre o gráfico acende o ponto.
   const [chartFocusIdx, setChartFocusIdx] = useState<number | null>(null);
   useEffect(() => { setChartFocusIdx(null); }, [homeChartMode]);
@@ -741,6 +742,7 @@ export function HomePage() {
     if (!isFirstRecordedCheckin || firstChartOpenedRef.current) return;
     firstChartOpenedRef.current = true;
     setHomeChartMode("day");
+    setDayDetailsOpen(true);
   }, [isFirstRecordedCheckin]);
 
   // ── Primeiro insight após 7 dias — mostrado uma única vez ───────────────────
@@ -1534,7 +1536,8 @@ export function HomePage() {
           </div>
         </section>
 
-        {firstActiveGoal === null && firstCheckinPending && null}
+        {dayDetailsOpen && isFirstRecordedCheckin && (<p style={{fontSize:12,color:"var(--text-2)",textAlign:"center"}}>{l("Seu primeiro ponto já está no gráfico de hoje.", "Your first point is already on today's chart.")}</p>)}
+        {firstActiveGoal !== null && firstCheckinPending && (<p style={{fontSize:13,fontWeight:700,textAlign:"center"}}>{firstActiveGoal.title}</p>)}
 
         <JornadaHomeCard />
 
@@ -1800,6 +1803,9 @@ export function HomePage() {
                     </linearGradient>
                   </defs>
 
+                  {/* Faixa da zona positiva 7+ (casca aprovada) */}
+                  <rect x="20" y="8" width="248" height="21" rx="6" fill="var(--sweet-mint)" opacity="0.28" />
+                  <text x="264" y="17" textAnchor="end" fontSize="7.5" fontWeight="800" fill="var(--phase-accent-text)">{l("zona 7+", "zone 7+")}</text>
                   {/* Eixo Y real e grade tracejada — sempre visíveis */}
                   <line x1="20" y1="8" x2="20" y2="66" stroke="rgba(17,24,39,.10)" strokeWidth="1" />
                   <line x1="20" y1="66" x2="268" y2="66" stroke="rgba(17,24,39,.12)" strokeWidth="1" />
@@ -2329,10 +2335,10 @@ export function HomePage() {
               size="md"
               onClick={() => {
                 tapHaptic();
-                selectNextStep("checkin", "reading", "/checkin");
+                if (firstCheckinPending) { selectNextStep("checkin", "empty_state", "/checkin"); } else { selectNextStep("checkin", "reading", "/checkin"); }
               }}
             >
-              {firstCheckinPending ? l("Fazer check-in", "Log check-in") : l("Check-in", "Check-in")}
+              {firstCheckinPending ? l("Fazer meu primeiro check-in", "Do my first check-in") : l("Check-in", "Check-in")}
             </AuraButtonV2>
           </div>
 

@@ -102,12 +102,14 @@ export function toggleEmotionSelection(current: string[], emotionId: string, max
   return [...current, emotionId];
 }
 
-function Section({ title, subtitle, children, section }: {
+function Section({ title, subtitle, children, section, hidden }: {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
   section: string;
+  hidden?: boolean;
 }) {
+  if (hidden) return null;
   return (
     <section data-section={section} style={{ marginBottom: 28 }}>
       <h2 style={{ margin: "0 0 4px", fontSize: 18, color: "var(--text-1)" }}>{title}</h2>
@@ -319,6 +321,7 @@ export function CheckinPage() {
     ? l("Ainda estou menstruada", "I'm still menstruating")
     : l("Sua menstruação veio hoje?", "Did your period start today?");
 
+  const [step, setStep] = useState(1);
   const [humor, setHumor] = useState<number | null>(null);
   const [energia, setEnergia] = useState<number | null>(null);
   const [presenceState, setPresenceState] = useState<PresenceState | null>(null);
@@ -618,7 +621,14 @@ export function CheckinPage() {
           <p style={{ margin: 0, fontSize: 12, color: "var(--text-3)", fontWeight: 600 }}>{dayContext.dateWithWeekdayLabel}</p>
         </div>
 
-        <Section section="voice-emotion" title={l("Como você está agora?", "How are you right now?")} subtitle={l("Fale livremente ou escolha até três emoções.", "Speak freely or choose up to three emotions.")}>
+        <div aria-label={l(`Passo ${step} de 5`, `Step ${step} of 5`)} style={{ margin: "0 0 24px" }}>
+          <div style={{ height: 8, borderRadius: 99, background: "rgba(61,103,77,.15)", overflow: "hidden" }}>
+            <div style={{ height: "100%", width: `${step * 20}%`, borderRadius: 99, background: "#3D674D", transition: "width 300ms ease" }} />
+          </div>
+          <p style={{ margin: "8px 0 0", fontSize: 12, fontWeight: 700, color: "var(--text-3)" }}>{l(`Passo ${step} de 5`, `Step ${step} of 5`)}</p>
+        </div>
+
+        <Section hidden={step !== 1} section="voice-emotion" title={l("Como você está agora?", "How are you right now?")} subtitle={l("Fale livremente ou escolha até três emoções.", "Speak freely or choose up to three emotions.")}>
           <button type="button" onClick={startVoiceCheckin} disabled={voiceLoading} style={{ width: "100%", minHeight: 56, borderRadius: 16, border: "1.5px solid var(--accent-peach)", background: "var(--accent-peach-a3)", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, color: "var(--accent-peach-ink)", fontWeight: 800 }}>
             {voiceLoading ? <Loader size={19} /> : isListening ? <MicOff size={19} /> : <Mic size={19} />}
             {voiceLoading ? t("checkin.processing") : isListening ? t("checkin.listeningStop") : t("checkin.speakHow")}
@@ -637,7 +647,7 @@ export function CheckinPage() {
           </div>
         </Section>
 
-        <Section section="mood-energy" title={l("Humor e energia", "Mood and energy")}>
+        <Section hidden={step !== 1} section="mood-energy" title={l("Humor e energia", "Mood and energy")}>
           <ScoreSlider label={l("Humor", "Mood")} value={humor} onChange={setHumor} emptyHint={l("arraste", "drag")} />
           <ScoreSlider label={l("Energia", "Energy")} value={energia} onChange={setEnergia} emptyHint={l("arraste", "drag")} />
           {liveReading && (
@@ -677,6 +687,7 @@ export function CheckinPage() {
         </Section>
 
         <Section
+          hidden={step !== 2}
           section="presence"
           title={l("Onde está sua mente agora?", "Where is your mind right now?")}
         >
@@ -784,7 +795,7 @@ export function CheckinPage() {
           </Section>
         )}
 
-        <Section section="influences" title={l("O que influenciou?", "What influenced this?")}>
+        <Section hidden={step !== 3} section="influences" title={l("O que influenciou?", "What influenced this?")}>
           {(["positive", "negative"] as const).map((category) => (
             <div key={category} style={{ marginBottom: 14 }}>
               <p style={{ margin: "0 0 8px", fontSize: 11, fontWeight: 800, color: category === "positive" ? "var(--accent-sage)" : "#C44444" }}>
@@ -819,7 +830,7 @@ export function CheckinPage() {
             ela transformava o check-in num questionário longo e empurrava o
             botão de registrar para fora da tela. Recolhida, o obrigatório cabe
             de uma vez e quem quiser detalhar continua a um toque. ── */}
-        <Section section="optional-context" title={l("Detalhes do contexto", "Context details")} subtitle={l("Opcionais, mas importantes para correlações mais precisas.", "Optional, but important for more precise correlations.")}>
+        <Section hidden={step !== 4} section="optional-context" title={l("Detalhes do contexto", "Context details")} subtitle={l("Opcionais, mas importantes para correlações mais precisas.", "Optional, but important for more precise correlations.")}>
           <button
             type="button"
             aria-expanded={contextOpen}
@@ -994,7 +1005,9 @@ export function CheckinPage() {
             risco. Estava enterrado atrás de um toggle fechado por padrão, junto
             com onze campos opcionais, o que é o oposto do peso que ele tem.
             Números dizem o tamanho do dia; a frase diz o que aconteceu nele. ── */}
+        <Section hidden={step !== 5} section="airia-interpretation" title={l("A Airia cuida da próxima decisão", "Airia handles the next decision")} subtitle={l("Você registra o estado; a leitura e a direção vêm da Airia.", "You log your state; Airia provides the reading and direction.")}><span /></Section>
         <Section
+          hidden={step !== 5}
           section="note"
           title={l("Quer contar o que aconteceu?", "Want to say what happened?")}
           subtitle={l("Opcional, e é o que mais me ajuda a entender o seu dia.", "Optional, and it's what helps me understand your day the most.")}
@@ -1012,6 +1025,19 @@ export function CheckinPage() {
             style={{ width: "100%", boxSizing: "border-box", padding: 12, borderRadius: 12, border: "1.5px solid var(--warm-border-2)", resize: "vertical" }}
           />
         </Section>
+
+        <div style={{ display: "flex", gap: 10, margin: "8px 0 16px" }}>
+          {step > 1 && (
+            <button type="button" onClick={() => setStep(step - 1)} style={{ flex: 1, minHeight: 54, borderRadius: 16, border: "1.5px solid var(--airia-border)", background: "var(--airia-surface)", fontWeight: 800, color: "var(--text-1)" }}>
+              {l("Voltar", "Back")}
+            </button>
+          )}
+          {step < 5 && (
+            <button type="button" onClick={() => setStep(step + 1)} style={{ flex: 2, minHeight: 54, borderRadius: 16, border: 0, background: "#3D674D", fontWeight: 800, color: "#fff" }}>
+              {l("Continuar", "Continue")}
+            </button>
+          )}
+        </div>
 
         {submitError && <p role="alert" aria-live="assertive" style={{ color: "#A24B43", fontSize: 13, lineHeight: 1.5 }}>{submitError}</p>}
 
@@ -1039,9 +1065,9 @@ export function CheckinPage() {
           </p>
         )}
 
-        <AuraButtonV2 variant="primary" onClick={handleSubmit} disabled={!canSubmit || isSaving} style={{ width: "100%", minHeight: 54, fontWeight: 800 }}>
+        {step === 5 && <AuraButtonV2 variant="primary" onClick={handleSubmit} disabled={!canSubmit || isSaving} style={{ width: "100%", minHeight: 54, fontWeight: 800 }}>
           {isSaving ? l("Registrando...", "Saving...") : <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{l("Registrar", "Save")} <Check size={16} /></span>}
-        </AuraButtonV2>
+        </AuraButtonV2>}
       </div>
     </div>
   );

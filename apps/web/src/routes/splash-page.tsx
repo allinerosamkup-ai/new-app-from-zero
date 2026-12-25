@@ -1056,7 +1056,7 @@ export function SplashPage() {
             <Sparkles size={20} color="#5A7A64" style={{ flexShrink: 0, marginTop: 2 }} />
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <p style={{ margin: 0, fontSize: "clamp(17px, 2.2vw, 22px)", fontWeight: 700, color: BRAND.textWarm, lineHeight: 1.3 }}>
-                Tudo é energia. A Airia lê a sua.
+                {l("Tudo é energia. A Airia lê a sua.", "Everything is energy. Airia reads yours.")}
               </p>
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.8, color: BRAND.textSoft }}>
                 {l("O mercado de manifestação é cheio de conteúdo e quase não tem ferramenta prática de estado. A Airia é essa ferramenta: o algoritmo lê, a IA traduz, você manifesta a partir do estado certo.", "The manifestation market is full of content and almost no practical state tool. Airia is that tool: the algorithm reads, AI translates, you manifest from the right state.")}

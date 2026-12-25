@@ -19,6 +19,7 @@ import { useAuraStore } from "../features/aura/store";
 import { computeMoodCycle } from "../utils/mood-cycle-engine";
 import { useLocalizedCopy } from "../i18n";
 import { AiriaMascot } from "../components/airia/AiriaMascot";
+import { AiLoading } from "../components/airia/AiLoading";
 import { TaskFlowRunModal, type ActiveFocusTask } from "../components/airia/TaskFlowRunModal";
 import { SafetyProtocolCard, type RiskSafety } from "../components/aura/SafetyProtocolCard";
 import { useToast } from "../components/Toast";
@@ -157,11 +158,20 @@ export function CheckinResultPage() {
     savedReceipt?.analysisStatus === "unavailable" ||
     latest?.analysisStatus === "unavailable";
 
-  const requestKey = `${getLocalDateKey()}|${currentSlot ?? ""}|${moodScore ?? ""}|${energyScore ?? ""}|${retryNonce}`;
+  const requestKey = `${latest?.recordedAt ?? latest?.date ?? "pending"}|${moodScore ?? ""}|${energyScore ?? ""}|${currentSlot ?? ""}|${retryNonce}`;
 
   const loadGuidance = useCallback(async (signal?: AbortSignal) => {
     setGuidanceLoading(true);
     setGuidanceError(null);
+    const cacheKey = `airia-guidance:${getLocalDateKey()}|${currentSlot ?? ""}|${moodScore ?? ""}|${energyScore ?? ""}`;
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        setGuidance(JSON.parse(cached) as CheckinGuidanceResponse);
+        setGuidanceLoading(false);
+        return;
+      }
+    } catch { /* cache opcional */ }
     try {
       const payload: Record<string, unknown> = {
         localDate: getLocalDateKey(),
@@ -174,8 +184,12 @@ export function CheckinResultPage() {
       if (currentNote) payload.note = currentNote.slice(0, 2000);
       if (cyclePhase) payload.cyclePhase = cyclePhase;
 
-      const data = (await Promise.race([api.post("/checkin/guidance", payload), new Promise((_, reject) => setTimeout(() => reject(new Error("guidance timeout")), 12000))])) as CheckinGuidanceResponse;
+      const data = (await Promise.race([
+        api.post("/checkin/guidance", payload),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 12000)),
+      ])) as CheckinGuidanceResponse;
       if (signal?.aborted) return;
+      try { sessionStorage.setItem(cacheKey, JSON.stringify(data)); } catch { /* cache opcional */ }
       setGuidance(data);
       setStepIndex(0);
     } catch (err) {
@@ -187,18 +201,24 @@ export function CheckinResultPage() {
               "Não foi possível gerar o diagnóstico da IA agora. Seu check-in foi salvo.",
               "Could not generate AI guidance right now. Your check-in is saved.",
             );
-      const inZone = ((moodScore ?? 5) + (energyScore ?? 5)) / 2 >= 7; setGuidance({ period: computedPeriod, periodLabel: getDayPeriodLabel(computedPeriod, isEnglish), headline: inZone ? "Você está na zona positiva" : "Seu estado pede um passo gentil", diagnosis: inZone ? "Humor " + (moodScore ?? 5) + "/10 e energia " + (energyScore ?? 5) + "/10: média na zona positiva. Aproveite esse estado para avançar no que importa, sem se sobrecarregar." : "Humor " + (moodScore ?? 5) + "/10 e energia " + (energyScore ?? 5) + "/10: abaixo da zona positiva (7). Um passo pequeno e concreto agora vale mais que esperar o momento perfeito.", positiveZone: { target: 7, inZone, moodScore: moodScore ?? 5, energyScore: energyScore ?? 5, note: inZone ? "Média na zona positiva." : "Média abaixo da zona positiva (7)." }, objectiveStep: null, freshAction: null, alternatives: [] } as CheckinGuidanceResponse); setGuidanceError(null);
+      setGuidanceError(message);
     } finally {
       if (!signal?.aborted) setGuidanceLoading(false);
     }
-  }, [computedPeriod, currentNote, currentSlot, cyclePhase, energyScore, isEnglish, l, moodScore]);
+  }, [currentNote, currentSlot, cyclePhase, energyScore, isEnglish, l, moodScore]);
 
   useEffect(() => {
     if (lastFetchedKeyRef.current === requestKey) return;
     lastFetchedKeyRef.current = requestKey;
-    void loadGuidance();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestKey]);
+    const controller = new AbortController();
+    void loadGuidance(controller.signal);
+    return () => {
+      controller.abort();
+      if (lastFetchedKeyRef.current === requestKey) {
+        lastFetchedKeyRef.current = "";
+      }
+    };
+  }, [loadGuidance, requestKey]);
 
   // Build objective step candidates: prefer Gemini-selected step + backend alternatives,
   // falling back to local energy ranking over real active goals while loading or if AI failed.
@@ -442,15 +462,7 @@ export function CheckinResultPage() {
           {/* Diagnosis body / shimmer / honest error */}
           <div className="cr-diagnosis">
             {guidanceLoading ? (
-              <div
-                className="cr-shimmer-stack"
-                aria-busy="true"
-                aria-label={l("Carregando diagnóstico", "Loading diagnosis")}
-              >
-                <div className="cr-shimmer-line" style={{ width: "92%" }} />
-                <div className="cr-shimmer-line" style={{ width: "78%" }} />
-                <div className="cr-shimmer-line cr-shimmer-line--sm" style={{ width: "54%" }} />
-              </div>
+              <AiLoading english={isEnglish} />
             ) : guidanceError ? (
               <div role="alert" className="cr-error-row">
                 <p className="cr-error-copy">{guidanceError}</p>

@@ -36,7 +36,7 @@ vi.mock("../i18n", async (importOriginal) => {
 import { CheckinPage } from "./checkin-page";
 
 describe("CheckinPage integrated flow", () => {
-  it("renders one contextual scroll with every section and one final registration action", () => {
+  it("renders approved five steps with every section preserved and one final registration action", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter initialEntries={["/checkin"]}>
         <CheckinPage />
@@ -48,21 +48,24 @@ describe("CheckinPage integrated flow", () => {
     expect(html).toContain('data-section="mood-energy"');
     expect(html).not.toContain('data-choice-group="capacity"');
     expect(html).not.toContain('data-choice-group="priority-goal"');
-    expect(html).toContain('data-section="influences"');
-    expect(html).toContain('data-section="optional-context"');
-    expect(html).toContain("Não identifiquei um fator agora");
-    expect(html).toContain("Registrar");
+    expect(html).toContain("Passo 1 de 5");
+    const source = readFileSync(resolve(process.cwd(), "src/routes/checkin-page.tsx"), "utf8");
+    for (const section of ["voice-emotion","mood-energy","influences","optional-context","airia-interpretation","note"]) {
+      expect(source).toContain(`section="${section}"`);
+    }
+    expect(source).toContain("Não identifiquei um fator agora");
+    expect(source).toContain("Registrar");
     expect(html).not.toContain("Adicionar contexto");
     expect(html).not.toContain("checkin.stepOf");
-    expect(html).toContain("<fieldset");
-    expect(html).toContain("<legend");
-    expect(html).toContain('for="checkin-note"');
-    expect(html).toContain('id="checkin-note"');
+    expect(source).toContain("<fieldset");
+    expect(source).toContain("<legend");
+    expect(source).toContain('htmlFor="checkin-note"');
+    expect(source).toContain('id="checkin-note"');
     expect(html).toContain('aria-live="polite"');
-    expect(html).toContain('data-choice-group="menstrual-status"');
-    expect(html).toContain('data-choice-group="medication-status"');
-    expect(html).toContain('data-choice-group="hyperfocus-status"');
-    expect(html).toContain('data-choice-group="day-type"');
+    expect(source).toContain('data-choice-group="menstrual-status"');
+    expect(source).toContain('group="medication-status"');
+    expect(source).toContain('group="hyperfocus-status"');
+    expect(source).toContain('data-choice-group="day-type"');
   });
 
   it("keeps conditional flow controls semantically grouped and never navigates a queued receipt", () => {

@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { AuraButtonV2 } from "../components/editorial/AuraButtonV2";
 import { CommandPlanCard } from "../components/aura/CommandPlanCard";
 import { AiriaMascot } from "../components/airia/AiriaMascot";
+import { AiLoading } from "../components/airia/AiLoading";
 import { AuraSuggestedActionCards } from "../components/airia/QuickCaptureCards";
 import { SafetyProtocolCard, type RiskSafety } from "../components/aura/SafetyProtocolCard";
 import type { AuraSuggestedAction } from "../lib/airia-interlink";
@@ -1089,7 +1090,7 @@ export function AuraChatPage() {
                   width: 6,
                   height: 6,
                   borderRadius: "50%",
-                  background: "var(--terracotta)",
+                  background: "#7fb08c",
                   flexShrink: 0,
                   marginRight: 10,
                   marginTop: 12,
@@ -1132,7 +1133,7 @@ export function AuraChatPage() {
                 width: 6,
                 height: 6,
                 borderRadius: "50%",
-                background: "var(--terracotta)",
+                background: "#7fb08c",
                 flexShrink: 0,
                 marginRight: 10,
                 marginTop: 12,
@@ -1156,7 +1157,7 @@ export function AuraChatPage() {
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span>{t("aura.processing", "Organizing your request...")}</span>
+                <AiLoading compact english={l("pt", "en") === "en"} />
                 <AuraButtonV2
                   onClick={cancelActiveRequest}
                   variant="glass"
