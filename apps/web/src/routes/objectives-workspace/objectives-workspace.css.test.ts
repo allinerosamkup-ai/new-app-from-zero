@@ -10,7 +10,8 @@ describe("objectives workspace split css", () => {
     expect(css).toContain(".ow-root");
     expect(css).toContain("min-height: 0");
     expect(css).toContain("overflow-y: auto");
-    expect(css).toContain("grid-template-columns: minmax(280px, 40%) minmax(0, 1fr)");
+    expect(css).toContain("max-width: 448px");
+    expect(css).not.toContain("max-width: 1120px");
   });
 
   it("does not bind workspace height to 100dvh so PWA cannot collapse to a blank pane", () => {

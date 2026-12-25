@@ -1172,7 +1172,7 @@ export default function StoryOnboardingPage() {
                           </span>
                         </span>
                         <span style={{ fontSize: 14, lineHeight: "21px", color: C.variant }}>
-                          {l("14 dias grátis, depois R$ 199/ano", "14 days free, then R$199/year")}
+                          {l("14 dias grátis, depois R$ 199/ano", "14 days free, then R$ 199/year")}
                         </span>
                       </span>
                       <span style={{ fontSize: 22, fontWeight: 700, lineHeight: "28px", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>R$ 199</span>
@@ -1185,7 +1185,7 @@ export default function StoryOnboardingPage() {
                       <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                         <span style={{ fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>{l("Plano Mensal", "Monthly Plan")}</span>
                         <span style={{ fontSize: 14, lineHeight: "21px", color: C.variant }}>
-                          {l("14 dias grátis, depois R$ 29,90/mês", "14 days free, then R$29.90/month")}
+                          {l("14 dias grátis, depois R$ 29,90/mês", "14 days free, then R$ 29.90/month")}
                         </span>
                       </span>
                       <span style={{ fontSize: 22, fontWeight: 700, lineHeight: "28px", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>R$ 29,90</span>

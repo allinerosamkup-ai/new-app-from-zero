@@ -292,8 +292,8 @@ export default function BillingPage() {
                         </span>
                         <span style={{ fontSize: 14, color: "#57423d" }}>
                           {annual
-                            ? l("14 dias grátis, depois R$ 199/ano", "14 days free, then R$199/year")
-                            : l("14 dias grátis, depois R$ 29,90/mês", "14 days free, then R$29.90/month")}
+                            ? l("14 dias grátis, depois R$ 199/ano", "14 days free, then R$ 199/year")
+                            : l("14 dias grátis, depois R$ 29,90/mês", "14 days free, then R$ 29.90/month")}
                         </span>
                       </span>
                       <strong style={{ fontSize: 21, fontWeight: 800, color: "#1d1b1a", whiteSpace: "nowrap" }}>
@@ -386,8 +386,8 @@ export default function BillingPage() {
             <strong>{l("Seus 14 dias grátis estão acabando", "Your 14 free days are ending")}</strong>
             <p style={{ color: "var(--text-2)" }}>{l("Nada foi cobrado até aqui. Para continuar sem perder seu padrão, escolha um plano — o pagamento é na Cakto, por Pix, Pix Automático ou cartão.", "Nothing has been charged so far. To continue without losing your pattern, choose a plan — payment is via Cakto, by Pix, automatic Pix or card.")}</p>
             <div style={{ display: "grid", gap: 8 }}>
-              <a href={CAKTO_ANNUAL_URL} style={{ padding: 14, borderRadius: 999, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 900, textAlign: "center", textDecoration: "none" }}>{l("Anual · R$ 199/ano", "Annual · R$199/year")}</a>
-              <a href={CAKTO_MONTHLY_URL} style={{ padding: 14, borderRadius: 999, background: "#fff", color: "var(--text-1)", fontWeight: 900, textAlign: "center", textDecoration: "none", border: "1px solid var(--warm-border)" }}>{l("Mensal · R$ 29,90/mês", "Monthly · R$29.90/month")}</a>
+              <a href={CAKTO_ANNUAL_URL} style={{ padding: 14, borderRadius: 999, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 900, textAlign: "center", textDecoration: "none" }}>{l("Anual · R$ 199/ano", "Annual · R$ 199/year")}</a>
+              <a href={CAKTO_MONTHLY_URL} style={{ padding: 14, borderRadius: 999, background: "#fff", color: "var(--text-1)", fontWeight: 900, textAlign: "center", textDecoration: "none", border: "1px solid var(--warm-border)" }}>{l("Mensal · R$ 29,90/mês", "Monthly · R$ 29.90/month")}</a>
             </div>
           </section>
         )}
@@ -416,8 +416,8 @@ export default function BillingPage() {
                 )}
             </p>
             <div style={{ display: "grid", gap: 8, marginBottom: 10 }}>
-              <a href={CAKTO_ANNUAL_URL} style={{ padding: 14, borderRadius: 999, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 900, textAlign: "center", textDecoration: "none" }}>{l("Anual · R$ 199/ano na Cakto", "Annual · R$199/year via Cakto")}</a>
-              <a href={CAKTO_MONTHLY_URL} style={{ padding: 14, borderRadius: 999, background: "#fff", color: "var(--text-1)", fontWeight: 900, textAlign: "center", textDecoration: "none", border: "1px solid var(--warm-border)" }}>{l("Mensal · R$ 29,90/mês na Cakto", "Monthly · R$29.90/month via Cakto")}</a>
+              <a href={CAKTO_ANNUAL_URL} style={{ padding: 14, borderRadius: 999, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 900, textAlign: "center", textDecoration: "none" }}>{l("Anual · R$ 199/ano na Cakto", "Annual · R$ 199/year via Cakto")}</a>
+              <a href={CAKTO_MONTHLY_URL} style={{ padding: 14, borderRadius: 999, background: "#fff", color: "var(--text-1)", fontWeight: 900, textAlign: "center", textDecoration: "none", border: "1px solid var(--warm-border)" }}>{l("Mensal · R$ 29,90/mês na Cakto", "Monthly · R$ 29.90/month via Cakto")}</a>
             </div>
             <button type="button" onClick={subscription.refresh} style={{ width: "100%", minHeight: 48, borderRadius: 999, border: "1px solid var(--warm-border)", background: "#fff", fontWeight: 800, cursor: "pointer" }}>
               {l("Verificar de novo", "Check again")}

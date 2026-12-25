@@ -831,13 +831,13 @@ export function CheckinPage() {
             <ArrowLeft size={20} />
           </button>
           <p style={{ margin: 0, textAlign: "center", fontSize: 14, fontWeight: 600, color: "#57423D" }}>
-            {l(`Passo ${step} de 5`, `Step ${step} of 5`)}
+            {l(`Passo\u00A0${step}\u00A0de\u00A05`, `Step ${step} of 5`)}
           </p>
           <span aria-hidden="true" />
         </div>
         <div
           role="progressbar"
-          aria-label={l(`Passo ${step} de 5`, `Step ${step} of 5`)}
+          aria-label={l(`Passo\u00A0${step}\u00A0de\u00A05`, `Step ${step} of 5`)}
           aria-valuemin={1}
           aria-valuemax={5}
           aria-valuenow={step}

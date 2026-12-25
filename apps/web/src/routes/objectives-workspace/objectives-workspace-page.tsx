@@ -57,7 +57,6 @@ import {
   previewToSubgoals,
   previewToWriteSubgoals,
   readComposerMode,
-  readWideLayout,
   resolveNotes,
   splitTreeByCompletion,
   type ComposerMode,
@@ -180,9 +179,9 @@ export function ObjectivesWorkspacePage() {
   const visibleGoals = partitioned[statusFilter];
 
   const [selectedId, setSelectedId] = useState<string | number | null>(opened.openGoalId);
-  const [wide, setWide] = useState(() =>
-    typeof window === "undefined" ? false : readWideLayout(window.matchMedia("(min-width: 900px)")),
-  );
+  // Stitch literal: coluna estreita sempre; workspace empilhado abaixo,
+  // nunca layout largo de 2 colunas, mesmo em tela grande.
+  const wide = false;
   const [mobileTab, setMobileTab] = useState<"steps" | "notes">("steps");
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
 
@@ -345,14 +344,6 @@ export function ObjectivesWorkspacePage() {
     () => selected?.subtasks.find((action) => String(action.id) === selectedActionId) ?? null,
     [selected, selectedActionId],
   );
-
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 900px)");
-    const sync = () => setWide(readWideLayout(media));
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
 
   useEffect(() => {
     if (openedRef.current) return;
@@ -1589,7 +1580,7 @@ export function ObjectivesWorkspacePage() {
     );
 
   return (
-    <div className="ow-root">
+    <div className="ow-root" style={{ width: "100%", maxWidth: 448, marginLeft: "auto", marginRight: "auto", boxSizing: "border-box" }}>
       {recoveryError ? (
         <GoalRecoveryNotice
           message={recoveryError}

@@ -73,7 +73,7 @@ describe("CheckinPage integrated flow", () => {
     expect(html).toContain('data-section="mood-energy"');
     expect(html).not.toContain('data-choice-group="capacity"');
     expect(html).not.toContain('data-choice-group="priority-goal"');
-    expect(html).toContain("Passo 1 de 5");
+    expect(html).toContain("Passo\u00A01\u00A0de\u00A05");
     const source = readFileSync(resolve(process.cwd(), "src/routes/checkin-page.tsx"), "utf8");
     for (const section of ["mood-energy","presence","influences","optional-context","voice-note"]) {
       expect(source).toContain(`section="${section}"`);

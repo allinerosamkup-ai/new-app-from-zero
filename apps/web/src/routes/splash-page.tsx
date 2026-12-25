@@ -236,7 +236,7 @@ const testimonialsEn = [
 const faqsEn = [
   { question: "Is my data secure?", answer: "Your records are private and used to read your state and direct your day. We do not sell your data or use it to train public models." },
   { question: "Manifestation with an algorithm? Does that fit?", answer: "It fits because manifestation is state: frequency, vibration, field. Your mood and energy are the frequency you present to the world. Technology does not manifest for you — it measures and translates that state, like a thermometer shows a fever without curing it." },
-  { question: "How much does it cost?", answer: "14 days free, the time the app needs to learn your personal pattern. Then R$29.90 per month or R$199 per year, with no hardware: it uses the phone and watch you already have." },
+  { question: "How much does it cost?", answer: "14 days free, the time the app needs to learn your personal pattern. Then R$ 29.90 per month or R$ 199 per year, with no hardware: it uses the phone and watch you already have." },
 ];
 
 const heroHighlightsEn = [
@@ -834,7 +834,7 @@ export function SplashPage() {
                     color: "var(--text-3)",
                   }}
                 >
-                  {l("14 dias grátis • Depois R$ 29,90/mês ou R$ 199/ano • Seus dados são privados.", "14 days free • Then R$29.90/month or R$199/year • Your data stays private.")}
+                  {l("14 dias grátis • Depois R$ 29,90/mês ou R$ 199/ano • Seus dados são privados.", "14 days free • Then R$ 29.90/month or R$ 199/year • Your data stays private.")}
                 </p>
               </div>
             </div>
@@ -1464,7 +1464,7 @@ export function SplashPage() {
               {l("Pare de manifestar contra o próprio estado.", "Stop manifesting against your own state.")}
             </h2>
             <p style={{ margin: 0, fontSize: 16, lineHeight: 1.8, color: BRAND.textSoft, maxWidth: 620 }}>
-              {l("14 dias grátis para o app aprender seu padrão. Depois, R$ 29,90 por mês ou R$ 199 por ano. Tudo é energia — comece a ler a sua.", "14 days free for the app to learn your pattern. Then R$29.90 per month or R$199 per year. Everything is energy — start reading yours.")}
+              {l("14 dias grátis para o app aprender seu padrão. Depois, R$ 29,90 por mês ou R$ 199 por ano. Tudo é energia — comece a ler a sua.", "14 days free for the app to learn your pattern. Then R$ 29.90 per month or R$ 199 per year. Everything is energy — start reading yours.")}
             </p>
           </div>
 

@@ -37,7 +37,7 @@
   gap: 14px;
   min-height: max(28rem, calc(100svh - 9rem));
   width: 100%;
-  max-width: 1120px;
+  max-width: 448px;
   margin: 0 auto;
   padding: 4px 0 36px;
   color: var(--ow-ink);
@@ -564,7 +564,7 @@
 }
 
 .ow-stage--wide {
-  grid-template-columns: minmax(0, 1fr) 318px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
