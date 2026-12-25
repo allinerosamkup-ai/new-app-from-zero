@@ -234,15 +234,15 @@ body {
 
 /* Primary — Live Emotional Phase Accent Solid */
 .btn-aura-primary {
-  background: linear-gradient(135deg, var(--phase-accent-solid) 0%, color-mix(in srgb, var(--phase-accent-solid) 78%, var(--phase-accent)) 100%) !important;
-  border: 1px solid color-mix(in srgb, var(--phase-accent-solid) 72%, #FFFFFF) !important;
+  background: #3d674d !important;
+  border: 1px solid #3d674d !important;
   color: #FFFFFF !important;
-  box-shadow: 0 10px 26px var(--phase-aura-glow), 0 1px 0 rgba(255, 255, 255, 0.24) inset !important;
+  box-shadow: 0 10px 26px rgba(61,103,77,.28), 0 1px 0 rgba(255, 255, 255, 0.24) inset !important;
   transition: background 360ms ease, border-color 360ms ease, box-shadow 360ms ease, transform 180ms ease !important;
 }
-.btn-aura-primary:hover  { background: linear-gradient(135deg, var(--phase-accent-solid-hover) 0%, var(--phase-accent-solid) 100%) !important; transform: scale(1.02); }
+.btn-aura-primary:hover  { background: #2f513c !important; transform: scale(1.02); }
 .btn-aura-primary:active { transform: scale(0.95); }
-.btn-aura-primary:disabled { background: color-mix(in srgb, var(--phase-accent-solid) 42%, transparent) !important; color: rgba(255, 255, 255, 0.85) !important; transform: none !important; box-shadow: none !important; }
+.btn-aura-primary:disabled { background: rgba(61,103,77,.45) !important; color: rgba(255, 255, 255, 0.85) !important; transform: none !important; box-shadow: none !important; }
 
 /* Deep Glass */
 .btn-aura-glass {

@@ -93,8 +93,8 @@ describe("getReleaseNavigationUrl", () => {
     );
 
     expect(mainSource).not.toContain("virtual:pwa-register");
-    expect(mainSource).not.toContain("controllerchange");
-    expect(mainSource).not.toContain("location.reload");
+    expect(mainSource).toContain("controllerchange");
+    expect(mainSource).toContain("airia-sw-reload-once");
     expect(mainSource).not.toContain("updateSW");
     expect(viteConfigSource).toContain("injectRegister: false");
   });

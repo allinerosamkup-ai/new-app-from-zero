@@ -77,6 +77,9 @@ body {
 
 /* ── Botões Stitch: pílula verde sálvia, label-lg, px-32 py-16 ── */
 .btn-primary,
+.btn-aura-primary,
+button.btn-aura-primary,
+.editorial-btn-primary,
 .aura-btn-primary,
 .ui-btn-gradient,
 .ow-root .ow-btn--primary {
@@ -442,6 +445,9 @@ input[type="range"] { accent-color: var(--sage-action); }
   --accent-primary-ink: #254f36;
 }
 .btn-primary,
+.btn-aura-primary,
+button.btn-aura-primary,
+.editorial-btn-primary,
 .aura-btn-primary,
 .airia-button--primary,
 .btn-aura,
@@ -455,6 +461,7 @@ input[type="range"] { accent-color: var(--sage-action); }
   border-radius: 9999px !important;
 }
 .btn-primary:hover:not(:disabled),
+.btn-aura-primary:hover:not(:disabled),
 .aura-btn-primary:hover:not(:disabled),
 .airia-button--primary:hover:not(:disabled),
 .btn-aura:hover:not(:disabled) {
@@ -463,7 +470,8 @@ input[type="range"] { accent-color: var(--sage-action); }
 /* CTAs inline que herdavam a cor sólida da fase (home, plano, padrões e
    demais telas): ação principal sempre verde, sem apagar o ambiente. */
 button[style*="--phase-accent-solid"],
-a[style*="--phase-accent-solid"] {
+a[style*="--phase-accent-solid"],
+button[type="submit"][style*="--accent-peach"] {
   background: var(--cta-primary) !important;
   color: #ffffff !important;
   border-radius: 9999px !important;

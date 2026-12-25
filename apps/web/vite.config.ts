@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import path from "path";
 
-const appRelease = process.env.VITE_APP_RELEASE?.trim() ?? "";
+const appRelease = process.env.VITE_APP_RELEASE?.trim() || `build-${Date.now()}`;
 
 function originFromUrl(value?: string): string {
   const trimmed = value?.trim();

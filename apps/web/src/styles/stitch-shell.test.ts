@@ -35,3 +35,12 @@ describe("CTA sem terracota e acessibilidade da casca", () => {
     expect(css).toMatch(/\.insights-page button\[aria-pressed="true"\][\s\S]*?color: #ffffff !important/);
   });
 });
+
+describe("CTA Check-in da home", () => {
+  it("btn-aura-primary verde mesmo com editorial.css carregado depois", () => {
+    expect(css).toContain("button.btn-aura-primary");
+    const editorial = fs.readFileSync(path.join(import.meta.dirname, "editorial.css"), "utf8");
+    expect(editorial).toMatch(/\.btn-aura-primary \{[^}]*background: #3d674d !important;/s);
+    expect(editorial).not.toMatch(/\.btn-aura-primary[^}]*phase-accent-solid/s);
+  });
+});

@@ -37,6 +37,15 @@ const router = createBrowserRouter([
 // O service worker é a única autoridade de navegação entre releases. A página
 // apenas registra e procura atualizações, evitando uma segunda navegação.
 if (import.meta.env.PROD && typeof window !== "undefined" && "serviceWorker" in navigator) {
+  let reloadingForUpdate = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloadingForUpdate) return;
+    const key = "airia-sw-reload-once";
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    reloadingForUpdate = true;
+    window.location.reload();
+  });
   void navigator.serviceWorker
     .register("/sw.js", { scope: "/" })
     .then((registration) => {
