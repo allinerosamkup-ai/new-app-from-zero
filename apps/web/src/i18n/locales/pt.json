@@ -20,7 +20,11 @@
     "tomorrow": "Amanhã",
     "unexpectedError": "Erro inesperado. Tente recarregar.",
     "somethingWrong": "Algo deu errado",
-    "reload": "Recarregar"
+    "reload": "Recarregar",
+    "errorTitle": "Algo tropeçou por aqui",
+    "errorBody": "Pode ser uma versão antiga guardada no aparelho. Toque para atualizar — seus registros continuam salvos.",
+    "errorRefresh": "Atualizar e continuar",
+    "errorHome": "Ir para o início"
   },
   "nav": {
     "home": "Hoje",
@@ -59,7 +63,8 @@
     "privacy": "Política de Privacidade",
     "copyright": "© 2026 Airia. Todos os direitos reservados.",
     "errors": {
-      "required": "Preencha os campos obrigatórios.", "invalidEmail": "Informe um e-mail válido.",
+      "required": "Preencha os campos obrigatórios.",
+      "invalidEmail": "Informe um e-mail válido.",
       "generic": "Erro ao autenticar",
       "credentials": "Email ou senha incorretos.",
       "registered": "Email já cadastrado. Tente entrar.",

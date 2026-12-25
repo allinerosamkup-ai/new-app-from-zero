@@ -343,11 +343,11 @@ export const api = {
     if (pending) return pending;
     const runGet = async () => {
       try {
-        return await requestWithAuth((headers) => fetch(url, { headers }));
+        return await requestWithAuth((headers) => fetch(url, { headers, signal: AbortSignal.timeout(12000) }));
       } catch (error) {
         if (error instanceof ApiRequestError && error.details?.code === 'non_json_response') {
           await new Promise((resolve) => setTimeout(resolve, 450));
-          return requestWithAuth((headers) => fetch(url, { headers }));
+          return requestWithAuth((headers) => fetch(url, { headers, signal: AbortSignal.timeout(12000) }));
         }
         throw error;
       }

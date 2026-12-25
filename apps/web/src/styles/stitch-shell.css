@@ -410,3 +410,135 @@ input[type="range"] { accent-color: var(--sage-action); }
   font-weight: 600;
   display: inline-flex;
 }
+
+
+/* ══ Correções 25/12 noite — CTA sem terracota, cor por estado preservada ══
+   A cor do estado continua em fundo, superfícies, bordas, halo e atmosfera
+   (--phase-* intactos). O que NÃO muda com o estado é a ação principal:
+   verde sálvia fechado pílula em todas as telas, inclusive quando a fase
+   é a avermelhada. Tokens legados que apontavam para a fase são presos
+   aqui na camada final. */
+:root,
+.aura-layout-root {
+  --cta-primary: #3d674d;
+  --cta-primary-hover: #2f513c;
+  --primary: var(--cta-primary);
+  --primary-hover: var(--cta-primary-hover);
+  --primary-grad-1: var(--cta-primary);
+  --primary-grad-2: #4b785c;
+  --bg-dark: var(--cta-primary);
+  --bg-dark-hover: var(--cta-primary-hover);
+  --airia-action: var(--cta-primary);
+  --airia-action-bg: var(--cta-primary);
+  --terracotta: var(--cta-primary);
+  --coral: #7d444f;
+  --peach: var(--pink-soft);
+  --apricot: var(--pink-soft);
+  --atomic-tangerine: var(--sage-positive);
+  --olive: #46634f;
+  --accent-peach-strong: #46634f;
+  --accent-peach-ink: #254f36;
+  --accent-primary-strong: #46634f;
+  --accent-primary-ink: #254f36;
+}
+.btn-primary,
+.aura-btn-primary,
+.airia-button--primary,
+.btn-aura,
+.ui-btn-gradient,
+.ow-root .ow-btn--primary,
+.routine-primary,
+.journal-stitch .journal-send {
+  background: var(--cta-primary) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+}
+.btn-primary:hover:not(:disabled),
+.aura-btn-primary:hover:not(:disabled),
+.airia-button--primary:hover:not(:disabled),
+.btn-aura:hover:not(:disabled) {
+  background: var(--cta-primary-hover) !important;
+}
+/* CTAs inline que herdavam a cor sólida da fase (home, plano, padrões e
+   demais telas): ação principal sempre verde, sem apagar o ambiente. */
+button[style*="--phase-accent-solid"],
+a[style*="--phase-accent-solid"] {
+  background: var(--cta-primary) !important;
+  color: #ffffff !important;
+  border-radius: 9999px !important;
+}
+button[style*="--phase-accent-solid"]:disabled,
+a[style*="--phase-accent-solid"][aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+/* Legenda do gráfico: humor verde fechado, energia verde sálvia médio —
+   nenhum terracota/pêssego. */
+.home-stitch .chart-legend .legend-item:first-child > span {
+  background: var(--cta-primary) !important;
+}
+.home-stitch .chart-legend .legend-item:last-child > span {
+  background: #46634f !important;
+  opacity: 1 !important;
+}
+
+/* Barra inferior flutuante não cobre o fim do conteúdo. */
+.aura-layout-content {
+  padding-bottom: calc(148px + env(safe-area-inset-bottom)) !important;
+}
+.home-stitch,
+.insights-page .screen-content,
+.stitch-billing,
+.result-shell {
+  padding-bottom: calc(148px + env(safe-area-inset-bottom));
+}
+
+/* Sliders legíveis: trilha e polegar com contraste real, também antes de
+   responder (nada de quase transparente). */
+input[type="range"] {
+  accent-color: var(--cta-primary) !important;
+  opacity: 1 !important;
+  min-height: 34px;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #88b696, #d8f0df);
+}
+input[type="range"]::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--cta-primary);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(61, 103, 77, 0.35);
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: #cfe6d7;
+}
+input[type="range"]::-moz-range-progress {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--cta-primary);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cta-primary);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(61, 103, 77, 0.35);
+}
+
+/* Aba ativa (Agora/Padrões e afins): verde fechado com texto branco. */
+.insights-page button[aria-pressed="true"] {
+  background: var(--cta-primary) !important;
+  border-color: var(--cta-primary) !important;
+  color: #ffffff !important;
+}

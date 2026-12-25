@@ -191,7 +191,7 @@ function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", e
           style={{
             fontSize: answered ? 18 : 13,
             fontWeight: 800,
-            color: answered ? "var(--phase-accent-text)" : "var(--text-3)",
+            color: answered ? "var(--cta-primary, #3d674d)" : "var(--text-2)",
             fontVariantNumeric: "tabular-nums",
           }}
         >
@@ -225,9 +225,9 @@ function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", e
           height: 34,
           margin: 0,
           cursor: "pointer",
-          accentColor: answered ? "var(--phase-accent-solid)" : "var(--warm-border-2)",
+          accentColor: "var(--cta-primary, #3d674d)",
           background: "transparent",
-          opacity: answered ? 1 : 0.55,
+          opacity: 1,
           // Sem isso o Android não repassa o arrasto horizontal para o input,
           // porque o container do check-in já captura o gesto de scroll.
           touchAction: "none",

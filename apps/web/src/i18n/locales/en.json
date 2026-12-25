@@ -20,7 +20,11 @@
     "tomorrow": "Tomorrow",
     "unexpectedError": "Unexpected error. Try reloading.",
     "somethingWrong": "Something went wrong",
-    "reload": "Reload"
+    "reload": "Reload",
+    "errorTitle": "Something stumbled here",
+    "errorBody": "This may be an old version saved on your device. Tap to refresh — your entries stay saved.",
+    "errorRefresh": "Refresh and continue",
+    "errorHome": "Go home"
   },
   "nav": {
     "home": "Today",
@@ -59,7 +63,8 @@
     "privacy": "Privacy Policy",
     "copyright": "© 2026 Airia. All rights reserved.",
     "errors": {
-      "required": "Fill in the required fields.", "invalidEmail": "Enter a valid email address.",
+      "required": "Fill in the required fields.",
+      "invalidEmail": "Enter a valid email address.",
       "generic": "Authentication error",
       "credentials": "Incorrect email or password.",
       "registered": "Email already registered. Try signing in.",

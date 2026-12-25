@@ -1159,7 +1159,7 @@ export function HomePage() {
       <div className="shortcut-grid">
         <button className="shortcut-card" onClick={() => selectNextStep("journal", "quick_action", "/journal")}>
           <div className="icon-badge shortcut-icon shortcut-icon-journal">
-            <MessageSquareText size={18} color="var(--terracotta)" />
+            <MessageSquareText size={18} color="var(--cta-primary, #3d674d)" />
           </div>
           <span className="shortcut-label">{t("nav.journal")}</span>
           <span className="shortcut-sub">{t("home.talkToAi")}</span>
@@ -1804,8 +1804,8 @@ export function HomePage() {
                   </defs>
 
                   {/* Faixa da zona positiva 7+ (casca aprovada) */}
-                  <rect x="20" y="8" width="248" height="21" rx="6" fill="var(--sweet-mint)" opacity="0.28" />
-                  <text x="264" y="17" textAnchor="end" fontSize="7.5" fontWeight="800" fill="var(--phase-accent-text)">{l("zona 7+", "zone 7+")}</text>
+                  <rect x="20" y="8" width="238" height="21" rx="6" fill="var(--mint-zone, #d8f0df)" opacity="0.55" />
+                  <text x="252" y="18" textAnchor="end" fontSize="8.5" fontWeight="800" fill="var(--cta-primary, #3d674d)">{l("zona 7+", "zone 7+")}</text>
                   {/* Eixo Y real e grade tracejada — sempre visíveis */}
                   <line x1="20" y1="8" x2="20" y2="66" stroke="rgba(17,24,39,.10)" strokeWidth="1" />
                   <line x1="20" y1="66" x2="268" y2="66" stroke="rgba(17,24,39,.12)" strokeWidth="1" />

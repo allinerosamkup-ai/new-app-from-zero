@@ -392,7 +392,7 @@ export function InsightsPage() {
     { emoji: "⚡", label: l("Energia", "Energy"), cor: "var(--atomic-tangerine)", valor: avgHarmonyEnergy ?? 0, noData: avgHarmonyEnergy === null },
     { emoji: "🎯", label: l("Objetivos", "Goals"), cor: "var(--accent-sky)", valor: avgGoalPct ?? 0, noData: avgGoalPct === null },
     { emoji: "👥", label: l("Social", "Social"), cor: "var(--horizon)", valor: avgHarmonySocial ?? 0, noData: avgHarmonySocial === null },
-    { emoji: "💪", label: l("Força", "Strength"), cor: "var(--terracotta)", valor: avgHarmonyFisico ?? 0, noData: avgHarmonyFisico === null },
+    { emoji: "💪", label: l("Força", "Strength"), cor: "var(--cta-primary, #3d674d)", valor: avgHarmonyFisico ?? 0, noData: avgHarmonyFisico === null },
     { emoji: "🌙", label: l("Sono", "Sleep"), cor: "var(--aquamarine)", valor: avgHarmonySono ?? 0, noData: avgHarmonySono === null },
   ];
 
@@ -790,12 +790,13 @@ export function InsightsPage() {
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setInsightTab(tab.id)}
                 style={{
                   flex: 1, minHeight: 40, borderRadius: 999, cursor: "pointer",
                   fontSize: 13, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  border: active ? "1.5px solid var(--accent-peach)" : "1.5px solid var(--warm-border-2)",
-                  background: active ? "var(--accent-peach)" : "rgba(255,255,255,.62)",
+                  border: active ? "1.5px solid var(--cta-primary, #3d674d)" : "1.5px solid var(--warm-border-2)",
+                  background: active ? "var(--cta-primary, #3d674d)" : "rgba(255,255,255,.62)",
                   color: active ? "#fff" : "var(--text-2)",
                   backdropFilter: "blur(14px)", transition: "all 150ms",
                 }}

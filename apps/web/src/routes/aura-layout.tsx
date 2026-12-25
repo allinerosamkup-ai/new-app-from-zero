@@ -347,7 +347,7 @@ export function AuraLayout() {
                     dismissOnboardingPrompt(true);
                     navigate("/comecar");
                   }}
-                  style={{ flex: 1, height: 32, border: "none", borderRadius: 10, background: "var(--accent-peach)", color: "#fff", fontSize: 11, fontWeight: 800, cursor: "pointer" }}
+                  style={{ flex: 1, height: 32, border: "none", borderRadius: 10, background: "var(--cta-primary, #3d674d)", color: "#fff", fontSize: 11, fontWeight: 800, cursor: "pointer" }}
                 >
                   {t("onboarding.prompt.doNow")}
                 </button>
@@ -439,7 +439,7 @@ export function AuraLayout() {
             <div style={{ display: "flex", gap: 8 }}>
               <button
                 onClick={() => resolveFollowUp("done")}
-                style={{ flex: 1, height: 34, borderRadius: 9, border: "none", background: "var(--accent-peach)", color: "white", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                style={{ flex: 1, height: 34, borderRadius: 9, border: "none", background: "var(--cta-primary, #3d674d)", color: "white", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
               >
                 {t("alerts.doneButton")}
               </button>

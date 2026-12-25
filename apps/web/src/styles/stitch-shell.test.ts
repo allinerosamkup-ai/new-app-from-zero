@@ -17,3 +17,21 @@ describe("cartão Humor e energia da home", () => {
     expect(css).toMatch(/\.chart-header > \*\s*\{[^}]*min-width:\s*0;[^}]*max-width:\s*100%;/s);
   });
 });
+
+describe("CTA sem terracota e acessibilidade da casca", () => {
+  it("ação principal verde sálvia fechado pílula, estado preservado", () => {
+    expect(css).toContain("--cta-primary: #3d674d");
+    expect(css).toMatch(/button\[style\*="--phase-accent-solid"\][\s\S]*?background: var\(--cta-primary\) !important/);
+    expect(css).not.toMatch(/--phase-accent:\s*#3d674d/);
+    expect(css).toContain("--terracotta: var(--cta-primary)");
+    expect(css).toContain("--olive: #46634f");
+  });
+  it("barra inferior não cobre conteúdo e slider tem contraste", () => {
+    expect(css).toMatch(/\.aura-layout-content\s*\{[^}]*padding-bottom: calc\(148px/);
+    expect(css).toMatch(/input\[type="range"\][\s\S]*?accent-color: var\(--cta-primary\) !important/);
+    expect(css).toContain("::-webkit-slider-thumb");
+  });
+  it("aba ativa com contraste branco sobre verde fechado", () => {
+    expect(css).toMatch(/\.insights-page button\[aria-pressed="true"\][\s\S]*?color: #ffffff !important/);
+  });
+});

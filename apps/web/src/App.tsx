@@ -168,8 +168,14 @@ function SplashEntry() {
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
       if (active) setSessionState(session ? "authenticated" : "anonymous");
     });
+    // Raiz nunca fica presa no spinner: se a sessão demorar, mostra a
+    // página pública e o listener acima promove para o app quando chegar.
+    const timeout = window.setTimeout(() => {
+      if (active) setSessionState((current) => current === "checking" ? "anonymous" : current);
+    }, 2500);
     return () => {
       active = false;
+      window.clearTimeout(timeout);
       subscription.subscription.unsubscribe();
     };
   }, []);
