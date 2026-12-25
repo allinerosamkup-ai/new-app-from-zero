@@ -10,7 +10,7 @@
 
 :root {
   /* ──── Aura × Clean Editorial Palette ──── */
-  --herald-of-spring: #5A7A64;
+  --herald-of-spring: #46634F;
   --olive:            #899980;
   --horizon:          #9ED5EA;
   --dusty-lavender:   #DCCEF7;
@@ -36,8 +36,8 @@
   --harmony-radar-dot-stroke: #FFFFFF;
 
   /* ──── Functional Tokens ──── */
-  --primary:          #5A7A64;
-  --primary-hover:    #486451;
+  --primary:          #46634F;
+  --primary-hover:    #3A5543;
   --primary-light:    rgba(169,210,187, 0.15);
   --success:          var(--spanish-green);
   
