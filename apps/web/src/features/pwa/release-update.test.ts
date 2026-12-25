@@ -91,12 +91,21 @@ describe("getReleaseNavigationUrl", () => {
       resolve(process.cwd(), "vite.config.ts"),
       "utf8",
     );
+    const serviceWorkerSource = readFileSync(
+      resolve(process.cwd(), "src/sw.ts"),
+      "utf8",
+    );
 
     expect(mainSource).not.toContain("virtual:pwa-register");
     expect(mainSource).toContain("controllerchange");
-    expect(mainSource).toContain("airia-sw-reload-once");
+    expect(mainSource).toContain("airia-sw-reload-at");
+    expect(mainSource).toContain('updateViaCache: "none"');
     expect(mainSource).not.toContain("updateSW");
     expect(viteConfigSource).toContain("injectRegister: false");
+    // Release única por build: env fixa antiga não pode prender o visual.
+    expect(viteConfigSource).not.toContain("process.env.VITE_APP_RELEASE");
+    expect(viteConfigSource).toContain("VERCEL_GIT_COMMIT_SHA");
+    expect(serviceWorkerSource).toContain("caches.delete");
   });
 
   it("requires rollback, public gates and scoped immutable caching in production", () => {

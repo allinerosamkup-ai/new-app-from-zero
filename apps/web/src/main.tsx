@@ -40,14 +40,17 @@ if (import.meta.env.PROD && typeof window !== "undefined" && "serviceWorker" in 
   let reloadingForUpdate = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (reloadingForUpdate) return;
-    const key = "airia-sw-reload-once";
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, "1");
+    // Trava só contra loop imediato (10s), não uma vez por sessão:
+    // várias publicações no mesmo dia precisam trocar todas.
+    const key = "airia-sw-reload-at";
+    const last = Number(sessionStorage.getItem(key) || 0);
+    if (Date.now() - last < 10_000) return;
+    sessionStorage.setItem(key, String(Date.now()));
     reloadingForUpdate = true;
     window.location.reload();
   });
   void navigator.serviceWorker
-    .register("/sw.js", { scope: "/" })
+    .register("/sw.js", { scope: "/", updateViaCache: "none" })
     .then((registration) => {
       const checkForUpdate = () => {
         if (document.visibilityState === "visible") {

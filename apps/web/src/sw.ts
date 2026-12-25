@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { clientsClaim } from 'workbox-core';
+import { cacheNames, clientsClaim } from 'workbox-core';
 import {
   cleanupOutdatedCaches,
   createHandlerBoundToURL,
@@ -48,11 +48,20 @@ registerRoute(
   }),
 );
 
-self.addEventListener('activate', (event) => {
-  if (!appRelease) return;
+self.addEventListener('install', () => {
+  void self.skipWaiting();
+});
 
+self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
+    // Limpa TODOS os caches antigos, mantendo só o precache desta release
+    // e o cache do mascote. Sem isso, CSS/JS de releases anteriores
+    // sobrevivem e a barra antiga volta.
+    const keep = new Set([cacheNames.precache, 'airia-mascot-v1']);
+    const names = await caches.keys();
+    await Promise.all(names.filter((name) => !keep.has(name)).map((name) => caches.delete(name)));
     await self.clients.claim();
+    if (!appRelease) return;
     const clients = await self.clients.matchAll({
       type: 'window',
       includeUncontrolled: false,

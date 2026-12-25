@@ -3,7 +3,11 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import path from "path";
 
-const appRelease = process.env.VITE_APP_RELEASE?.trim() || `build-${Date.now()}`;
+// Release ÚNICA por build. VITE_APP_RELEASE fixa na Vercel (997cb37) fazia
+// toda publicação parecer a mesma release: o SW novo via o cliente já na
+// "mesma" release e não navegava — visual antigo preso. Ignorar a env.
+const commitSha = (process.env.VERCEL_GIT_COMMIT_SHA || "").trim().slice(0, 12);
+const appRelease = `${commitSha || "build"}-${Date.now().toString(36)}`;
 
 function originFromUrl(value?: string): string {
   const trimmed = value?.trim();
@@ -37,7 +41,7 @@ const releaseMetadataPlugin = (): Plugin => ({
     this.emitFile({
       type: "asset",
       fileName: "release.json",
-      source: `${JSON.stringify({ release: appRelease })}\n`,
+      source: `${JSON.stringify({ release: appRelease, builtAt: new Date().toISOString() })}\n`,
     });
   },
 });
