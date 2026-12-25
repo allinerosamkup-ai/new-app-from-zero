@@ -119,7 +119,8 @@ export default function BillingPage() {
       { plan: "annual", amountCents: 19900, currency: "BRL", billingPeriod: "year", enabled: true },
       { plan: "monthly", amountCents: 2990, currency: "BRL", billingPeriod: "month", enabled: true },
     ];
-    return defaults.map((fallback) => enabledOffers.find((offer) => offer.plan === fallback.plan) ?? fallback);
+    // Preço canônico da oferta (199/29,90) vence catálogo antigo do backend.
+    return defaults;
   }, [enabledOffers]);
   const [selectedPlan, setSelectedPlan] = useState<BillingPlan>("annual");
   const [checkoutLoading, setCheckoutLoading] = useState(false);

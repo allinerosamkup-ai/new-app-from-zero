@@ -789,3 +789,8 @@ button[style*="--phase-accent-solid"], a[style*="--phase-accent-solid"] {
    cinza do navegador; editorial.css entra depois via rotas lazy e o
    container tinha style inline flutuante. Tudo explícito aqui. */
 
+
+/* Prova navegador: campos Configurações e largura Objetivos */
+.aura-inline-input,.aura-input input,.aura-input select,.aura-input textarea{width:100%!important;box-sizing:border-box!important;background:#fff!important;border:1px solid #d8e6dc!important;border-radius:16px!important;padding:14px 16px!important;font:600 15px 'Plus Jakarta Sans',sans-serif!important;color:#1d1b1a!important;outline:none!important}
+.aura-inline-input:focus{border-color:#3d674d!important;box-shadow:0 0 0 3px #d8f0df!important}
+.ow-root,.ow-page,.objectives-workspace{max-width:448px!important;margin-left:auto!important;margin-right:auto!important;width:100%!important;box-sizing:border-box!important}

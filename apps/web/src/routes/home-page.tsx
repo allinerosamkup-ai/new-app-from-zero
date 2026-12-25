@@ -1598,7 +1598,7 @@ export function HomePage() {
               <span style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>
                 {homeChartSubtitle}
               </span>
-              <div className="chart-legend" style={{ gap: 10 }}>
+              <div className="chart-legend" style={{ gap: 18, display: "flex", alignItems: "center" }}>
                 <div className="legend-item" style={{ fontSize: 11 }}>
                   <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--horizon)", display: "inline-block" }} />
                   {l("Humor", "Mood")}

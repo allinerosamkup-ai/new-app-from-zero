@@ -114,6 +114,8 @@ function formatSessionDate(localDate: string, startedAt: string, locale: string)
   });
 }
 
+const EMOTION_PT: Record<string,string> = { calm:"Calma", happy:"Alegria", sad:"Tristeza", anxious:"Ansiedade", angry:"Raiva", tired:"Cansaço", grateful:"Gratidão", focused:"Foco", hopeful:"Esperança", stressed:"Estresse" };
+function emotionLabel(e:string){ return EMOTION_PT[e.trim().toLowerCase()] ?? e; }
 export function JournalPage() {
   const { t, i18n } = useTranslation();
   const l = useLocalizedCopy();
@@ -875,7 +877,7 @@ export function JournalPage() {
                   </span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 9, marginTop: 10 }}>
-                  <strong style={{ fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif", textTransform: "capitalize" }}>{emotion}</strong>
+                  <strong style={{ fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif", textTransform: "capitalize" }}>{emotionLabel(emotion)}</strong>
                   <span style={{
                     borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 700,
                     background: audio ? "#f5efed" : "#ffd9de",

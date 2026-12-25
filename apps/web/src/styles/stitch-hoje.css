@@ -7,7 +7,7 @@
 .home-stitch>.home-header{order:1;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 .home-stitch>.mini-chart-area{order:2}
 .home-stitch>.stitch-hero{order:3}
-.stitch-eyebrow{margin:0 0 4px;font-size:12px;font-weight:600;color:#57423d;text-transform:capitalize}
+.stitch-eyebrow{margin:0 0 4px;font-size:12px;font-weight:600;color:#57423d;text-transform:none}
 .stitch-display{margin:0;font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.5px;color:#1d1b1a}
 .stitch-plus-pill{border:0;border-radius:999px;background:#ffd9de;color:#51212b;padding:8px 16px;font:700 12px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .home-stitch .mini-chart-area{background:#fff!important;border:0!important;border-radius:24px!important;padding:24px!important;box-shadow:none!important}
