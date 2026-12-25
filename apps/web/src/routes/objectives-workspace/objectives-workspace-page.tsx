@@ -182,7 +182,6 @@ export function ObjectivesWorkspacePage() {
   // Stitch literal: coluna estreita sempre; workspace empilhado abaixo,
   // nunca layout largo de 2 colunas, mesmo em tela grande.
   const wide = false;
-  const [mobileTab, setMobileTab] = useState<"steps" | "notes">("steps");
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -2012,7 +2011,7 @@ export function ObjectivesWorkspacePage() {
 
       {/* Main focused stage */}
       {selected && progress ? (
-        <div className={wide ? "ow-stage ow-stage--wide" : "ow-stage"}>
+        <div className="ow-stage" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16, width: "100%", maxWidth: 448, marginLeft: "auto", marginRight: "auto", boxSizing: "border-box" }}>
           <motion.section
             key={String(selected.id)}
             className="ow-card"
@@ -2247,50 +2246,8 @@ export function ObjectivesWorkspacePage() {
                 </span>
               </div>
             ) : null}
-
-            {/* Mobile Passos | Notas switch */}
-            {!wide ? (
-              <div className="ow-subtabs-wrap">
-                <div className="ow-segmented ow-segmented--full" role="tablist">
-                  {(
-                    [
-                      { id: "steps", label: l("Passos", "Steps"), count: progress.total },
-                      { id: "notes", label: l("Notas", "Notes"), count: notes.length },
-                    ] as const
-                  ).map((tab) => {
-                    const active = mobileTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        className="ow-segmented__btn"
-                        onClick={() => {
-                          tapHaptic();
-                          setMobileTab(tab.id);
-                        }}
-                      >
-                        {active ? (
-                          <motion.span
-                            layoutId="ow-mobile-tab"
-                            className="ow-segmented__indicator"
-                            transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                          />
-                        ) : null}
-                        <span className="ow-segmented__label">
-                          {tab.label}
-                          {tab.count > 0 ? <span className="ow-segmented__count">{tab.count}</span> : null}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-
-            {/* Steps section */}
-            {wide || mobileTab === "steps" ? (
+            {/* Steps section — notas abaixo do detalhe, sem aba */}
+            {true ? (
               <div className="ow-section">
                 {splitTree.pendingNodes.length > 0 ? (
                   <div className="ow-step-list">
@@ -2386,14 +2343,12 @@ export function ObjectivesWorkspacePage() {
                   ) : null}
                 </form>
               </div>
-            ) : (
-              <div className="ow-section">{renderNotesBody()}</div>
-            )}
+            ) : null}
           </motion.section>
 
           {/* Desktop sticky side column */}
-          {wide ? (
-            <aside className="ow-side-col" aria-label={l("Detalhes e notas", "Details and notes")}>
+          {true ? (
+            <aside className="ow-side-col" style={{ position: "static", width: "100%", minWidth: 0, boxSizing: "border-box" }} aria-label={l("Detalhes e notas", "Details and notes")}>
               <AnimatePresence initial={false}>
                 {selectedAction ? (
                   <motion.div

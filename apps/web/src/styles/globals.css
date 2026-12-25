@@ -131,7 +131,7 @@ select {
   .app-viewport:has(.ow-root),
   html.airia-native-shell .app-viewport:has(.ow-root),
   html.airia-installed-shell .app-viewport:has(.ow-root) {
-    max-width: min(1120px, 100%);
+    max-width: 480px; /* Objetivos literal Stitch: pai nunca alarga p/ workspace desktop */
   }
 }
 

@@ -27,3 +27,15 @@ describe("objectives workspace split css", () => {
     expect(css).toContain(".ow-pane--right");
   });
 });
+
+describe("objetivos largura literal", () => {
+  it("pai app-viewport nunca libera 1120 e stage inline é 1 coluna", () => {
+    const globals = fs.readFileSync(path.resolve(import.meta.dirname, "../../styles/globals.css"), "utf8");
+    const page = fs.readFileSync(path.resolve(import.meta.dirname, "objectives-workspace-page.tsx"), "utf8");
+    const app = fs.readFileSync(path.resolve(import.meta.dirname, "../../App.tsx"), "utf8");
+    expect(globals).not.toContain("1120px");
+    expect(app).toContain("maxWidth: 480");
+    expect(page).toContain('gridTemplateColumns: "minmax(0, 1fr)"');
+    expect(page).not.toContain("ow-stage--wide");
+  });
+});

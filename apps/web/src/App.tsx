@@ -268,7 +268,7 @@ export default function App() {
 
   return (
     <Suspense fallback={<RouteLoader />}>
-      <div className="app-viewport">
+      <div className="app-viewport" style={{ width: "100%", maxWidth: 480, marginLeft: "auto", marginRight: "auto", boxSizing: "border-box", overflowX: "hidden" }}>
       <div className="page-transition">
       <Routes>
         <Route path="/" element={<SplashEntry />} />
