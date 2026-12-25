@@ -1,0 +1,26 @@
+/* Hoje + Objetivos fiéis à estrutura do HTML Stitch exportado (25/12/2026):
+   Hoje = saudação enxuta, gráfico grande, mascote, frase do estado, ação.
+   Extras do app continuam abaixo, espaçados. Sem avermelhado/terracota. */
+.home-stitch{display:flex;flex-direction:column;gap:32px;padding:32px 24px 148px;background:#fef8f6}
+.home-stitch>*{order:10;margin:0!important}
+.home-stitch>:first-child{order:0}
+.home-stitch>.home-header{order:1;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.home-stitch>.mini-chart-area{order:2}
+.home-stitch>.stitch-hero{order:3}
+.stitch-eyebrow{margin:0 0 4px;font-size:12px;font-weight:600;color:#57423d;text-transform:capitalize}
+.stitch-display{margin:0;font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.5px;color:#1d1b1a}
+.stitch-plus-pill{border:0;border-radius:999px;background:#ffd9de;color:#51212b;padding:8px 16px;font:700 12px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.home-stitch .mini-chart-area{background:#fff!important;border:0!important;border-radius:24px!important;padding:24px!important;box-shadow:none!important}
+.home-stitch .chart-title{font-size:18px;font-weight:700;color:#1d1b1a}
+.stitch-zone-chip{margin-left:8px;background:#d8f0df;color:#254f36;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+.stitch-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 0 0!important}
+.stitch-hero .aura-breathe{background:#d8f0df!important;border-color:#88b696!important;box-shadow:0 0 0 18px rgba(216,240,223,.55)!important}
+.stitch-headline{margin:8px 0 0;font-size:26px;line-height:32px;font-weight:800;color:#1d1b1a;text-wrap:balance}
+.stitch-hero-sub{margin:0 auto;font-size:14px;line-height:21px;color:#57423d;max-width:320px}
+.stitch-primary-cta{width:100%;border:0;border-radius:999px;background:#3d674d;color:#fff;padding:16px 32px;font:700 15px "Plus Jakarta Sans",sans-serif;box-shadow:0 4px 14px rgba(61,103,77,.25);cursor:pointer}
+.stitch-primary-cta:active{transform:scale(.97)}
+/* secundários: respiro, branco, sem destaque avermelhado */
+.home-stitch section,.home-stitch .aura-card,.home-stitch .home-cycle-card{background:#fff!important;border:0!important;border-radius:24px!important;box-shadow:none!important}
+.home-stitch [style*="--accent-peach-ink"],.home-stitch .home-cycle-kicker{color:#3d674d!important}
+.stitch-mascot{width:192px;height:176px;display:flex;align-items:center;justify-content:center;position:relative}
+.stitch-mascot-svg{width:100%;height:100%}

@@ -1594,7 +1594,7 @@ export function ObjectivesWorkspacePage() {
       {/* Sleek single-row header */}
       <header className="ow-header">
         <div className="ow-header__left">
-          <h1 className="ow-page-title">{l("Objetivos", "Goals")}</h1>
+          <div><p className="ow-eyebrow">{l("Intenções em andamento", "Intentions in progress")}</p><h1 className="ow-page-title">{l("Objetivos", "Goals")}</h1></div>
 
           <div className="ow-segmented" role="tablist" aria-label={l("Filtrar objetivos", "Filter goals")}>
             {statusTabs.map((tab) => {
@@ -1636,7 +1636,7 @@ export function ObjectivesWorkspacePage() {
             onClick={() => openComposer("ai-goal")}
           >
             <Plus size={15} strokeWidth={2.4} />
-            <span>{l("Novo", "New")}</span>
+            <span>{l("Criar objetivo", "Create goal")}</span>
           </button>
 
           <button

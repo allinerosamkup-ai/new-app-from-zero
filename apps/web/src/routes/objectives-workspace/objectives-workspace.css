@@ -1661,3 +1661,27 @@
     transition: none;
   }
 }
+
+/* Objetivos fiel ao Stitch: título enxuto, cartões verticais com progresso,
+   botão criar; workspace detalhado abaixo, espaçado. Sem avermelhado. */
+.ow-root{display:flex;flex-direction:column;gap:24px;background:#fef8f6;padding:32px 24px 148px}
+.ow-root>*{order:10}
+.ow-root>.ow-header{order:1}
+.ow-root>.ow-goal-strip-wrap{order:2}
+.ow-root>.ow-dump{order:3}
+.ow-root>.ow-stage{order:4}
+.ow-eyebrow{margin:0 0 4px;font-size:12px;font-weight:600;color:#57423d}
+.ow-page-title{font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.5px;color:#1d1b1a;margin:0}
+.ow-header{background:transparent;border:0;box-shadow:none;align-items:flex-start}
+.ow-goal-strip{display:flex;flex-direction:column;gap:16px;overflow:visible}
+.ow-goal-chip{width:100%;text-align:left;background:#fff;border:0;border-radius:24px;padding:24px;box-shadow:none;display:flex;flex-direction:column;gap:8px}
+.ow-goal-chip[aria-current="true"]{outline:2px solid #88b696}
+.ow-goal-chip__title{font-size:18px;font-weight:700;color:#1d1b1a}
+.ow-goal-chip__pct{background:#d8f0df;color:#254f36;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.ow-goal-chip__meta{font-size:14px;color:#57423d}
+.ow-goal-chip__meta--warn{color:#57423d}
+.ow-goal-chip__track{height:10px;border-radius:999px;background:#f2edeb;overflow:hidden}
+.ow-goal-chip__fill{display:block;height:100%;border-radius:999px;background:#3d674d}
+.ow-dump{background:#fff;border:0;border-radius:999px;padding:8px 8px 8px 20px;box-shadow:none}
+.ow-card,.ow-hero,.ow-focus-card{background:#fff;border:0;border-radius:24px;box-shadow:none}
+.ow-focus-card__eyebrow{color:#3d674d}

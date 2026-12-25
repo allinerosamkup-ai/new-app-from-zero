@@ -1,4 +1,5 @@
 // Home Page v5 — leitura diária, check-ins, objetivos e padrões
+import "../styles/stitch-hoje.css";
 import { DailyPrioritiesCards } from "../components/DailyPrioritiesCards";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +12,6 @@ import { api, setAdaptiveSnapshot } from "../lib/api";
 import { trackProductEvent } from "../lib/track";
 import { tryParseAiSuggestion } from "../lib/ai";
 import { AiriaLogoBg } from "../components/AuraIcon";
-import { AiriaMascot } from "../components/airia/AiriaMascot";
 import { AuraButtonV2 } from "../components/editorial/AuraButtonV2";
 import { PhaseLegendSheet } from "../components/PhaseLegendSheet";
 import { JornadaHomeCard } from "../components/JornadaHomeCard";
@@ -44,7 +44,6 @@ import {
   rememberHomeAutonomyActionFeedback,
   homeChartEmptyCopy,
   homeDisplayName,
-  homeGreeting,
   homeRhythmHistoryWindow,
   homeRhythmWindowCopy,
   homeCanonicalObservationIsToday,
@@ -302,12 +301,6 @@ function getGreetingKey(h: number): "home.greetingMorning" | "home.greetingAfter
   return "home.greetingNight";
 }
 
-function getGreetingEmoji(h: number) {
-  if (h >= 5 && h < 12) return "🌅";
-  if (h >= 12 && h < 18) return "☀️";
-  return "🌙";
-}
-
 function formatStabilityStatus(score: number) {
   return `Estabilidade ${getStabilityLabel(score)} · ${score}/100`;
 }
@@ -361,33 +354,6 @@ const moodMap: Record<string, { emoji: string; label: string; description: strin
 // Ritmo de respiração do hero por fase (design emocional P1).
 // Fases altas respiram mais vivas; baixas e turbulência, mais lentas —
 // a Aura co-regula, não acompanha a aceleração.
-const BREATHE_DURATION: Record<string, string> = {
-  elevated: "3.6s",
-  flowing: "3.8s",
-  stable: "4.4s",
-  recovering: "4.4s",
-  falling: "5s",
-  low: "5.6s",
-  depleted: "6s",
-  mixed: "6s",
-  insufficient_data: "4.4s",
-};
-
-function LiveClock() {
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const interval = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(interval);
-  }, []);
-
-  return (
-    <>
-      {String(now.getHours()).padStart(2,"0")}:{String(now.getMinutes()).padStart(2,"0")}
-      <span style={{ fontSize: "13px", opacity: 0.8 }}>:{String(now.getSeconds()).padStart(2,"0")}</span>
-    </>
-  );
-}
 
 export function HomePage() {
   const { t, i18n } = useTranslation();
@@ -1217,13 +1183,8 @@ export function HomePage() {
         <div className="home-header" style={{ position: "relative", paddingBottom: "18px" }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
             <div>
-              <p className="home-header-eyebrow">
-                {getGreetingEmoji(clockTime.getHours())} {homeGreeting(t(getGreetingKey(clockTime.getHours())), displayName)}
-              </p>
-              {displayName && <h1 style={{ marginBottom: 4 }}>{displayName}</h1>}
-              <p style={{ fontSize: "11px", color: "var(--text-2)", margin: 0 }}>
-                {dayContext.dateWithWeekdayLabel}
-              </p>
+              <p className="stitch-eyebrow">{dayContext.dateWithWeekdayLabel}</p>
+              <h1 className="stitch-display">{displayName ? l(`Olá, ${displayName}`, `Hello, ${displayName}`) : t(getGreetingKey(clockTime.getHours()))}</h1>
             </div>
             {/* Config (gear) + Relógio */}
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -1252,31 +1213,11 @@ export function HomePage() {
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0A1.65 1.65 0 0 0 10.91 3H11a2 2 0 1 1 4 0h.09a1.65 1.65 0 0 0 1.51 1h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0A1.65 1.65 0 0 0 21 10.91V11a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
                 </svg>
               </button>
-              {/* Relógio */}
-              <div style={{
-                background: "rgba(255,255,255,.76)",
-                borderRadius: "16px",
-                padding: "10px 14px",
-                textAlign: "center",
-                backdropFilter: "blur(8px)",
-                border: "1px solid rgba(17,24,39,.05)",
-                boxShadow: "0 10px 18px rgba(17,24,39,.05)",
-                minWidth: 90,
-              }}>
-                <p style={{
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  fontSize: "22px",
-                  fontWeight: 800,
-                  color: "var(--text-1)",
-                  margin: 0,
-                  lineHeight: 1,
-                  letterSpacing: "1px",
-                }}>
-                  <LiveClock />
-                </p>
-              </div>
+              <button type="button" className="stitch-plus-pill" onClick={() => navigate("/billing")}>{l("Airia Plus", "Airia Plus")}</button>
             </div>
           </div>
+        </div>
+
           {/* Hero de fase — o centro da today view. Respira no ritmo da fase:
               fases altas = respiração mais viva; fases baixas/turbulência =
               respiração lenta (co-regulação, nunca excitação).
@@ -1285,26 +1226,27 @@ export function HomePage() {
               criatura desenhada seriam dois indicadores da mesma fase empilhados
               — e o nome dela já vem escrito logo abaixo, por isso o mascote
               entra como decoração para leitor de tela. */}
-          <div style={{ textAlign: "center", marginTop: 18 }}>
-            <div
-              className="aura-breathe"
-              style={{
-                width: 104, height: 104, borderRadius: "50%",
-                background: "rgba(255,255,255,.80)",
-                border: `2px solid ${phaseColor}`,
-                display: "inline-flex", alignItems: "center", justifyContent: "center",
-                marginBottom: 12,
-                boxShadow: "0 10px 22px rgba(17,24,39,.05)",
-                ["--breathe-dur" as string]: BREATHE_DURATION[cycleReport.phase] ?? "4.4s",
-                ["--breathe-glow" as string]: `${phaseColor}38`,
-              }}
-            >
-              <AiriaMascot phase={cycleReport.phase} size={92} decorative />
+          <section className="stitch-hero" aria-label={l("Seu estado agora", "Your state now")}>
+            {/* Mascote exatamente como no HTML do Stitch (tela Hoje):
+                container 192x176, blob creme, halo menta, brilhos, bochechas rosas. */}
+            <div className="stitch-mascot" aria-hidden="true">
+              <svg viewBox="0 0 220 200" className="stitch-mascot-svg">
+                <circle cx="110" cy="100" r="88" fill="#D8F0DF" opacity="0.6" />
+                <circle cx="110" cy="100" r="74" fill="#D8F0DF" opacity="0.85" />
+                <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#88B696" />
+                <path d="M 176 42 L 179 35 L 182 42 L 189 45 L 182 48 L 179 55 L 176 48 L 169 45 Z" fill="#88B696" />
+                <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" stroke="#88B696" strokeWidth="3" />
+                <ellipse cx="68" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
+                <ellipse cx="152" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
+                <path d="M 78 92 Q 86 82 94 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M 126 92 Q 134 82 142 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M 98 108 Q 110 120 122 108" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+              </svg>
             </div>
-            <p style={{ margin: 0, fontSize: 22, fontWeight: 800, color: "var(--text-1)", lineHeight: 1.2 }}>
+            <h2 className="stitch-headline">
               {currentPhaseLabel}
-            </p>
-            <p style={{ margin: "8px auto 0", fontSize: 13, color: "var(--text-2)", lineHeight: 1.6, maxWidth: 250 }}>
+            </h2>
+            <p className="stitch-hero-sub">
               {t(`phases.${cycleReport.phase}.tip`, PHASE_CONFIG[cycleReport.phase]?.tip ?? l("Airia organiza seu dia respeitando seu humor e energia.", "Airia organizes your day around your mood and energy."))}
             </p>
             {menstrualReport && (
@@ -1323,8 +1265,10 @@ export function HomePage() {
                 </span>
               </div>
             )}
-          </div>
-        </div>
+                      <button type="button" className="stitch-primary-cta" onClick={() => navigate("/checkin")}>
+              {l("Como está seu estado agora?", "How is your state now?")}
+            </button>
+          </section>
 
         {/* ── Momentum sem cobrança (design emocional P2): 14 dias, dias com
             registro acendem na cor da fase; dias vazios ficam neutros —
@@ -1664,7 +1608,7 @@ export function HomePage() {
           <div className="chart-header" style={{ alignItems: "flex-start", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <TrendingUp size={14} color="var(--horizon)" />
-              <span className="chart-title">{l("Humor e energia", "Mood and energy")}</span>
+              <span className="chart-title">{l("Humor × Energia", "Mood × Energy")}</span><span className="stitch-zone-chip">{l("Zona positiva (7+)", "Positive zone (7+)")}</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "flex-end", marginLeft: "auto" }}>
               <div style={{ display: "flex", padding: 3, borderRadius: 999, background: "rgba(244,240,234,.95)", border: "1px solid rgba(17,24,39,.06)" }}>
