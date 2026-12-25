@@ -31,19 +31,6 @@ type ScreenshotCard = {
   imageTransform?: string;
 };
 
-/**
- * Cores da marca. Separadas de BRAND porque a logo NÃO acompanhou a virada da
- * identidade para verde — ela mantém a paleta original de propósito.
- * Não repintar: varreduras de cor devem pular este bloco.
- */
-const LOGO = {
-  nectarine: "#F4A896",
-  nectarineLight: "#FDE8E3",
-  menthe: "#B8D9C8",
-  lagune: "#8FB8C4",
-  rosa: "#F0C4D4",
-} as const;
-
 const BRAND = {
   nectarine: "#8FC0A4",
   nectarineLight: "#E4F0E9",
@@ -57,8 +44,6 @@ const BRAND = {
   bgLight: "#FDF9F5",
   bgDark: "#141211",
 } as const;
-
-const AIRIA_SERIF = "'Playfair Display', Georgia, serif";
 
 const audienceCards: InfoCard[] = [
   {
@@ -141,40 +126,22 @@ const screenshots: ScreenshotCard[] = [
   {
     title: "Home com leitura do dia",
     description: "Abertura com seu estado atual: flow ou queda energética, e o direcionamento do dia.",
-    src: "/screenshots/home-page.png",
+    src: "/screenshots/hoje.png",
   },
   {
     title: "Check-in rápido e tátil",
     description: "Fluxo simples para registrar humor e energia sem fricção desnecessária.",
-    src: "/screenshots/checkin-page.png",
+    src: "/screenshots/checkin.png",
   },
   {
     title: "Insights e padrões",
     description: "Visualizações para perceber flow, quedas e o seu padrão individual.",
-    src: "/screenshots/insights-page.png",
+    src: "/screenshots/padroes.png",
   },
   {
-    title: "Airia: estado, flow e direcionamento",
-    description: "Uma conversa que traduz seu estado em direção prática para o dia.",
-    src: "/screenshots/aura-page.png",
-  },
-];
-
-const testimonials = [
-  {
-    name: "Mariana G.",
-    role: "Designer",
-    content: "A Airia é o primeiro app que não me faz sentir culpado por mudar o plano quando minha energia cai. Ele quebra o objetivo em passos do tamanho do meu dia.",
-  },
-  {
-    name: "Ricardo S.",
-    role: "Empreendedor",
-    content: "Perceber o sinal de exaustão 3 dias antes de acontecer mudou meu jogo. Menos 'apagões', mais clareza sobre meus limites.",
-  },
-  {
-    name: "Julia W.",
-    role: "Escritora",
-    content: "Não é só um tracker genérico: ver meu estado e minha janela de flow muda como eu organizo o dia e onde coloco minha intenção.",
+    title: "Planos, sem letra miúda",
+    description: "14 dias grátis, depois R$ 29,90 por mês ou R$ 199 por ano. Sem vitalício.",
+    src: "/screenshots/planos.png",
   },
 ];
 
@@ -224,13 +191,7 @@ const screenshotsEn: Array<Omit<ScreenshotCard, "src" | "imageTransform">> = [
   { title: "Home with your state today", description: "Open to your current state: flow or energy drop, and direction for the day." },
   { title: "A fast, tactile check-in", description: "A simple flow for recording mood and energy without unnecessary friction." },
   { title: "Insights and patterns", description: "Visualizations for noticing flow, drops, and your personal pattern." },
-  { title: "Airia: state, flow, and direction", description: "A conversation that translates your state into practical direction for the day." },
-];
-
-const testimonialsEn = [
-  { role: "Designer", content: "Airia is the first app that does not make me feel guilty for changing the plan when my energy drops. It breaks the goal into steps the size of my day." },
-  { role: "Entrepreneur", content: "Noticing the exhaustion signal three days early changed everything. Fewer blackouts and more clarity about my limits." },
-  { role: "Writer", content: "It is not another generic tracker: seeing my state and my flow window changes how I organize the day and where I put my intention." },
+  { title: "Plans, no fine print", description: "14 days free, then R$ 29.90 per month or R$ 199 per year. No lifetime plan." },
 ];
 
 const faqsEn = [
@@ -255,103 +216,22 @@ const sectionTitleStyle = {
   fontFamily: "'Plus Jakarta Sans', sans-serif",
 } satisfies CSSProperties;
 
-function AiriaConstellationLogo({
-  size = 84,
-  hybrid = false,
-}: {
-  size?: number;
-  hybrid?: boolean;
-}) {
+
+/** Mascote idêntico ao da tela inicial nova (Stitch): bolinha, bochechas rosa, halo menta. */
+function StitchMascot({ size = 96 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 200 200" width={size} height={size} style={{ overflow: "visible", display: "block" }}>
-      {hybrid ? (
-        <g opacity="0.28">
-          {[52, 70, 88].map((radius, index) => (
-            <circle
-              key={radius}
-              cx="100"
-              cy="100"
-              r={radius}
-              fill="none"
-              stroke={BRAND.nectarine}
-              strokeWidth="1"
-              strokeDasharray={index === 1 ? "0" : "3 5"}
-            />
-          ))}
-        </g>
-      ) : null}
-
-      <circle cx="90" cy="80" r="42" fill={LOGO.nectarine} fillOpacity="0.88" stroke="white" strokeWidth="1.5" />
-      <circle cx="130" cy="85" r="32" fill={LOGO.menthe} fillOpacity="0.88" stroke="white" strokeWidth="1.5" />
-      <circle cx="75" cy="115" r="28" fill={LOGO.lagune} fillOpacity="0.88" stroke="white" strokeWidth="1.5" />
-      <circle cx="125" cy="120" r="30" fill={LOGO.rosa} fillOpacity="0.88" stroke="white" strokeWidth="1.5" />
-      <circle cx="100" cy="100" r="16" fill={LOGO.nectarineLight} fillOpacity="0.98" stroke="white" strokeWidth="2" />
-
-      {[
-        [90, 80],
-        [130, 85],
-        [75, 115],
-        [125, 120],
-        [100, 100],
-      ].map(([x, y], index) => (
-        <circle key={`${x}-${y}-${index}`} cx={x} cy={y} r="2.2" fill={BRAND.nectarine} />
-      ))}
+    <svg viewBox="0 0 220 200" width={size} height={size * 0.91} aria-hidden="true" style={{ display: "block" }}>
+      <circle cx="110" cy="100" r="88" fill="#D8F0DF" opacity="0.55" />
+      <circle cx="110" cy="100" r="72" fill="#D8F0DF" opacity="0.85" />
+      <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#88B696" />
+      <path d="M 176 44 L 179 37 L 182 44 L 189 47 L 182 50 L 179 57 L 176 50 L 169 47 Z" fill="#88B696" />
+      <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" stroke="#88B696" strokeWidth="3" />
+      <ellipse cx="68" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
+      <ellipse cx="152" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
+      <path d="M 78 92 Q 86 82 94 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M 126 92 Q 134 82 142 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M 98 108 Q 110 120 122 108" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
     </svg>
-  );
-}
-
-function AiriaWordmark({
-  compact = false,
-  align = "left",
-}: {
-  compact?: boolean;
-  align?: "left" | "center";
-}) {
-  return (
-    <div style={{ textAlign: align }}>
-      <div
-        style={{
-          fontFamily: AIRIA_SERIF,
-          fontStyle: "italic",
-          fontSize: compact ? 24 : 34,
-          lineHeight: 1,
-          letterSpacing: "0.18em",
-          textTransform: "lowercase",
-          color: "#7FA890",
-          marginBottom: compact ? 6 : 10,
-        }}
-      >
-        airia
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: compact ? 0 : 2, alignItems: align === "center" ? "center" : "flex-start" }}>
-        <span
-          style={{
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
-            fontSize: compact ? 18 : 28,
-            lineHeight: 1,
-            fontWeight: 300,
-            letterSpacing: compact ? "0.28em" : "0.36em",
-            textTransform: "uppercase",
-            color: BRAND.textWarm,
-          }}
-        >
-          Mood
-        </span>
-        <span
-          style={{
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
-            fontSize: compact ? 18 : 28,
-            lineHeight: 1,
-            fontWeight: 700,
-            letterSpacing: compact ? "0.28em" : "0.36em",
-            textTransform: "uppercase",
-            color: BRAND.nectarine,
-          }}
-        >
-          Energy
-        </span>
-      </div>
-    </div>
   );
 }
 
@@ -713,7 +593,6 @@ export function SplashPage() {
   const localizedFlowSteps = flowSteps.map((step, index) => ({ ...step, title: l(step.title, flowStepsEn[index].title), description: l(step.description, flowStepsEn[index].description) }));
   const localizedFeatures = features.map((feature, index) => ({ ...feature, title: l(feature.title, featuresEn[index].title), description: l(feature.description, featuresEn[index].description) }));
   const localizedScreenshots = screenshots.map((shot, index) => ({ ...shot, title: l(shot.title, screenshotsEn[index].title), description: l(shot.description, screenshotsEn[index].description) }));
-  const localizedTestimonials = testimonials.map((item, index) => ({ ...item, role: l(item.role, testimonialsEn[index].role), content: l(item.content, testimonialsEn[index].content) }));
   const localizedFaqs = faqs.map((item, index) => ({ question: l(item.question, faqsEn[index].question), answer: l(item.answer, faqsEn[index].answer) }));
   const localizedHeroHighlights = heroHighlights.map((item, index) => l(item, heroHighlightsEn[index]));
 
@@ -751,8 +630,8 @@ export function SplashPage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <AiriaConstellationLogo size={62} hybrid />
-            <AiriaWordmark compact />
+            <StitchMascot size={72} />
+            <span style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.5px", color: "#1D1B1A" }}>airia</span>
           </div>
         </header>
 
@@ -776,7 +655,7 @@ export function SplashPage() {
                 zIndex: -1,
               }}
             >
-              <AiriaConstellationLogo size={480} hybrid />
+              <StitchMascot size={480} />
             </div>
             <div
               style={{
@@ -977,10 +856,10 @@ export function SplashPage() {
               >
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <AiriaConstellationLogo size={38} hybrid />
+                    <StitchMascot size={44} />
                     <div>
                       <p style={{ margin: 0, fontSize: 10, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--text-3)" }}>
-                        Preview
+                        Tela real do app
                       </p>
                       <p style={{ margin: "4px 0 0", fontSize: 16, fontWeight: 700, color: BRAND.textWarm }}>
                         {l("Check-in, objetivos e padrões no mesmo lugar", "Check-in, goals, and patterns in one place")}
@@ -998,7 +877,7 @@ export function SplashPage() {
                     fontWeight: 800,
                   }}
                 >
-                  {l("Ao vivo", "Live")}
+                  {l("Tela nova", "New screen")}
                 </div>
               </div>
 
@@ -1024,8 +903,8 @@ export function SplashPage() {
                     }}
                   />
                   <img
-                    src="/screenshots/home-page.png"
-                    alt="Mood Energy home"
+                    src="/screenshots/hoje.png"
+                    alt="Airia — tela Hoje"
                     style={{
                       width: "100%",
                       height: "100%",
@@ -1156,48 +1035,6 @@ export function SplashPage() {
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <h3 style={{ margin: 0, fontSize: 22, lineHeight: 1.12, color: BRAND.textWarm }}>{card.title}</h3>
                   <p style={{ margin: 0, fontSize: 14, lineHeight: 1.8, color: BRAND.textSoft }}>{card.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </SplashSection>
-
-        <SplashSection
-          kicker={l("O que dizem", "What people say")}
-          title={l("Quem já usa para ver o próprio estado.", "People already using Airia to see their own state.")}
-        >
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr",
-              gap: 18,
-            }}
-          >
-            {localizedTestimonials.map((t) => (
-              <article
-                key={t.name}
-                style={{
-                  padding: 24,
-                  borderRadius: 28,
-                  background: "rgba(255,255,255,.86)",
-                  border: "1px solid rgba(17,24,39,.06)",
-                  boxShadow: "0 18px 44px rgba(107,91,87,.06)",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 14,
-                }}
-              >
-                <div style={{ display: "flex", gap: 4 }}>
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Sparkles key={s} size={14} color="#8FC0A4" />
-                  ))}
-                </div>
-                <p style={{ margin: 0, fontSize: 16, fontStyle: "italic", lineHeight: 1.6, color: BRAND.textWarm }}>
-                  "{t.content}"
-                </p>
-                <div style={{ display: "flex", flexDirection: "column" }}>
-                  <span style={{ fontSize: 14, fontWeight: 700, color: BRAND.textWarm }}>{t.name}</span>
-                  <span style={{ fontSize: 12, color: BRAND.textSoft }}>{t.role}</span>
                 </div>
               </article>
             ))}
@@ -1375,6 +1212,52 @@ export function SplashPage() {
         </SplashSection>
 
         <SplashSection
+          kicker={l("A cor muda com o seu estado", "Color follows your state")}
+          title={l("Positiva brilha menta. Queda acolhe rosa. Botão sempre verde.", "Positive glows mint. A drop is held in soft pink. The button stays green.")}
+          subtitle={l("As cores originais do Airia acompanham humor e energia: no alto, flow para criar e manifestar; na queda, acolhimento para aliviar — nunca cobrança.", "Airia's original colors follow mood and energy: high means flow to create and manifest; a drop means care to ease off — never pressure.")}
+        >
+          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14 }}>
+            {[
+              { bg: "#D8F0DF", fg: "#254F36", t: l("Zona positiva (7+)", "Positive zone (7+)"), d: l("Humor e energia altos: janela de flow — criar, decidir, manifestar.", "High mood and energy: a flow window — create, decide, manifest.") },
+              { bg: "#FFD9DE", fg: "#51212B", t: l("Queda energética", "Energy drop"), d: l("Rosa suave acolhe: aliviar, adiar o pesado, recuperar sem se forçar.", "Soft pink holds you: ease off, postpone the heavy, recover without forcing.") },
+              { bg: "#3D674D", fg: "#FFFFFF", t: l("Próximo passo", "Next step"), d: l("O botão verde é sempre a ação do seu estado de agora, do tamanho do seu dia.", "The green button is always the action for your state right now, sized to your day.") },
+            ].map((c) => (
+              <article key={c.t} style={{ padding: 22, borderRadius: 24, background: c.bg, color: c.fg }}>
+                <h3 style={{ margin: 0, fontSize: 20 }}>{c.t}</h3>
+                <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.7 }}>{c.d}</p>
+              </article>
+            ))}
+          </div>
+        </SplashSection>
+
+        <SplashSection
+          kicker={l("Planos", "Plans")}
+          title={l("Manifeste a partir de quem você é", "Manifest from who you are")}
+          subtitle={l("14 dias grátis para o app aprender seu padrão individual. Sem cobrança hoje, lembrete antes do fim do teste, cancele quando quiser. Sem vitalício.", "14 days free for the app to learn your personal pattern. No charge today, a reminder before the trial ends, cancel anytime. No lifetime plan.")}
+        >
+          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14, maxWidth: 448, width: "100%", margin: "0 auto" }}>
+            <article style={{ padding: 24, borderRadius: 24, background: "#D8F0DF", border: "2px solid #3D674D", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 22, color: "#1D1B1A" }}>{l("Plano Anual", "Annual Plan")}</h3>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "#57423D" }}>{l("14 dias grátis, depois R$ 199/ano · Economize 44%", "14 days free, then R$ 199/year · Save 44%")}</p>
+              </div>
+              <strong style={{ fontSize: 26, color: "#1D1B1A", whiteSpace: "nowrap" }}>R$ 199</strong>
+            </article>
+            <article style={{ padding: 24, borderRadius: 24, background: "#FFFFFF", border: "1px solid #EDE7E5", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 22, color: "#1D1B1A" }}>{l("Plano Mensal", "Monthly Plan")}</h3>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "#57423D" }}>{l("14 dias grátis, depois R$ 29,90/mês", "14 days free, then R$ 29.90/month")}</p>
+              </div>
+              <strong style={{ fontSize: 26, color: "#1D1B1A", whiteSpace: "nowrap" }}>R$ 29,90</strong>
+            </article>
+            <button type="button" onClick={() => navigate("/login?tab=criar")} style={{ minHeight: 52, border: "none", borderRadius: 999, background: "#3D674D", color: "#FFFFFF", fontSize: 15, fontWeight: 700, cursor: "pointer", padding: "14px 32px" }}>
+              {l("Começar 14 dias grátis", "Start 14 days free")}
+            </button>
+            <p style={{ margin: 0, textAlign: "center", fontSize: 13, color: "#57423D" }}>{l("Sem cobrança hoje · Lembrete antes do fim do teste", "No charge today · Reminder before the trial ends")}</p>
+          </div>
+        </SplashSection>
+
+        <SplashSection
           kicker={l("Dúvidas frequentes", "Frequently asked questions")}
           title={l("Tudo o que você precisa saber para começar.", "Everything you need to know to get started.")}
         >
@@ -1520,7 +1403,7 @@ export function SplashPage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <AiriaConstellationLogo size={32} />
+            <StitchMascot size={36} />
             <span style={{ fontSize: 13, color: BRAND.textSoft, fontWeight: 500 }}>
               &copy; {new Date().getFullYear()} Airia Health. {l("Todos os direitos reservados.", "All rights reserved.")}
             </span>
