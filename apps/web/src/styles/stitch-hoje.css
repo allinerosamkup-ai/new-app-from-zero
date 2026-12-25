@@ -14,7 +14,6 @@
 .home-stitch .chart-title{font-size:18px;font-weight:700;color:#1d1b1a}
 .stitch-zone-chip{margin-left:8px;background:#d8f0df;color:#254f36;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap}
 .stitch-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 0 0!important}
-.stitch-hero .aura-breathe{background:#d8f0df!important;border-color:#88b696!important;box-shadow:0 0 0 18px rgba(216,240,223,.55)!important}
 .stitch-headline{margin:8px 0 0;font-size:26px;line-height:32px;font-weight:800;color:#1d1b1a;text-wrap:balance}
 .stitch-hero-sub{margin:0 auto;font-size:14px;line-height:21px;color:#57423d;max-width:320px}
 .stitch-primary-cta{width:100%;border:0;border-radius:999px;background:#3d674d;color:#fff;padding:16px 32px;font:700 15px "Plus Jakarta Sans",sans-serif;box-shadow:0 4px 14px rgba(61,103,77,.25);cursor:pointer}
@@ -37,3 +36,6 @@
 .stitch-hero .aura-breathe{box-shadow:none!important;background:transparent!important;border:0!important}
 .home-stitch .aura-breathe{box-shadow:none!important}
 .stitch-primary-cta{scroll-margin-bottom:120px}
+
+/* Mascote sem anel: nenhum contorno/halo em volta do blob */
+.stitch-mascot,.stitch-mascot-svg{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}

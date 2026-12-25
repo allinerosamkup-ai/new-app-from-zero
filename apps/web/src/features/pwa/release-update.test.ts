@@ -78,7 +78,7 @@ describe("getReleaseNavigationUrl", () => {
 
     expect(serviceWorkerSource).toContain("createHandlerBoundToURL('index.html')");
     expect(serviceWorkerSource).toContain("new NavigationRoute");
-    expect(serviceWorkerSource).toContain("denylist: [/^\\/api\\//]");
+    expect(serviceWorkerSource).toContain("denylist: [/^\\/api\\//, /^\\/release\\.json$/, /^\\/sw\\.js$/]");
     expect(serviceWorkerSource).toContain("await navigateClientsToRelease");
   });
 

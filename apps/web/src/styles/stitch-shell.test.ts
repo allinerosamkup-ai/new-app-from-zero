@@ -56,6 +56,8 @@ describe("Hoje idêntica ao Stitch", () => {
   it("mascote blob sem anel/halo circular", () => {
     expect(home).not.toContain('r="88"');
     expect(home).not.toContain('r="74"');
+    expect(home).not.toContain('stroke="#88B696"');
+    expect(hoje).not.toContain("0 0 0 18px");
     expect(home).toContain('viewBox="0 0 220 200"');
   });
   it("extras recolhidos atrás de Ver mais do seu dia", () => {

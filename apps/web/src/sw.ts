@@ -28,7 +28,7 @@ clientsClaim();
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), {
-  denylist: [/^\/api\//],
+  denylist: [/^\/api\//, /^\/release\.json$/, /^\/sw\.js$/],
 }));
 
 /**

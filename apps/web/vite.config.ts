@@ -127,7 +127,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         // Impede que o SW sirva index.html (SPA fallback) para rotas /api/
         // Isso é CRÍTICO para o OAuth callback do Google Calendar funcionar
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/release\.json$/, /^\/sw\.js$/],
       },
     }),
   ],

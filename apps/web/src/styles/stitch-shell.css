@@ -550,3 +550,7 @@ input[type="range"]::-moz-range-thumb {
   border-color: var(--cta-primary) !important;
   color: #ffffff !important;
 }
+
+/* Mascote da navegação (aparece na home): sem anel, círculo ou halo */
+.airia-nav-center,.airia-nav-center.active,.aura-layout-root .airia-nav-center,.aura-layout-root .airia-nav-center.active{background:transparent!important;border:0!important;border-color:transparent!important;box-shadow:none!important}
+.airia-nav-center svg{filter:none!important}

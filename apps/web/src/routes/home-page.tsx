@@ -1223,12 +1223,12 @@ export function HomePage() {
               entra como decoração para leitor de tela. */}
           <section className="stitch-hero" aria-label={l("Seu estado agora", "Your state now")}>
             {/* Mascote exatamente como no HTML do Stitch (tela Hoje):
-                container 192x176, blob creme, halo menta, brilhos, bochechas rosas. */}
+                blob creme sem anel/círculo/halo nem contorno, brilhos, bochechas rosas. */}
             <div className="stitch-mascot" aria-hidden="true">
               <svg viewBox="0 0 220 200" className="stitch-mascot-svg">
                 <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#88B696" />
                 <path d="M 176 42 L 179 35 L 182 42 L 189 45 L 182 48 L 179 55 L 176 48 L 169 45 Z" fill="#88B696" />
-                <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" stroke="#88B696" strokeWidth="3" />
+                <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" />
                 <ellipse cx="68" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
                 <ellipse cx="152" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
                 <path d="M 78 92 Q 86 82 94 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
