@@ -87,3 +87,39 @@ describe("cores originais e mudança de cor por fase", () => {
     expect(css).not.toMatch(/\.stitch-mascot::before \{[^}]*border/s);
   });
 });
+
+describe("botões bonitos padrão Stitch/original", () => {
+  it("primário pílula verde fechado, sombra suave, Jakarta 700, altura confortável", () => {
+    expect(css).toContain("--btn-primary-bg: linear-gradient(180deg, #47755a");
+    expect(css).toMatch(/\.stitch-primary-cta \{[^}]*min-height: 56px/s);
+    expect(css).toMatch(/\.cr-btn--primary, \.qcc-btn--primary[\s\S]*?border-radius: 9999px !important/);
+    expect(css).toContain("box-shadow: var(--btn-primary-shadow) !important");
+  });
+  it("secundário branco borda sálvia, chips pílula, aba ativa verde", () => {
+    expect(css).toMatch(/\.btn-secondary, \.cr-btn--outline[\s\S]*?background: #ffffff !important/);
+    expect(css).toContain("border: 1.5px solid var(--btn-border-sage) !important");
+    expect(css).toMatch(/\.chip\.selected[\s\S]*?color: #ffffff !important/);
+    expect(css).toContain('.ow-segmented__btn[aria-selected="true"] .ow-segmented__indicator');
+  });
+  it("hover levanta, press afunda, disabled apaga, foco visível", () => {
+    expect(css).toContain("transform: translateY(-1px)");
+    expect(css).toContain("transform: scale(0.97)");
+    expect(css).toMatch(/\.btn-primary:disabled[\s\S]*?opacity: 0\.45 !important/);
+    expect(css).toContain(":focus-visible");
+  });
+});
+
+describe("barra inferior bonita padrão Stitch", () => {
+  it("branca ponta a ponta, respiro, rótulo legível, ativo verde", () => {
+    expect(css).toMatch(/\.bottom-nav\.airia-bottom-nav \{[^}]*width: 100% !important[^}]*background: #ffffff !important/s);
+    expect(css).toMatch(/\.airia-nav-item \{[^}]*min-height: 60px/s);
+    expect(css).toContain("font-size: 11.5px !important");
+    expect(css).toMatch(/\.airia-nav-item\.active \{ color: #2f513c !important; \}/);
+  });
+  it("mascote centro sem caixa, com rótulo Airia", () => {
+    expect(css).toMatch(/\.airia-nav-center \{[^}]*background: transparent !important; border: 0 !important; box-shadow: none !important;/s);
+    const layout = fs.readFileSync(path.join(import.meta.dirname, "../routes/aura-layout.tsx"), "utf8");
+    expect(layout).toContain("airia-nav-center-label");
+    expect(layout).toContain('background: "#d8f0df"');
+  });
+});

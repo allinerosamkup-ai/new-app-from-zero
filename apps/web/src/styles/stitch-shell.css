@@ -600,3 +600,190 @@ input[type="range"]::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .aura-layout-root, .aura-layout-root .aura-card { transition: none; }
 }
+
+/* ══ Botões bonitos (25/12 noite, pedido da Alinê) ══
+   Sistema único em todas as telas: primário pílula verde sálvia fechado
+   com sombra suave e brilho interno, Jakarta 700, altura confortável;
+   secundário branco com borda sálvia; chips pílula; aba ativa verde.
+   Hover levanta, press afunda, disabled apaga sem sumir. Sem terracota. */
+:root {
+  --btn-primary-bg: linear-gradient(180deg, #47755a 0%, #3d674d 55%, #355c44 100%);
+  --btn-primary-shadow: 0 10px 24px rgba(61, 103, 77, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --btn-primary-shadow-hover: 0 14px 30px rgba(61, 103, 77, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --btn-border-sage: #b9d4c2;
+}
+.btn-primary, .btn-aura-primary, button.btn-aura-primary, .editorial-btn-primary,
+.aura-btn-primary, .airia-button--primary, .btn-aura, .ui-btn-gradient,
+.ow-root .ow-btn--primary, .routine-primary, .cr-btn--primary, .qcc-btn--primary,
+.insights-cta-btn, .stitch-primary-cta,
+button[style*="--phase-accent-solid"], a[style*="--phase-accent-solid"] {
+  background: var(--btn-primary-bg) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1px;
+  box-shadow: var(--btn-primary-shadow) !important;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease, opacity 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-primary, .btn-aura-primary, .editorial-btn-primary, .aura-btn-primary,
+.airia-button--primary, .ui-btn-gradient, .stitch-primary-cta {
+  min-height: 56px;
+  padding: 16px 32px !important;
+  font-size: 16px !important;
+  line-height: 22px;
+}
+.cr-btn--lg { min-height: 56px; height: auto; padding: 16px 28px; font-size: 15px; border-radius: 9999px; }
+.cr-btn, .qcc-btn, .ow-root .ow-btn {
+  border-radius: 9999px !important;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.cr-btn { min-height: 44px; height: auto; padding: 11px 22px; font-size: 14px; }
+.qcc-btn { min-height: 40px; height: auto; padding: 9px 18px; font-size: 13.5px; }
+.ow-root .ow-btn { min-height: 44px; padding: 11px 22px; font-size: 14px; }
+.ow-root .ow-btn--sm { min-height: 38px; padding: 8px 16px; font-size: 13px; }
+/* secundário: branco, borda sálvia, texto verde fechado */
+.btn-ghost, .btn-secondary, .cr-btn--outline, .qcc-btn--outline,
+.ow-root .ow-btn--ghost, .ow-root .ow-btn--soft, .cr-btn--soft, .qcc-btn--soft {
+  background: #ffffff !important;
+  border: 1.5px solid var(--btn-border-sage) !important;
+  border-radius: 9999px !important;
+  color: #2f513c !important;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(61, 103, 77, 0.10);
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-ghost, .btn-secondary { min-height: 52px; padding: 14px 28px; font-size: 15px; }
+.cr-btn--soft, .qcc-btn--soft { background: var(--mint-zone) !important; border-color: transparent !important; color: #254f36 !important; box-shadow: none; }
+.qcc-btn--ghost, .ow-link-btn { background: transparent !important; border: 0 !important; box-shadow: none; color: #3d674d !important; font-weight: 700; }
+/* hover / press / foco / disabled — todas as famílias */
+.btn-primary:hover:not(:disabled), .btn-aura-primary:hover:not(:disabled),
+.aura-btn-primary:hover:not(:disabled), .airia-button--primary:hover:not(:disabled),
+.ow-root .ow-btn--primary:hover:not(:disabled), .cr-btn--primary:hover:not(:disabled),
+.qcc-btn--primary:hover:not(:disabled), .stitch-primary-cta:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: var(--btn-primary-shadow-hover) !important;
+}
+.btn-ghost:hover:not(:disabled), .btn-secondary:hover:not(:disabled),
+.cr-btn--outline:hover:not(:disabled), .qcc-btn--outline:hover:not(:disabled),
+.ow-root .ow-btn--ghost:hover:not(:disabled) {
+  background: #f2f8f3 !important; border-color: #88b696 !important; transform: translateY(-1px);
+}
+.btn-primary:active:not(:disabled), .btn-aura-primary:active:not(:disabled),
+.aura-btn-primary:active:not(:disabled), .cr-btn:active:not(:disabled),
+.qcc-btn:active:not(:disabled), .ow-root .ow-btn:active:not(:disabled),
+.btn-ghost:active:not(:disabled), .btn-secondary:active:not(:disabled),
+.chip:active, .emotion-chip:active, .factor-chip:active {
+  transform: scale(0.97);
+  box-shadow: 0 4px 12px rgba(61, 103, 77, 0.22) !important;
+}
+.btn-primary:focus-visible, .btn-aura-primary:focus-visible, .cr-btn:focus-visible,
+.qcc-btn:focus-visible, .ow-root .ow-btn:focus-visible, .btn-ghost:focus-visible,
+.btn-secondary:focus-visible, .chip:focus-visible, .emotion-chip:focus-visible {
+  outline: 3px solid rgba(136, 182, 150, 0.65);
+  outline-offset: 2px;
+}
+.btn-primary:disabled, .btn-aura-primary:disabled, .aura-btn-primary:disabled,
+.cr-btn:disabled, .qcc-btn:disabled, .ow-root .ow-btn:disabled,
+.btn-ghost:disabled, .btn-secondary:disabled {
+  opacity: 0.45 !important; cursor: not-allowed; transform: none !important; box-shadow: none !important;
+}
+/* chips pílula bonitos */
+.chip, .emotion-chip, .factor-chip {
+  min-height: 44px; padding: 11px 20px; font-size: 14.5px; font-weight: 700;
+  border: 1.5px solid var(--btn-border-sage); background: #ffffff; color: #2f513c;
+  border-radius: 9999px; cursor: pointer;
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip:hover, .emotion-chip:hover, .factor-chip:hover { background: #f2f8f3; border-color: #88b696; }
+.chip.selected, .chip[aria-pressed="true"], .emotion-chip.selected,
+.emotion-chip[aria-pressed="true"], .factor-chip.selected, .factor-chip[aria-pressed="true"] {
+  background: var(--btn-primary-bg) !important; border-color: transparent !important;
+  color: #ffffff !important; box-shadow: 0 8px 20px rgba(61, 103, 77, 0.30);
+}
+/* abas / segmented: trilho menta claro, ativa verde fechada branca */
+.aura-tabs, .ow-segmented {
+  background: #eef6f0 !important; border: 1px solid #dcebe0 !important;
+  border-radius: 9999px !important; padding: 4px !important;
+}
+.aura-tabs button, .ow-segmented__btn {
+  border-radius: 9999px !important; font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700; color: #46634f; min-height: 40px;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.aura-tabs button[aria-selected="true"], .aura-tabs .active,
+.ow-segmented__btn[aria-selected="true"], .ow-segmented__btn.active,
+.insights-page button[aria-pressed="true"] {
+  background: var(--btn-primary-bg) !important; color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(61, 103, 77, 0.30) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary, .btn-aura-primary, .cr-btn, .qcc-btn, .chip { transition: none; }
+}
+.ow-segmented__btn[aria-selected="true"] .ow-segmented__indicator {
+  background: var(--btn-primary-bg) !important; border: 0 !important; border-radius: 9999px !important;
+  box-shadow: 0 6px 16px rgba(61, 103, 77, 0.30) !important;
+}
+.ow-segmented__btn[aria-selected="true"] .ow-segmented__label,
+.ow-segmented__btn[aria-selected="true"] .ow-segmented__count { color: #ffffff !important; }
+
+/* ══ Barra inferior bonita padrão Stitch (25/12 noite) ══
+   Branca de ponta a ponta, respiro, ícone + rótulo legível, ativo verde
+   em pílula menta, mascote no centro sem caixa nenhuma. */
+.bottom-nav.airia-bottom-nav {
+  width: 100% !important; max-width: 100% !important;
+  left: 0 !important; right: 0 !important;
+  bottom: 0 !important; margin: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  border: 0 !important; border-top: 1px solid #e7efe9 !important;
+  box-shadow: 0 -10px 32px rgba(61, 103, 77, 0.10) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom)) !important;
+  min-height: 84px; height: auto !important;
+  align-items: flex-end !important;
+}
+.bottom-nav.airia-bottom-nav .airia-nav-item {
+  flex: 1 1 0; min-width: 0; min-height: 60px;
+  padding: 8px 2px !important; gap: 4px;
+  border: 0; background: transparent; border-radius: 9999px;
+  color: #7a8a7f; cursor: pointer;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.bottom-nav.airia-bottom-nav .airia-nav-item svg { width: 24px; height: 24px; opacity: 0.75; }
+.bottom-nav.airia-bottom-nav .airia-nav-label {
+  font-size: 11.5px !important; line-height: 14px; font-weight: 700; letter-spacing: 0.1px;
+}
+.bottom-nav.airia-bottom-nav .airia-nav-item.active { color: #2f513c !important; }
+.bottom-nav.airia-bottom-nav .airia-nav-item.active svg { opacity: 1; color: #3d674d; }
+.bottom-nav.airia-bottom-nav .airia-nav-item:hover:not(.active) { color: #46634f; }
+.bottom-nav.airia-bottom-nav .airia-nav-center {
+  flex: 0 0 76px !important; width: 76px !important; min-width: 76px !important;
+  min-height: 64px !important; margin: 0 !important; padding: 0 !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  border-radius: 0 !important; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+  -webkit-tap-highlight-color: transparent;
+}
+.bottom-nav.airia-bottom-nav .airia-nav-center svg { width: 58px !important; height: auto !important; filter: none !important; }
+.bottom-nav.airia-bottom-nav .airia-nav-center-label {
+  font-family: "Plus Jakarta Sans", sans-serif; font-size: 11.5px; line-height: 14px;
+  font-weight: 700; color: #7a8a7f;
+}
+.bottom-nav.airia-bottom-nav .airia-nav-center.active .airia-nav-center-label { color: #2f513c; }
+.bottom-nav.airia-bottom-nav .airia-nav-item:focus-visible,
+.bottom-nav.airia-bottom-nav .airia-nav-center:focus-visible {
+  outline: 3px solid rgba(136, 182, 150, 0.65); outline-offset: -3px;
+}

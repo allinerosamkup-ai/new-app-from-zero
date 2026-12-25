@@ -216,10 +216,10 @@ export function AuraLayout() {
             aria-hidden="true"
             style={{
               position: "absolute",
-              inset: "2px 4px",
-              borderRadius: 16,
-              background: "var(--phase-accent-soft)",
-              border: "1px solid color-mix(in srgb, var(--phase-accent) 28%, transparent)",
+              inset: "0 2px",
+              borderRadius: 9999,
+              background: "#d8f0df",
+              border: "0",
               zIndex: 0,
             }}
           />
@@ -508,6 +508,7 @@ export function AuraLayout() {
           onClick={() => { tapHaptic(); navigate(centerNavItem.route); }}
         >
           <AiriaMascot phase={moodPhase} size={88} decorative />
+          <span className="airia-nav-center-label">{t(centerNavItem.labelKey)}</span>
         </motion.button>
         <div style={{ display: "flex", flex: 1, minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
           {rightNavItems.map(renderNavItem)}
