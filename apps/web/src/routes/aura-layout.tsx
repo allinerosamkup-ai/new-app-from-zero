@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { motion } from "framer-motion";
 // Aura Layout v2 — bottom nav (valor + camadas) + Phase Transition Alert + Follow-up Card
 import { Outlet, Navigate, useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuraStore } from "../features/aura/store";
 import { tapHaptic } from "../utils/haptics";
@@ -26,7 +26,7 @@ type NavItem = {
   key: NavKey;
   labelKey: string;
   route: string;
-  icon: ReactNode;
+  iconName: string;
   side?: "left" | "right";
   center?: boolean;
 };
@@ -43,42 +43,42 @@ const NAV_ITEMS: NavItem[] = [
     side: "left",
     labelKey: "nav.home",
     route: "/home",
-    icon: <span className="material-symbols-outlined airia-nav-icon" aria-hidden="true">home</span>,
+    iconName: "home",
   },
   {
     key: "goals",
     side: "left",
     labelKey: "nav.metas",
     route: "/goals",
-    icon: <span className="material-symbols-outlined airia-nav-icon" aria-hidden="true">auto_awesome</span>,
+    iconName: "auto_awesome",
   },
   {
     key: "planner",
     side: "left",
     labelKey: "nav.planner",
     route: "/planner",
-    icon: <span className="material-symbols-outlined airia-nav-icon" aria-hidden="true">calendar_month</span>,
+    iconName: "calendar_month",
   },
   {
     key: "aura",
     center: true,
     labelKey: "nav.aura",
     route: "/aura",
-    icon: <AuraIcon size={88} />,
+    iconName: "aura",
   },
   {
     key: "insights",
     side: "right",
     labelKey: "nav.insights",
     route: "/insights",
-    icon: <span className="material-symbols-outlined airia-nav-icon" aria-hidden="true">insights</span>,
+    iconName: "insights",
   },
   {
     key: "journal",
     side: "right",
     labelKey: "nav.journal",
     route: "/journal",
-    icon: <span className="material-symbols-outlined airia-nav-icon" aria-hidden="true">book_2</span>,
+    iconName: "book_2",
   },
 ];
 
@@ -166,6 +166,10 @@ export function AuraLayout() {
   const rightNavItems = visibleNavItems.filter((item) => item.side === "right" && unlockedNav.has(item.key));
   const centerNavItem = visibleNavItems.find((item) => item.center)!;
 
+  // Barra inferior: estilos INLINE literais do código Stitch (tela Hoje).
+  // Folha externa não manda mais aqui — regras conflitantes das três folhas
+  // foram removidas; o que está no JSX é o que renderiza, sem desencontro
+  // JS/CSS de cache. Só a transição de cor por fase segue sendo do Airia.
   function renderNavItem(item: NavItem) {
     const isActive = location.pathname === item.route;
     return (
@@ -174,12 +178,39 @@ export function AuraLayout() {
         type="button"
         whileTap={{ scale: 0.92 }}
         transition={{ type: "spring", stiffness: 500, damping: 28 }}
-        className={`airia-nav-item flex flex-col items-center justify-center p-2 nav-item${isActive ? ' active' : ''}`}
-        style={{ position: "relative" }}
+        className={`airia-nav-item${isActive ? ' active' : ''}`}
+        aria-current={isActive ? "page" : undefined}
+        style={{
+          appearance: "none", WebkitAppearance: "none",
+          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+          gap: 4, flex: "1 1 0", minWidth: 44, minHeight: 0,
+          padding: 0, margin: 0, background: "transparent", border: "none",
+          borderRadius: 0, boxShadow: "none", cursor: "pointer",
+          color: isActive ? "#3d674d" : "#5c665e",
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
+        }}
         onClick={() => { tapHaptic(); navigate(item.route); }}
       >
-        {item.icon}
-        <span className="airia-nav-label">{t(item.labelKey)}</span>
+        <span
+          className="material-symbols-outlined airia-nav-icon"
+          aria-hidden="true"
+          style={{
+            display: "block", fontSize: 22, lineHeight: "28px", width: 22, height: 28,
+            overflow: "hidden", color: "inherit",
+            fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0",
+          }}
+        >
+          {item.iconName}
+        </span>
+        <span
+          className="airia-nav-label"
+          style={{
+            display: "block", fontSize: 12, lineHeight: "16px", fontWeight: 600,
+            letterSpacing: ".2px", color: "inherit", whiteSpace: "nowrap",
+          }}
+        >
+          {t(item.labelKey)}
+        </span>
       </motion.button>
     );
   }
@@ -432,21 +463,43 @@ export function AuraLayout() {
         </div>
       </div>
 
-      <div className="bottom-nav airia-bottom-nav" data-tour="nav">
-        <div className="airia-nav-side">
+      <div
+        className="bottom-nav airia-bottom-nav"
+        data-tour="nav"
+        style={{
+          position: "fixed", bottom: 0, left: 0, right: 0,
+          width: "100%", maxWidth: 480, margin: "0 auto",
+          height: "calc(80px + env(safe-area-inset-bottom))", minHeight: 80,
+          padding: "0 16px env(safe-area-inset-bottom)",
+          boxSizing: "border-box",
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+          background: "#ffffff", border: "none", borderTop: "1px solid #e7e1df",
+          borderRadius: 0, boxShadow: "none", zIndex: 50,
+        }}
+      >
+        <div className="airia-nav-side" style={{ display: "flex", flex: "1 1 0", minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
           {leftNavItems.map(renderNavItem)}
         </div>
         <motion.button
           key={centerNavItem.route}
           type="button"
-          whileTap={{ scale: 0.92 }}
-          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.95 }}
           transition={{ type: "spring", stiffness: 420, damping: 24 }}
           className={`airia-nav-center${location.pathname === centerNavItem.route ? " active" : ""}`}
           aria-label={t(centerNavItem.labelKey)}
+          style={{
+            appearance: "none", WebkitAppearance: "none",
+            flex: "0 0 64px", width: 64, minWidth: 64, height: 64, minHeight: 64,
+            marginTop: -24, padding: 0,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            borderRadius: 9999, background: "#fffdf9",
+            border: "2px solid #88b696",
+            boxShadow: "0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1)",
+            cursor: "pointer",
+          }}
           onClick={() => { tapHaptic(); navigate(centerNavItem.route); }}
         >
-          <svg viewBox="0 0 64 64" className="airia-nav-center-mascot" aria-hidden="true">
+          <svg viewBox="0 0 64 64" className="airia-nav-center-mascot" aria-hidden="true" style={{ display: "block", width: 48, height: 48, flex: "none" }}>
             <path d="M 32 8 C 48 8, 56 20, 56 35 C 56 50, 46 56, 32 56 C 18 56, 8 50, 8 35 C 8 20, 16 8, 32 8 Z" fill="#FFFDF9" />
             <ellipse cx="18" cy="37" rx="5" ry="3" fill="#FDB2BF" />
             <ellipse cx="46" cy="37" rx="5" ry="3" fill="#FDB2BF" />
@@ -455,7 +508,7 @@ export function AuraLayout() {
             <path d="M 28 36 Q 32 40 36 36" fill="none" stroke="#1D1B1A" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </motion.button>
-        <div className="airia-nav-side">
+        <div className="airia-nav-side" style={{ display: "flex", flex: "1 1 0", minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
           {rightNavItems.map(renderNavItem)}
         </div>
       </div>

@@ -102,22 +102,34 @@ describe("botões e barra LITERAIS do Stitch (MCP Hoje)", () => {
     expect(css).toMatch(/\.factor-chip \{[\s\S]*?padding: 16px;/);
     expect(css).toMatch(/\.emotion-chip\[aria-pressed="true"\][\s\S]*?background: #d8f0df !important; border: 1px solid #3d674d !important/);
   });
-  it("barra h-20 branca border-t, item gap4 ícone22 label12/16 w600, ativo só verde FILL", () => {
-    expect(css).toContain("height: calc(80px + env(safe-area-inset-bottom)) !important");
-    expect(css).toContain("padding: 0 16px env(safe-area-inset-bottom) !important;");
-    expect(css).toMatch(/\.airia-nav-icon \{[\s\S]*?font-size: 22px/);
-    expect(css).toContain("font-size: 12px !important; line-height: 16px; font-weight: 600; letter-spacing: .2px;");
-    expect(css).toMatch(/\.airia-nav-item\.active \{ color: #3d674d !important; background: transparent !important; \}/);
-    expect(css).toContain("font-variation-settings: 'FILL' 1;");
+  it("barra INLINE h-20 branca border-t, item gap4 ícone22 label12/16 w600, ativo só verde FILL, sem regra de barra em folha", () => {
+    const layout = fs.readFileSync(path.join(import.meta.dirname, "../routes/aura-layout.tsx"), "utf8");
+    expect(layout).toContain('height: "calc(80px + env(safe-area-inset-bottom))"');
+    expect(layout).toContain('padding: "0 16px env(safe-area-inset-bottom)"');
+    expect(layout).toContain('background: "#ffffff", border: "none", borderTop: "1px solid #e7e1df"');
+    expect(layout).toContain("gap: 4, flex:");
+    expect(layout).toContain("fontSize: 22, lineHeight:");
+    expect(layout).toContain("fontSize: 12, lineHeight:");
+    expect(layout).toContain("fontWeight: 600");
+    expect(layout).toContain('color: isActive ? "#3d674d" : "#5c665e"');
+    expect(layout).toContain(`fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0"`);
+    for (const sheet of ["stitch-shell.css", "aura.css", "editorial.css"]) {
+      const text = fs.readFileSync(path.join(import.meta.dirname, sheet), "utf8");
+      expect(text).not.toMatch(/\.bottom-nav|\.airia-nav|\.nav-item/);
+    }
   });
   it("centro -mt-6 64 círculo blob-cream border-2 sage-positive, svg48, sem rótulo nem pílula", () => {
-    expect(css).toContain("margin-top: -24px !important;");
-    expect(css).toMatch(/\.airia-nav-center \{[\s\S]*?width: 64px !important[\s\S]*?background: #fffdf9 !important;[\s\S]*?border: 2px solid #88b696 !important;/);
-    expect(css).toContain(".airia-nav-center-mascot { width: 48px !important; height: 48px !important; }");
     const layout = fs.readFileSync(path.join(import.meta.dirname, "../routes/aura-layout.tsx"), "utf8");
+    expect(layout).toContain("marginTop: -24");
+    expect(layout).toContain('flex: "0 0 64px", width: 64');
+    expect(layout).toContain('borderRadius: 9999, background: "#fffdf9"');
+    expect(layout).toContain('border: "2px solid #88b696"');
+    expect(layout).toContain("width: 48, height: 48");
+    expect(layout).toContain('fill="#FFFDF9"');
+    expect(layout).toContain('fill="#FDB2BF"');
     expect(layout).not.toContain("airia-nav-center-label");
     expect(layout).not.toContain("airia-nav-active-pill");
-    for (const icon of ["home", "auto_awesome", "insights", "book_2"]) expect(layout).toContain(`>${icon}</span>`);
+    for (const icon of ["home", "auto_awesome", "insights", "book_2"]) expect(layout).toContain(`iconName: "${icon}"`);
     const home = fs.readFileSync(path.join(import.meta.dirname, "../routes/home-page.tsx"), "utf8");
     expect(home).not.toContain("home-chart-tab-pill");
   });

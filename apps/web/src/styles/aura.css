@@ -443,47 +443,7 @@
 }
 .airia-empty-state__example strong { display: block; color: var(--text-1); font-size: 12px; line-height: 1.25; }
 .airia-empty-state__example span { display: block; margin-top: 3px; color: var(--text-2); font-size: 11px; line-height: 1.4; }
-
-.bottom-nav.airia-bottom-nav {
-  background: rgba(255,255,255,.88);
-  border: 1px solid rgba(255,255,255,.82);
-  box-shadow: 0 18px 42px rgba(17,24,39,.12), 0 1px 0 rgba(255,255,255,.90) inset;
-  backdrop-filter: blur(28px) saturate(116%);
-  -webkit-backdrop-filter: blur(28px) saturate(116%);
-}
-.airia-nav-item {
-  min-width: 52px;
-  min-height: 48px;
-  border-radius: 17px;
-  color: var(--text-3);
-  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
-}
-.airia-nav-item.active {
-  background: var(--phase-accent-soft);
-  color: var(--phase-accent-text);
-}
-.airia-nav-item svg { opacity: .72; }
-.airia-nav-item.active svg { opacity: 1; }
-.airia-nav-center {
-  min-width: 74px;
-  min-height: 74px;
-  margin-top: -24px;
-  margin-bottom: -10px;
-  border-radius: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, #FFFFFF 76%, var(--phase-accent-soft)), var(--phase-accent-soft));
-  border: 1px solid var(--phase-border);
-  box-shadow: 0 16px 34px var(--phase-aura-glow);
-  cursor: pointer;
-  transition: filter 160ms ease, transform 160ms ease, background 360ms ease, border-color 360ms ease;
-}
-.airia-nav-center.active { border-color: var(--phase-accent); filter: saturate(1.06); }
-.airia-nav-center svg { width: 58px; height: 58px; filter: drop-shadow(0 10px 14px rgba(17,24,39,.10)); }
 @media (hover: hover) {
-  .airia-nav-item:hover,
-  .airia-nav-center:hover { transform: translateY(-1px); }
 }
 
 :root[data-theme="dark"],
@@ -537,8 +497,7 @@
 :root[data-theme="dark"] .btn-info-row,
 :root[data-theme="dark"] .aura-btn-pill,
 :root[data-theme="dark"] .aura-btn-ghost,
-:root[data-theme="dark"] .config-row,
-:root[data-theme="dark"] .bottom-nav {
+:root[data-theme="dark"] .config-row {
   background: var(--dark-surface-1) !important;
   border-color: var(--warm-border) !important;
   color: var(--text-1);
@@ -559,17 +518,9 @@
   color: var(--text-1) !important;
 }
 
-:root[data-theme="dark"] .bottom-nav button,
-:root[data-theme="dark"] .nav-item,
 :root[data-theme="dark"] .config-row-sub,
 :root[data-theme="dark"] .aura-page-subtitle {
   color: var(--text-3) !important;
-}
-
-:root[data-theme="dark"] .nav-item.active,
-:root[data-theme="dark"] .bottom-nav .active {
-  background: color-mix(in srgb, var(--phase-accent) 22%, transparent) !important;
-  color: color-mix(in srgb, var(--phase-accent) 52%, #FFFFFF) !important;
 }
 
 :root[data-theme="dark"] .app-viewport [style*="background: rgba(255,255,255"],
@@ -2053,58 +2004,11 @@ body {
 }
 .toggle.on .toggle-knob  { left: 20px; }
 .toggle.off .toggle-knob { left: 2px; }
-
 /* ═══════════════════════════════════════════════════════════
    BOTTOM NAV
    ═══════════════════════════════════════════════════════════ */
-.bottom-nav {
-  display: flex; align-items: center; justify-content: space-around;
-  padding: 10px 16px 16px;
-  background: rgba(255,255,255,.94);
-  border-top: 1px solid rgba(17,24,39,.05);
-  -webkit-backdrop-filter: blur(30px) saturate(120%);
-  backdrop-filter: blur(30px) saturate(120%);
-  box-shadow: 0 -8px 24px rgba(17,24,39,.05);
-}
-.nav-item {
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  cursor: pointer; padding: 4px 10px;
-  border-radius: 12px;
-  transition: background 200ms;
-  border: none;
-  background: transparent;
-}
-.nav-item.active { background: var(--phase-accent-soft); }
-.nav-item svg { opacity: .55; }
-.nav-item.active svg { opacity: 1; }
-.nav-label { font-size: 9.5px; font-weight: 600; color: var(--text-3); }
-.nav-item.active .nav-label { color: var(--phase-accent-text); font-weight: 700; }
-
 /* Four destinations and the central Aura control must fit a 320px viewport. */
-.bottom-nav.airia-bottom-nav .airia-nav-item {
-  flex: 1 1 0;
-  min-width: 44px;
-  min-height: 48px;
-  padding: 4px 2px;
-}
-.bottom-nav.airia-bottom-nav .airia-nav-center {
-  flex: 0 0 88px;
-  width: 88px;
-  padding: 0;
-  box-sizing: border-box;
-}
-.bottom-nav.airia-bottom-nav .airia-nav-label {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  text-align: center;
-  font-size: 10px;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.aura-layout-root .bottom-nav.airia-bottom-nav .airia-nav-item:not(.active) {
-  color: var(--text-2) !important;
-}
+
 .mini-chart-area .chart-legend .legend-item {
   color: var(--text-2);
   font-size: 12px;
@@ -4023,27 +3927,6 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   color: var(--phase-accent-text);
 }
 
-.aura-layout-root .bottom-nav.airia-bottom-nav {
-  background: color-mix(in srgb, var(--phase-surface) 80%, var(--phase-bg-subtle));
-  border-color: color-mix(in srgb, var(--phase-border) 82%, #FFFFFF);
-  backdrop-filter: blur(22px) saturate(160%);
-  box-shadow: 0 18px 42px color-mix(in srgb, var(--phase-accent) 18%, rgba(17,24,39,.10)), 0 1px 0 rgba(255,255,255,.88) inset;
-  transition: background 420ms ease, border-color 420ms ease, box-shadow 420ms ease;
-}
-
-.aura-layout-root .airia-nav-item.active {
-  background: transparent;
-  color: var(--phase-accent-text);
-}
-
-.aura-layout-root .airia-nav-center,
-.aura-layout-root .airia-nav-center.active {
-  background: radial-gradient(circle at 38% 30%, color-mix(in srgb, #FFFFFF 70%, var(--phase-accent-soft)), var(--phase-accent-soft));
-  border-color: var(--phase-accent);
-  box-shadow: 0 16px 36px var(--phase-aura-glow);
-  transition: background 420ms ease, border-color 420ms ease, box-shadow 420ms ease;
-}
-
 .aura-layout-root .home-header {
   background: linear-gradient(
     135deg,
@@ -4134,18 +4017,6 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
     color-mix(in srgb, var(--phase-ambient-secondary) 24%, #151b1e) 100%
   );
   border-color: color-mix(in srgb, var(--phase-accent) 48%, rgba(255,255,255,0.08));
-}
-
-:root[data-theme="dark"] .aura-layout-root .bottom-nav.airia-bottom-nav {
-  background: color-mix(in srgb, var(--phase-accent) 18%, rgba(16, 21, 24, 0.88));
-  border-color: color-mix(in srgb, var(--phase-accent) 42%, rgba(255,255,255,0.10));
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 28px color-mix(in srgb, var(--phase-accent) 18%, transparent);
-}
-
-:root[data-theme="dark"] .aura-layout-root .airia-nav-center,
-:root[data-theme="dark"] .aura-layout-root .airia-nav-center.active {
-  background: radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--phase-accent) 42%, #182024), color-mix(in srgb, var(--phase-accent) 22%, #101518));
-  border-color: color-mix(in srgb, var(--phase-accent) 68%, #FFFFFF);
 }
 
 :root[data-theme="dark"] .aura-layout-root .home-header {
