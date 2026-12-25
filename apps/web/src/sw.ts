@@ -64,7 +64,7 @@ self.addEventListener('activate', (event) => {
     if (!appRelease) return;
     const clients = await self.clients.matchAll({
       type: 'window',
-      includeUncontrolled: false,
+      includeUncontrolled: true,
     }) as WindowClient[];
 
     await navigateClientsToRelease(clients, appRelease);

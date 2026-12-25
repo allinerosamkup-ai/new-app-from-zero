@@ -1,9 +1,10 @@
 import { ArrowRight, BrainCircuit, CalendarRange, ClipboardList, HeartHandshake, ShieldCheck, Sparkles, Waves, type LucideIcon } from "lucide-react";
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage, useLocalizedCopy } from "../i18n";
 import { applySeoMetadata } from "../lib/seo";
-import { TELA_CHECKIN, TELA_HOJE, TELA_PADROES, TELA_PLANOS } from "./splash-screens";
+// Telas em base64 (~190KB) fora do chunk inicial: carregam depois da primeira pintura.
+let TELA_HOJE = ""; let TELA_CHECKIN = ""; let TELA_PADROES = ""; let TELA_PLANOS = "";
 
 import "../styles/aura.css";
 import "../styles/editorial.css";
@@ -123,7 +124,7 @@ const features: FeatureCard[] = [
   },
 ];
 
-const screenshots: ScreenshotCard[] = [
+const getScreenshots = (): ScreenshotCard[] => [
   {
     title: "Home com leitura do dia",
     description: "Abertura com seu estado atual: flow ou queda energética, e o direcionamento do dia.",
@@ -577,6 +578,16 @@ export function SplashPage() {
   const l = useLocalizedCopy();
   const language = useLanguage();
   const navigate = useNavigate();
+  const [, setScreensLoaded] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void import("./splash-screens").then((m) => {
+      TELA_HOJE = m.TELA_HOJE; TELA_CHECKIN = m.TELA_CHECKIN;
+      TELA_PADROES = m.TELA_PADROES; TELA_PLANOS = m.TELA_PLANOS;
+      if (active) setScreensLoaded(true);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   /**
    * Esta é a única página pública do app, então é ela que carrega o SEO.
@@ -593,7 +604,7 @@ export function SplashPage() {
   const localizedAudienceCards = audienceCards.map((card, index) => ({ ...card, title: l(card.title, audienceCardsEn[index].title), description: l(card.description, audienceCardsEn[index].description) }));
   const localizedFlowSteps = flowSteps.map((step, index) => ({ ...step, title: l(step.title, flowStepsEn[index].title), description: l(step.description, flowStepsEn[index].description) }));
   const localizedFeatures = features.map((feature, index) => ({ ...feature, title: l(feature.title, featuresEn[index].title), description: l(feature.description, featuresEn[index].description) }));
-  const localizedScreenshots = screenshots.map((shot, index) => ({ ...shot, title: l(shot.title, screenshotsEn[index].title), description: l(shot.description, screenshotsEn[index].description) }));
+  const localizedScreenshots = getScreenshots().map((shot, index) => ({ ...shot, title: l(shot.title, screenshotsEn[index].title), description: l(shot.description, screenshotsEn[index].description) }));
   const localizedFaqs = faqs.map((item, index) => ({ question: l(item.question, faqsEn[index].question), answer: l(item.answer, faqsEn[index].answer) }));
   const localizedHeroHighlights = heroHighlights.map((item, index) => l(item, heroHighlightsEn[index]));
 

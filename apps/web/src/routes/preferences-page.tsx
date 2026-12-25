@@ -609,9 +609,9 @@ type ToggleProps = { on: boolean; onToggle: () => void | Promise<void> };
 
 function Toggle({ on, onToggle }: ToggleProps) {
   return (
-    <div className={`toggle ${on ? "on" : "off"}`} onClick={onToggle} role="switch" aria-checked={on}>
-      <div className="toggle-knob" />
-    </div>
+    <button type="button" className={`toggle ${on ? "on" : "off"}`} onClick={() => void onToggle()} role="switch" aria-checked={on} style={{ border: 0, padding: 0, cursor: "pointer", flexShrink: 0 }}>
+      <span className="toggle-knob" />
+    </button>
   );
 }
 
@@ -738,13 +738,11 @@ export function PreferencesPage() {
   }
 
   async function handleSignOut() {
+    if (isSigningOut) return;
     setIsSigningOut(true);
-    try {
-      await signOut();
-      navigate("/login", { replace: true });
-    } finally {
-      setIsSigningOut(false);
-    }
+    try { await signOut(); } catch { /* logout local já limpo */ }
+    // Recarrega duro na pública: nenhum estado/sessão antigo sobrevive.
+    window.location.replace("/");
   }
 
   function handleRedoOnboarding() {

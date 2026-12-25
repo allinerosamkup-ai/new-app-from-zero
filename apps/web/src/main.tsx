@@ -49,6 +49,30 @@ if (import.meta.env.PROD && typeof window !== "undefined" && "serviceWorker" in 
     reloadingForUpdate = true;
     window.location.reload();
   });
+  // Força atualização: cliente antigo compara a release servida (sem cache)
+  // com a embutida neste bundle. Divergiu = limpa caches e recarrega uma vez
+  // por release alvo, sem depender de focus/intervalo do SW.
+  void (async () => {
+    try {
+      const res = await fetch(`/release.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const { release } = await res.json() as { release?: string };
+      const current = import.meta.env.VITE_APP_RELEASE?.trim();
+      if (!release || !current || release === current) return;
+      const guard = `airia-force-update-${release}`;
+      if (sessionStorage.getItem(guard)) return;
+      sessionStorage.setItem(guard, "1");
+      if ("caches" in window) {
+        const names = await caches.keys();
+        await Promise.all(names.map((n) => caches.delete(n)));
+      }
+      const reg = await navigator.serviceWorker.getRegistration("/");
+      await reg?.update().catch(() => {});
+      const url = new URL(window.location.href);
+      url.searchParams.set("__airia_release", release);
+      window.location.replace(url.href);
+    } catch { /* offline: segue com o que tem */ }
+  })();
   void navigator.serviceWorker
     .register("/sw.js", { scope: "/", updateViaCache: "none" })
     .then((registration) => {

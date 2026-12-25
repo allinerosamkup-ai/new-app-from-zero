@@ -127,11 +127,21 @@ export default defineConfig({
           { src: '/screenshots/aura-page.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Airia — próximo passo' },
         ],
       },
-      workbox: {
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        // Impede que o SW sirva index.html (SPA fallback) para rotas /api/
-        // Isso é CRÍTICO para o OAuth callback do Google Calendar funcionar
-        navigateFallbackDenylist: [/^\/api\//, /^\/release\.json$/, /^\/sw\.js$/],
+        // Precache só do shell: rotas entram sob demanda (runtime), não
+        // 1,9MB de uma vez na primeira abertura.
+        manifestTransforms: [
+          (entries: Array<{ url: string; revision?: string | null; size?: number }>) => ({
+            manifest: entries.filter((e) =>
+              e.url === 'index.html' ||
+              /assets\/(main|vendor-framework|vendor-supabase)-/.test(e.url) ||
+              e.url.endsWith('.css') ||
+              e.url.startsWith('icons/'),
+            ),
+            warnings: [],
+          }),
+        ],
       },
     }),
   ],

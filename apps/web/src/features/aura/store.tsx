@@ -829,7 +829,20 @@ export function AuraStoreProvider({ children }: { children: ReactNode }) {
         await refreshData();
       },
       signOut: async () => {
-        await supabase.auth.signOut();
+        // Logout real mesmo sem rede: escopo local, teto de 3s, e limpa
+        // qualquer resíduo de sessão do Supabase no navegador.
+        try {
+          await Promise.race([
+            supabase.auth.signOut({ scope: "local" }),
+            new Promise((resolve) => setTimeout(resolve, 3000)),
+          ]);
+        } catch { /* segue limpando local */ }
+        try {
+          for (const key of Object.keys(window.localStorage)) {
+            if (key.startsWith("sb-") || key.includes("supabase")) window.localStorage.removeItem(key);
+          }
+          window.sessionStorage.removeItem("airia-last-product-route");
+        } catch { /* storage indisponível */ }
         postNativeShellMessage({ type: "auth.signOut" });
         setState({
           ...initialAuraState,
