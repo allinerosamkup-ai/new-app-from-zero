@@ -20,6 +20,7 @@ import { useLocalizedCopy } from "../i18n";
 import { getMoodPhaseTheme, toMoodPhaseCssVars } from "../utils/mood-phase-theme";
 import "../styles/aura.css";
 import "../styles/editorial.css";
+import "../styles/stitch-shell.css";
 
 type NavItem = {
   key: NavKey;
@@ -431,23 +432,8 @@ export function AuraLayout() {
         </div>
       </div>
 
-      <div className="bottom-nav airia-bottom-nav" data-tour="nav" style={{
-        position: "fixed",
-        bottom: "calc(16px + env(safe-area-inset-bottom))",
-        left: 0,
-        right: 0,
-        marginLeft: "auto",
-        marginRight: "auto",
-        width: "calc(min(100%, 480px) - 32px)",
-        maxWidth: 448,
-        borderRadius: 28,
-        zIndex: 50,
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        padding: "10px 8px 12px",
-      }}>
-        <div style={{ display: "flex", flex: 1, minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
+      <div className="bottom-nav airia-bottom-nav" data-tour="nav">
+        <div className="airia-nav-side">
           {leftNavItems.map(renderNavItem)}
         </div>
         <motion.button
@@ -469,7 +455,7 @@ export function AuraLayout() {
             <path d="M 28 36 Q 32 40 36 36" fill="none" stroke="#1D1B1A" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </motion.button>
-        <div style={{ display: "flex", flex: 1, minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
+        <div className="airia-nav-side">
           {rightNavItems.map(renderNavItem)}
         </div>
       </div>
