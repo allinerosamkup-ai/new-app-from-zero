@@ -3,6 +3,7 @@ import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage, useLocalizedCopy } from "../i18n";
 import { applySeoMetadata } from "../lib/seo";
+import { TELA_CHECKIN, TELA_HOJE, TELA_PADROES, TELA_PLANOS } from "./splash-screens";
 
 import "../styles/aura.css";
 import "../styles/editorial.css";
@@ -126,22 +127,22 @@ const screenshots: ScreenshotCard[] = [
   {
     title: "Home com leitura do dia",
     description: "Abertura com seu estado atual: flow ou queda energética, e o direcionamento do dia.",
-    src: "/screenshots/hoje.webp",
+    src: TELA_HOJE,
   },
   {
     title: "Check-in rápido e tátil",
     description: "Fluxo simples para registrar humor e energia sem fricção desnecessária.",
-    src: "/screenshots/checkin.webp",
+    src: TELA_CHECKIN,
   },
   {
     title: "Insights e padrões",
     description: "Visualizações para perceber flow, quedas e o seu padrão individual.",
-    src: "/screenshots/padroes.webp",
+    src: TELA_PADROES,
   },
   {
     title: "Planos, sem letra miúda",
     description: "14 dias grátis, depois R$ 29,90 por mês ou R$ 199 por ano. Sem vitalício.",
-    src: "/screenshots/planos.webp",
+    src: TELA_PLANOS,
   },
 ];
 
@@ -903,7 +904,7 @@ export function SplashPage() {
                     }}
                   />
                   <img
-                    src="/screenshots/hoje.webp"
+                    src={TELA_HOJE}
                     alt="Airia — tela Hoje"
                     style={{
                       width: "100%",
