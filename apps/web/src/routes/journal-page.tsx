@@ -800,7 +800,7 @@ export function JournalPage() {
   if (view === "overview") {
     return (
       <div style={{ flex: 1, overflowY: "auto", background: "var(--warm-bg)" }}>
-        <div className="screen-content" style={{ padding: "20px 24px 28px", display: "flex", flexDirection: "column", gap: 18 }}>
+        <div className="screen-content journal-stitch" style={{ padding: "20px 24px 28px", display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: 8 }}>
             {/* Diário é escuta: as pétalas se aproximam e o brilho central
                 pulsa, sem nada que puxe o toque. */}
@@ -1181,7 +1181,7 @@ export function JournalPage() {
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: "var(--warm-bg)", overflow: "hidden" }}>
-      <div className="screen-content" style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", padding: "16px 16px 24px" }}>
+      <div className="screen-content journal-stitch" style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", padding: "16px 16px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px" }}>
           <AuraButtonV2
             onClick={() => setView("overview")}

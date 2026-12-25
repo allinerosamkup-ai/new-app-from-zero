@@ -1198,7 +1198,7 @@ export function HomePage() {
           {isRefreshing ? t("home.updating") : isReady ? t("home.releaseRefresh") : t("home.pullRefresh")}
         </div>
       )}
-      <div className="screen-content" style={{ position: "relative", zIndex: 1 }}>
+      <div className="screen-content home-stitch" style={{ position: "relative", zIndex: 1 }}>
         <SafetyProtocolCard riskSafety={canonicalReading?.riskSafety} surface="home" />
         {checkinSyncUnavailable && (
           <Card accent="sky" style={{ marginBottom: "calc(var(--a))" }}>

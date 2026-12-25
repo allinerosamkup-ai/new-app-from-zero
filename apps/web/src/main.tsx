@@ -8,6 +8,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ToastProvider } from "./components/Toast";
 import "./styles/globals.css";
 import "./styles/aura.css";
+import "./styles/stitch-shell.css";
 import "./i18n";
 
 // O roteador é criado UMA VEZ, fora da árvore React, com o histórico do
