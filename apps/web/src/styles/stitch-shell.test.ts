@@ -44,3 +44,22 @@ describe("CTA Check-in da home", () => {
     expect(editorial).not.toMatch(/\.btn-aura-primary[^}]*phase-accent-solid/s);
   });
 });
+
+describe("Hoje idêntica ao Stitch", () => {
+  const hoje = fs.readFileSync(path.join(import.meta.dirname, "stitch-hoje.css"), "utf8");
+  const home = fs.readFileSync(path.join(import.meta.dirname, "../routes/home-page.tsx"), "utf8");
+  it("saudação Olá sem Boa tarde e sem pílula Plus", () => {
+    expect(home).toContain('l("Olá", "Hello")');
+    expect(home).not.toContain("Airia Plus");
+    expect(home).not.toContain("getGreetingKey");
+  });
+  it("mascote blob sem anel/halo circular", () => {
+    expect(home).not.toContain('r="88"');
+    expect(home).not.toContain('r="74"');
+    expect(home).toContain('viewBox="0 0 220 200"');
+  });
+  it("extras recolhidos atrás de Ver mais do seu dia", () => {
+    expect(home).toContain("home-more-toggle");
+    expect(hoje).toContain(".home-stitch.home-collapsed>");
+  });
+});

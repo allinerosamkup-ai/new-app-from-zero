@@ -295,11 +295,6 @@ function formatCheckinMomentLabel(
 }
 
 // ── Helpers de tempo ──────────────────────────────────────
-function getGreetingKey(h: number): "home.greetingMorning" | "home.greetingAfternoon" | "home.greetingNight" {
-  if (h >= 5 && h < 12) return "home.greetingMorning";
-  if (h >= 12 && h < 18) return "home.greetingAfternoon";
-  return "home.greetingNight";
-}
 
 function formatStabilityStatus(score: number) {
   return `Estabilidade ${getStabilityLabel(score)} · ${score}/100`;
@@ -395,6 +390,7 @@ export function HomePage() {
   const [skippedActionTitles, setSkippedActionTitles] = useState<Set<string>>(new Set());
   const [homeChartMode, setHomeChartMode] = useState<HomeChartMode>("week");
   const [dayDetailsOpen, setDayDetailsOpen] = useState(false);
+  const [showMoreHome, setShowMoreHome] = useState(false);
   // Gráfico tátil (design emocional P3): dedo/cursor sobre o gráfico acende o ponto.
   const [chartFocusIdx, setChartFocusIdx] = useState<number | null>(null);
   useEffect(() => { setChartFocusIdx(null); }, [homeChartMode]);
@@ -1164,7 +1160,7 @@ export function HomePage() {
           {isRefreshing ? t("home.updating") : isReady ? t("home.releaseRefresh") : t("home.pullRefresh")}
         </div>
       )}
-      <div className="screen-content home-stitch" style={{ position: "relative", zIndex: 1 }}>
+      <div className={`screen-content home-stitch${showMoreHome ? " home-expanded" : " home-collapsed"}`} style={{ position: "relative", zIndex: 1 }}>
         <SafetyProtocolCard riskSafety={canonicalReading?.riskSafety} surface="home" />
         {checkinSyncUnavailable && (
           <Card accent="sky" style={{ marginBottom: "calc(var(--a))" }}>
@@ -1183,8 +1179,8 @@ export function HomePage() {
         <div className="home-header" style={{ position: "relative", paddingBottom: "18px" }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
             <div>
-              <p className="stitch-eyebrow">{dayContext.dateWithWeekdayLabel}</p>
-              <h1 className="stitch-display">{displayName ? l(`Olá, ${displayName}`, `Hello, ${displayName}`) : t(getGreetingKey(clockTime.getHours()))}</h1>
+              <p className="stitch-eyebrow">{l(`Hoje, ${clockTime.getDate()} de ${clockTime.toLocaleDateString("pt-BR", { month: "long" })}`, `Today, ${clockTime.toLocaleDateString("en-US", { month: "long", day: "numeric" })}`)}</p>
+              <h1 className="stitch-display">{displayName ? l(`Olá, ${displayName}`, `Hello, ${displayName}`) : l("Olá", "Hello")}</h1>
             </div>
             {/* Config (gear) + Relógio */}
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -1213,7 +1209,6 @@ export function HomePage() {
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0A1.65 1.65 0 0 0 10.91 3H11a2 2 0 1 1 4 0h.09a1.65 1.65 0 0 0 1.51 1h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0A1.65 1.65 0 0 0 21 10.91V11a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
                 </svg>
               </button>
-              <button type="button" className="stitch-plus-pill" onClick={() => navigate("/billing")}>{l("Airia Plus", "Airia Plus")}</button>
             </div>
           </div>
         </div>
@@ -1231,8 +1226,6 @@ export function HomePage() {
                 container 192x176, blob creme, halo menta, brilhos, bochechas rosas. */}
             <div className="stitch-mascot" aria-hidden="true">
               <svg viewBox="0 0 220 200" className="stitch-mascot-svg">
-                <circle cx="110" cy="100" r="88" fill="#D8F0DF" opacity="0.6" />
-                <circle cx="110" cy="100" r="74" fill="#D8F0DF" opacity="0.85" />
                 <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#88B696" />
                 <path d="M 176 42 L 179 35 L 182 42 L 189 45 L 182 48 L 179 55 L 176 48 L 169 45 Z" fill="#88B696" />
                 <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" stroke="#88B696" strokeWidth="3" />
@@ -1269,6 +1262,10 @@ export function HomePage() {
               {l("Como está seu estado agora?", "How is your state now?")}
             </button>
           </section>
+
+        <button type="button" className="home-more-toggle" aria-expanded={showMoreHome} onClick={() => setShowMoreHome((v) => !v)}>
+          {showMoreHome ? l("Mostrar menos", "Show less") : l("Ver mais do seu dia", "See more of your day")}
+        </button>
 
         {/* ── Momentum sem cobrança (design emocional P2): 14 dias, dias com
             registro acendem na cor da fase; dias vazios ficam neutros —
