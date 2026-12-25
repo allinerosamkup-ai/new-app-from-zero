@@ -1,31 +1,126 @@
-import { AuraButtonV2 } from "../components/editorial/AuraButtonV2";
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuraStore } from "../features/aura/store";
+import { useLocalizedCopy } from "../i18n";
 import { supabase } from "../lib/supabase";
 import { trackRegistrationConversion } from "../lib/meta-pixel";
 import { trackEvent } from "../lib/track";
 import { capturePendingReferral, claimPendingReferral } from "../features/referrals/capture";
-import "../styles/aura.css";
 
 type Tab = "entrar" | "criar";
 const REMEMBER_ME_KEY = "aura.rememberMe";
 const REMEMBERED_EMAIL_KEY = "aura.rememberedEmail";
 
+/**
+ * Login literal (Stitch 13), inline onde a folha compartilhada conflita:
+ * sem abas, voltar 44px para a pública, Google via OAuth do Supabase
+ * (fluxo real existente; redirect para /auth/callback já roteado).
+ * O modo criar conta vem de ?tab=criar (e do rodapé), sem aba extra.
+ * Transição só de cor, sem terracota.
+ */
+const C = {
+  bg: "#FEF8F6",
+  ink: "#1D1B1A",
+  variant: "#57423D",
+  sage: "#3D674D",
+  mint: "#D8F0DF",
+  low: "#F8F2F0",
+  outlineVariant: "#DEC0B9",
+  outline: "#8B716C",
+} as const;
+const colorTransition =
+  "background-color 200ms ease, border-color 200ms ease, color 200ms ease, opacity 200ms ease";
+
+const inputStyle: CSSProperties = {
+  width: "100%",
+  boxSizing: "border-box",
+  background: "#FFFFFF",
+  border: `1px solid ${C.outlineVariant}`,
+  borderRadius: 16,
+  padding: "14px 16px",
+  fontFamily: "inherit",
+  fontSize: 16,
+  lineHeight: "24px",
+  color: C.ink,
+  transition: colorTransition,
+};
+const labelStyle: CSSProperties = {
+  fontSize: 12,
+  fontWeight: 600,
+  lineHeight: "16px",
+  letterSpacing: "0.2px",
+  color: C.variant,
+};
+const primaryStyle: CSSProperties = {
+  width: "100%",
+  minHeight: 52,
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  background: C.sage,
+  color: "#FFFFFF",
+  border: "none",
+  borderRadius: 999,
+  padding: "14px 32px",
+  fontFamily: "inherit",
+  fontSize: 15,
+  fontWeight: 700,
+  lineHeight: "20px",
+  letterSpacing: "0.1px",
+  cursor: "pointer",
+  boxShadow: "0 8px 20px rgba(61,103,77,0.28)",
+  transition: colorTransition,
+};
+
+function BlobMascot() {
+  return (
+    <div style={{ width: 128, height: 112, display: "flex", alignItems: "center", justifyContent: "center" }} aria-hidden="true">
+      <svg viewBox="0 0 180 160" style={{ width: "100%", height: "100%" }}>
+        <ellipse cx="90" cy="146" rx="48" ry="8" fill="#F2EDEB" />
+        <path d="M 90 18 C 128 18, 156 48, 156 88 C 156 128, 130 142, 90 142 C 50 142, 24 128, 24 88 C 24 48, 52 18, 90 18 Z" fill="#FFFDF9" stroke="#E7E1DF" strokeWidth="3" />
+        <ellipse cx="52" cy="92" rx="12" ry="7.5" fill="#FDB2BF" opacity="0.9" />
+        <ellipse cx="128" cy="92" rx="12" ry="7.5" fill="#FDB2BF" opacity="0.9" />
+        <circle cx="68" cy="78" r="4.5" fill="#1D1B1A" />
+        <circle cx="112" cy="78" r="4.5" fill="#1D1B1A" />
+        <path d="M 81 92 Q 90 101 99 92" fill="none" stroke="#1D1B1A" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#4285F4" d="M23.52 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.52-1.14 2.8-2.4 3.66v3.03h3.88c2.27-2.09 3.57-5.17 3.57-8.93z" />
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.03c-1.07.72-2.45 1.15-4.05 1.15-3.12 0-5.77-2.11-6.72-4.96H1.29v3.11C3.26 21.3 7.31 24 12 24z" />
+      <path fill="#FBBC05" d="M5.28 14.25c-.24-.72-.38-1.49-.38-2.25s.14-1.53.38-2.25V6.64H1.29C.47 8.27 0 10.09 0 12s.47 3.73 1.29 5.36l3.99-3.11z" />
+      <path fill="#EA4335" d="M12 4.79c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.64l3.99 3.11c.95-2.85 3.6-4.96 6.72-4.96z" />
+    </svg>
+  );
+}
+
 export function LoginPage() {
   const { t } = useTranslation();
+  const l = useLocalizedCopy();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { state, setName, setEmail } = useAuraStore();
-  const [tab, setTab] = useState<Tab>("entrar");
+  // ?tab=criar abre direto no modo criar conta; qualquer outro valor é entrar.
+  const tab: Tab = searchParams.get("tab") === "criar" ? "criar" : "entrar";
+  const setTab = (next: Tab) => {
+    setError(null);
+    setSearchParams(next === "criar" ? { tab: "criar" } : {}, { replace: true });
+  };
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(() => {
+  const [rememberMe] = useState(() => {
     if (typeof window === "undefined") return true;
     const saved = window.localStorage.getItem(REMEMBER_ME_KEY);
     return saved ? saved === "true" : true;
   });
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showConfirmEmail, setShowConfirmEmail] = useState(false);
 
@@ -67,6 +162,23 @@ export function LoginPage() {
     if (event.key !== "Enter" || loading) return;
     event.preventDefault();
     void handleLogin();
+  };
+
+  const handleGoogle = async () => {
+    if (googleLoading || loading) return;
+    setError(null);
+    setGoogleLoading(true);
+    try {
+      const { error: err } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (err) throw err;
+      // Sucesso redireciona para o Google; a volta cai em /auth/callback.
+    } catch {
+      setError(t("auth.errors.generic"));
+      setGoogleLoading(false);
+    }
   };
 
   const handleLogin = async () => {
@@ -126,343 +238,358 @@ export function LoginPage() {
     }
   };
 
+  const busy = loading || googleLoading;
+
   return (
-    <div className="aura-page-shell stitch-login" style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      {/* Status bar simulada */}
-      <div className="phone-status">
-        <span>9:41</span>
-        <div className="status-icons">
-          {/* Signal */}
-          <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
-            <rect x="0" y="6" width="2" height="4" rx="1" fill="currentColor" />
-            <rect x="3" y="4" width="2" height="6" rx="1" fill="currentColor" />
-            <rect x="6" y="2" width="2" height="8" rx="1" fill="currentColor" />
-            <rect x="9" y="0" width="2" height="10" rx="1" fill="currentColor" />
-          </svg>
-          {/* WiFi */}
-          <svg width="14" height="11" viewBox="0 0 14 11" fill="none">
-            <path d="M7 9.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" fill="currentColor" />
-            <path d="M4.2 7.3a4 4 0 0 1 5.6 0" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" fill="none" />
-            <path d="M1.8 4.9a7 7 0 0 1 10.4 0" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" fill="none" />
-          </svg>
-          {/* Battery */}
-          <svg width="20" height="11" viewBox="0 0 20 11" fill="none">
-            <rect x="0.5" y="0.5" width="16" height="10" rx="2.5" stroke="currentColor" />
-            <rect x="2" y="2" width="11" height="7" rx="1.5" fill="currentColor" />
-            <path d="M17.5 3.5v4a1.5 1.5 0 0 0 0-4Z" fill="currentColor" />
-          </svg>
-        </div>
-      </div>
+    <div
+      className="stitch-login"
+      style={{
+        minHeight: "100dvh",
+        background: C.bg,
+        color: C.ink,
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        display: "flex",
+        justifyContent: "center",
+      }}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: 448,
+          minHeight: "100dvh",
+          boxSizing: "border-box",
+          padding: "32px 24px",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          gap: 32,
+        }}
+      >
+        <main style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+          <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <button
+              type="button"
+              aria-label={l("Voltar para início", "Back to start")}
+              onClick={() => navigate("/")}
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 999,
+                border: "none",
+                background: C.low,
+                color: C.ink,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                transition: colorTransition,
+              }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M19 12H5" />
+                <path d="m12 19-7-7 7-7" />
+              </svg>
+            </button>
+            <span className="auth-hero-eyebrow" style={{ fontSize: 18, fontWeight: 700, lineHeight: "24px", letterSpacing: "-0.15px" }}>
+              airia
+            </span>
+            <div style={{ width: 44 }} aria-hidden="true" />
+          </header>
 
-      {/* Conteúdo principal */}
-      <div className="screen-content" style={{ flex: 1 }}>
-        {/* Hero card */}
-        <div className="auth-hero">
-          <div className="auth-hero-eyebrow">Airia</div>
-          <h1>{t("auth.heroTitle")}</h1>
-          <p>{t("auth.heroSubtitle")}</p>
-        </div>
-
-        {/* Tab switcher */}
-        <div className="aura-tabs">
-          <div
-            className={`aura-tab${tab === "entrar" ? " active" : ""}`}
-            onClick={() => setTab("entrar")}
-          >
-            {t("auth.signIn")}
-          </div>
-          <div
-            className={`aura-tab${tab === "criar" ? " active" : ""}`}
-            onClick={() => setTab("criar")}
-          >
-            {t("auth.createAccount")}
-          </div>
-        </div>
-
-        {/* Tab: Entrar */}
-        {tab === "entrar" && (
-          <>
-            <div className="aura-input-wrap">
-              <label className="aura-input-label" htmlFor="auth-email">{t("auth.email")}</label>
-              <div className="aura-input aura-inline-field">
-                {/* Ícone email */}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                  <rect x="2" y="4" width="20" height="16" rx="3" />
-                  <path d="m2 7 10 7 10-7" />
-                </svg>
-                <input
-                  id="auth-email"
-                  type="email"
-                  value={state.email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onKeyDown={handleEnterSubmit}
-                  placeholder="voce@exemplo.com"
-                  className="aura-inline-input"
-                />
-              </div>
-            </div>
-
-            <div className="aura-input-wrap" style={{ marginBottom: 20 }}>
-              <label className="aura-input-label" htmlFor="auth-password">{t("auth.password")}</label>
-              <div
-                className="aura-input"
-                style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
-              >
-                <div className="aura-inline-field">
-                  {/* Ícone lock */}
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                    <rect x="3" y="11" width="18" height="11" rx="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                  <input
-                    id="auth-password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    onKeyDown={handleEnterSubmit}
-                    placeholder="••••••••"
-                    className="aura-inline-input"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
-                  style={{ border: "none", background: "transparent", padding: 0, display: "flex", cursor: "pointer" }}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                    <circle cx="12" cy="12" r="3" />
-                    {showPassword && <line x1="3" y1="21" x2="21" y2="3" />}
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, cursor: "pointer", color: "var(--text-2)", fontSize: 12 }}>
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                style={{ accentColor: "var(--accent-peach)" }}
-              />
-              {t("auth.rememberMe")}
-            </label>
-
-            <div style={{ textAlign: "right", marginBottom: 16 }}>
-              <Link to="/forgot-password" className="aura-muted-link">
-                {t("auth.forgotPassword")}
-              </Link>
-            </div>
-
-            {error && (
-              <p className="aura-banner-error" role="alert">
-                {error}
+          <section style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 16 }}>
+            <BlobMascot />
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <h1 style={{ margin: 0, fontSize: 32, fontWeight: 800, lineHeight: "38px", letterSpacing: "-0.5px", textWrap: "balance" }}>
+                {tab === "criar"
+                  ? l("Vamos criar sua conta", "Let's create your account")
+                  : l("Que bom te ver de novo", "Good to see you again")}
+              </h1>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: "21px", color: C.variant, textWrap: "pretty" }}>
+                {tab === "criar"
+                  ? l("Comece a acompanhar seu estado emocional.", "Start tracking your emotional state.")
+                  : l("Entre para continuar acompanhando seu estado emocional.", "Sign in to keep tracking your emotional state.")}
               </p>
-            )}
+            </div>
+          </section>
 
-            <AuraButtonV2 className="aura-btn-primary" onClick={handleLogin} disabled={loading}>
-              {loading ? t("auth.signingIn") : (
-                <>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-                    <polyline points="10 17 15 12 10 7" />
-                    <line x1="15" y1="12" x2="3" y2="12" />
-                  </svg>
-                  {t("auth.signInContinue")}
-                </>
-              )}
-            </AuraButtonV2>
-
-            <p style={{ fontSize: 11, color: "var(--text-3)", textAlign: "center", marginTop: 12 }}>
-              {t("auth.afterLogin")}
-            </p>
-
-          </>
-        )}
-
-        {tab === "criar" && (
-          <>
-            <div className="aura-input-wrap">
-              <label className="aura-input-label" htmlFor="auth-name">{t("auth.name")}</label>
-              <div className="aura-input aura-inline-field">
-                {/* Ícone user */}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                  <circle cx="12" cy="7" r="4" />
-                  <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                </svg>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleLogin();
+            }}
+            style={{ display: "flex", flexDirection: "column", gap: 16 }}
+          >
+            {tab === "criar" && (
+              <label htmlFor="auth-name" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                <span style={labelStyle}>{l("Nome", "Name")}</span>
                 <input
-                  type="text"
                   id="auth-name"
+                  type="text"
                   value={state.name}
                   onChange={(e) => setName(e.target.value)}
                   onKeyDown={handleEnterSubmit}
-                  placeholder={t("auth.namePlaceholder")}
-                  className="aura-inline-input"
+                  placeholder={l("Como quer ser chamada(o)?", "What should we call you?")}
+                  style={inputStyle}
+                  autoComplete="name"
                 />
-              </div>
-            </div>
+              </label>
+            )}
 
-            <div className="aura-input-wrap">
-              <label className="aura-input-label" htmlFor="auth-email">{t("auth.email")}</label>
-              <div className="aura-input aura-inline-field">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                  <rect x="2" y="4" width="20" height="16" rx="3" />
-                  <path d="m2 7 10 7 10-7" />
-                </svg>
-                <input
-                  id="auth-email"
-                  type="email"
-                  value={state.email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onKeyDown={handleEnterSubmit}
-                  placeholder="voce@exemplo.com"
-                  className="aura-inline-input"
-                />
-              </div>
-            </div>
+            <label htmlFor="auth-email" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <span style={labelStyle}>{l("E-mail", "Email")}</span>
+              <input
+                id="auth-email"
+                type="email"
+                value={state.email}
+                onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={handleEnterSubmit}
+                placeholder={l("seu@email.com", "you@email.com")}
+                style={inputStyle}
+                autoComplete="email"
+              />
+            </label>
 
-            <div className="aura-input-wrap" style={{ marginBottom: 20 }}>
-              <label className="aura-input-label" htmlFor="auth-password">{t("auth.password")}</label>
-              <div
-                className="aura-input"
-                style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
-              >
-                <div className="aura-inline-field">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                    <rect x="3" y="11" width="18" height="11" rx="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <label htmlFor="auth-password" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                <span style={labelStyle}>{l("Senha", "Password")}</span>
+                <div style={{ position: "relative" }}>
                   <input
                     id="auth-password"
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={handleEnterSubmit}
-                    placeholder="••••••••"
-                    className="aura-inline-input"
+                    placeholder={l("Sua senha", "Your password")}
+                    style={{ ...inputStyle, paddingRight: 48 }}
+                    autoComplete={tab === "criar" ? "new-password" : "current-password"}
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
+                    style={{
+                      position: "absolute",
+                      right: 12,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      width: 36,
+                      height: 36,
+                      borderRadius: 999,
+                      border: "none",
+                      background: "transparent",
+                      color: C.variant,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      transition: colorTransition,
+                    }}
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                      {showPassword && <line x1="3" y1="21" x2="21" y2="3" />}
+                    </svg>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
-                  style={{ border: "none", background: "transparent", padding: 0, display: "flex", cursor: "pointer" }}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                    <circle cx="12" cy="12" r="3" />
-                    {showPassword && <line x1="3" y1="21" x2="21" y2="3" />}
-                  </svg>
-                </button>
-              </div>
+              </label>
+              {tab === "entrar" && (
+                <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <Link
+                    to="/forgot-password"
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      lineHeight: "16px",
+                      letterSpacing: "0.2px",
+                      color: C.sage,
+                      textDecoration: "none",
+                      padding: "4px 0",
+                      transition: colorTransition,
+                    }}
+                  >
+                    {l("Esqueci minha senha", "Forgot my password")}
+                  </Link>
+                </div>
+              )}
             </div>
 
             {error && (
-              <p className="aura-banner-error" role="alert">
+              <p
+                role="alert"
+                style={{
+                  margin: 0,
+                  borderRadius: 16,
+                  padding: "12px 16px",
+                  background: "#FFDAD6",
+                  color: "#93000A",
+                  fontSize: 14,
+                  fontWeight: 600,
+                  lineHeight: "21px",
+                }}
+              >
                 {error}
               </p>
             )}
 
-            <AuraButtonV2 className="aura-btn-primary" onClick={handleLogin} disabled={loading}>
-              {loading ? t("auth.creating") : (
-                <>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <line x1="19" y1="8" x2="19" y2="14" />
-                    <line x1="16" y1="11" x2="22" y2="11" />
-                  </svg>
-                  {t("auth.createContinue")}
-                </>
-              )}
-            </AuraButtonV2>
+            <button type="submit" disabled={busy} style={{ ...primaryStyle, opacity: busy ? 0.65 : 1 }}>
+              {loading
+                ? tab === "criar"
+                  ? t("auth.creating")
+                  : t("auth.signingIn")
+                : tab === "criar"
+                  ? l("Criar conta", "Create account")
+                  : l("Entrar", "Sign in")}
+            </button>
 
-            <p style={{ fontSize: 11, color: "var(--text-3)", textAlign: "center", marginTop: 12 }}>
-              {t("auth.afterLogin")}
-            </p>
+            <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "4px 0" }} aria-hidden="true">
+              <div style={{ height: 1, flex: 1, background: C.outlineVariant }} />
+              <span style={labelStyle}>{l("ou", "or")}</span>
+              <div style={{ height: 1, flex: 1, background: C.outlineVariant }} />
+            </div>
 
-          </>
-        )}
+            <button
+              type="button"
+              onClick={() => void handleGoogle()}
+              disabled={busy}
+              style={{
+                width: "100%",
+                minHeight: 52,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                background: "#FFFFFF",
+                color: C.ink,
+                border: `1px solid ${C.outlineVariant}`,
+                borderRadius: 999,
+                padding: "14px 32px",
+                fontFamily: "inherit",
+                fontSize: 15,
+                fontWeight: 700,
+                lineHeight: "20px",
+                letterSpacing: "0.1px",
+                cursor: "pointer",
+                opacity: busy ? 0.65 : 1,
+                transition: colorTransition,
+              }}
+            >
+              <GoogleMark />
+              {googleLoading ? l("Abrindo o Google...", "Opening Google...") : l("Continuar com Google", "Continue with Google")}
+            </button>
+          </form>
+        </main>
 
-        {/* Overlay de Confirmação de E-mail */}
-        {showConfirmEmail && (
-          <div style={{
-            position: 'fixed',
+        <footer style={{ paddingTop: 32, textAlign: "center" }}>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: "21px", color: C.variant }}>
+            {tab === "criar" ? l("Já tem conta?", "Already have an account?") : l("Ainda não tem conta?", "Don't have an account yet?")}
+            <button
+              type="button"
+              onClick={() => setTab(tab === "criar" ? "entrar" : "criar")}
+              style={{
+                background: "none",
+                border: "none",
+                marginLeft: 4,
+                padding: 0,
+                fontFamily: "inherit",
+                fontSize: 15,
+                fontWeight: 700,
+                lineHeight: "20px",
+                color: C.sage,
+                textDecoration: "underline",
+                textUnderlineOffset: 4,
+                cursor: "pointer",
+                transition: colorTransition,
+              }}
+            >
+              {tab === "criar" ? l("Entrar", "Sign in") : l("Criar conta", "Create account")}
+            </button>
+          </p>
+          <p style={{ margin: "16px 0 0", fontSize: 12, lineHeight: "16px", color: C.outline }}>
+            <Link to="/terms" style={{ color: "inherit", textDecoration: "none" }}>{t("auth.terms")}</Link>
+            {" · "}
+            <Link to="/privacy" style={{ color: "inherit", textDecoration: "none" }}>{t("auth.privacy")}</Link>
+          </p>
+        </footer>
+      </div>
+
+      {showConfirmEmail && (
+        <div
+          style={{
+            position: "fixed",
             inset: 0,
             zIndex: 1000,
-            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-            backdropFilter: 'blur(10px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '24px',
-            animation: 'auraFadeIn 300ms ease-out'
-          }}>
-            <div className="aura-card" style={{ maxWidth: '340px', textAlign: 'center' }}>
-              <div style={{
-                width: '64px',
-                height: '64px',
-                background: 'var(--accent-sage)',
-                borderRadius: '22px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 20px',
-                color: 'var(--accent-sage-ink)',
-                boxShadow: 'var(--shadow-3d)'
-              }}>
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="2" y="4" width="20" height="16" rx="3" />
-                  <path d="m2 7 10 7 10-7" />
-                </svg>
-              </div>
-              
-              <h2 className="aura-page-title" style={{ marginBottom: '12px' }}>{t("auth.almostThere")}</h2>
-              <p className="aura-page-subtitle" style={{ marginBottom: '24px', fontSize: '14px' }}>
-                <Trans i18nKey="auth.confirmEmail" values={{ email: state.email }} components={{ 1: <b /> }} />
-              </p>
-
-              <AuraButtonV2 
-                className="aura-btn-primary" 
-                onClick={() => {
-                  setShowConfirmEmail(false);
-                  setTab("entrar");
-                }}
-              >
-                {t("auth.goToLogin")}
-              </AuraButtonV2>
-
-              <button 
-                onClick={() => setShowConfirmEmail(false)}
-                style={{
-                  marginTop: '16px',
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--text-3)',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer'
-                }}
-              >
-                {t("auth.correctEmail")}
-              </button>
+            backgroundColor: "rgba(254,248,246,0.92)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 24,
+          }}
+        >
+          <div
+            style={{
+              maxWidth: 340,
+              width: "100%",
+              boxSizing: "border-box",
+              textAlign: "center",
+              background: "#FFFFFF",
+              borderRadius: 24,
+              padding: 24,
+              boxShadow: "0 16px 40px rgba(29,27,26,0.12)",
+            }}
+          >
+            <div
+              style={{
+                width: 64,
+                height: 64,
+                background: C.mint,
+                borderRadius: 22,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                margin: "0 auto 20px",
+                color: C.sage,
+              }}
+            >
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="3" />
+                <path d="m2 7 10 7 10-7" />
+              </svg>
             </div>
+            <h2 style={{ margin: "0 0 12px", fontSize: 22, fontWeight: 700, lineHeight: "28px" }}>{t("auth.almostThere")}</h2>
+            <p style={{ margin: "0 0 24px", fontSize: 14, lineHeight: "21px", color: C.variant }}>
+              <Trans i18nKey="auth.confirmEmail" values={{ email: state.email }} components={{ 1: <b /> }} />
+            </p>
+            <button
+              type="button"
+              style={primaryStyle}
+              onClick={() => {
+                setShowConfirmEmail(false);
+                setTab("entrar");
+              }}
+            >
+              {t("auth.goToLogin")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowConfirmEmail(false)}
+              style={{
+                marginTop: 16,
+                background: "none",
+                border: "none",
+                color: C.variant,
+                fontFamily: "inherit",
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: "pointer",
+                transition: colorTransition,
+              }}
+            >
+              {t("auth.correctEmail")}
+            </button>
           </div>
-        )}
-      </div>
-      
-      {/* Footer legal */}
-      <footer className="auth-footer" style={{ padding: '20px', textAlign: 'center', backgroundColor: 'var(--warm-bg)' }}>
-        <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', fontSize: '12px', color: 'var(--text-3)' }}>
-          <Link to="/terms" style={{ color: 'inherit', textDecoration: 'none' }} className="hover:text-black transition-colors">{t("auth.terms")}</Link>
-          <span style={{ color: 'var(--warm-border)' }}>|</span>
-          <Link to="/privacy" style={{ color: 'inherit', textDecoration: 'none' }} className="hover:text-black transition-colors">{t("auth.privacy")}</Link>
         </div>
-        <p style={{ marginTop: '12px', fontSize: '10px', color: 'var(--text-3)', opacity: 0.6 }}>
-          {t("auth.copyright")}
-        </p>
-      </footer>
+      )}
     </div>
   );
 }

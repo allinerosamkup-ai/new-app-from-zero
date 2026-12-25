@@ -66,6 +66,9 @@ export const CheckinSignalMetadataSchema = z.object({
    * existir — junto com a de meta, que vinha depois no mesmo laço.
    */
   surface: z.enum(['journal', 'aura', 'screen']).optional(),
+  /** Estado da mente do passo 2 do check-in (tela Stitch) e áreas do passo 3. */
+  mindState: z.enum(['mente_clara', 'presente', 'acelerada', 'dispersa', 'tranquila', 'sobrecarregada']).optional(),
+  influenceAreas: z.array(z.string().trim().min(1).max(60)).max(10).optional(),
 }).strict();
 
 export const CheckinSourceSchema = z.enum(['screen', 'aura_text', 'aura_voice', 'mobile']);

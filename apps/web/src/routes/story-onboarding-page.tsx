@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft } from "lucide-react";
 
 import { api } from "../lib/api";
 import { previewToWriteSubgoals, type MappedPreviewSubgoal } from "./objectives-workspace/helpers";
@@ -13,30 +11,12 @@ import { getLocalDateKey } from "../utils/day-context";
 import { daysSinceISO } from "../utils/cycle-history";
 import {
   computeCyclePhase,
-  computePresenceFlowReading,
   flagFirstDayTourPending,
   saveDailyIntentionLocal,
-  type PresenceState,
 } from "../features/aura/presence-flow";
-import type { BlockerId } from "../features/story-onboarding/reading";
-import {
-  APP_FOCUS_CHOICES,
-  BLOCKERS,
-  CYCLE_LENGTH_CHOICES,
-  DRAINS,
-  FEELINGS,
-  GOAL_SHORTCUTS,
-  PRESENCE_CHOICES,
-  RESTORERS,
-  SEX_CHOICES,
-  resolveActiveOnboardingSteps,
-  type StoryStepId,
-} from "../features/story-onboarding/steps";
+import { CYCLE_LENGTH_CHOICES, SEX_CHOICES } from "../features/story-onboarding/steps";
 import "../features/story-onboarding/story.css";
 import { AiLoading } from "../components/airia/AiLoading";
-
-const MAX_GOALS = 2;
-const AUTO_ADVANCE_MS = 240;
 
 export type BillingAccessSummary = {
   access: "pro" | "free";
@@ -271,6 +251,85 @@ export function OnboardingCompletionOffer({
   );
 }
 
+
+/**
+ * Onboarding literal em 10 passos (Stitch 14–23), inline onde a folha
+ * compartilhada conflita: transição só de cor, sem terracota, selecionar
+ * nunca avança sozinho — só o botão Continuar/Começar avança.
+ * Nome/sexo/ciclo ficam recolhidos no passo 1 e mapeados no salvamento
+ * real existente (perfil, 1º check-in, objetivo, conclusão/trial).
+ */
+const C = {
+  bg: "#FEF8F6",
+  ink: "#1D1B1A",
+  variant: "#57423D",
+  sage: "#3D674D",
+  sagePositive: "#88B696",
+  mint: "#D8F0DF",
+  onMint: "#254F36",
+  pinkSoft: "#FFD9DE",
+  onPink: "#51212B",
+  low: "#F8F2F0",
+  container: "#F2EDEB",
+  outlineVariant: "#DEC0B9",
+} as const;
+const colorTransition =
+  "background-color 200ms ease, border-color 200ms ease, color 200ms ease, opacity 200ms ease";
+
+const STEPS = [
+  "welcome",
+  "objective",
+  "moodEnergy",
+  "sleep",
+  "lifeMoment",
+  "weighs",
+  "wantFeel",
+  "intention",
+  "result",
+  "invite",
+] as const;
+type StepId = (typeof STEPS)[number];
+
+const OBJECTIVES = [
+  { id: "manifestar", label: "Manifestar", labelEn: "Manifest", hint: "Alinhar meu estado ao que desejo atrair", hintEn: "Align my state with what I want to attract", icon: "sparkles", appFocus: "manifest_goals", goalTitle: "Manifestar a partir do meu estado" },
+  { id: "energia", label: "Energia", labelEn: "Energy", hint: "Ter mais disposição e vitalidade nos dias", hintEn: "Have more drive and vitality in my days", icon: "bolt", appFocus: "restore_energy", goalTitle: "Ter mais energia e disposição nos dias" },
+  { id: "foco", label: "Foco", labelEn: "Focus", hint: "Sustentar clareza mental sem dispersão", hintEn: "Sustain mental clarity without scattering", icon: "target", appFocus: "presence_flow", goalTitle: "Sustentar foco e clareza mental" },
+  { id: "equilibrio", label: "Equilíbrio", labelEn: "Balance", hint: "Atravessar altos e baixos com mais calma", hintEn: "Move through highs and lows more calmly", icon: "spa", appFocus: "understand_rhythm", goalTitle: "Atravessar altos e baixos com equilíbrio" },
+] as const;
+
+const EMOTIONS = ["Esperançosa", "Serena", "Cansada", "Ansiosa", "Animada", "Pensativa"];
+const SLEEP_QUALITY = [
+  { value: 1, desc: "1 · Muito ruim", descEn: "1 · Very poor" },
+  { value: 2, desc: "2 · Leve", descEn: "2 · Light" },
+  { value: 3, desc: "3 · Regular", descEn: "3 · Fair" },
+  { value: 4, desc: "4 · Bom", descEn: "4 · Good" },
+  { value: 5, desc: "5 · Profundo", descEn: "5 · Deep" },
+];
+const SLEEP_HOURS = ["Menos de 5h", "5h a 6h", "6h a 7h", "7h a 8h", "8h ou mais"];
+const LIFE_MOMENTS = [
+  { id: "transicao", label: "Transição", labelEn: "Transition", hint: "Mudando de rota ou fechando um ciclo", hintEn: "Changing course or closing a cycle" },
+  { id: "construcao", label: "Construção", labelEn: "Building", hint: "Dando forma a novos projetos e metas", hintEn: "Shaping new projects and goals" },
+  { id: "sobrecarga", label: "Sobrecarga", labelEn: "Overload", hint: "Muitas demandas ao mesmo tempo", hintEn: "Many demands at the same time" },
+  { id: "recomeco", label: "Recomeço", labelEn: "Restart", hint: "Respirando fundo para começar de novo", hintEn: "Taking a deep breath to start again" },
+  { id: "estabilidade", label: "Estabilidade", labelEn: "Stability", hint: "Colhendo calma e constância no dia a dia", hintEn: "Harvesting calm and constancy day to day" },
+] as const;
+const WEIGHS = [
+  { label: "Trabalho", labelEn: "Work", icon: "work" },
+  { label: "Relações", labelEn: "Relationships", icon: "group" },
+  { label: "Finanças", labelEn: "Finances", icon: "wallet" },
+  { label: "Corpo", labelEn: "Body", icon: "body" },
+  { label: "Mente acelerada", labelEn: "Racing mind", icon: "mind" },
+  { label: "Solidão", labelEn: "Loneliness", icon: "person" },
+  { label: "Falta de tempo", labelEn: "Lack of time", icon: "schedule" },
+  { label: "Cobrança", labelEn: "Pressure", icon: "balance" },
+] as const;
+const WANT_FEEL = ["Calma", "Leveza", "Confiança", "Energia", "Presença", "Clareza", "Segurança", "Gratidão"];
+const INTENTION_SUGGESTIONS = [
+  "Sustentar minha energia acima de 7",
+  "Confiar no meu ritmo sem pressa",
+  "Atrair clareza para minhas decisões",
+];
+
 function toggle<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 }
@@ -289,237 +348,171 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
   ]);
 }
 
-const slideVariants = {
-  enter: (dir: number) => ({
-    x: dir >= 0 ? 34 : -34,
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-  },
-  exit: (dir: number) => ({
-    x: dir >= 0 ? -34 : 34,
-    opacity: 0,
-  }),
-};
+function BlobMascot({ width = 208, height = 192, happy = false }: { width?: number; height?: number; happy?: boolean }) {
+  return (
+    <div style={{ width, height, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }} aria-hidden="true">
+      <svg viewBox="0 0 220 200" style={{ width: "100%", height: "100%" }}>
+        <circle cx="110" cy="100" r="88" fill="#D8F0DF" opacity="0.55" />
+        <circle cx="110" cy="100" r="72" fill="#D8F0DF" opacity="0.85" />
+        <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#88B696" />
+        <path d="M 176 44 L 179 37 L 182 44 L 189 47 L 182 50 L 179 57 L 176 50 L 169 47 Z" fill="#88B696" />
+        <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" stroke="#88B696" strokeWidth="3" />
+        <ellipse cx="68" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
+        <ellipse cx="152" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
+        {happy ? (
+          <>
+            <path d="M 78 92 Q 86 82 94 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+            <path d="M 126 92 Q 134 82 142 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+          </>
+        ) : (
+          <>
+            <circle cx="86" cy="90" r="4.5" fill="#1D1B1A" />
+            <circle cx="134" cy="90" r="4.5" fill="#1D1B1A" />
+          </>
+        )}
+        <path d="M 98 108 Q 110 120 122 108" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
+function ChoiceIcon({ name, color }: { name: string; color: string }) {
+  const common = {
+    width: 26,
+    height: 26,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: color,
+    strokeWidth: 1.9,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+    style: { flexShrink: 0, transition: colorTransition },
+  };
+  switch (name) {
+    case "sparkles":
+      return (<svg {...common}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" /></svg>);
+    case "bolt":
+      return (<svg {...common}><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" /></svg>);
+    case "target":
+      return (<svg {...common}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" fill={color} /></svg>);
+    case "spa":
+      return (<svg {...common}><path d="M12 21c-4 0-7-3-7-7 3 0 5 1 7 3 2-2 4-3 7-3 0 4-3 7-7 7Z" /><path d="M12 17c0-4 1-8 4-11 1 4 0 8-4 11Z" /></svg>);
+    case "work":
+      return (<svg {...common}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>);
+    case "group":
+      return (<svg {...common}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /><path d="M16 5a3.5 3.5 0 0 1 0 6.6M18.5 14.4c1.8.9 3 2.8 3 5.6" /></svg>);
+    case "wallet":
+      return (<svg {...common}><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2" /><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z" /><circle cx="16.5" cy="14" r="1" fill={color} /></svg>);
+    case "body":
+      return (<svg {...common}><circle cx="13" cy="4.5" r="1.8" /><path d="M13 8l-3 5 3 3v5M10 13l-4 2M13 16l4 3" /></svg>);
+    case "mind":
+      return (<svg {...common}><path d="M9 3a4 4 0 0 0-4 4c-1.7.6-3 2.2-3 4.2C2 13.6 3.2 15.4 5 16v2a3 3 0 0 0 3 3h1V3Z" /><path d="M15 3a4 4 0 0 1 4 4c1.7.6 3 2.2 3 4.2 0 2.4-1.2 4.2-3 4.8v2a3 3 0 0 1-3 3h-1V3Z" /></svg>);
+    case "person":
+      return (<svg {...common}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></svg>);
+    case "schedule":
+      return (<svg {...common}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>);
+    case "balance":
+      return (<svg {...common}><path d="M12 3v18M5 21h14M12 6H5m7 0h7" /><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0L5 6ZM19 6l-2.5 6a3.5 3.5 0 0 0 5 0L19 6Z" /></svg>);
+    default:
+      return null;
+  }
+}
 
 export default function StoryOnboardingPage() {
   const l = useLocalizedCopy();
   const navigate = useNavigate();
   const { hydrated, state, refreshData } = useAuraStore();
 
-  const [stepId, setStepId] = useState<StoryStepId>("identity");
-  const [direction, setDirection] = useState<1 | -1>(1);
+  const [stepId, setStepId] = useState<StepId>("welcome");
 
-  // 1. Nome e Sexo
+  // Recolhidos no passo 1 (função preservada, sem apagar campo nenhum)
   const [name, setName] = useState(() => (state.name && state.name !== "Você" ? state.name : ""));
   const [sex, setSex] = useState<"female" | "male" | null>(
     state.biologicalSex === "female" || state.biologicalSex === "male" ? state.biologicalSex : null,
   );
-
-  // 2. Ciclo (condicional — apenas feminino)
   const [cycleStart, setCycleStart] = useState<string>(state.cycleStart ?? "");
   const [cycleLength, setCycleLength] = useState<number>(state.cycleLength ?? 28);
   const [cycleSkipped, setCycleSkipped] = useState(false);
 
-  // 3. Bem-estar agora (vira o 1º check-in real!)
-  const [humor, setHumor] = useState<number>(6);
-  const [energia, setEnergia] = useState<number>(6);
-  const [presenceState, setPresenceState] = useState<PresenceState>("present");
-  const [feelings, setFeelings] = useState<string[]>([]);
+  // Respostas dos 10 passos Stitch
+  const [objective, setObjective] = useState<(typeof OBJECTIVES)[number]>(OBJECTIVES[0]);
+  const [humor, setHumor] = useState(7);
+  const [energia, setEnergia] = useState(6);
+  const [emotions, setEmotions] = useState<string[]>([]);
+  const [sleepQuality, setSleepQuality] = useState(4);
+  const [sleepHours, setSleepHours] = useState("6h a 7h");
+  const [lifeMoment, setLifeMoment] = useState<(typeof LIFE_MOMENTS)[number]>(LIFE_MOMENTS[0]);
+  const [weighs, setWeighs] = useState<string[]>([]);
+  const [wantFeel, setWantFeel] = useState<string[]>([]);
+  const [intention, setIntention] = useState("");
+  const [plan, setPlan] = useState<"annual" | "monthly">("annual");
 
-  // 4. Drenos e restauradores
-  const [drains, setDrains] = useState<string[]>([]);
-  const [restorers, setRestorers] = useState<string[]>([]);
-
-  // 5. Trava principal (auto-avança)
-  const [blocker, setBlocker] = useState<BlockerId | null>(null);
-
-  // 6. Foco principal na Airia (auto-avança)
-  const [appFocus, setAppFocus] = useState<string | null>(null);
-
-  // 7. Primeiro objetivo + intenção/sentimento
-  const [goalTitles, setGoalTitles] = useState<string[]>([]);
-  const [freeGoal, setFreeGoal] = useState("");
-  const [dailyIntention, setDailyIntention] = useState("");
-
-  // Salvamento real
   const [saving, setSaving] = useState(false);
   const [savingLabel, setSavingLabel] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const startedRef = useRef(false);
-  const autoTimerRef = useRef<number | null>(null);
   const confirmedGoalsRef = useRef(new Set<string>());
   const checkinSavedRef = useRef(false);
-
   const todayIso = useMemo(() => getLocalDateKey(), []);
+  const currentIndex = STEPS.indexOf(stepId);
 
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
     trackEvent("story_onboarding_started", {});
-    return () => {
-      if (autoTimerRef.current) window.clearTimeout(autoTimerRef.current);
-    };
   }, []);
 
-  const activeSteps = useMemo(() => resolveActiveOnboardingSteps(sex), [sex]);
-  const currentIndex = Math.max(0, activeSteps.indexOf(stepId));
-  const progress = ((currentIndex + 1) / activeSteps.length) * 100;
+  const goNext = () => {
+    tapHaptic();
+    if (currentIndex < STEPS.length - 1) setStepId(STEPS[currentIndex + 1]);
+  };
+  const goBack = () => {
+    tapHaptic();
+    if (currentIndex === 0) navigate("/");
+    else setStepId(STEPS[currentIndex - 1]);
+  };
 
   const liveCyclePreview = useMemo(() => {
-    if (sex !== "female" || cycleSkipped || !cycleStart || !/^\d{4}-\d{2}-\d{2}$/.test(cycleStart)) {
-      return null;
-    }
+    if (sex !== "female" || cycleSkipped || !cycleStart || !/^\d{4}-\d{2}-\d{2}$/.test(cycleStart)) return null;
     const elapsed = daysSinceISO(cycleStart, new Date(`${todayIso.slice(0, 10)}T12:00:00Z`));
     if (elapsed < 0 || elapsed > 120) return null;
     const cycleDay = elapsed + 1;
-    const phase = computeCyclePhase(cycleDay, cycleLength || 28);
-    return { cycleDay, phase };
+    return { cycleDay, phase: computeCyclePhase(cycleDay, cycleLength || 28) };
   }, [sex, cycleSkipped, cycleStart, cycleLength, todayIso]);
 
-  const liveFlowReading = useMemo(
-    () => computePresenceFlowReading({ humor, energia, presenceState }),
-    [humor, energia, presenceState],
-  );
-
-  const clearAutoTimer = useCallback(() => {
-    if (autoTimerRef.current !== null) {
-      window.clearTimeout(autoTimerRef.current);
-      autoTimerRef.current = null;
-    }
-  }, []);
-
-  const goToStep = useCallback((target: StoryStepId, dir: 1 | -1) => {
-    clearAutoTimer();
-    setDirection(dir);
-    setStepId(target);
-  }, [clearAutoTimer]);
-
-  const goNext = useCallback((overrideSex?: "female" | "male" | null) => {
-    const steps = resolveActiveOnboardingSteps(overrideSex !== undefined ? overrideSex : sex);
-    const idx = steps.indexOf(stepId);
-    if (idx >= 0 && idx < steps.length - 1) {
-      goToStep(steps[idx + 1], 1);
-    }
-  }, [goToStep, sex, stepId]);
-
-  const goBack = useCallback(() => {
-    tapHaptic();
-    const idx = activeSteps.indexOf(stepId);
-    if (idx > 0) {
-      goToStep(activeSteps[idx - 1], -1);
-    }
-  }, [activeSteps, goToStep, stepId]);
-
-  const scheduleAutoNext = useCallback((overrideSex?: "female" | "male" | null) => {
-    clearAutoTimer();
-    autoTimerRef.current = window.setTimeout(() => {
-      autoTimerRef.current = null;
-      goNext(overrideSex);
-    }, AUTO_ADVANCE_MS);
-  }, [clearAutoTimer, goNext]);
-
-  const handleSelectSex = (chosen: "female" | "male") => {
-    tapHaptic();
-    setSex(chosen);
-    if (chosen === "male") {
-      setCycleStart("");
-      setCycleSkipped(true);
-    } else {
-      setCycleSkipped(false);
-    }
-    if (name.trim().length >= 1) {
-      scheduleAutoNext(chosen);
-    }
-  };
-
-  const handleSelectCycleLength = (days: number) => {
-    tapHaptic();
-    setCycleLength(days);
-    setCycleSkipped(false);
-    if (cycleStart && /^\d{4}-\d{2}-\d{2}$/.test(cycleStart)) {
-      scheduleAutoNext("female");
-    }
-  };
-
-  const handleSkipCycle = () => {
-    tapHaptic();
-    setCycleStart("");
-    setCycleSkipped(true);
-    scheduleAutoNext("female");
-  };
-
-  const handleSelectBlocker = (id: BlockerId) => {
-    tapHaptic();
-    setBlocker(id);
-    scheduleAutoNext();
-  };
-
-  const handleSelectFocus = (id: string) => {
-    tapHaptic();
-    setAppFocus(id);
-    scheduleAutoNext();
-  };
-
-  const toggleGoal = (title: string) => {
-    tapHaptic();
-    setGoalTitles((current) => {
-      if (current.includes(title)) return current.filter((item) => item !== title);
-      return current.length >= MAX_GOALS ? [...current.slice(1), title] : [...current, title];
-    });
-  };
-
-  const commitFreeGoal = () => {
-    const clean = freeGoal.trim();
-    if (clean.length < 3) return;
-    tapHaptic();
-    setGoalTitles((current) => {
-      if (current.includes(clean)) return current;
-      return current.length >= MAX_GOALS ? [...current.slice(1), clean] : [...current, clean];
-    });
-    setFreeGoal("");
-  };
-
-  const finishAndPersist = async (skipGoals = false) => {
+  const finishAndPersist = async (chosenPlan: "annual" | "monthly" | null) => {
     if (saving) return;
-    clearAutoTimer();
     setSaveError(null);
     setSaving(true);
-
     const trimmedName = name.trim();
-    const trimmedIntention = dailyIntention.trim();
-    const pendingFree = !skipGoals && freeGoal.trim().length >= 3 ? [freeGoal.trim()] : [];
-    const goalsToCreate = skipGoals
-      ? []
-      : Array.from(new Set([...goalTitles, ...pendingFree])).slice(0, MAX_GOALS);
-
+    const trimmedIntention = intention.trim();
     const validCycleStart =
-      sex === "female" && !cycleSkipped && /^\d{4}-\d{2}-\d{2}$/.test(cycleStart)
-        ? cycleStart
-        : null;
-    const validCycleLength =
-      sex === "female" && !cycleSkipped && validCycleStart ? cycleLength : null;
-
-    const energyPressureParts = [
-      drains.length > 0 ? `Drenos: ${drains.join(", ")}` : "",
-      restorers.length > 0 ? `Restauradores: ${restorers.join(", ")}` : "",
+      sex === "female" && !cycleSkipped && /^\d{4}-\d{2}-\d{2}$/.test(cycleStart) ? cycleStart : null;
+    const validCycleLength = sex === "female" && !cycleSkipped && validCycleStart ? cycleLength : null;
+    const sleepDesc = SLEEP_QUALITY.find((item) => item.value === sleepQuality)?.desc ?? `${sleepQuality}`;
+    const contextParts = [
+      `Objetivo principal: ${objective.label}`,
+      `Momento de vida: ${lifeMoment.label}`,
+      `Sono: ${sleepDesc} · ${sleepHours}`,
+      weighs.length ? `O que mais pesa: ${weighs.join(", ")}` : "",
+      wantFeel.length ? `Quer sentir: ${wantFeel.join(", ")}` : "",
+      trimmedIntention ? `Intenção: ${trimmedIntention}` : "",
     ].filter(Boolean);
 
     try {
       setSavingLabel(l("Salvando seu perfil...", "Saving your profile..."));
-
       await persistStoryProfile({
         post: api.post,
         operational: {
-          blockers: blocker ? [blocker] : [],
-          drains,
-          restorers,
-          appFocus,
-          listPreference: blocker === "prioritize" || blocker === "start" ? "one_at_a_time" : "whole_picture",
-          primaryGoal: goalsToCreate[0] ?? undefined,
+          // O que mais pesa vira os bloqueadores reais do perfil operacional.
+          blockers: weighs.slice(0, 8),
+          drains: weighs,
+          restorers: wantFeel,
+          appFocus: objective.appFocus,
+          listPreference: objective.id === "foco" ? "one_at_a_time" : "whole_picture",
+          primaryGoal: objective.goalTitle,
         },
         traits: {
           fullName: trimmedName || undefined,
@@ -528,13 +521,13 @@ export default function StoryOnboardingPage() {
           cycleLength: validCycleLength,
           medicationCurrentlyUsing: false,
           priorDiagnoses: [],
-          supportGoals: appFocus ? [appFocus] : [],
-          currentFeeling: feelings.join(", ") || undefined,
-          mainEnergyPressure: energyPressureParts.join(" · ") || undefined,
+          supportGoals: [objective.label, ...wantFeel].slice(0, 6),
+          currentFeeling: emotions.join(", ") || undefined,
+          mainEnergyPressure: contextParts.join(" · "),
         },
       });
 
-      // 1º check-in real: já popula o gráfico do Início e o estado de Presença/Flow
+      // 1º check-in real: primeiro ponto do gráfico Humor × Energia.
       if (!checkinSavedRef.current) {
         setSavingLabel(l("Registrando seu ponto inicial no gráfico...", "Plotting your first check-in..."));
         const checkinPayload: Record<string, unknown> = {
@@ -542,8 +535,8 @@ export default function StoryOnboardingPage() {
           checkinSlot: resolveCurrentSlot(),
           moodScore: humor,
           energyScore: energia,
-          emotions: feelings.length > 0 ? feelings : [humor >= 7 ? "Em paz" : humor <= 4 ? "Cansada" : "Equilibrada"],
-          factors: [...drains.slice(0, 3), ...restorers.slice(0, 3)],
+          emotions: emotions.length > 0 ? emotions : [humor >= 7 ? "Em paz" : humor <= 4 ? "Cansada" : "Equilibrada"],
+          factors: [...weighs.slice(0, 4), `Sono ${sleepDesc} · ${sleepHours}`, lifeMoment.label],
           source: "screen",
           signalMetadata: { surface: "screen" },
         };
@@ -555,58 +548,41 @@ export default function StoryOnboardingPage() {
         checkinSavedRef.current = true;
       }
 
-      if (trimmedIntention) {
-        saveDailyIntentionLocal(todayIso, trimmedIntention);
-      }
+      if (trimmedIntention) saveDailyIntentionLocal(todayIso, trimmedIntention);
 
-      // Desdobra os objetivos com o motor real de IA (passos concretos + opções clicáveis)
-      if (goalsToCreate.length > 0) {
-        setSavingLabel(l("Desdobrando seu objetivo em passos reais...", "Breaking your goal into real steps..."));
-        const plans = await Promise.all(
-          goalsToCreate.map(async (title): Promise<StoryGoalPlanInput> => {
-            try {
-              const preview = await withTimeout(
-                api.post("/objectives/preview-breakdown", {
-                  title,
-                  mode: "create",
-                  description: trimmedIntention || undefined,
-                  userContext: { mood: humor, energy: energia, presenceState },
-                }),
-                8500,
-              ) as {
-                steps?: Array<{ title?: string; stepKind?: "action" | "choice"; options?: string[] }>;
-                subgoals?: Array<{ title?: string; stepKind?: "action" | "choice"; options?: string[] }>;
-                summary?: string | null;
-              } | null;
-
-              const rawSteps = preview?.steps ?? preview?.subgoals ?? [];
-              const mapped = rawSteps
-                .filter((item) => typeof item?.title === "string" && item.title.trim().length > 0)
-                .slice(0, 5)
-                .map((item) => ({
-                  title: String(item.title).trim(),
-                  ...(item.stepKind === "choice" && Array.isArray(item.options) && item.options.length >= 2
-                    ? { stepKind: "choice" as const, options: item.options.slice(0, 4) }
-                    : { stepKind: "action" as const }),
-                }));
-
-              return {
-                title,
-                steps: mapped,
-                resultDefinition: trimmedIntention || preview?.summary?.trim() || null,
-              };
-            } catch {
-              return { title, steps: [], resultDefinition: trimmedIntention || null };
-            }
-          }),
-        );
-
-        await persistStoryGoals({
-          plans,
-          confirmed: confirmedGoalsRef.current,
-          post: api.post,
-        });
-      }
+      // Objetivo real a partir do card escolhido, desdobrado pelo motor de IA.
+      setSavingLabel(l("Desdobrando seu objetivo em passos reais...", "Breaking your goal into real steps..."));
+      const preview = await withTimeout(
+        api.post("/objectives/preview-breakdown", {
+          title: objective.goalTitle,
+          mode: "create",
+          description: contextParts.join(" · "),
+          userContext: { mood: humor, energy: energia },
+        }),
+        8500,
+      ) as {
+        steps?: Array<{ title?: string; stepKind?: "action" | "choice"; options?: string[] }>;
+        subgoals?: Array<{ title?: string; stepKind?: "action" | "choice"; options?: string[] }>;
+        summary?: string | null;
+      } | null;
+      const mapped = (preview?.steps ?? preview?.subgoals ?? [])
+        .filter((item) => typeof item?.title === "string" && item.title.trim().length > 0)
+        .slice(0, 5)
+        .map((item) => ({
+          title: String(item.title).trim(),
+          ...(item.stepKind === "choice" && Array.isArray(item.options) && item.options.length >= 2
+            ? { stepKind: "choice" as const, options: item.options.slice(0, 4) }
+            : { stepKind: "action" as const }),
+        }));
+      await persistStoryGoals({
+        plans: [{
+          title: objective.goalTitle,
+          steps: mapped,
+          resultDefinition: trimmedIntention || preview?.summary?.trim() || null,
+        }],
+        confirmed: confirmedGoalsRef.current,
+        post: api.post,
+      });
 
       setSavingLabel(l("Abrindo sua Airia...", "Opening your Airia..."));
       await completeStoryOnboarding({
@@ -617,18 +593,21 @@ export default function StoryOnboardingPage() {
         },
       });
 
+      if (chosenPlan) {
+        try { window.localStorage.setItem("airia.onboardingPlanChoice", chosenPlan); } catch { /* sem storage */ }
+      }
       flagFirstDayTourPending();
       successHaptic();
       trackEvent("story_onboarding_completed", {
         sex: sex ?? "unset",
         cycle_configured: Boolean(validCycleStart),
-        presence_state: presenceState,
-        goals_count: goalsToCreate.length,
+        objective: objective.id,
+        life_moment: lifeMoment.id,
+        plan_choice: chosenPlan ?? "later",
         has_intention: Boolean(trimmedIntention),
       });
-
       await withTimeout(refreshData(), 5000);
-      navigate("/checkin", { replace: true });
+      navigate("/home", { replace: true });
     } catch {
       setSaveError(
         l(
@@ -640,7 +619,6 @@ export default function StoryOnboardingPage() {
     }
   };
 
-  // Só roda no primeiro uso: conta já concluída (ou com histórico real) vai direto para /home
   if (
     hydrated
     && !saving
@@ -649,560 +627,607 @@ export default function StoryOnboardingPage() {
     return <Navigate to="/home" replace />;
   }
 
-  const canContinueIdentity = name.trim().length >= 1 && sex !== null;
+  const titleStyle: CSSProperties = {
+    margin: 0, fontSize: 32, fontWeight: 800, lineHeight: "38px", letterSpacing: "-0.5px", textWrap: "balance",
+  };
+  const subtitleStyle: CSSProperties = { margin: 0, fontSize: 14, lineHeight: "21px", color: C.variant, textWrap: "pretty" };
+  const primaryStyle: CSSProperties = {
+    width: "100%", minHeight: 52, display: "inline-flex", alignItems: "center", justifyContent: "center",
+    background: C.sage, color: "#FFFFFF", border: "none", borderRadius: 999, padding: "14px 32px",
+    fontFamily: "inherit", fontSize: 15, fontWeight: 700, lineHeight: "20px", letterSpacing: "0.1px",
+    cursor: "pointer", boxShadow: "0 8px 20px rgba(61,103,77,0.28)", transition: colorTransition,
+  };
+  const chipStyle = (selected: boolean, big = false): CSSProperties => ({
+    display: "inline-flex", alignItems: "center", gap: 8,
+    padding: big ? "12px 20px" : "8px 16px",
+    borderRadius: 999,
+    background: selected ? C.mint : "#FFFFFF",
+    color: selected ? C.onMint : C.ink,
+    border: selected ? `2px solid ${C.sage}` : `1px solid ${C.outlineVariant}`,
+    fontFamily: "inherit", fontSize: 15, fontWeight: 700, lineHeight: "20px",
+    cursor: "pointer", transition: colorTransition,
+  });
+  const cardStyle = (selected: boolean): CSSProperties => ({
+    width: "100%", boxSizing: "border-box", textAlign: "left",
+    background: selected ? C.mint : "#FFFFFF",
+    border: selected ? `2px solid ${C.sage}` : `1px solid ${C.outlineVariant}`,
+    borderRadius: 24, padding: 20,
+    display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16,
+    fontFamily: "inherit", color: C.ink, cursor: "pointer", transition: colorTransition,
+  });
+  const headWithMascot = (title: string, subtitle: string) => (
+    <section style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <h1 style={titleStyle}>{title}</h1>
+        <p style={subtitleStyle}>{subtitle}</p>
+      </div>
+      <BlobMascot width={80} height={80} />
+    </section>
+  );
+  const checkMark = (selected: boolean) => (
+    <span
+      aria-hidden="true"
+      style={{
+        width: 24, height: 24, borderRadius: 999, flexShrink: 0,
+        display: selected ? "inline-flex" : "none",
+        alignItems: "center", justifyContent: "center",
+        background: C.sage, color: "#FFFFFF", fontSize: 14, fontWeight: 800,
+        transition: colorTransition,
+      }}
+    >
+      ✓
+    </span>
+  );
+  const inputStyle: CSSProperties = {
+    width: "100%", boxSizing: "border-box", background: "#FFFFFF",
+    border: `1px solid ${C.outlineVariant}`, borderRadius: 16, padding: "14px 16px",
+    fontFamily: "inherit", fontSize: 16, lineHeight: "24px", color: C.ink, transition: colorTransition,
+  };
+
+  const zonePositive = humor >= 7 && energia >= 7;
+  const resultText = l(
+    `${zonePositive ? "Você está na zona positiva" : humor >= 7 ? "Você está entrando na zona positiva" : "Seu ponto de partida está registrado"}${wantFeel.length ? ` com intenção de ${wantFeel.slice(0, 2).join(" e ").toLowerCase()}` : ""}. Mesmo em dias de ${lifeMoment.label.toLowerCase()}, sua base já começa firme.`,
+    `${zonePositive ? "You are in the positive zone" : humor >= 7 ? "You are entering the positive zone" : "Your starting point is recorded"}${wantFeel.length ? ` with an intention of ${wantFeel.slice(0, 2).join(" and ").toLowerCase()}` : ""}. Even in days of ${lifeMoment.labelEn.toLowerCase()}, your base already starts firm.`,
+  );
+  // Ponto do gráfico do passo 9: x em "Hoje", y pela média humor/energia (10 no topo).
+  const pointY = 16 + (10 - (humor + energia) / 2) * 8.4;
 
   return (
-    <div className="story-shell">
-      <div className="story-topbar">
-        <button
-          type="button"
-          className="story-back-btn"
-          disabled={currentIndex === 0 || saving}
-          onClick={goBack}
-          aria-label={l("Voltar", "Back")}
-        >
-          <ChevronLeft size={18} />
-          <span>{l("Voltar", "Back")}</span>
-        </button>
-
-        <span className="story-step-counter">
-          {currentIndex + 1} / {activeSteps.length}
-        </span>
-      </div>
-
-      <div className="story-progress" aria-hidden="true">
-        <div className="story-progress-fill" style={{ width: `${progress}%` }} />
-      </div>
-
-      <div className="story-stage-wrap">
-        {saving ? (
-          <motion.div
-            key="saving"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="story-stage"
-            style={{ textAlign: "center", alignItems: "center", gap: 18 }}
-          >
-            <AiLoading english={l("pt", "en") === "en"} />
-            <h1 className="story-title" style={{ textAlign: "center" }}>
-              {savingLabel || l("Preparando seu espaço...", "Setting up your space...")}
-            </h1>
-          </motion.div>
-        ) : (
-          <AnimatePresence mode="wait" custom={direction}>
-            <motion.div
-              key={stepId}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.85 }}
-              className="story-stage"
-            >
-              {stepId === "identity" && (
-                <>
-                  <p className="story-eyebrow">{l("Airia", "Airia")}</p>
-                  <h1 className="story-title">
-                    {l("Como você quer ser chamada(o)?", "What should we call you?")}
-                  </h1>
-
-                  <input
-                    type="text"
-                    className="story-input"
-                    value={name}
-                    maxLength={60}
-                    autoFocus
-                    placeholder={l("Seu nome ou apelido", "Your name or nickname")}
-                    onChange={(event) => setName(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" && canContinueIdentity) {
-                        tapHaptic();
-                        goNext();
-                      }
-                    }}
-                  />
-
-                  <div>
-                    <p className="story-label">{l("Sexo", "Sex")}</p>
-                    <div className="story-choices cols-2">
-                      {SEX_CHOICES.map((choice) => (
-                        <button
-                          key={choice.id}
-                          type="button"
-                          className="story-choice sex-card"
-                          aria-pressed={sex === choice.id}
-                          onClick={() => handleSelectSex(choice.id as "female" | "male")}
-                        >
-                          {choice.id === "female"
-                            ? l("Feminino", "Female")
-                            : l("Masculino", "Male")}
-                        </button>
-                      ))}
-                    </div>
-                    {name.trim().length > 0 && !sex && (
-                      <p className="story-auto-hint">
-                        {l("Toque para avançar automaticamente", "Tap to continue automatically")}
-                      </p>
-                    )}
-                  </div>
-                </>
+    <div
+      style={{
+        minHeight: "100dvh", background: C.bg, color: C.ink,
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        display: "flex", justifyContent: "center",
+      }}
+    >
+      <div
+        style={{
+          width: "100%", maxWidth: 448, minHeight: "100dvh", boxSizing: "border-box",
+          padding: "32px 24px", display: "flex", flexDirection: "column",
+          justifyContent: "space-between", gap: 32,
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+          <header style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <button
+                type="button"
+                aria-label={currentIndex === 0 ? l("Voltar", "Back") : l(`Voltar para passo ${currentIndex}`, `Back to step ${currentIndex}`)}
+                onClick={goBack}
+                disabled={saving}
+                style={{
+                  width: 44, height: 44, borderRadius: 999, border: "none", background: C.low, color: C.ink,
+                  display: "inline-flex", alignItems: "center", justifyContent: "center",
+                  cursor: "pointer", transition: colorTransition,
+                }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M19 12H5" /><path d="m12 19-7-7 7-7" />
+                </svg>
+              </button>
+              <span style={{ fontSize: 12, fontWeight: 600, lineHeight: "16px", letterSpacing: "0.2px", color: C.variant, fontVariantNumeric: "tabular-nums" }}>
+                {l(`Passo ${currentIndex + 1} de 10`, `Step ${currentIndex + 1} of 10`)}
+              </span>
+              {stepId === "invite" ? (
+                <span style={{ padding: "4px 12px", borderRadius: 999, background: C.pinkSoft, color: C.onPink, fontSize: 12, fontWeight: 600, lineHeight: "16px", letterSpacing: "0.2px", whiteSpace: "nowrap" }}>
+                  {l("14 dias grátis", "14 days free")}
+                </span>
+              ) : (
+                <div style={{ width: 44 }} aria-hidden="true" />
               )}
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={(currentIndex + 1) * 10}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={l(`Progresso do onboarding: passo ${currentIndex + 1} de 10`, `Onboarding progress: step ${currentIndex + 1} of 10`)}
+              style={{ width: "100%", height: 8, background: C.container, borderRadius: 999, overflow: "hidden" }}
+            >
+              <div style={{ height: "100%", width: `${(currentIndex + 1) * 10}%`, background: C.sage, borderRadius: 999, transition: colorTransition }} />
+            </div>
+          </header>
 
-              {stepId === "cycle" && (
+          {saving ? (
+            <main style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 24, paddingTop: 16 }}>
+              <AiLoading english={l("pt", "en") === "en"} />
+              <h1 style={{ ...titleStyle, textAlign: "center" }}>
+                {savingLabel || l("Preparando seu espaço...", "Setting up your space...")}
+              </h1>
+            </main>
+          ) : (
+            <div key={stepId} style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+              {stepId === "welcome" && (
                 <>
-                  <p className="story-eyebrow">{l("Ciclo e humor", "Cycle & mood")}</p>
-                  <h1 className="story-title">
-                    {l("Quando começou sua última menstruação?", "When did your last period start?")}
-                  </h1>
-                  <p className="story-body">
-                    {l(
-                      "Calculo a fase do seu ciclo para cruzar com humor e energia — e só pergunto de novo perto da data prevista.",
-                      "I calculate your cycle phase to track mood and energy patterns — and only ask again near your expected date.",
-                    )}
-                  </p>
-
-                  <input
-                    type="date"
-                    className="story-input"
-                    max={todayIso}
-                    value={cycleStart}
-                    onChange={(event) => {
-                      setCycleStart(event.target.value);
-                      setCycleSkipped(false);
-                    }}
-                  />
-
-                  {liveCyclePreview && (
-                    <div
-                      style={{
-                        borderRadius: 14,
-                        padding: "10px 14px",
-                        background: "rgba(191,220,203,.24)",
-                        border: "1px solid rgba(90,122,100,.24)",
-                        fontSize: 13,
-                        fontWeight: 700,
-                        color: "#244634",
-                        fontVariantNumeric: "tabular-nums",
-                      }}
-                    >
-                      {l(
-                        `Hoje: dia ${liveCyclePreview.cycleDay} · fase ${liveCyclePreview.phase.labelPt.toLowerCase()}`,
-                        `Today: day ${liveCyclePreview.cycleDay} · ${liveCyclePreview.phase.labelEn.toLowerCase()} phase`,
+                  <main style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 32, paddingTop: 16 }}>
+                    <BlobMascot width={208} height={192} happy />
+                    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                      <h1 style={titleStyle}>{l("Vamos te conhecer", "Let's get to know you")}</h1>
+                      <p style={{ ...subtitleStyle, fontSize: 16, lineHeight: "24px" }}>
+                        {l(
+                          "Em poucos passos leves, suas respostas já montam o primeiro retrato do seu estado emocional — para o Airia começar vivo com você desde o primeiro minuto.",
+                          "In a few light steps, your answers already build the first portrait of your emotional state — so Airia starts alive with you from the first minute.",
+                        )}
+                      </p>
+                    </div>
+                  </main>
+                  <details style={{ background: "#FFFFFF", border: `1px solid ${C.outlineVariant}`, borderRadius: 24, padding: "16px 20px" }}>
+                    <summary style={{ cursor: "pointer", fontSize: 15, fontWeight: 700, lineHeight: "20px", color: C.sage }}>
+                      {l("Seu nome, sexo e ciclo (opcional)", "Your name, sex and cycle (optional)")}
+                    </summary>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 16, paddingTop: 16 }}>
+                      <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: C.variant }}>{l("Como você quer ser chamada(o)?", "What should we call you?")}</span>
+                        <input
+                          type="text" value={name} maxLength={60} style={inputStyle}
+                          placeholder={l("Seu nome ou apelido", "Your name or nickname")}
+                          onChange={(event) => setName(event.target.value)}
+                        />
+                      </label>
+                      <div>
+                        <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 600, color: C.variant }}>{l("Sexo", "Sex")}</p>
+                        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                          {SEX_CHOICES.map((choice) => (
+                            <button
+                              key={choice.id} type="button" aria-pressed={sex === choice.id}
+                              style={chipStyle(sex === choice.id)}
+                              onClick={() => {
+                                tapHaptic();
+                                const chosen = choice.id as "female" | "male";
+                                setSex(chosen);
+                                if (chosen === "male") { setCycleStart(""); setCycleSkipped(true); }
+                                else setCycleSkipped(false);
+                              }}
+                            >
+                              {choice.id === "female" ? l("Feminino", "Female") : l("Masculino", "Male")}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      {sex === "female" && (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                          <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                            <span style={{ fontSize: 12, fontWeight: 600, color: C.variant }}>
+                              {l("Quando começou sua última menstruação?", "When did your last period start?")}
+                            </span>
+                            <input
+                              type="date" max={todayIso} value={cycleStart} style={inputStyle}
+                              onChange={(event) => { setCycleStart(event.target.value); setCycleSkipped(false); }}
+                            />
+                          </label>
+                          {liveCyclePreview && (
+                            <p style={{ margin: 0, borderRadius: 16, padding: "10px 14px", background: C.mint, color: C.onMint, fontSize: 13, fontWeight: 700 }}>
+                              {l(
+                                `Hoje: dia ${liveCyclePreview.cycleDay} · fase ${liveCyclePreview.phase.labelPt.toLowerCase()}`,
+                                `Today: day ${liveCyclePreview.cycleDay} · ${liveCyclePreview.phase.labelEn.toLowerCase()} phase`,
+                              )}
+                            </p>
+                          )}
+                          <div>
+                            <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 600, color: C.variant }}>
+                              {l("Duração média do ciclo", "Typical cycle length")}
+                            </p>
+                            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                              {CYCLE_LENGTH_CHOICES.map((choice) => (
+                                <button
+                                  key={choice.id} type="button"
+                                  aria-pressed={!cycleSkipped && cycleLength === choice.days}
+                                  style={chipStyle(!cycleSkipped && cycleLength === choice.days)}
+                                  onClick={() => { tapHaptic(); setCycleLength(choice.days); setCycleSkipped(false); }}
+                                >
+                                  {choice.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => { tapHaptic(); setCycleStart(""); setCycleSkipped(true); }}
+                            style={{ background: "none", border: "none", padding: 4, fontFamily: "inherit", fontSize: 13, fontWeight: 700, color: C.variant, cursor: "pointer", transition: colorTransition }}
+                          >
+                            {l("Prefiro não acompanhar agora", "Skip for now")}
+                          </button>
+                        </div>
                       )}
                     </div>
+                  </details>
+                </>
+              )}
+
+              {stepId === "objective" && (
+                <>
+                  {headWithMascot(
+                    l("Qual é seu objetivo principal?", "What is your main goal?"),
+                    l("Escolha o que mais importa para você neste momento.", "Choose what matters most to you right now."),
                   )}
-
-                  <div>
-                    <p className="story-label">
-                      {l("Duração média do ciclo", "Typical cycle length")}
-                    </p>
-                    <div className="story-choices cols-2">
-                      {CYCLE_LENGTH_CHOICES.map((choice) => (
-                        <button
-                          key={choice.id}
-                          type="button"
-                          className="story-choice"
-                          aria-pressed={!cycleSkipped && cycleLength === choice.days && (choice.id !== "irregular" || cycleLength === 28)}
-                          onClick={() => handleSelectCycleLength(choice.days)}
-                        >
-                          <span>{choice.label}</span>
-                          {choice.hint && <span className="hint">{choice.hint}</span>}
+                  <section style={{ display: "flex", flexDirection: "column", gap: 16 }} aria-label={l("Opções de objetivo principal", "Main goal options")}>
+                    {OBJECTIVES.map((item) => {
+                      const selected = objective.id === item.id;
+                      return (
+                        <button key={item.id} type="button" aria-pressed={selected} style={cardStyle(selected)} onClick={() => { tapHaptic(); setObjective(item); }}>
+                          <span style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                            <ChoiceIcon name={item.icon} color={selected ? C.sage : C.variant} />
+                            <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                              <span style={{ fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>{l(item.label, item.labelEn)}</span>
+                              <span style={{ fontSize: 14, lineHeight: "21px", color: C.variant }}>{l(item.hint, item.hintEn)}</span>
+                            </span>
+                          </span>
+                          {checkMark(selected)}
                         </button>
-                      ))}
-                    </div>
-                    {cycleStart && (
-                      <p className="story-auto-hint">
-                        {l("Tocar na duração já avança", "Tapping a length advances automatically")}
-                      </p>
-                    )}
-                  </div>
+                      );
+                    })}
+                  </section>
                 </>
               )}
 
-              {stepId === "wellbeing" && (
+              {stepId === "moodEnergy" && (
                 <>
-                  <p className="story-eyebrow">{l("Seu ponto inicial", "Your starting point")}</p>
-                  <h1 className="story-title">
-                    {l("Como você está agora?", "How are you right now?")}
-                  </h1>
-
-                  <div className="story-slider-card">
-                    <div>
-                      <div className="story-label" style={{ marginTop: 0 }}>
-                        <span>{l("Humor", "Mood")}</span>
-                        <span className="story-label-value">{humor}/10</span>
-                      </div>
-                      <input
-                        type="range"
-                        min={1}
-                        max={10}
-                        value={humor}
-                        className="story-range"
-                        aria-label={l("Humor", "Mood")}
-                        onChange={(event) => setHumor(Number(event.target.value))}
-                      />
-                    </div>
-
-                    <div>
-                      <div className="story-label">
-                        <span>{l("Energia", "Energy")}</span>
-                        <span className="story-label-value">{energia}/10</span>
-                      </div>
-                      <input
-                        type="range"
-                        min={1}
-                        max={10}
-                        value={energia}
-                        className="story-range"
-                        aria-label={l("Energia", "Energy")}
-                        onChange={(event) => setEnergia(Number(event.target.value))}
-                      />
-                    </div>
-
-                    {liveFlowReading && (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                          padding: "8px 10px",
-                          borderRadius: 12,
-                          background: liveFlowReading.surfaceBg,
-                          fontSize: 12.5,
-                          fontWeight: 700,
-                          color: liveFlowReading.accent,
-                          transition: "background 220ms ease, color 220ms ease",
-                        }}
-                      >
-                        <span
-                          style={{
-                            width: 8,
-                            height: 8,
-                            borderRadius: "50%",
-                            background: liveFlowReading.accent,
-                            flexShrink: 0,
-                          }}
+                  {headWithMascot(
+                    l("Como você está hoje?", "How are you today?"),
+                    l("Esse será o seu primeiro ponto no gráfico.", "This will be your first point on the chart."),
+                  )}
+                  <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                    {([
+                      { label: l("Humor", "Mood"), value: humor, set: setHumor, low: l("1 · Pesado", "1 · Heavy"), high: l("10 · Radiante", "10 · Radiant") },
+                      { label: l("Energia", "Energy"), value: energia, set: setEnergia, low: l("1 · Esgotada", "1 · Drained"), high: l("10 · Vibrante", "10 · Vibrant") },
+                    ]).map((row) => (
+                      <label key={row.label} style={{ display: "flex", flexDirection: "column", gap: 8, background: "#FFFFFF", padding: 20, borderRadius: 24 }}>
+                        <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                          <span style={{ fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>{row.label}</span>
+                          <span style={{ fontSize: 22, fontWeight: 700, lineHeight: "28px", color: C.sage, fontVariantNumeric: "tabular-nums" }}>{row.value}</span>
+                        </span>
+                        <input
+                          type="range" min={1} max={10} step={1} value={row.value}
+                          aria-label={row.label}
+                          onChange={(event) => row.set(Number(event.target.value))}
+                          style={{ width: "100%", accentColor: C.sage, height: 8, cursor: "pointer" }}
                         />
-                        <span>{l(liveFlowReading.labelPt, liveFlowReading.labelEn)}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <p className="story-label">{l("Onde está sua mente agora?", "Where is your mind right now?")}</p>
-                    <div className="story-choices cols-3">
-                      {PRESENCE_CHOICES.map((choice) => (
-                        <button
-                          key={choice.id}
-                          type="button"
-                          className="story-choice compact"
-                          aria-pressed={presenceState === choice.id}
-                          onClick={() => {
-                            tapHaptic();
-                            setPresenceState(choice.id);
-                          }}
-                        >
-                          <span>{choice.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="story-label">{l("O que mais combina com hoje? (opcional)", "What fits today? (optional)")}</p>
-                    <div className="story-choices cols-2">
-                      {FEELINGS.map((choice) => (
-                        <button
-                          key={choice.id}
-                          type="button"
-                          className="story-choice compact"
-                          aria-pressed={feelings.includes(choice.id)}
-                          onClick={() => {
-                            tapHaptic();
-                            setFeelings((cur) => toggle(cur, choice.id).slice(0, 3));
-                          }}
-                        >
-                          {choice.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {stepId === "energyMap" && (
-                <>
-                  <p className="story-eyebrow">{l("Sua energia", "Your energy")}</p>
-                  <h1 className="story-title">
-                    {l("O que te puxa para baixo e o que te recarrega?", "What drains you and what recharges you?")}
-                  </h1>
-
-                  <div>
-                    <p className="story-label">{l("Costuma drenar", "Usually drains me")}</p>
-                    <div className="story-choices cols-2">
-                      {DRAINS.map((choice) => (
-                        <button
-                          key={choice.id}
-                          type="button"
-                          className="story-choice compact"
-                          aria-pressed={drains.includes(choice.id)}
-                          onClick={() => {
-                            tapHaptic();
-                            setDrains((cur) => toggle(cur, choice.id));
-                          }}
-                        >
-                          {choice.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="story-label">{l("Costuma recarregar", "Usually recharges me")}</p>
-                    <div className="story-choices cols-2">
-                      {RESTORERS.map((choice) => (
-                        <button
-                          key={choice.id}
-                          type="button"
-                          className="story-choice compact"
-                          aria-pressed={restorers.includes(choice.id)}
-                          onClick={() => {
-                            tapHaptic();
-                            setRestorers((cur) => toggle(cur, choice.id));
-                          }}
-                        >
-                          {choice.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {stepId === "blocker" && (
-                <>
-                  <p className="story-eyebrow">{l("Ritmo", "Pace")}</p>
-                  <h1 className="story-title">
-                    {l("Onde você mais trava no dia a dia?", "Where do you get stuck most often?")}
-                  </h1>
-                  <div className="story-choices">
-                    {BLOCKERS.map((choice) => (
-                      <button
-                        key={choice.id}
-                        type="button"
-                        className="story-choice"
-                        aria-pressed={blocker === choice.id}
-                        onClick={() => handleSelectBlocker(choice.id)}
-                      >
-                        <span>{choice.label}</span>
-                        {choice.hint && <span className="hint">{choice.hint}</span>}
-                      </button>
+                        <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 12, fontWeight: 600, color: C.variant }}>
+                          <span>{row.low}</span><span>{row.high}</span>
+                        </span>
+                      </label>
                     ))}
-                  </div>
-                  <p className="story-auto-hint">
-                    {l("1 toque já vai para a próxima", "1 tap moves right ahead")}
-                  </p>
-                </>
-              )}
-
-              {stepId === "focus" && (
-                <>
-                  <p className="story-eyebrow">{l("Direção", "Direction")}</p>
-                  <h1 className="story-title">
-                    {l("O que você mais quer viver com a Airia?", "What do you want most from Airia?")}
-                  </h1>
-                  <div className="story-choices">
-                    {APP_FOCUS_CHOICES.map((choice) => (
-                      <button
-                        key={choice.id}
-                        type="button"
-                        className="story-choice"
-                        aria-pressed={appFocus === choice.id}
-                        onClick={() => handleSelectFocus(choice.id)}
-                      >
-                        <span>{choice.label}</span>
-                        {choice.hint && <span className="hint">{choice.hint}</span>}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="story-auto-hint">
-                    {l("1 toque já vai para a última pergunta", "1 tap moves to the last step")}
-                  </p>
-                </>
-              )}
-
-              {stepId === "goal" && (
-                <>
-                  <p className="story-eyebrow">{l("Primeiro passo real", "First real step")}</p>
-                  <h1 className="story-title">
-                    {l("Qual objetivo você quer tirar do papel?", "Which goal do you want to bring to life?")}
-                  </h1>
-
-                  <div className="story-choices cols-2">
-                    {GOAL_SHORTCUTS.map((choice) => (
-                      <button
-                        key={choice.id}
-                        type="button"
-                        className="story-choice compact"
-                        aria-pressed={goalTitles.includes(choice.id)}
-                        onClick={() => toggleGoal(choice.id)}
-                      >
-                        {choice.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <input
-                      type="text"
-                      className="story-input"
-                      value={freeGoal}
-                      maxLength={120}
-                      placeholder={l("Ou escreva o seu objetivo...", "Or write your own goal...")}
-                      onChange={(event) => setFreeGoal(event.target.value)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") {
-                          event.preventDefault();
-                          commitFreeGoal();
-                        }
-                      }}
-                    />
-                    {freeGoal.trim().length >= 3 && (
-                      <button
-                        type="button"
-                        onClick={commitFreeGoal}
-                        className="story-choice compact"
-                        style={{ flexShrink: 0, fontWeight: 800, padding: "0 14px" }}
-                      >
-                        +
-                      </button>
-                    )}
-                  </div>
-
-                  <div>
-                    <p className="story-label">
-                      {l("Intenção de hoje (opcional)", "Today's intention (optional)")}
+                  </section>
+                  <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                    <p style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>
+                      {l("Emoções presentes", "Emotions present")}
                     </p>
-                    <input
-                      type="text"
-                      className="story-input"
-                      value={dailyIntention}
-                      maxLength={140}
-                      placeholder={l("Ex.: Leveza e foco no presente", "E.g.: Calm focus in the present")}
-                      onChange={(event) => setDailyIntention(event.target.value)}
-                    />
-                  </div>
-
-                  {saveError && <div className="story-error" role="alert">{saveError}</div>}
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      {EMOTIONS.map((emotion) => (
+                        <button
+                          key={emotion} type="button" aria-pressed={emotions.includes(emotion)}
+                          style={chipStyle(emotions.includes(emotion))}
+                          onClick={() => { tapHaptic(); setEmotions((cur) => toggle(cur, emotion)); }}
+                        >
+                          {emotion}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
                 </>
               )}
-            </motion.div>
-          </AnimatePresence>
-        )}
-      </div>
 
-      {!saving && (
-        <div className="story-foot">
-          {stepId === "identity" && (
-            <button
-              type="button"
-              className="story-cta"
-              disabled={!canContinueIdentity}
-              onClick={() => {
-                tapHaptic();
-                goNext();
-              }}
-            >
-              {l("Continuar", "Continue")}
-            </button>
-          )}
-
-          {stepId === "cycle" && (
-            <>
-              <button
-                type="button"
-                className="story-cta"
-                disabled={!cycleStart}
-                onClick={() => {
-                  tapHaptic();
-                  goNext("female");
-                }}
-              >
-                {l("Continuar", "Continue")}
-              </button>
-              <button type="button" className="story-skip" onClick={handleSkipCycle}>
-                {l("Prefiro não acompanhar agora", "Skip for now")}
-              </button>
-            </>
-          )}
-
-          {stepId === "wellbeing" && (
-            <button
-              type="button"
-              className="story-cta"
-              onClick={() => {
-                tapHaptic();
-                goNext();
-              }}
-            >
-              {l("Continuar", "Continue")}
-            </button>
-          )}
-
-          {stepId === "energyMap" && (
-            <>
-              <button
-                type="button"
-                className="story-cta"
-                onClick={() => {
-                  tapHaptic();
-                  goNext();
-                }}
-              >
-                {drains.length + restorers.length > 0
-                  ? l(`Continuar (${drains.length + restorers.length})`, `Continue (${drains.length + restorers.length})`)
-                  : l("Continuar", "Continue")}
-              </button>
-              {drains.length + restorers.length === 0 && (
-                <button
-                  type="button"
-                  className="story-skip"
-                  onClick={() => {
-                    tapHaptic();
-                    goNext();
-                  }}
-                >
-                  {l("Pular", "Skip")}
-                </button>
+              {stepId === "sleep" && (
+                <>
+                  {headWithMascot(
+                    l("Como você tem dormido?", "How have you been sleeping?"),
+                    l("O sono é um dos sinais mais fortes para prever sua energia.", "Sleep is one of the strongest signals to predict your energy."),
+                  )}
+                  <section style={{ background: "#FFFFFF", borderRadius: 24, padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                      <span style={{ fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>{l("Qualidade do sono", "Sleep quality")}</span>
+                      <span style={{ fontSize: 15, fontWeight: 700, color: C.sage }}>
+                        {l(SLEEP_QUALITY.find((i) => i.value === sleepQuality)?.desc ?? "", SLEEP_QUALITY.find((i) => i.value === sleepQuality)?.descEn ?? "")}
+                      </span>
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 8 }}>
+                      {SLEEP_QUALITY.map((item) => {
+                        const selected = sleepQuality === item.value;
+                        return (
+                          <button
+                            key={item.value} type="button" aria-pressed={selected}
+                            aria-label={l(item.desc, item.descEn)}
+                            onClick={() => { tapHaptic(); setSleepQuality(item.value); }}
+                            style={{
+                              height: 48, borderRadius: 999,
+                              background: selected ? C.mint : C.low,
+                              color: selected ? C.onMint : C.ink,
+                              border: selected ? `2px solid ${C.sage}` : `1px solid ${C.outlineVariant}`,
+                              fontFamily: "inherit", fontSize: 15, fontWeight: 700,
+                              cursor: "pointer", transition: colorTransition,
+                            }}
+                          >
+                            {item.value}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 12, fontWeight: 600, color: C.variant }}>
+                      <span>{l("1 · Agitado", "1 · Restless")}</span>
+                      <span>{l("5 · Reparador", "5 · Restorative")}</span>
+                    </div>
+                  </section>
+                  <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                    <p style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>
+                      {l("Horas aproximadas por noite", "Approximate hours per night")}
+                    </p>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      {SLEEP_HOURS.map((hours) => (
+                        <button
+                          key={hours} type="button" aria-pressed={sleepHours === hours}
+                          style={chipStyle(sleepHours === hours)}
+                          onClick={() => { tapHaptic(); setSleepHours(hours); }}
+                        >
+                          {hours}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                </>
               )}
-            </>
-          )}
 
-          {stepId === "goal" && (
-            <>
-              <button
-                type="button"
-                className="story-cta"
-                onClick={() => void finishAndPersist(false)}
-              >
-                {goalTitles.length > 0 || freeGoal.trim().length >= 3
-                  ? l("Criar e entrar na Airia", "Create & enter Airia")
-                  : l("Entrar na Airia", "Enter Airia")}
-              </button>
-              {(goalTitles.length > 0 || freeGoal.trim().length >= 3) && (
-                <button
-                  type="button"
-                  className="story-skip"
-                  onClick={() => void finishAndPersist(true)}
-                >
-                  {l("Escolher objetivo depois", "Pick a goal later")}
-                </button>
+              {stepId === "lifeMoment" && (
+                <>
+                  {headWithMascot(
+                    l("Qual é seu momento de vida?", "What is your life moment?"),
+                    l("Escolha a fase que mais combina com seus dias agora.", "Choose the phase that best matches your days now."),
+                  )}
+                  <section style={{ display: "flex", flexDirection: "column", gap: 16 }} aria-label={l("Opções de momento de vida", "Life moment options")}>
+                    {LIFE_MOMENTS.map((item) => {
+                      const selected = lifeMoment.id === item.id;
+                      return (
+                        <button key={item.id} type="button" aria-pressed={selected} style={cardStyle(selected)} onClick={() => { tapHaptic(); setLifeMoment(item); }}>
+                          <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                            <span style={{ fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>{l(item.label, item.labelEn)}</span>
+                            <span style={{ fontSize: 14, lineHeight: "21px", color: C.variant }}>{l(item.hint, item.hintEn)}</span>
+                          </span>
+                          {checkMark(selected)}
+                        </button>
+                      );
+                    })}
+                  </section>
+                </>
               )}
-            </>
+
+              {stepId === "weighs" && (
+                <>
+                  {headWithMascot(
+                    l("O que mais pesa hoje?", "What weighs most today?"),
+                    l("Pode escolher mais de um. Isso ajuda a identificar quedas cedo.", "You can choose more than one. This helps spot drops early."),
+                  )}
+                  <section style={{ display: "flex", flexWrap: "wrap", gap: 8 }} aria-label={l("Fatores que mais pesam", "Factors that weigh most")}>
+                    {WEIGHS.map((item) => {
+                      const selected = weighs.includes(item.label);
+                      return (
+                        <button
+                          key={item.label} type="button" aria-pressed={selected}
+                          style={chipStyle(selected, true)}
+                          onClick={() => { tapHaptic(); setWeighs((cur) => toggle(cur, item.label)); }}
+                        >
+                          <ChoiceIcon name={item.icon} color={selected ? C.sage : C.variant} />
+                          {l(item.label, item.labelEn)}
+                        </button>
+                      );
+                    })}
+                  </section>
+                </>
+              )}
+
+              {stepId === "wantFeel" && (
+                <>
+                  {headWithMascot(
+                    l("O que você quer sentir?", "What do you want to feel?"),
+                    l("Escolha os sentimentos que quer cultivar nos próximos dias.", "Choose the feelings you want to cultivate in the coming days."),
+                  )}
+                  <section style={{ display: "flex", flexWrap: "wrap", gap: 8 }} aria-label={l("Sentimentos que quer cultivar", "Feelings to cultivate")}>
+                    {WANT_FEEL.map((feeling) => (
+                      <button
+                        key={feeling} type="button" aria-pressed={wantFeel.includes(feeling)}
+                        style={chipStyle(wantFeel.includes(feeling), true)}
+                        onClick={() => { tapHaptic(); setWantFeel((cur) => toggle(cur, feeling)); }}
+                      >
+                        {feeling}
+                      </button>
+                    ))}
+                  </section>
+                </>
+              )}
+
+              {stepId === "intention" && (
+                <>
+                  {headWithMascot(
+                    l("Qual é a sua intenção?", "What is your intention?"),
+                    l("Escreva com suas palavras ou toque em uma sugestão.", "Write in your own words or tap a suggestion."),
+                  )}
+                  <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                      <span style={{ fontSize: 12, fontWeight: 600, lineHeight: "16px", letterSpacing: "0.2px", color: C.variant }}>
+                        {l("Sua intenção inicial", "Your initial intention")}
+                      </span>
+                      <textarea
+                        rows={4} value={intention} maxLength={280}
+                        placeholder={l(
+                          "Ex.: Quero viver este ciclo com calma, energia estável e presença...",
+                          "E.g.: I want to live this cycle with calm, stable energy and presence...",
+                        )}
+                        onChange={(event) => setIntention(event.target.value)}
+                        style={{ ...inputStyle, resize: "vertical" }}
+                      />
+                    </label>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                      <span style={{ fontSize: 12, fontWeight: 600, lineHeight: "16px", letterSpacing: "0.2px", color: C.variant }}>
+                        {l("Sugestões rápidas", "Quick suggestions")}
+                      </span>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                        {INTENTION_SUGGESTIONS.map((suggestion) => (
+                          <button
+                            key={suggestion} type="button"
+                            aria-pressed={intention === suggestion}
+                            style={{ ...chipStyle(intention === suggestion), fontSize: 12, lineHeight: "16px", letterSpacing: "0.2px" }}
+                            onClick={() => { tapHaptic(); setIntention(suggestion); }}
+                          >
+                            {suggestion}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+                </>
+              )}
+
+              {stepId === "result" && (
+                <>
+                  <section style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    <h1 style={titleStyle}>{l("Seu primeiro retrato", "Your first portrait")}</h1>
+                  </section>
+                  <section style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 8 }}>
+                    <BlobMascot width={144} height={128} happy />
+                    <p style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>
+                      {l("Seu Airia já nasce com você.", "Your Airia is born with you.")}
+                    </p>
+                    <p style={subtitleStyle}>{resultText}</p>
+                  </section>
+                  <section
+                    aria-label={l("Gráfico inicial de humor e energia", "Initial mood and energy chart")}
+                    style={{ background: "#FFFFFF", borderRadius: 24, padding: 20, display: "flex", flexDirection: "column", gap: 16, boxShadow: "0 8px 24px rgba(29,27,26,0.06)" }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                      <span style={{ fontSize: 16, fontWeight: 600, lineHeight: "22px" }}>
+                        {l("Seu gráfico inicial", "Your initial chart")}
+                      </span>
+                      <span style={{ fontSize: 14, lineHeight: "21px", color: C.variant, fontVariantNumeric: "tabular-nums" }}>
+                        {l(`Humor ${humor} · Energia ${energia}`, `Mood ${humor} · Energy ${energia}`)}
+                      </span>
+                    </div>
+                    <svg viewBox="0 0 320 140" style={{ width: "100%", height: "auto", overflow: "visible" }} role="img" aria-label={l(`Gráfico inicial com humor ${humor} e energia ${energia} hoje`, `Initial chart with mood ${humor} and energy ${energia} today`)}>
+                      <rect x="24" y="16" width="286" height="44" rx="10" fill="#D8F0DF" />
+                      <line x1="24" y1="60" x2="310" y2="60" stroke="#88B696" strokeWidth="1.5" strokeDasharray="4 4" />
+                      <line x1="24" y1="92" x2="310" y2="92" stroke="#EDE7E5" strokeWidth="1" />
+                      <text x="14" y="24" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="600">10</text>
+                      <text x="14" y="63" textAnchor="end" fill="#3D674D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="700">7</text>
+                      <text x="14" y="95" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="500">4</text>
+                      <path d={`M 38 ${pointY} C 90 ${pointY}, 150 ${Math.max(24, pointY - 10)}, 298 ${Math.max(24, pointY - 14)}`} fill="none" stroke="#88B696" strokeWidth="2.5" strokeDasharray="5 4" strokeLinecap="round" />
+                      <circle cx="38" cy={pointY} r="6.5" fill="#3D674D" stroke="#FFFFFF" strokeWidth="2.5" />
+                      <text x="38" y={Math.max(12, pointY - 14)} textAnchor="middle" fill="#3D674D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="800">
+                        {l("Hoje · Seu 1º ponto", "Today · Your 1st point")}
+                      </text>
+                      <text x="38" y="124" textAnchor="middle" fill="#3D674D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="800">{l("Hoje", "Today")}</text>
+                      <text x="130" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="600">{l("Amanhã", "Tomorrow")}</text>
+                      <text x="214" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="600">{l("Dia 3", "Day 3")}</text>
+                      <text x="298" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="600">{l("Dia 7", "Day 7")}</text>
+                    </svg>
+                    <p style={{ margin: 0, fontSize: 14, lineHeight: "21px", color: C.variant }}>
+                      {l(
+                        `Fatores de atenção salvos: ${weighs.length ? weighs.join(" e ").toLowerCase() : "nenhum por enquanto"}${intention.trim() ? ` · Intenção: ${intention.trim()}` : wantFeel.length ? ` · Intenção: ${wantFeel.slice(0, 2).join(" e ").toLowerCase()}` : ""}.`,
+                        `Saved attention factors: ${weighs.length ? weighs.join(" and ").toLowerCase() : "none for now"}${intention.trim() ? ` · Intention: ${intention.trim()}` : ""}.`,
+                      )}
+                    </p>
+                  </section>
+                </>
+              )}
+
+              {stepId === "invite" && (
+                <>
+                  <section style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 16 }}>
+                    <BlobMascot width={144} height={128} happy />
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                      <h1 style={titleStyle}>
+                        {l("Continue sua jornada por 14 dias grátis", "Continue your journey with 14 days free")}
+                      </h1>
+                      <p style={subtitleStyle}>
+                        {l(
+                          "Tudo o que você respondeu já está pronto no seu painel. Teste sem cobrança hoje.",
+                          "Everything you answered is already ready in your dashboard. Try it with no charge today.",
+                        )}
+                      </p>
+                    </div>
+                  </section>
+                  <section style={{ display: "flex", flexDirection: "column", gap: 16 }} aria-label={l("Escolha seu plano após o período grátis", "Choose your plan after the free period")}>
+                    <button type="button" aria-pressed={plan === "annual"} style={cardStyle(plan === "annual")} onClick={() => { tapHaptic(); setPlan("annual"); }}>
+                      <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <span style={{ fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>{l("Plano Anual", "Annual Plan")}</span>
+                          <span style={{ padding: "4px 8px", borderRadius: 999, background: C.pinkSoft, color: C.onPink, fontSize: 12, fontWeight: 600, lineHeight: "16px", letterSpacing: "0.2px" }}>
+                            {l("Economize 44%", "Save 44%")}
+                          </span>
+                        </span>
+                        <span style={{ fontSize: 14, lineHeight: "21px", color: C.variant }}>
+                          {l("14 dias grátis, depois R$ 199/ano", "14 days free, then R$199/year")}
+                        </span>
+                      </span>
+                      <span style={{ fontSize: 22, fontWeight: 700, lineHeight: "28px", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>R$ 199</span>
+                    </button>
+                    <button
+                      type="button" aria-pressed={plan === "monthly"}
+                      style={{ ...cardStyle(plan === "monthly"), background: plan === "monthly" ? C.mint : C.low }}
+                      onClick={() => { tapHaptic(); setPlan("monthly"); }}
+                    >
+                      <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                        <span style={{ fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>{l("Plano Mensal", "Monthly Plan")}</span>
+                        <span style={{ fontSize: 14, lineHeight: "21px", color: C.variant }}>
+                          {l("14 dias grátis, depois R$ 29,90/mês", "14 days free, then R$29.90/month")}
+                        </span>
+                      </span>
+                      <span style={{ fontSize: 22, fontWeight: 700, lineHeight: "28px", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>R$ 29,90</span>
+                    </button>
+                  </section>
+                  {saveError && (
+                    <p role="alert" style={{ margin: 0, borderRadius: 16, padding: "12px 16px", background: "#FFDAD6", color: "#93000A", fontSize: 14, fontWeight: 600, lineHeight: "21px" }}>
+                      {saveError}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
           )}
         </div>
-      )}
+
+        {!saving && stepId !== "invite" && (
+          <footer style={{ paddingTop: 32 }}>
+            <button type="button" style={primaryStyle} onClick={goNext}>
+              {stepId === "welcome" ? l("Começar", "Start") : l("Continuar", "Continue")}
+            </button>
+          </footer>
+        )}
+        {!saving && stepId === "invite" && (
+          <footer style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, paddingTop: 32, textAlign: "center" }}>
+            <button type="button" style={primaryStyle} onClick={() => void finishAndPersist(plan)}>
+              {l("Começar 14 dias grátis", "Start 14 days free")}
+            </button>
+            <button
+              type="button"
+              onClick={() => void finishAndPersist(null)}
+              style={{
+                background: "none", border: "none", padding: "4px 8px", fontFamily: "inherit",
+                fontSize: 12, fontWeight: 600, lineHeight: "16px", letterSpacing: "0.2px",
+                color: C.variant, cursor: "pointer", transition: colorTransition,
+              }}
+            >
+              {l("Continuar depois", "Continue later")}
+            </button>
+          </footer>
+        )}
+      </div>
     </div>
   );
 }

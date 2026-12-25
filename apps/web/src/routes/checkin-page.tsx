@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Check, ChevronDown, ChevronLeft, Loader, Mic, MicOff } from "lucide-react";
+import {
+  ArrowLeft, Briefcase, ChevronDown, Flower2, Footprints, Heart, History,
+  Loader, Mic, MicOff, Moon, Smartphone, Sun, TreePine, Utensils, Wallet,
+} from "lucide-react";
 
 import { AuraButtonV2 } from "../components/editorial/AuraButtonV2";
+import { AiriaMascot } from "../components/airia/AiriaMascot";
 import { useAuraStore } from "../features/aura/store";
 import { tracksMenstrualCycle } from "../features/aura/onboarding";
 import {
@@ -13,7 +17,6 @@ import {
   saveDailyIntentionLocal,
   type PresenceState,
 } from "../features/aura/presence-flow";
-import { PRESENCE_CHOICES } from "../features/story-onboarding/steps";
 import type { MoodOption } from "../features/aura/types";
 import {
   type BrowserSpeechWindow,
@@ -34,61 +37,106 @@ import { mergeVoiceFactors } from "./checkin-page.helpers";
 import {
   buildContextualCheckinEntry,
   checkinAmbience,
+  CHECKIN_INFLUENCE_AREAS,
+  CHECKIN_PRIMARY_EMOTION_IDS,
+  fivePointToTenPoint,
   missingCheckinAnswers,
   finalizeContextualCheckin,
   parseVoiceCheckinResponse,
+  presenceStateForMindState,
+  suggestedCheckinScores,
+  tenPointToFivePoint,
+  toggleInfluenceArea,
+  type CheckinMindState,
 } from "./checkin-form-model";
 import "../styles/aura.css";
 import "../styles/editorial.css";
 
 const FACTORS = [
-  { id: "slept_well", icon: "😴", category: "positive" },
-  { id: "slept_little", icon: "🪫", category: "negative" },
-  { id: "woke_up_night", icon: "🌑", category: "negative" },
-  { id: "exercise", icon: "🏃", category: "positive" },
-  { id: "no_exercise", icon: "🪑", category: "negative" },
-  { id: "healthy_meal", icon: "🥗", category: "positive" },
-  { id: "skipped_meals", icon: "😶", category: "negative" },
-  { id: "took_meds", icon: "💊", category: "positive" },
-  { id: "forgot_meds", icon: "🔴", category: "negative" },
-  { id: "fresh_air", icon: "🌿", category: "positive" },
-  { id: "good_talk", icon: "💬", category: "positive" },
-  { id: "kind_words", icon: "❤️", category: "positive" },
-  { id: "support", icon: "🤝", category: "positive" },
-  { id: "social_drain", icon: "😮‍💨", category: "negative" },
-  { id: "loneliness", icon: "🫥", category: "negative" },
-  { id: "relationship_conflict", icon: "💔", category: "negative" },
-  { id: "focused_session", icon: "🔥", category: "positive" },
-  { id: "hyperfocus_stuck", icon: "🌀", category: "negative" },
-  { id: "small_win", icon: "⭐", category: "positive" },
-  { id: "finished_task", icon: "✅", category: "positive" },
-  { id: "feeling_valued", icon: "🏆", category: "positive" },
-  { id: "work_pressure", icon: "⚙️", category: "negative" },
-  { id: "plan_changed", icon: "🔄", category: "negative" },
-  { id: "hard_decision", icon: "⚖️", category: "negative" },
-  { id: "dissociated", icon: "🌫️", category: "negative" },
-  { id: "low_dopamine", icon: "🩶", category: "negative" },
-  { id: "stuck", icon: "🪨", category: "negative" },
-  { id: "overwhelmed", icon: "🌊", category: "negative" },
-  { id: "self_trust", icon: "💪", category: "positive" },
-  { id: "rest", icon: "🛋️", category: "positive" },
-  { id: "fiz_algo_gosto", icon: "🎨", category: "positive" },
-  { id: "financial_stress", icon: "💸", category: "negative" },
-  { id: "bad_news", icon: "📰", category: "negative" },
-  { id: "pms_symptoms", icon: "🌸", category: "negative" },
-  { id: "heavy_period", icon: "🩸", category: "negative" },
+  { id: "slept_well", category: "positive" },
+  { id: "slept_little", category: "negative" },
+  { id: "woke_up_night", category: "negative" },
+  { id: "exercise", category: "positive" },
+  { id: "no_exercise", category: "negative" },
+  { id: "healthy_meal", category: "positive" },
+  { id: "skipped_meals", category: "negative" },
+  { id: "took_meds", category: "positive" },
+  { id: "forgot_meds", category: "negative" },
+  { id: "fresh_air", category: "positive" },
+  { id: "good_talk", category: "positive" },
+  { id: "kind_words", category: "positive" },
+  { id: "support", category: "positive" },
+  { id: "social_drain", category: "negative" },
+  { id: "loneliness", category: "negative" },
+  { id: "relationship_conflict", category: "negative" },
+  { id: "focused_session", category: "positive" },
+  { id: "hyperfocus_stuck", category: "negative" },
+  { id: "small_win", category: "positive" },
+  { id: "finished_task", category: "positive" },
+  { id: "feeling_valued", category: "positive" },
+  { id: "work_pressure", category: "negative" },
+  { id: "plan_changed", category: "negative" },
+  { id: "hard_decision", category: "negative" },
+  { id: "dissociated", category: "negative" },
+  { id: "low_dopamine", category: "negative" },
+  { id: "stuck", category: "negative" },
+  { id: "overwhelmed", category: "negative" },
+  { id: "self_trust", category: "positive" },
+  { id: "rest", category: "positive" },
+  { id: "fiz_algo_gosto", category: "positive" },
+  { id: "financial_stress", category: "negative" },
+  { id: "bad_news", category: "negative" },
+  { id: "pms_symptoms", category: "negative" },
+  { id: "heavy_period", category: "negative" },
 ] as const;
 
-const EMOTIONS = [
-  { id: "radiant", emoji: "✨" }, { id: "calm", emoji: "😌" },
-  { id: "happy", emoji: "🙂" }, { id: "anxious", emoji: "😰" },
-  { id: "tired", emoji: "😴" }, { id: "focused", emoji: "🔥" },
-  { id: "sad", emoji: "😢" }, { id: "angry", emoji: "😤" },
-  { id: "stressed", emoji: "😵" }, { id: "sensitive", emoji: "🌙" },
-  { id: "exhausted", emoji: "😩" }, { id: "agitated", emoji: "🫨" },
+// Passo 1 (Stitch): 8 chips. Rótulo inline porque os arquivos de i18n não
+// fazem parte desta correção; os extras recolhidos abaixo seguem no i18n.
+const PRIMARY_EMOTIONS: Array<{ id: (typeof CHECKIN_PRIMARY_EMOTION_IDS)[number]; pt: string; en: string }> = [
+  { id: "serene", pt: "Serena", en: "Serene" },
+  { id: "grateful", pt: "Grata", en: "Grateful" },
+  { id: "confident", pt: "Confiante", en: "Confident" },
+  { id: "animated", pt: "Animada", en: "Lively" },
+  { id: "tired", pt: "Cansada", en: "Tired" },
+  { id: "anxious", pt: "Ansiosa", en: "Anxious" },
+  { id: "thoughtful", pt: "Pensativa", en: "Thoughtful" },
+  { id: "light", pt: "Leve", en: "Light" },
+];
+
+// Emoções que a tela já coletava: extras recolhidos, nada some.
+const EXTRA_EMOTIONS = [
+  "radiant", "calm", "happy", "focused", "sad", "angry",
+  "stressed", "sensitive", "exhausted", "agitated",
 ] as const;
+
+// Passo 2 (Stitch): 6 chips de mente.
+const MIND_STATES: Array<{ id: CheckinMindState; pt: string; en: string }> = [
+  { id: "mente_clara", pt: "Mente clara", en: "Clear mind" },
+  { id: "presente", pt: "Presente", en: "Present" },
+  { id: "acelerada", pt: "Acelerada", en: "Racing" },
+  { id: "dispersa", pt: "Dispersa", en: "Scattered" },
+  { id: "tranquila", pt: "Tranquila", en: "Calm" },
+  { id: "sobrecarregada", pt: "Sobrecarregada", en: "Overloaded" },
+];
+
+// Passo 3 (Stitch): 10 áreas com ícone, mapeadas para fatores existentes
+// em checkin-form-model (CHECKIN_INFLUENCE_AREAS).
+const INFLUENCE_AREA_LABELS: Record<string, { pt: string; en: string; Icon: typeof Moon }> = {
+  sono: { pt: "Sono", en: "Sleep", Icon: Moon },
+  manha_ao_sol: { pt: "Manhã ao sol", en: "Morning sun", Icon: Sun },
+  trabalho: { pt: "Trabalho", en: "Work", Icon: Briefcase },
+  relacoes: { pt: "Relações", en: "Relationships", Icon: Heart },
+  movimento_fisico: { pt: "Movimento físico", en: "Physical movement", Icon: Footprints },
+  alimentacao: { pt: "Alimentação", en: "Food", Icon: Utensils },
+  redes_sociais: { pt: "Redes sociais", en: "Social media", Icon: Smartphone },
+  natureza: { pt: "Natureza", en: "Nature", Icon: TreePine },
+  financas: { pt: "Finanças", en: "Finances", Icon: Wallet },
+  descanso: { pt: "Descanso", en: "Rest", Icon: Flower2 },
+};
 
 const EMOTION_TO_MOOD: Record<string, MoodOption> = {
+  serene: "equilibrada", grateful: "equilibrada", confident: "focada",
+  animated: "equilibrada", thoughtful: "sensivel", light: "equilibrada",
   radiant: "focada", focused: "focada", calm: "equilibrada", happy: "equilibrada",
   anxious: "tensa", stressed: "tensa", tired: "cansada", exhausted: "cansada",
   sad: "sensivel", sensitive: "sensivel", angry: "sobrecarregada", agitated: "sobrecarregada",
@@ -103,7 +151,7 @@ export function toggleEmotionSelection(current: string[], emotionId: string, max
 }
 
 function Section({ title, subtitle, children, section, hidden }: {
-  title: string;
+  title?: string;
   subtitle?: string;
   children: React.ReactNode;
   section: string;
@@ -112,18 +160,40 @@ function Section({ title, subtitle, children, section, hidden }: {
   if (hidden) return null;
   return (
     <section data-section={section} style={{ marginBottom: 28 }}>
-      <h2 style={{ margin: "0 0 4px", fontSize: 18, color: "var(--text-1)" }}>{title}</h2>
-      {subtitle && <p style={{ margin: "0 0 14px", fontSize: 12, lineHeight: 1.5, color: "var(--text-3)" }}>{subtitle}</p>}
+      {title && <h2 style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 800, color: "#1D1B1A" }}>{title}</h2>}
+      {subtitle && <p style={{ margin: "0 0 14px", fontSize: 13, lineHeight: 1.5, color: "#57423D" }}>{subtitle}</p>}
       {children}
     </section>
   );
 }
 
-function ChoiceButton({ active, onClick, children, ariaLabel }: {
+/** Título grande de cada passo (Stitch), com o mascote só no passo 1. */
+function StepHeading({ title, subtitle, mascotPhase }: {
+  title: string;
+  subtitle: string;
+  mascotPhase?: ReturnType<typeof resolvePhaseFromMoodEnergy> | null;
+}) {
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 12, margin: "0 0 22px" }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <h1 style={{ margin: "0 0 8px", fontSize: 32, lineHeight: 1.18, fontWeight: 800, letterSpacing: -0.5, color: "#1D1B1A" }}>{title}</h1>
+        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: "#57423D" }}>{subtitle}</p>
+      </div>
+      {mascotPhase !== undefined && (
+        <div aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }}>
+          <AiriaMascot phase={mascotPhase} motion="listen" size={76} decorative />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChoiceButton({ active, onClick, children, ariaLabel, variant = "pill" }: {
   active: boolean;
   onClick: () => void;
   children: React.ReactNode;
   ariaLabel?: string;
+  variant?: "pill" | "card";
 }) {
   return (
     <button
@@ -132,19 +202,104 @@ function ChoiceButton({ active, onClick, children, ariaLabel }: {
       aria-pressed={active}
       onClick={() => { tapHaptic(); onClick(); }}
       style={{
-        minHeight: 42,
-        borderRadius: 12,
-        border: `1.5px solid ${active ? "var(--phase-accent)" : "var(--airia-border)"}`,
-        background: active ? "var(--phase-accent-soft)" : "var(--airia-surface)",
-        color: active ? "var(--phase-accent-text)" : "var(--text-2)",
-        padding: "8px 10px",
+        minHeight: variant === "card" ? 56 : 46,
+        borderRadius: variant === "card" ? 18 : 999,
+        border: `1.5px solid ${active ? "#88B696" : "#DEC0B9"}`,
+        background: active ? "#D8F0DF" : "#FFFFFF",
+        color: "#1D1B1A",
+        padding: variant === "card" ? "12px 10px" : "9px 16px",
+        fontSize: 15,
+        fontFamily: "inherit",
         fontWeight: active ? 800 : 600,
         cursor: "pointer",
-        transition: "background 220ms ease, border-color 220ms ease, color 220ms ease",
+        transition: "background 200ms ease, border-color 200ms ease, color 200ms ease",
       }}
     >
       {children}
     </button>
+  );
+}
+
+/** Extras recolhidos abaixo do conteúdo principal do passo. */
+function CollapsedExtras({ label, open, onToggle, controlsId, children }: {
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+  controlsId: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div style={{ marginTop: 22 }}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={controlsId}
+        onClick={() => { tapHaptic(); onToggle(); }}
+        style={{
+          display: "inline-flex", alignItems: "center", gap: 6,
+          border: 0, background: "transparent", padding: "6px 0",
+          fontSize: 13, fontWeight: 700, fontFamily: "inherit",
+          color: "#3D674D", cursor: "pointer", textDecoration: "underline",
+        }}
+      >
+        {label}
+        <ChevronDown size={16} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 180ms ease" }} />
+      </button>
+      <div id={controlsId} hidden={!open} style={{ display: open ? "block" : "none", marginTop: 12 }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Linha de escala 1–5 do passo 4 (Stitch): botões redondos visíveis dentro
+ * do card, sem slider escondido. O valor gravado continua 1–10
+ * (`fivePointToTenPoint`); tocar no botão já escolhido limpa a resposta.
+ */
+function FivePointScale({ label, value, onChange, last = false }: {
+  label: string;
+  value: number | null;
+  onChange: (value: number | null) => void;
+  last?: boolean;
+}) {
+  const selected = tenPointToFivePoint(value);
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      style={{
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        gap: 10, padding: "13px 0", borderBottom: last ? "none" : "1px solid #F2EDEB",
+      }}
+    >
+      <span style={{ fontSize: 15, fontWeight: 600, color: "#1D1B1A", minWidth: 0 }}>{label}</span>
+      <div style={{ display: "flex", gap: 7, flexShrink: 0 }}>
+        {[1, 2, 3, 4, 5].map((point) => {
+          const active = selected === point;
+          return (
+            <button
+              key={point}
+              type="button"
+              aria-label={`${label}: ${point} de 5`}
+              aria-pressed={active}
+              onClick={() => { tapHaptic(); onChange(active ? null : fivePointToTenPoint(point)); }}
+              style={{
+                width: 40, height: 40, borderRadius: "50%",
+                border: `1.5px solid ${active ? "#1D1B1A" : "#F2EDEB"}`,
+                background: active ? "#1D1B1A" : "#F8F2F0",
+                color: active ? "#FFFFFF" : "#57423D",
+                fontSize: 14, fontWeight: active ? 800 : 600,
+                fontFamily: "inherit", cursor: "pointer",
+                transition: "background 180ms ease, color 180ms ease, border-color 180ms ease",
+              }}
+            >
+              {point}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -168,7 +323,7 @@ export function sliderRestingValue(min: number, max: number): number {
   return Math.round((min + max) / 2);
 }
 
-function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", emptyHint }: {
+function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", emptyHint, minLabel, maxLabel, hideClear = false }: {
   label: string;
   value: number | null;
   onChange: (value: number | null) => void;
@@ -176,6 +331,10 @@ function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", e
   max?: number;
   suffix?: string;
   emptyHint: string;
+  /** Extremos nomeados do Stitch ("1 · Pesado" / "10 · Radiante"). */
+  minLabel?: string;
+  maxLabel?: string;
+  hideClear?: boolean;
 }) {
   const l = useLocalizedCopy();
   const answered = value !== null;
@@ -185,13 +344,13 @@ function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", e
   return (
     <div style={{ margin: "0 0 16px" }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, margin: "0 0 6px" }}>
-        <label htmlFor={inputId} style={{ fontSize: 12, fontWeight: 800, color: "var(--text-2)" }}>{label}</label>
+        <label htmlFor={inputId} style={{ fontSize: 17, fontWeight: 800, color: "#1D1B1A" }}>{label}</label>
         <span
           aria-hidden="true"
           style={{
-            fontSize: answered ? 18 : 13,
+            fontSize: answered ? 22 : 13,
             fontWeight: 800,
-            color: answered ? "var(--cta-primary, #3d674d)" : "var(--text-2)",
+            color: "#1D1B1A",
             fontVariantNumeric: "tabular-nums",
           }}
         >
@@ -225,7 +384,7 @@ function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", e
           height: 34,
           margin: 0,
           cursor: "pointer",
-          accentColor: "var(--cta-primary, #3d674d)",
+          accentColor: "#3D674D",
           background: "transparent",
           opacity: 1,
           // Sem isso o Android não repassa o arrasto horizontal para o input,
@@ -234,8 +393,8 @@ function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", e
         }}
       />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: -2 }}>
-        <span style={{ fontSize: 10, color: "var(--text-3)", fontVariantNumeric: "tabular-nums" }}>{min}{suffix}</span>
-        {answered && (
+        <span style={{ fontSize: 12, color: "#57423D", fontVariantNumeric: "tabular-nums" }}>{minLabel ?? `${min}${suffix}`}</span>
+        {answered && !hideClear && (
           <button
             type="button"
             onClick={() => onChange(null)}
@@ -253,7 +412,7 @@ function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", e
             {l("Limpar", "Clear")}
           </button>
         )}
-        <span style={{ fontSize: 10, color: "var(--text-3)", fontVariantNumeric: "tabular-nums" }}>{max}{suffix}</span>
+        <span style={{ fontSize: 12, color: "#57423D", fontVariantNumeric: "tabular-nums" }}>{maxLabel ?? `${max}${suffix}`}</span>
       </div>
       <span
         aria-live="polite"
@@ -322,15 +481,24 @@ export function CheckinPage() {
     : l("Sua menstruação veio hoje?", "Did your period start today?");
 
   const [step, setStep] = useState(1);
-  const [humor, setHumor] = useState<number | null>(null);
-  const [energia, setEnergia] = useState<number | null>(null);
-  const [presenceState, setPresenceState] = useState<PresenceState | null>(null);
+  // Passo 1 pré-preenchido a partir do check-in anterior (selo no topo);
+  // sem histórico, começa vazio — número inventado não entra.
+  const [suggestion] = useState(() =>
+    suggestedCheckinScores(state.checkinHistory ?? [], dayContext.localDate),
+  );
+  const [humor, setHumor] = useState<number | null>(suggestion?.humor ?? null);
+  const [energia, setEnergia] = useState<number | null>(suggestion?.energia ?? null);
+  const [mindState, setMindState] = useState<CheckinMindState | null>(null);
+  const presenceState: PresenceState | null = presenceStateForMindState(mindState);
   const [dailyIntention, setDailyIntention] = useState<string>(() =>
     getSavedDailyIntention(dayContext.localDate, state.checkinHistory ?? []),
   );
   const [earlyPeriodOpen, setEarlyPeriodOpen] = useState(false);
   const [emotions, setEmotions] = useState<string[]>(INITIAL_EMOTIONS_SELECTED);
+  const [extraEmotionsOpen, setExtraEmotionsOpen] = useState(false);
   const [factors, setFactors] = useState<string[]>([]);
+  const [influenceAreas, setInfluenceAreas] = useState<string[]>([]);
+  const [extraFactorsOpen, setExtraFactorsOpen] = useState(false);
   const [noFactorIdentified, setNoFactorIdentified] = useState(false);
   const [sono, setSono] = useState<number | null>(null);
   const [sleepHours, setSleepHours] = useState<number | null>(null);
@@ -464,9 +632,24 @@ export function CheckinPage() {
           setSleepHours(result.sleepHours);
           setContextOpen(true);
         }
-        if (result.emotions?.length) setEmotions(result.emotions.slice(0, 3));
+        if (result.emotions?.length) {
+          const heard = result.emotions.slice(0, 3);
+          setEmotions(heard);
+          // Emoção fora dos 8 chips mora nos extras: abre para não ficar
+          // selecionada invisível ao voltar ao passo 1.
+          if (heard.some((id) => !(CHECKIN_PRIMARY_EMOTION_IDS as readonly string[]).includes(id))) {
+            setExtraEmotionsOpen(true);
+          }
+        }
         if (result.factors?.length) {
           setFactors((current) => mergeVoiceFactors(current, result.factors));
+          // Área do passo 3 correspondente acende junto, sem apagar o resto.
+          setInfluenceAreas((current) => Array.from(new Set([
+            ...current,
+            ...CHECKIN_INFLUENCE_AREAS
+              .filter((area) => result.factors.includes(area.factorId))
+              .map((area) => area.id),
+          ])));
           setNoFactorIdentified(false);
         }
         if (result.note) setNote(result.note);
@@ -485,6 +668,13 @@ export function CheckinPage() {
     setFactors((current) => current.includes(id) ? current.filter((factor) => factor !== id) : [...current, id]);
   }
 
+  function toggleArea(areaId: string) {
+    setNoFactorIdentified(false);
+    const next = toggleInfluenceArea(influenceAreas, factors, areaId);
+    setInfluenceAreas(next.areas);
+    setFactors(next.factors);
+  }
+
   const missing = missingCheckinAnswers({ humor, energia, factors, noFactorIdentified });
   const canSubmit = missing.length === 0;
 
@@ -494,6 +684,13 @@ export function CheckinPage() {
       trackProductEvent("checkin.validation_blocked.v1", "checkin", {
         missingFieldCodes: missing.map((field) => field === "humor" ? "mood" : field === "energia" ? "energy" : "factors"),
       });
+      // Validação suave, sem prender: volta ao passo que falta com o aviso
+      // em rosa/sálvia, em vez de botão desabilitado e mudo.
+      setSubmitError(l(
+        "Quase lá — falta só responder o que ficou pendente neste passo.",
+        "Almost there — just answer what is still pending on this step.",
+      ));
+      setStep(missing.includes("humor") || missing.includes("energia") ? 1 : 3);
       return;
     }
     setSubmitError(null);
@@ -509,6 +706,8 @@ export function CheckinPage() {
       const cleanIntention = dailyIntention.trim().slice(0, 180);
       const signalMetadata: Record<string, unknown> = {
         ...(presenceState ? { presenceState } : {}),
+        ...(mindState ? { mindState } : {}),
+        ...(influenceAreas.length > 0 ? { influenceAreas } : {}),
         ...(cleanIntention ? { dailyIntention: cleanIntention } : {}),
       };
       const entry = buildContextualCheckinEntry({
@@ -614,338 +813,346 @@ export function CheckinPage() {
       }}
     >
       <div className="screen-content stitch-checkin">
-        <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "8px 0 22px" }}>
-          <button type="button" aria-label={l("Voltar", "Back")} onClick={() => navigate(-1)} style={{ border: 0, background: "none", padding: 4, color: "var(--text-1)" }}>
-            <ChevronLeft size={22} />
+        {/* Cabeçalho Stitch: seta circular, "Passo X de 5" centralizado,
+            barra de progresso. A seta volta ao passo anterior; no passo 1
+            ela sai do check-in. */}
+        <div style={{ display: "grid", gridTemplateColumns: "44px 1fr 44px", alignItems: "center", margin: "8px 0 14px" }}>
+          <button
+            type="button"
+            aria-label={step > 1 ? l("Voltar ao passo anterior", "Back to previous step") : l("Sair do check-in", "Leave check-in")}
+            onClick={() => { tapHaptic(); if (step > 1) setStep(step - 1); else navigate(-1); }}
+            style={{
+              width: 44, height: 44, borderRadius: "50%",
+              border: "1.5px solid #F2EDEB", background: "#FFFFFF",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              color: "#1D1B1A", cursor: "pointer",
+            }}
+          >
+            <ArrowLeft size={20} />
           </button>
-          <p style={{ margin: 0, fontSize: 12, color: "var(--text-3)", fontWeight: 600 }}>{dayContext.dateWithWeekdayLabel}</p>
+          <p style={{ margin: 0, textAlign: "center", fontSize: 14, fontWeight: 600, color: "#57423D" }}>
+            {l(`Passo ${step} de 5`, `Step ${step} of 5`)}
+          </p>
+          <span aria-hidden="true" />
+        </div>
+        <div
+          role="progressbar"
+          aria-label={l(`Passo ${step} de 5`, `Step ${step} of 5`)}
+          aria-valuemin={1}
+          aria-valuemax={5}
+          aria-valuenow={step}
+          style={{ height: 6, borderRadius: 99, background: "#F2EDEB", overflow: "hidden", margin: "0 0 28px" }}
+        >
+          <div style={{ height: "100%", width: `${step * 20}%`, borderRadius: 99, background: "#1D1B1A", transition: "width 300ms ease" }} />
         </div>
 
-        <div aria-label={l(`Passo ${step} de 5`, `Step ${step} of 5`)} style={{ margin: "0 0 24px" }}>
-          <div style={{ height: 8, borderRadius: 99, background: "rgba(61,103,77,.15)", overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${step * 20}%`, borderRadius: 99, background: "#3D674D", transition: "width 300ms ease" }} />
-          </div>
-          <p style={{ margin: "8px 0 0", fontSize: 12, fontWeight: 700, color: "var(--text-3)" }}>{l(`Passo ${step} de 5`, `Step ${step} of 5`)}</p>
-        </div>
+        {step === 1 && (
+          <StepHeading
+            title={l("Como está seu estado?", "How is your state?")}
+            subtitle={l("Sinta seu momento atual sem tentar mudar nada.", "Feel your current moment without trying to change anything.")}
+            mascotPhase={humor !== null && energia !== null ? resolvePhaseFromMoodEnergy(humor, energia) : null}
+          />
+        )}
+        {step === 2 && (
+          <StepHeading
+            title={l("Como está a sua mente e qual sua intenção?", "How is your mind, and what is your intention?")}
+            subtitle={l("Escolha o ritmo dos seus pensamentos e o que deseja cultivar hoje.", "Choose the rhythm of your thoughts and what you want to cultivate today.")}
+          />
+        )}
+        {step === 3 && (
+          <StepHeading
+            title={l("O que influenciou o seu estado?", "What influenced your state?")}
+            subtitle={l("Selecione os fatores que mais pesaram ou trouxeram leveza hoje.", "Select the factors that weighed most or brought lightness today.")}
+          />
+        )}
+        {step === 4 && (
+          <StepHeading
+            title={l("Como está o seu corpo hoje?", "How is your body today?")}
+            subtitle={l("Avalie de 1 (baixo) a 5 (alto) cada sinal físico.", "Rate each physical signal from 1 (low) to 5 (high).")}
+          />
+        )}
+        {step === 5 && (
+          <StepHeading
+            title={l("Quer contar por voz ou texto?", "Want to share by voice or text?")}
+            subtitle={l("Fale ou escreva livremente sobre o que está passando por aí agora.", "Speak or write freely about what is going on right now.")}
+          />
+        )}
 
-        <Section hidden={step !== 1} section="voice-emotion" title={l("Como você está agora?", "How are you right now?")} subtitle={l("Fale livremente ou escolha até três emoções.", "Speak freely or choose up to three emotions.")}>
-          <button type="button" onClick={startVoiceCheckin} disabled={voiceLoading} style={{ width: "100%", minHeight: 56, borderRadius: 16, border: "1.5px solid var(--accent-peach)", background: "var(--accent-peach-a3)", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, color: "var(--accent-peach-ink)", fontWeight: 800 }}>
-            {voiceLoading ? <Loader size={19} /> : isListening ? <MicOff size={19} /> : <Mic size={19} />}
-            {voiceLoading ? t("checkin.processing") : isListening ? t("checkin.listeningStop") : t("checkin.speakHow")}
-          </button>
-          <div aria-live="polite" aria-atomic="true">
-            {voiceTranscript && <p style={{ fontSize: 12, color: "var(--text-3)", lineHeight: 1.5 }}>“{voiceTranscript}”</p>}
-            {voiceError && <p role="alert" style={{ fontSize: 12, color: "var(--accent-peach-ink)" }}>{voiceError}</p>}
+        {/* ── Passo 1 · Estado ── */}
+        <Section hidden={step !== 1} section="mood-energy">
+          {suggestion && (
+            <p
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 6,
+                margin: "0 0 16px", padding: "7px 13px", borderRadius: 999,
+                background: "#D8F0DF", color: "#254F36",
+                fontSize: 13, fontWeight: 700,
+              }}
+            >
+              <History size={14} aria-hidden="true" />
+              {suggestion.source === "yesterday"
+                ? l("Sugerido a partir de ontem — ajuste se mudou", "Suggested from yesterday — adjust if it changed")
+                : suggestion.source === "today"
+                  ? l("Sugerido do check-in de hoje — ajuste se mudou", "Suggested from today's check-in — adjust if it changed")
+                  : l("Sugerido do seu último check-in — ajuste se mudou", "Suggested from your last check-in — adjust if it changed")}
+            </p>
+          )}
+          <div style={{ background: "#FFFFFF", borderRadius: 24, padding: "18px 20px 8px", marginBottom: 14 }}>
+            <ScoreSlider
+              label={l("Humor", "Mood")}
+              value={humor}
+              onChange={setHumor}
+              emptyHint={l("arraste", "drag")}
+              minLabel={l("1 · Pesado", "1 · Heavy")}
+              maxLabel={l("10 · Radiante", "10 · Radiant")}
+              hideClear
+            />
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 14 }}>
-            {EMOTIONS.map((emotion) => (
-              <ChoiceButton key={emotion.id} active={emotions.includes(emotion.id)} onClick={() => setEmotions((current) => toggleEmotionSelection(current, emotion.id))}>
-                <span style={{ display: "block", fontSize: 22 }}>{emotion.emoji}</span>
-                <span style={{ display: "block", fontSize: 10 }}>{t(`${emotionLabelNamespace}.${emotion.id}`)}</span>
-              </ChoiceButton>
-            ))}
+          <div style={{ background: "#FFFFFF", borderRadius: 24, padding: "18px 20px 8px", marginBottom: 24 }}>
+            <ScoreSlider
+              label={l("Energia", "Energy")}
+              value={energia}
+              onChange={setEnergia}
+              emptyHint={l("arraste", "drag")}
+              minLabel={l("1 · Esgotada", "1 · Drained")}
+              maxLabel={l("10 · Vibrante", "10 · Vibrant")}
+              hideClear
+            />
           </div>
-        </Section>
-
-        <Section hidden={step !== 1} section="mood-energy" title={l("Humor e energia", "Mood and energy")}>
-          <ScoreSlider label={l("Humor", "Mood")} value={humor} onChange={setHumor} emptyHint={l("arraste", "drag")} />
-          <ScoreSlider label={l("Energia", "Energy")} value={energia} onChange={setEnergia} emptyHint={l("arraste", "drag")} />
           {liveReading && (
             <div
               role="status"
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                borderRadius: 14,
-                padding: "10px 13px",
+                display: "flex", alignItems: "center", gap: 10,
+                borderRadius: 16, padding: "10px 13px", marginBottom: 24,
                 background: liveReading.surfaceBg,
                 border: `1.5px solid ${liveReading.glow}`,
                 transition: "all 260ms ease",
               }}
             >
-              <span
-                aria-hidden="true"
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: "50%",
-                  background: liveReading.accent,
-                  flexShrink: 0,
-                }}
-              />
+              <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", background: liveReading.accent, flexShrink: 0 }} />
               <div>
-                <strong style={{ display: "block", fontSize: 13, color: "var(--text-1)" }}>
+                <strong style={{ display: "block", fontSize: 13, color: "#1D1B1A" }}>
                   {l(liveReading.labelPt, liveReading.labelEn)}
                 </strong>
-                <span style={{ display: "block", fontSize: 11.5, color: "var(--text-2)" }}>
+                <span style={{ display: "block", fontSize: 11.5, color: "#57423D" }}>
                   {l(liveReading.shortCuePt, liveReading.shortCueEn)}
                 </span>
               </div>
             </div>
           )}
+          <h2 style={{ margin: "0 0 14px", fontSize: 18, fontWeight: 800, color: "#1D1B1A" }}>
+            {l("Quais emoções estão presentes?", "Which emotions are present?")}
+          </h2>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
+            {PRIMARY_EMOTIONS.map((emotion) => (
+              <ChoiceButton
+                key={emotion.id}
+                active={emotions.includes(emotion.id)}
+                onClick={() => setEmotions((current) => toggleEmotionSelection(current, emotion.id))}
+              >
+                {l(emotion.pt, emotion.en)}
+              </ChoiceButton>
+            ))}
+          </div>
+          <CollapsedExtras
+            label={l("Outras emoções", "More emotions")}
+            open={extraEmotionsOpen}
+            onToggle={() => setExtraEmotionsOpen((open) => !open)}
+            controlsId="checkin-extra-emotions"
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
+              {EXTRA_EMOTIONS.map((id) => (
+                <ChoiceButton
+                  key={id}
+                  active={emotions.includes(id)}
+                  onClick={() => setEmotions((current) => toggleEmotionSelection(current, id))}
+                >
+                  {t(`${emotionLabelNamespace}.${id}`)}
+                </ChoiceButton>
+              ))}
+            </div>
+          </CollapsedExtras>
         </Section>
 
-        <Section
-          hidden={step !== 2}
-          section="presence"
-          title={l("Onde está sua mente agora?", "Where is your mind right now?")}
-        >
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-            {PRESENCE_CHOICES.map((choice) => {
-              const active = presenceState === choice.id;
-              const enLabel = choice.id === "past" ? "In the past" : choice.id === "present" ? "In the present" : "In the future";
+        {/* ── Passo 2 · Mente e intenção ──
+            O ciclo não mora aqui nem vaza para todos os passos: ele fica
+            nos extras recolhidos do passo 4 (corpo). */}
+        <Section hidden={step !== 2} section="presence">
+          <h2 style={{ margin: "0 0 14px", fontSize: 18, fontWeight: 800, color: "#1D1B1A" }}>
+            {l("Como está a mente", "How your mind is")}
+          </h2>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 28 }}>
+            {MIND_STATES.map((choice) => (
+              <ChoiceButton
+                key={choice.id}
+                variant="card"
+                active={mindState === choice.id}
+                onClick={() => setMindState(mindState === choice.id ? null : choice.id)}
+              >
+                {l(choice.pt, choice.en)}
+              </ChoiceButton>
+            ))}
+          </div>
+          <label htmlFor="checkin-intention" style={{ display: "block", margin: "0 0 12px", fontSize: 18, fontWeight: 800, color: "#1D1B1A" }}>
+            {l("Intenção do dia", "Intention for the day")}
+          </label>
+          <textarea
+            id="checkin-intention"
+            value={dailyIntention}
+            onChange={(event) => setDailyIntention(event.target.value)}
+            maxLength={180}
+            rows={3}
+            placeholder={l(
+              "Cuidar da minha energia antes de responder às demandas do dia.",
+              "Care for my energy before answering the day's demands.",
+            )}
+            style={{
+              width: "100%", boxSizing: "border-box",
+              padding: "16px 18px", borderRadius: 24,
+              border: "1.5px solid #DEC0B9", background: "#FFFFFF",
+              fontSize: 16, lineHeight: 1.5, color: "#1D1B1A",
+              fontFamily: "inherit", resize: "vertical",
+            }}
+          />
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+            {[
+              { pt: "Manter a calma", en: "Keep calm" },
+              { pt: "Focar no essencial", en: "Focus on the essential" },
+            ].map((preset) => (
+              <button
+                key={preset.pt}
+                type="button"
+                onClick={() => {
+                  tapHaptic();
+                  const text = l(preset.pt, preset.en);
+                  setDailyIntention((current) => {
+                    const clean = current.trim();
+                    if (!clean) return `${text}.`;
+                    if (clean.toLowerCase().includes(text.toLowerCase())) return current;
+                    return `${clean.replace(/\.*$/, "")}. ${text}.`.slice(0, 180);
+                  });
+                }}
+                style={{
+                  border: 0, borderRadius: 999, padding: "8px 14px",
+                  background: "#F8F2F0", color: "#57423D",
+                  fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: "pointer",
+                }}
+              >
+                + {l(preset.pt, preset.en)}
+              </button>
+            ))}
+          </div>
+        </Section>
+
+        {/* ── Passo 3 · O que influenciou ──
+            10 áreas do Stitch mapeadas para fatores existentes; todos os
+            outros fatores continuam nos extras recolhidos abaixo. */}
+        <Section hidden={step !== 3} section="influences">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            {CHECKIN_INFLUENCE_AREAS.map((area) => {
+              const label = INFLUENCE_AREA_LABELS[area.id];
+              const Icon = label.Icon;
               return (
                 <ChoiceButton
-                  key={choice.id}
-                  active={active}
-                  onClick={() => setPresenceState(active ? null : choice.id)}
+                  key={area.id}
+                  active={influenceAreas.includes(area.id)}
+                  onClick={() => toggleArea(area.id)}
                 >
-                  <span style={{ display: "block", fontSize: 12, fontWeight: active ? 800 : 700 }}>
-                    {l(choice.label, enLabel)}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <Icon size={18} aria-hidden="true" />
+                    {l(label.pt, label.en)}
                   </span>
                 </ChoiceButton>
               );
             })}
           </div>
-          <input
-            type="text"
-            value={dailyIntention}
-            onChange={(event) => setDailyIntention(event.target.value)}
-            maxLength={180}
-            placeholder={l("Intenção de hoje (opcional) — ex.: terminar com leveza", "Today's intention (optional) — e.g. finish with ease")}
-            aria-label={l("Intenção de hoje", "Today's intention")}
-            style={{
-              width: "100%",
-              boxSizing: "border-box",
-              marginTop: 10,
-              padding: "11px 12px",
-              borderRadius: 12,
-              border: "1.5px solid var(--warm-border-2)",
-              background: "rgba(255,255,255,.78)",
-              fontSize: 13,
-              color: "var(--text-1)",
-              fontFamily: "inherit",
-            }}
-          />
-        </Section>
-
-        {showMenstrualBlock && smartCycle.showDirectly && (
-          <Section
-            section="cycle-window"
-            title={l("Ciclo", "Cycle")}
-            subtitle={
-              smartCycle.cycleDay !== null && smartCycle.phaseLabelPt
-                ? l(
-                    `Dia ${smartCycle.cycleDay} · Fase ${smartCycle.phaseLabelPt}`,
-                    `Day ${smartCycle.cycleDay} · ${smartCycle.phaseLabelEn ?? smartCycle.phaseLabelPt} phase`,
-                  )
-                : undefined
-            }
-          >
-            <div data-choice-group="menstrual-status">
-              <ChoiceButton
-                active={isFlowing === true}
-                ariaLabel={cycleQuestionLabel}
-                onClick={() => {
-                  const next = isFlowing === true ? null : true;
-                  setIsFlowing(next);
-                  if (next === true) {
-                    setFlowDay(smartCycle.mode === "active_flow" && smartCycle.cycleDay ? smartCycle.cycleDay : 1);
-                  } else {
-                    setFlowDay(null);
-                    setFlowIntensity(null);
-                    setSymptomLevels({});
-                  }
-                }}
-              >
-                {isFlowing === true ? `✓ ${cycleQuestionLabel}` : cycleQuestionLabel}
-              </ChoiceButton>
-              {isFlowing === true && (
-                <div style={{ marginTop: 12, display: "grid", gap: 12 }}>
-                  <fieldset data-choice-group="flow-intensity" style={{ margin: 0, padding: 0, border: 0 }}>
-                    <legend style={{ margin: "0 0 8px", padding: 0, fontSize: 12, fontWeight: 700 }}>{l("Intensidade do fluxo", "Flow intensity")}</legend>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
-                      {(["leve", "moderado", "intenso"] as FlowIntensity[]).map((intensity) => (
-                        <ChoiceButton key={intensity} active={flowIntensity === intensity} onClick={() => setFlowIntensity(flowIntensity === intensity ? null : intensity)}>
-                          {{ leve: l("Leve", "Light"), moderado: l("Moderado", "Moderate"), intenso: l("Intenso", "Heavy") }[intensity]}
-                        </ChoiceButton>
-                      ))}
-                    </div>
-                  </fieldset>
-                  {(["colica", "dorCabeca"] as const).map((symptom) => (
-                    <div key={symptom}>
-                      <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 700 }}>{symptom === "colica" ? l("Cólica", "Cramps") : l("Dor de cabeça", "Headache")}</p>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
-                        {([1, 2, 3] as const).map((level) => (
-                          <ChoiceButton
-                            key={level}
-                            active={symptomLevels[symptom] === level}
-                            onClick={() => setSymptomLevels((current) => ({ ...current, [symptom]: current[symptom] === level ? undefined : level }))}
-                          >
-                            {level}
-                          </ChoiceButton>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Section>
-        )}
-
-        <Section hidden={step !== 3} section="influences" title={l("O que influenciou?", "What influenced this?")}>
-          {(["positive", "negative"] as const).map((category) => (
-            <div key={category} style={{ marginBottom: 14 }}>
-              <p style={{ margin: "0 0 8px", fontSize: 11, fontWeight: 800, color: category === "positive" ? "var(--accent-sage)" : "#C44444" }}>
-                {category === "positive" ? l("O que ajudou", "What helped") : l("O que pesou", "What weighed on you")}
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
-                {FACTORS.filter((factor) => factor.category === category).map((factor) => (
-                  <ChoiceButton key={factor.id} active={factors.includes(factor.id)} onClick={() => toggleFactor(factor.id)}>
-                    {factor.icon} {t(`checkin.factors.${factor.id}`)}
-                  </ChoiceButton>
-                ))}
-              </div>
-            </div>
-          ))}
-          <ChoiceButton active={noFactorIdentified} onClick={() => {
-            const next = !noFactorIdentified;
-            setNoFactorIdentified(next);
-            if (next) setFactors([]);
-          }}>
-            {l("Não identifiquei um fator agora", "I did not identify a factor right now")}
-          </ChoiceButton>
           {!noFactorIdentified && factors.length === 0 && (
-            <p style={{ margin: "10px 0 0", fontSize: 12, color: "#A24B43" }}>
-              {l("Escolha ao menos um fator ou marque que não identificou um agora.", "Choose at least one factor or mark that you did not identify one.")}
+            <p style={{ margin: "16px 0 0", fontSize: 13, lineHeight: 1.5, color: "#7D444F" }}>
+              {l(
+                "Escolha ao menos um fator — ou abra os extras e marque que não identificou um agora.",
+                "Choose at least one factor — or open the extras and mark that you did not identify one.",
+              )}
             </p>
           )}
+          <CollapsedExtras
+            label={l("Mais fatores", "More factors")}
+            open={extraFactorsOpen}
+            onToggle={() => setExtraFactorsOpen((open) => !open)}
+            controlsId="checkin-extra-factors"
+          >
+            {(["positive", "negative"] as const).map((category) => (
+              <div key={category} style={{ marginBottom: 16 }}>
+                <p style={{ margin: "0 0 9px", fontSize: 12, fontWeight: 800, color: category === "positive" ? "#3D674D" : "#7D444F" }}>
+                  {category === "positive" ? l("O que ajudou", "What helped") : l("O que pesou", "What weighed on you")}
+                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {FACTORS.filter((factor) => factor.category === category).map((factor) => (
+                    <ChoiceButton key={factor.id} active={factors.includes(factor.id)} onClick={() => toggleFactor(factor.id)}>
+                      {t(`checkin.factors.${factor.id}`)}
+                    </ChoiceButton>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <ChoiceButton active={noFactorIdentified} onClick={() => {
+              const next = !noFactorIdentified;
+              setNoFactorIdentified(next);
+              if (next) { setFactors([]); setInfluenceAreas([]); }
+            }}>
+              {l("Não identifiquei um fator agora", "I did not identify a factor right now")}
+            </ChoiceButton>
+          </CollapsedExtras>
         </Section>
 
-        {/* ── Detalhes recolhidos ──
-            Esta seção é a maior da tela e é inteira opcional: onze campos que
-            ninguém precisa responder para registrar o dia. Aberta por padrão,
-            ela transformava o check-in num questionário longo e empurrava o
-            botão de registrar para fora da tela. Recolhida, o obrigatório cabe
-            de uma vez e quem quiser detalhar continua a um toque. ── */}
-        <Section hidden={step !== 4} section="optional-context" title={l("Detalhes do contexto", "Context details")} subtitle={l("Opcionais, mas importantes para correlações mais precisas.", "Optional, but important for more precise correlations.")}>
-          <button
-            type="button"
-            aria-expanded={contextOpen}
-            aria-controls="checkin-context-details"
-            onClick={() => {
-              tapHaptic();
-              setContextOpen((open) => {
-                const isOpen = !open;
-                trackProductEvent("checkin.optional_context_toggled.v1", "checkin", { isOpen, section: "context" });
-                return isOpen;
-              });
-            }}
-            style={{
-              width: "100%",
-              minHeight: 46,
-              marginBottom: contextOpen ? 16 : 0,
-              borderRadius: 12,
-              border: "1.5px solid var(--warm-border-2)",
-              background: "rgba(255,255,255,.78)",
-              color: "var(--text-2)",
-              fontSize: 13,
-              fontWeight: 700,
-              fontFamily: "inherit",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "0 14px",
-            }}
+        {/* ── Passo 4 · Corpo ──
+            As 6 escalas 1–5 ficam visíveis no card (Stitch), mapeadas para
+            os campos 1–10 existentes. O resto que a tela já coletava —
+            horas de sono, ciclo, medicação, foco profundo, tipo do dia —
+            continua nos extras recolhidos abaixo, sem apagar dado nenhum. */}
+        <Section hidden={step !== 4} section="optional-context">
+          <div style={{ background: "#FFFFFF", borderRadius: 24, padding: "6px 20px" }}>
+            <FivePointScale label={l("Sono", "Sleep")} value={sono} onChange={setSono} />
+            <FivePointScale label={l("Clareza", "Clarity")} value={clareza} onChange={setClareza} />
+            <FivePointScale label={l("Irritabilidade", "Irritability")} value={irritabilidade} onChange={setIrritabilidade} />
+            <FivePointScale label={l("Físico", "Physical")} value={fisico} onChange={setFisico} />
+            <FivePointScale label={l("Carga social", "Social load")} value={social} onChange={setSocial} />
+            <FivePointScale label={l("Foco", "Focus")} value={focusScore} onChange={setFocusScore} last />
+          </div>
+          <CollapsedExtras
+            label={contextOpen ? l("Esconder detalhes", "Hide details") : l("Mais detalhes do corpo", "More body details")}
+            open={contextOpen}
+            onToggle={() => setContextOpen((open) => {
+              const isOpen = !open;
+              trackProductEvent("checkin.optional_context_toggled.v1", "checkin", { isOpen, section: "context" });
+              return isOpen;
+            })}
+            controlsId="checkin-context-details"
           >
-            <span>
-              {contextOpen
-                ? l("Esconder detalhes", "Hide details")
-                : l("Detalhar sono, foco e mais", "Add sleep, focus and more")}
-            </span>
-            <ChevronDown
-              size={17}
-              aria-hidden="true"
-              style={{ transform: contextOpen ? "rotate(180deg)" : "none", transition: "transform 180ms ease" }}
-            />
-          </button>
-          <div id="checkin-context-details" hidden={!contextOpen} style={{ display: contextOpen ? "grid" : "none", gap: 18 }}>
-            <div>
-              <ScoreSlider label={l("Qualidade do sono", "Sleep quality")} value={sono} onChange={setSono} emptyHint={l("arraste", "drag")} />
+            <div style={{ display: "grid", gap: 20 }}>
               <ScoreSlider label={l("Horas de sono", "Sleep hours")} value={sleepHours} onChange={setSleepHours} min={3} max={12} suffix="h" emptyHint={l("arraste", "drag")} />
-            </div>
-            {/* Clareza e irritabilidade tinham coluna no banco, campo no contrato
-                e nenhuma pergunta. A irritabilidade é a que pesa: o motor lê o
-                valor na agregação diária e a Airia usa nível alto para baixar a
-                exigência do dia — sem coleta, os dois liam null para sempre. */}
-            <ScoreSlider label={l("Clareza mental", "Mental clarity")} value={clareza} onChange={setClareza} emptyHint={l("arraste", "drag")} />
-            <ScoreSlider label={l("Irritabilidade", "Irritability")} value={irritabilidade} onChange={setIrritabilidade} emptyHint={l("arraste", "drag")} />
-            <ScoreSlider label={l("Estado físico", "Physical state")} value={fisico} onChange={setFisico} emptyHint={l("arraste", "drag")} />
-            <ScoreSlider label={l("Carga social", "Social load")} value={social} onChange={setSocial} emptyHint={l("arraste", "drag")} />
-
-            {/* ── Ciclo: uma marcação por mês, não uma pergunta por dia ──
-                A pergunta anterior era sobre estar menstruada no dia, repetida
-                em todo check-in — inclusive no dia seguinte ao que a pessoa já
-                tinha dito que sim, e ao lado dos fatores "Sintomas de TPM" e
-                "Ciclo intenso hoje", que perguntam quase a mesma coisa.
-
-                O único fato que o app não consegue deduzir é QUANDO o fluxo
-                começou. Dado esse, dia do ciclo, fase, próxima menstruação e
-                janela fértil são conta — `lib/menstrual-cycle.ts` faz. Por isso
-                a pergunta virou "começou hoje?" e só aparece perto da janela
-                prevista ou quando faz tempo demais sem registro.
-
-                A intensidade continua sendo perguntada enquanto há fluxo: é o
-                único detalhe que nenhum cálculo deduz. O dia do fluxo saiu —
-                era pedir para a pessoa contar o que o app sabe somar.
-
-                E não é um par "Sim / Ainda não": isso é falso par. Se começou,
-                ela toca; se não começou, ela não toca em nada, e a ausência do
-                toque já é a resposta. Pedir um segundo toque para dizer "não"
-                é cobrar trabalho para registrar um não-evento. ── */}
-            {showMenstrualBlock && !smartCycle.showDirectly && (
-              <div data-choice-group="menstrual-early">
-                {smartCycle.cycleDay !== null && smartCycle.phaseLabelPt && (
-                  <p style={{ margin: "0 0 6px", fontSize: 11.5, color: "var(--text-3)", fontWeight: 600 }}>
-                    {l(
-                      `Ciclo: dia ${smartCycle.cycleDay} · ${smartCycle.phaseLabelPt}`,
-                      `Cycle: day ${smartCycle.cycleDay} · ${smartCycle.phaseLabelEn ?? smartCycle.phaseLabelPt}`,
-                    )}
-                  </p>
-                )}
-                {!earlyPeriodOpen && isFlowing !== true ? (
-                  <button
-                    type="button"
-                    onClick={() => { tapHaptic(); setEarlyPeriodOpen(true); }}
-                    style={{
-                      border: 0,
-                      background: "transparent",
-                      padding: "4px 0",
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color: "var(--accent-peach-ink)",
-                      textDecoration: "underline",
-                      cursor: "pointer",
-                      fontFamily: "inherit",
-                    }}
-                  >
-                    {smartCycle.mode === "unconfigured"
-                      ? l("Registrar início da menstruação", "Log period start")
-                      : l("Menstruação veio antes? Registrar", "Period started early? Log it")}
-                  </button>
-                ) : (
-                  <div style={{ display: "grid", gap: 10 }}>
+              {showMenstrualBlock && smartCycle.showDirectly && (
+                <Section
+                  section="cycle-window"
+                  title={l("Ciclo", "Cycle")}
+                  subtitle={
+                    smartCycle.cycleDay !== null && smartCycle.phaseLabelPt
+                      ? l(
+                          `Dia ${smartCycle.cycleDay} · Fase ${smartCycle.phaseLabelPt}`,
+                          `Day ${smartCycle.cycleDay} · ${smartCycle.phaseLabelEn ?? smartCycle.phaseLabelPt} phase`,
+                        )
+                      : undefined
+                  }
+                >
+                  <div data-choice-group="menstrual-status">
                     <ChoiceButton
                       active={isFlowing === true}
-                      ariaLabel={l("Minha menstruação começou hoje", "My period started today")}
+                      ariaLabel={cycleQuestionLabel}
                       onClick={() => {
                         const next = isFlowing === true ? null : true;
                         setIsFlowing(next);
                         if (next === true) {
-                          setFlowDay(1);
+                          setFlowDay(smartCycle.mode === "active_flow" && smartCycle.cycleDay ? smartCycle.cycleDay : 1);
                         } else {
                           setFlowDay(null);
                           setFlowIntensity(null);
@@ -953,121 +1160,230 @@ export function CheckinPage() {
                         }
                       }}
                     >
-                      {isFlowing === true
-                        ? `✓ ${l("Menstruação começou hoje", "Period started today")}`
-                        : l("Menstruação começou hoje", "Period started today")}
+                      {isFlowing === true ? `✓ ${cycleQuestionLabel}` : cycleQuestionLabel}
                     </ChoiceButton>
                     {isFlowing === true && (
-                      <fieldset data-choice-group="flow-intensity" style={{ margin: 0, padding: 0, border: 0 }}>
-                        <legend style={{ margin: "0 0 8px", padding: 0, fontSize: 12, fontWeight: 700 }}>{l("Intensidade do fluxo", "Flow intensity")}</legend>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
-                          {(["leve", "moderado", "intenso"] as FlowIntensity[]).map((intensity) => (
-                            <ChoiceButton key={intensity} active={flowIntensity === intensity} onClick={() => setFlowIntensity(flowIntensity === intensity ? null : intensity)}>
-                              {{ leve: l("Leve", "Light"), moderado: l("Moderado", "Moderate"), intenso: l("Intenso", "Heavy") }[intensity]}
-                            </ChoiceButton>
-                          ))}
-                        </div>
-                      </fieldset>
+                      <div style={{ marginTop: 12, display: "grid", gap: 12 }}>
+                        <fieldset data-choice-group="flow-intensity" style={{ margin: 0, padding: 0, border: 0 }}>
+                          <legend style={{ margin: "0 0 8px", padding: 0, fontSize: 12, fontWeight: 700 }}>{l("Intensidade do fluxo", "Flow intensity")}</legend>
+                          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
+                            {(["leve", "moderado", "intenso"] as FlowIntensity[]).map((intensity) => (
+                              <ChoiceButton key={intensity} active={flowIntensity === intensity} onClick={() => setFlowIntensity(flowIntensity === intensity ? null : intensity)}>
+                                {{ leve: l("Leve", "Light"), moderado: l("Moderado", "Moderate"), intenso: l("Intenso", "Heavy") }[intensity]}
+                              </ChoiceButton>
+                            ))}
+                          </div>
+                        </fieldset>
+                        {(["colica", "dorCabeca"] as const).map((symptom) => (
+                          <div key={symptom}>
+                            <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 700 }}>{symptom === "colica" ? l("Cólica", "Cramps") : l("Dor de cabeça", "Headache")}</p>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
+                              {([1, 2, 3] as const).map((level) => (
+                                <ChoiceButton
+                                  key={level}
+                                  active={symptomLevels[symptom] === level}
+                                  onClick={() => setSymptomLevels((current) => ({ ...current, [symptom]: current[symptom] === level ? undefined : level }))}
+                                >
+                                  {level}
+                                </ChoiceButton>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
-                )}
-              </div>
-            )}
-
-            {showMedicationQuestion && (
-              <div>
+                </Section>
+              )}
+              {showMenstrualBlock && !smartCycle.showDirectly && (
+                <div data-choice-group="menstrual-early">
+                  {smartCycle.cycleDay !== null && smartCycle.phaseLabelPt && (
+                    <p style={{ margin: "0 0 6px", fontSize: 11.5, color: "#57423D", fontWeight: 600 }}>
+                      {l(
+                        `Ciclo: dia ${smartCycle.cycleDay} · ${smartCycle.phaseLabelPt}`,
+                        `Cycle: day ${smartCycle.cycleDay} · ${smartCycle.phaseLabelEn ?? smartCycle.phaseLabelPt}`,
+                      )}
+                    </p>
+                  )}
+                  {!earlyPeriodOpen && isFlowing !== true ? (
+                    <button
+                      type="button"
+                      onClick={() => { tapHaptic(); setEarlyPeriodOpen(true); }}
+                      style={{
+                        border: 0,
+                        background: "transparent",
+                        padding: "4px 0",
+                        fontSize: 12,
+                        fontWeight: 700,
+                        color: "#7D444F",
+                        textDecoration: "underline",
+                        cursor: "pointer",
+                        fontFamily: "inherit",
+                      }}
+                    >
+                      {smartCycle.mode === "unconfigured"
+                        ? l("Registrar início da menstruação", "Log period start")
+                        : l("Menstruação veio antes? Registrar", "Period started early? Log it")}
+                    </button>
+                  ) : (
+                    <div style={{ display: "grid", gap: 10 }}>
+                      <ChoiceButton
+                        active={isFlowing === true}
+                        ariaLabel={l("Minha menstruação começou hoje", "My period started today")}
+                        onClick={() => {
+                          const next = isFlowing === true ? null : true;
+                          setIsFlowing(next);
+                          if (next === true) {
+                            setFlowDay(1);
+                          } else {
+                            setFlowDay(null);
+                            setFlowIntensity(null);
+                            setSymptomLevels({});
+                          }
+                        }}
+                      >
+                        {isFlowing === true
+                          ? `✓ ${l("Menstruação começou hoje", "Period started today")}`
+                          : l("Menstruação começou hoje", "Period started today")}
+                      </ChoiceButton>
+                      {isFlowing === true && (
+                        <fieldset data-choice-group="flow-intensity" style={{ margin: 0, padding: 0, border: 0 }}>
+                          <legend style={{ margin: "0 0 8px", padding: 0, fontSize: 12, fontWeight: 700 }}>{l("Intensidade do fluxo", "Flow intensity")}</legend>
+                          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
+                            {(["leve", "moderado", "intenso"] as FlowIntensity[]).map((intensity) => (
+                              <ChoiceButton key={intensity} active={flowIntensity === intensity} onClick={() => setFlowIntensity(flowIntensity === intensity ? null : intensity)}>
+                                {{ leve: l("Leve", "Light"), moderado: l("Moderado", "Moderate"), intenso: l("Intenso", "Heavy") }[intensity]}
+                              </ChoiceButton>
+                            ))}
+                          </div>
+                        </fieldset>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+              {showMedicationQuestion && (
                 <BooleanChoice value={medicationTakenToday} onChange={setMedicationTakenToday} legend={l("Tomou a medicação hoje?", "Did you take medication today?")} group="medication-status" yes={l("Sim", "Yes")} no={l("Não", "No")} />
-              </div>
-            )}
-            <ScoreSlider label={l("Foco", "Focus")} value={focusScore} onChange={setFocusScore} emptyHint={l("arraste", "drag")} />
-            <div>
+              )}
               <BooleanChoice value={hyperfocusOccurred} onChange={setHyperfocusOccurred} legend={l("Entrou em foco profundo?", "Did you enter deep focus?")} group="hyperfocus-status" yes={l("Sim", "Yes")} no={l("Não", "No")} />
+              <fieldset data-choice-group="day-type" style={{ margin: 0, padding: 0, border: 0 }}>
+                <legend style={{ margin: "0 0 8px", padding: 0, fontSize: 13, fontWeight: 800, color: "#1D1B1A" }}>{l("Tipo do dia", "Day type")}</legend>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8 }}>
+                  {(["up", "down", "mixed", "stable"] as DayType[]).map((type) => (
+                    <ChoiceButton key={type} active={dayType === type} onClick={() => setDayType(dayType === type ? null : type)}>
+                      {{ up: l("Para cima", "Up"), down: l("Para baixo", "Down"), mixed: l("Misto", "Mixed"), stable: l("Estável", "Stable") }[type]}
+                    </ChoiceButton>
+                  ))}
+                </div>
+                {dayType === "mixed" && <input value={mixedEpisodeNote} onChange={(event) => setMixedEpisodeNote(event.target.value)} maxLength={500} placeholder={t("checkin.mixedPlaceholder")} style={{ width: "100%", boxSizing: "border-box", marginTop: 8, padding: 12, borderRadius: 14, border: "1.5px solid #DEC0B9", fontFamily: "inherit" }} />}
+              </fieldset>
             </div>
-            <fieldset data-choice-group="day-type" style={{ margin: 0, padding: 0, border: 0 }}>
-              <legend style={{ margin: "0 0 8px", padding: 0, fontSize: 12, fontWeight: 800 }}>{l("Tipo do dia", "Day type")}</legend>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 7 }}>
-                {(["up", "down", "mixed", "stable"] as DayType[]).map((type) => (
-                  <ChoiceButton key={type} active={dayType === type} onClick={() => setDayType(dayType === type ? null : type)}>
-                    {{ up: l("Para cima", "Up"), down: l("Para baixo", "Down"), mixed: l("Misto", "Mixed"), stable: l("Estável", "Stable") }[type]}
-                  </ChoiceButton>
-                ))}
-              </div>
-              {dayType === "mixed" && <input value={mixedEpisodeNote} onChange={(event) => setMixedEpisodeNote(event.target.value)} maxLength={500} placeholder={t("checkin.mixedPlaceholder")} style={{ width: "100%", boxSizing: "border-box", marginTop: 8, padding: 11, borderRadius: 10, border: "1.5px solid var(--warm-border-2)" }} />}
-            </fieldset>
-          </div>
+          </CollapsedExtras>
         </Section>
 
-        {/* ── A nota sai de dentro dos detalhes recolhidos ──
-            De todos os campos da tela, este é o que o servidor trata com mais
-            peso: `checkin.service.ts` o injeta no prompt marcado como SINAL
-            PRIORITÁRIO — "dê mais peso a isto do que a inferências genéricas dos
-            números" — e é ele que alimenta a busca de memória e a avaliação de
-            risco. Estava enterrado atrás de um toggle fechado por padrão, junto
-            com onze campos opcionais, o que é o oposto do peso que ele tem.
-            Números dizem o tamanho do dia; a frase diz o que aconteceu nele. ── */}
-        <Section hidden={step !== 5} section="airia-interpretation" title={l("A Airia cuida da próxima decisão", "Airia handles the next decision")} subtitle={l("Você registra o estado; a leitura e a direção vêm da Airia.", "You log your state; Airia provides the reading and direction.")}><span /></Section>
-        <Section
-          hidden={step !== 5}
-          section="note"
-          title={l("Quer contar o que aconteceu?", "Want to say what happened?")}
-          subtitle={l("Opcional, e é o que mais me ajuda a entender o seu dia.", "Optional, and it's what helps me understand your day the most.")}
-        >
+        {/* ── Passo 5 · Voz ou texto ──
+            A voz saiu do passo 1 e mora aqui: microfone grande, divisor,
+            textarea. A nota continua sendo o sinal de maior peso no
+            servidor — por isso ela é a tela inteira, não um extra. */}
+        <Section hidden={step !== 5} section="voice-note">
+          <div style={{ background: "#FFFFFF", borderRadius: 24, padding: "30px 22px 26px", textAlign: "center" }}>
+            <button
+              type="button"
+              onClick={startVoiceCheckin}
+              disabled={voiceLoading}
+              aria-label={isListening ? t("checkin.listeningStop") : l("Gravar um áudio rápido", "Record a quick audio")}
+              style={{
+                width: 92, height: 92, borderRadius: "50%",
+                border: `1.5px solid ${isListening ? "#FDB2BF" : "#DEC0B9"}`,
+                background: isListening ? "#FFD9DE" : "#FEF8F6",
+                display: "inline-flex", alignItems: "center", justifyContent: "center",
+                color: "#1D1B1A", cursor: voiceLoading ? "wait" : "pointer",
+                transition: "background 200ms ease, border-color 200ms ease",
+              }}
+            >
+              {voiceLoading ? <Loader size={34} /> : isListening ? <MicOff size={34} /> : <Mic size={34} />}
+            </button>
+            <p style={{ margin: "18px 0 4px", fontSize: 18, fontWeight: 800, color: "#1D1B1A" }}>
+              {voiceLoading
+                ? t("checkin.processing")
+                : isListening
+                  ? t("checkin.listeningStop")
+                  : l("Gravar um áudio rápido", "Record a quick audio")}
+            </p>
+            <p style={{ margin: 0, fontSize: 14, color: "#57423D" }}>
+              {l("Toque no microfone para começar a falar", "Tap the microphone to start speaking")}
+            </p>
+            <div aria-live="polite" aria-atomic="true">
+              {voiceTranscript && <p style={{ margin: "14px 0 0", fontSize: 13, color: "#57423D", lineHeight: 1.5 }}>“{voiceTranscript}”</p>}
+              {voiceError && <p role="alert" style={{ margin: "14px 0 0", fontSize: 13, color: "#7D444F" }}>{voiceError}</p>}
+            </div>
+          </div>
+
+          <div aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 14, margin: "24px 0" }}>
+            <span style={{ flex: 1, height: 1, background: "#DEC0B9" }} />
+            <span style={{ fontSize: 13, color: "#57423D" }}>{l("ou escreva livremente", "or write freely")}</span>
+            <span style={{ flex: 1, height: 1, background: "#DEC0B9" }} />
+          </div>
+
           <label htmlFor="checkin-note" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>
-            {l("Nota livre", "Free note")}
+            {l("Escreva livremente sobre seu momento", "Write freely about your moment")}
           </label>
           <textarea
             id="checkin-note"
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            rows={3}
+            rows={5}
             maxLength={5000}
-            placeholder={t("checkin.notePlaceholder")}
-            style={{ width: "100%", boxSizing: "border-box", padding: 12, borderRadius: 12, border: "1.5px solid var(--warm-border-2)", resize: "vertical" }}
+            placeholder={l("Escreva livremente sobre seu momento", "Write freely about your moment")}
+            style={{
+              width: "100%", boxSizing: "border-box",
+              padding: "18px 20px", borderRadius: 24,
+              border: "1.5px solid #DEC0B9", background: "#FFFFFF",
+              fontSize: 16, lineHeight: 1.55, color: "#1D1B1A",
+              fontFamily: "inherit", resize: "vertical",
+            }}
           />
         </Section>
 
-        <div style={{ display: "flex", gap: 10, margin: "8px 0 16px" }}>
-          {step > 1 && (
-            <button type="button" onClick={() => setStep(step - 1)} style={{ flex: 1, minHeight: 54, borderRadius: 16, border: "1.5px solid var(--airia-border)", background: "var(--airia-surface)", fontWeight: 800, color: "var(--text-1)" }}>
-              {l("Voltar", "Back")}
-            </button>
-          )}
-          {step < 5 && (
-            <button type="button" onClick={() => setStep(step + 1)} style={{ flex: 2, minHeight: 54, borderRadius: 16, border: 0, background: "#3D674D", fontWeight: 800, color: "#fff" }}>
-              {l("Continuar", "Continue")}
-            </button>
-          )}
-        </div>
-
-        {submitError && <p role="alert" aria-live="assertive" style={{ color: "#A24B43", fontSize: 13, lineHeight: 1.5 }}>{submitError}</p>}
-
-        {/* ── Por que o botão não está liberado ──
-            Botão desabilitado e mudo é indistinguível de botão quebrado, e foi
-            assim que um check-in inteiro se perdeu: o registro não saiu, nada
-            explicou, e a leitura foi "fiz o check-in e não apareceu o
-            resultado". O log do servidor confirmou que nenhum envio chegou.
-            Agora a tela diz o que falta, com o nome exato do campo. ── */}
-        {step === 5 && !canSubmit && !isSaving && (
+        {submitError && (
           <p
-            aria-live="polite"
-            style={{ margin: "0 0 10px", fontSize: 13, lineHeight: 1.5, color: "var(--text-2)", textAlign: "center" }}
+            role="alert"
+            aria-live="assertive"
+            style={{
+              margin: "0 0 14px", padding: "12px 16px", borderRadius: 16,
+              background: "#FFD9DE", color: "#51212B",
+              fontSize: 14, lineHeight: 1.5,
+            }}
           >
-            {l("Falta responder: ", "Still missing: ")}
-            <strong style={{ color: "var(--accent-primary-ink)" }}>
-              {missing
-                .map((field) => ({
-                  humor: l("humor", "mood"),
-                  energia: l("energia", "energy"),
-                  fator: l("um fator (ou marcar que não identificou)", "one factor (or mark that you found none)"),
-                }[field]))
-                .join(l(" · ", " · "))}
-            </strong>
+            {submitError}
           </p>
         )}
 
-        {step === 5 && <AuraButtonV2 variant="primary" onClick={handleSubmit} disabled={!canSubmit || isSaving} style={{ width: "100%", minHeight: 54, fontWeight: 800 }}>
-          {isSaving ? l("Registrando...", "Saving...") : <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{l("Registrar", "Save")} <Check size={16} /></span>}
-        </AuraButtonV2>}
+        {/* Continuar nunca trava: validação é suave e só o Concluir volta
+            ao passo pendente, dizendo o que falta. */}
+        {step < 5 && (
+          <button
+            type="button"
+            onClick={() => { tapHaptic(); setSubmitError(null); setStep(step + 1); }}
+            style={{
+              width: "100%", minHeight: 60, borderRadius: 999, border: 0,
+              background: "#3D674D", color: "#FFFFFF",
+              fontSize: 17, fontWeight: 800, fontFamily: "inherit", cursor: "pointer",
+            }}
+          >
+            {l("Continuar", "Continue")}
+          </button>
+        )}
+        {step === 5 && (
+          <AuraButtonV2
+            variant="primary"
+            onClick={handleSubmit}
+            disabled={isSaving}
+            style={{ width: "100%", minHeight: 60, borderRadius: 999, fontSize: 17, fontWeight: 800 }}
+          >
+            {isSaving ? l("Registrando...", "Saving...") : l("Concluir check-in", "Finish check-in")}
+          </AuraButtonV2>
+        )}
       </div>
     </div>
   );

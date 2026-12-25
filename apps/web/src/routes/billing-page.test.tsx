@@ -121,7 +121,14 @@ describe("BillingPage", () => {
     await act(async () => root.render(<MemoryRouter><BillingPage /></MemoryRouter>));
     await act(async () => { await Promise.resolve(); });
     expect(host.textContent).toContain("R$ 29,90");
-    expect(host.textContent).toContain("R$ 199,00");
+    expect(host.textContent).toContain("R$ 199");
+    expect(host.textContent).not.toContain("R$ 199,00");
+    expect(host.textContent).toContain("Manifeste a partir de quem você é");
+    expect(host.textContent).toContain("Economize 44%");
+    expect(host.textContent).toContain("14 dias grátis, depois R$ 199/ano");
+    expect(host.textContent).toContain("Sem cobrança hoje · Lembrete antes do fim do teste");
+    const annual = [...host.querySelectorAll('[role="radio"]')].find((el) => el.textContent?.includes("Plano Anual"));
+    expect(annual?.getAttribute("aria-checked")).toBe("true");
     expect(host.textContent).not.toContain("R$ 99,00");
     expect(host.textContent).not.toContain("Oferta vitalícia");
     expect(host.textContent).toContain("14 dias grátis");
@@ -148,7 +155,7 @@ describe("BillingPage", () => {
     await act(async () => root.render(<MemoryRouter><BillingPage /></MemoryRouter>));
     await act(async () => { await Promise.resolve(); });
     expect([...host.querySelectorAll("button")].filter((button) => button.disabled)).toHaveLength(0);
-    expect(host.textContent).not.toContain("Escolher este plano");
+    expect(host.textContent).toContain("Começar 14 dias grátis");
     expect(host.textContent).toContain("Continue com a Airia Pro pela Cakto");
     await act(async () => root.unmount());
   });
@@ -159,7 +166,7 @@ describe("BillingPage", () => {
     const root = createRoot(host);
     await act(async () => root.render(<MemoryRouter><BillingPage /></MemoryRouter>));
     await act(async () => { await Promise.resolve(); });
-    expect(host.textContent).toContain("Escolher este plano");
+    expect(host.textContent).toContain("Começar 14 dias grátis");
     expect(host.textContent).not.toMatch(/Planner|Hábitos/);
     await act(async () => root.unmount());
   });
@@ -221,7 +228,7 @@ describe("BillingPage", () => {
     await act(async () => root.render(<MemoryRouter><BillingPage /></MemoryRouter>));
     await act(async () => { await Promise.resolve(); });
     const checkout = [...host.querySelectorAll("button")]
-      .find((button) => button.textContent?.includes("Escolher este plano"));
+      .find((button) => button.textContent?.includes("Começar 14 dias grátis"));
     expect(checkout).toBeTruthy();
     await act(async () => { checkout?.click(); });
     await act(async () => { checkout?.click(); });
@@ -241,7 +248,7 @@ describe("BillingPage", () => {
     await act(async () => root.render(<MemoryRouter><BillingPage /></MemoryRouter>));
     await act(async () => { await Promise.resolve(); });
     const checkout = [...host.querySelectorAll("button")]
-      .find((button) => button.textContent?.includes("Escolher este plano"));
+      .find((button) => button.textContent?.includes("Começar 14 dias grátis"));
     await act(async () => { checkout?.click(); });
     const annualAttempt = mocks.post.mock.calls[0][1]?.attemptKey;
     const monthly = [...host.querySelectorAll("button")]

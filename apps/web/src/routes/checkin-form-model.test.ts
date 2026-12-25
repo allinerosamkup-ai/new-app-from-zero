@@ -252,3 +252,75 @@ describe("ambiente da tela de check-in", () => {
     expect(verde[1] - verde[2]).toBeGreaterThan(frio[1] - frio[2]);
   });
 });
+
+/**
+ * Correção literal Stitch (passos 1–5): os mapeamentos que seguram o dado
+ * existente enquanto a tela muda de forma.
+ */
+describe("Stitch: sugestão, áreas, mente e escala 1–5", () => {
+  it("pré-preenche humor/energia de ontem e nomeia a origem", () => {
+    expect(model.suggestedCheckinScores([
+      { date: "2026-12-23", humor: 4, energia: 4 },
+      { date: "2026-12-24", humor: 8, energia: 7 },
+    ], "2026-12-25")).toEqual({ humor: 8, energia: 7, source: "yesterday" });
+    expect(model.suggestedCheckinScores([
+      { date: "2026-12-20", humor: 6, energia: 5 },
+    ], "2026-12-25")).toEqual({ humor: 6, energia: 5, source: "previous" });
+    expect(model.suggestedCheckinScores([
+      { date: "2026-12-25", humor: 9, energia: 9 },
+    ], "2026-12-25")).toEqual({ humor: 9, energia: 9, source: "today" });
+    expect(model.suggestedCheckinScores([], "2026-12-25")).toBeNull();
+    expect(model.suggestedCheckinScores(null, "2026-12-25")).toBeNull();
+  });
+
+  it("os 8 chips de emoção são canônicos e os extras antigos continuam", () => {
+    expect(model.CHECKIN_PRIMARY_EMOTION_IDS).toEqual([
+      "serene", "grateful", "confident", "animated",
+      "tired", "anxious", "thoughtful", "light",
+    ]);
+    for (const id of [...model.CHECKIN_PRIMARY_EMOTION_IDS, "radiant", "calm", "agitated"]) {
+      expect(model.CHECKIN_EMOTION_IDS).toContain(id);
+    }
+    // A voz pode devolver chip novo e emoção extra pelo mesmo caminho.
+    expect(model.parseVoiceCheckinResponse({
+      humor: 8, energia: 7, emotions: ["serene", "grateful", "inventada"], factors: [],
+    }).emotions).toEqual(["serene", "grateful"]);
+  });
+
+  it("mente exata deriva presenceState sem inventar passado para dispersa", () => {
+    expect(model.presenceStateForMindState("mente_clara")).toBe("present");
+    expect(model.presenceStateForMindState("tranquila")).toBe("present");
+    expect(model.presenceStateForMindState("acelerada")).toBe("future");
+    expect(model.presenceStateForMindState("sobrecarregada")).toBe("future");
+    expect(model.presenceStateForMindState("dispersa")).toBeNull();
+    expect(model.presenceStateForMindState(null)).toBeNull();
+  });
+
+  it("10 áreas mapeiam só para fatores existentes", () => {
+    expect(model.CHECKIN_INFLUENCE_AREAS).toHaveLength(10);
+    for (const area of model.CHECKIN_INFLUENCE_AREAS) {
+      expect(model.CHECKIN_FACTOR_IDS).toContain(area.factorId);
+    }
+  });
+
+  it("ligar/desligar área não apaga fator dos extras nem o mapeamento compartilhado", () => {
+    // Manhã ao sol e Natureza compartilham fresh_air.
+    let state = model.toggleInfluenceArea([], ["small_win"], "manha_ao_sol");
+    expect(state).toEqual({ areas: ["manha_ao_sol"], factors: ["small_win", "fresh_air"] });
+    state = model.toggleInfluenceArea(state.areas, state.factors, "natureza");
+    expect(state.factors).toEqual(["small_win", "fresh_air"]);
+    state = model.toggleInfluenceArea(state.areas, state.factors, "manha_ao_sol");
+    expect(state).toEqual({ areas: ["natureza"], factors: ["small_win", "fresh_air"] });
+    state = model.toggleInfluenceArea(state.areas, state.factors, "natureza");
+    expect(state).toEqual({ areas: [], factors: ["small_win"] });
+    expect(model.toggleInfluenceArea([], [], "inventada")).toEqual({ areas: [], factors: [] });
+  });
+
+  it("escala 1–5 grava 1–10 inteiro e volta ao botão mais próximo", () => {
+    expect([1, 2, 3, 4, 5].map(model.fivePointToTenPoint)).toEqual([2, 4, 6, 8, 10]);
+    expect(model.tenPointToFivePoint(10)).toBe(5);
+    expect(model.tenPointToFivePoint(7)).toBe(4);
+    expect(model.tenPointToFivePoint(1)).toBe(1);
+    expect(model.tenPointToFivePoint(null)).toBeNull();
+  });
+});

@@ -44,7 +44,12 @@ describe("login validation and disclosure", () => {
     try {
     await setLanguage(language);
     await act(async () => root.render(<MemoryRouter><LoginPage /></MemoryRouter>));
-    expect(host.querySelector(".auth-hero-eyebrow")?.textContent).toBe("Airia");
+    expect(host.querySelector(".auth-hero-eyebrow")?.textContent).toBe("airia");
+    expect(host.textContent).toContain(language === "en" ? "Good to see you again" : "Que bom te ver de novo");
+    expect(host.textContent).toContain(language === "en" ? "Continue with Google" : "Continuar com Google");
+    expect(host.querySelector('button[aria-label^="Voltar"], button[aria-label^="Back"]')).not.toBeNull();
+    expect((host.querySelector("#auth-email") as HTMLInputElement).placeholder).toBe(language === "en" ? "you@email.com" : "seu@email.com");
+    expect((host.querySelector("#auth-password") as HTMLInputElement).placeholder).toBe(language === "en" ? "Your password" : "Sua senha");
     expect(host.querySelector('label[for="auth-email"]')).not.toBeNull();
     const password = host.querySelector("#auth-password") as HTMLInputElement;
     await act(async () => password.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
@@ -68,6 +73,27 @@ describe("login validation and disclosure", () => {
       mocks.state.email = "";
       mocks.state.name = "";
       mocks.signIn.mockClear();
+    }
+  });
+
+  it("honors ?tab=criar opening directly in create-account mode without tabs", async () => {
+    const originalLanguage = getCurrentLanguage();
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+      await setLanguage("pt");
+      await act(async () => root.render(
+        <MemoryRouter initialEntries={["/login?tab=criar"]}><LoginPage /></MemoryRouter>,
+      ));
+      expect(host.textContent).toContain("Vamos criar sua conta");
+      expect(host.querySelector("#auth-name")).not.toBeNull();
+      expect(host.textContent).toContain("Continuar com Google");
+      expect(host.querySelector(".aura-tabs")).toBeNull();
+    } finally {
+      await act(async () => root.unmount());
+      host.remove();
+      await setLanguage(originalLanguage);
     }
   });
 });

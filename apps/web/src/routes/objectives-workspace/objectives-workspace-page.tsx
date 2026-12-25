@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 
 import { useToast } from "../../components/Toast";
+import { AiriaMascot } from "../../components/airia/AiriaMascot";
+import { resolveLiveVisualPhase } from "../../utils/mood-phase-theme";
 import { TaskFlowRunModal, type ActiveFocusTask } from "../../components/airia/TaskFlowRunModal";
 import { useAuraStore } from "../../features/aura/store";
 import type { Goal, SubGoal } from "../../features/aura/types";
@@ -115,6 +117,15 @@ function formatShortDate(raw?: string | null): string | null {
   const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   if (Number.isNaN(date.getTime())) return raw;
   return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "");
+}
+
+// Chip Stitch de fração: unidade pelo sentido do objetivo (dormir -> noites,
+// semana -> semanas, resto -> dias), contando passos feitos/total.
+function goalFractionUnit(goal: Goal, l: ReturnType<typeof useLocalizedCopy>): string {
+  const text = `${goal.title} ${goal.description ?? ""} ${goal.resultDefinition ?? ""}`.toLowerCase();
+  if (/(dormir|sono|noite|sleep|night)/.test(text)) return l("noites", "nights");
+  if (/(semana|week)/.test(text)) return l("semanas", "weeks");
+  return l("dias", "days");
 }
 
 function formatCompactEffort(minutes: number): string {
@@ -1596,49 +1607,10 @@ export function ObjectivesWorkspacePage() {
         <div className="ow-header__left">
           <div><p className="ow-eyebrow">{l("Intenções em andamento", "Intentions in progress")}</p><h1 className="ow-page-title">{l("Objetivos", "Goals")}</h1></div>
 
-          <div className="ow-segmented" role="tablist" aria-label={l("Filtrar objetivos", "Filter goals")}>
-            {statusTabs.map((tab) => {
-              const active = statusFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className="ow-segmented__btn"
-                  onClick={() => {
-                    tapHaptic();
-                    setStatusFilter(tab.id);
-                  }}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId="ow-status-tab"
-                      className="ow-segmented__indicator"
-                      transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                    />
-                  ) : null}
-                  <span className="ow-segmented__label">
-                    {tab.label}
-                    {tab.count > 0 ? <span className="ow-segmented__count">{tab.count}</span> : null}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         <div className="ow-header__actions" ref={menuRef}>
-          <button
-            type="button"
-            className="ow-btn ow-btn--primary"
-            disabled={busy !== null}
-            onClick={() => openComposer("ai-goal")}
-          >
-            <Plus size={15} strokeWidth={2.4} />
-            <span>{l("Criar objetivo", "Create goal")}</span>
-          </button>
-
+          <AiriaMascot phase={resolveLiveVisualPhase(state.checkinHistory)} motion="action" size={64} decorative />
           <button
             type="button"
             className="ow-btn ow-btn--icon"
@@ -1968,29 +1940,22 @@ export function ObjectivesWorkspacePage() {
                 >
                   <span className="ow-goal-chip__top">
                     <span className="ow-goal-chip__title">{goal.title}</span>
-                    <span className="ow-goal-chip__pct">{stats.pct}%</span>
+                    <span
+                      className="ow-goal-chip__pct"
+                      style={stats.pct < 50 && stats.total > 0 ? { background: "#ffd9de", color: "#7d444f" } : undefined}
+                    >
+                      {stats.done}/{stats.total} {goalFractionUnit(goal, l)}
+                    </span>
                   </span>
                   <span
-                    className={`ow-goal-chip__meta ow-tabular${
-                      warn
-                        ? " ow-goal-chip__meta--warn"
-                        : rankedEntry?.fit === "ideal"
-                          ? " ow-goal-chip__meta--fit"
-                          : ""
-                    }`}
+                    className={`ow-goal-chip__meta ow-tabular${warn ? " ow-goal-chip__meta--warn" : rankedEntry?.fit === "ideal" ? " ow-goal-chip__meta--fit" : ""}`}
                   >
+                    {goal.description || goal.resultDefinition || goal.subtasks.find((step) => !step.done)?.title || (stats.total === 0 ? l("Sem passos ainda", "No steps yet") : l("Concluído", "Done"))}
                     {warn
-                      ? l(`${stats.done}/${stats.total} · ajustar`, `${stats.done}/${stats.total} · refine`)
-                      : stats.total === 0
-                        ? l("Sem passos", "No steps")
-                        : rem > 0
-                          ? rankedEntry
-                            ? `${stats.done}/${stats.total} · ${l(
-                                rankedEntry.fit === "ideal" ? "cabe agora" : rankedEntry.fit === "wait" ? "depois" : formatDurationShort(rem),
-                                rankedEntry.fit === "ideal" ? "fits now" : rankedEntry.fit === "wait" ? "later" : formatDurationShort(rem),
-                              )}`
-                            : `${stats.done}/${stats.total} · ${formatDurationShort(rem)}`
-                          : l("Concluído", "Done")}
+                      ? ` · ${l("ajustar", "refine")}`
+                      : rankedEntry && stats.total > 0 && rem > 0
+                        ? ` · ${rankedEntry.fit === "ideal" ? l("cabe agora", "fits now") : rankedEntry.fit === "wait" ? l("depois", "later") : formatDurationShort(rem)}`
+                        : ""}
                   </span>
                   <span className="ow-goal-chip__track" aria-hidden="true">
                     <span className="ow-goal-chip__fill" style={{ width: `${stats.pct}%` }} />
@@ -2001,6 +1966,58 @@ export function ObjectivesWorkspacePage() {
           </nav>
         </div>
       ) : null}
+
+      {/* CTA Stitch: largura total, abaixo dos cards */}
+      <button
+        type="button"
+        disabled={busy !== null}
+        onClick={() => openComposer("ai-goal")}
+        style={{
+          order: 2, width: "100%", minHeight: 56, border: 0, borderRadius: 999,
+          cursor: busy !== null ? "default" : "pointer", opacity: busy !== null ? 0.6 : 1,
+          background: "#3d674d", color: "#ffffff", fontSize: 16, fontWeight: 800,
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+          boxShadow: "0 10px 24px rgba(61,103,77,.22)",
+        }}
+      >
+        <Plus size={18} strokeWidth={2.6} aria-hidden="true" />
+        <span>{l("Criar objetivo", "Create goal")}</span>
+      </button>
+
+      {/* Filtro de status: extra, abaixo do CTA */}
+      <div style={{ order: 2 }}>
+          <div className="ow-segmented" role="tablist" aria-label={l("Filtrar objetivos", "Filter goals")}>
+            {statusTabs.map((tab) => {
+              const active = statusFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className="ow-segmented__btn"
+                  onClick={() => {
+                    tapHaptic();
+                    setStatusFilter(tab.id);
+                  }}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="ow-status-tab"
+                      className="ow-segmented__indicator"
+                      transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                    />
+                  ) : null}
+                  <span className="ow-segmented__label">
+                    {tab.label}
+                    {tab.count > 0 ? <span className="ow-segmented__count">{tab.count}</span> : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+      </div>
 
       {/* Main focused stage */}
       {selected && progress ? (

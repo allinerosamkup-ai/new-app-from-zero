@@ -99,84 +99,80 @@ function polygonPoints(r: number): string {
 }
 
 // ── SVG Line Chart ─────────────────────────────────────────────────
+// Gráfico completo Stitch: faixa mint 7+ positivo atrás das linhas,
+// humor sólido, energia tracejada e tooltip ao tocar num ponto.
 function MoodLineChart({ data }: { data: Array<{ date: string; humor: number; energia: number }> }) {
   const { i18n } = useTranslation();
   const l = useLocalizedCopy();
-  const shortDate = new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), { day: "numeric", month: "numeric" });
+  const locale = resolveIntlLocale(i18n.language);
+  const shortDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "numeric" });
+  const weekdayFmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
   const sorted = [...data].sort((a, b) => a.date.localeCompare(b.date));
-  const W = 320, H = 110, PX = 28, PY = 12;
-  const w = W - PX * 2, h = H - PY * 2;
+  const [selected, setSelected] = useState<number | null>(null);
+  const W = 320, H = 150, PX = 28, PY = 26, PB = 18;
+  const w = W - PX * 2, h = H - PY - PB;
   const toY = (v: number) => PY + h - (v / 10) * h;
+  const toX = (i: number) => sorted.length === 1 ? PX + w / 2 : PX + (i / (sorted.length - 1)) * w;
+  const activeIdx = sorted.length === 0 ? -1 : Math.min(selected ?? sorted.length - 1, sorted.length - 1);
+  const active = activeIdx >= 0 ? sorted[activeIdx] : null;
+  const tooltipLabel = active
+    ? `${weekdayFmt.format(new Date(active.date + "T12:00:00")).replace(".", "")} · ${l("Humor", "Mood")} ${active.humor} · ${l("Energia", "Energy")} ${active.energia}`
+    : "";
+  const tooltipW = Math.max(118, tooltipLabel.length * 5.6);
+  const tooltipX = active ? Math.min(Math.max(toX(activeIdx) - tooltipW / 2, PX - 8), W - PX - tooltipW + 8) : 0;
 
-  if (sorted.length === 0) {
-    const today = new Date();
-    const emptyDates = Array.from({ length: 5 }, (_, idx) => {
-      const dt = new Date(today);
-      dt.setDate(today.getDate() - (4 - idx) * 6);
-      return dt;
-    });
-    return (
+  const humorPath = sorted.map((d, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)} ${toY(d.humor).toFixed(1)}`).join(" ");
+  const energyPath = sorted.map((d, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)} ${toY(d.energia).toFixed(1)}`).join(" ");
+  const xIdxs = sorted.length === 0 ? [] : [...new Set([0, Math.floor((sorted.length - 1) / 3), Math.floor((2 * (sorted.length - 1)) / 3), sorted.length - 1])];
+
+  return (
+    <div>
       <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ overflow: "visible", display: "block" }} role="img" aria-label={l("Gráfico de humor e energia", "Mood and energy chart")}>
-        {[0, 0.25, 0.5, 0.75, 1].map((pct) => (
-          <line key={pct} x1={PX} x2={W - PX} y1={PY + h * (1 - pct)} y2={PY + h * (1 - pct)}
-            stroke="rgba(55,69,61,.09)" strokeWidth={1} strokeDasharray={pct === 0 ? undefined : "3,3"} />
+        {/* faixa 7+ positivo */}
+        <rect x={PX} y={toY(10)} width={w} height={toY(7) - toY(10)} rx={6} fill="#d8f0df" opacity={0.75} />
+        <line x1={PX} x2={W - PX} y1={toY(7)} y2={toY(7)} stroke="#88b696" strokeWidth={1} strokeDasharray="4,3" />
+        {[10, 7, 5, 3].map((v) => (
+          <text key={v} x={PX - 5} y={toY(v) + 3} textAnchor="end" fontSize={8.5} fill="#57423d" fontFamily="Plus Jakarta Sans, sans-serif">{v}</text>
         ))}
-        {emptyDates.map((dt, idx) => (
-          <text key={idx} x={PX + (idx / 4) * w} y={H - 1} textAnchor="middle" fontSize={7.5} fill="var(--text-3)" fontFamily="Plus Jakarta Sans, sans-serif">
-            {shortDate.format(dt)}
-          </text>
+        {sorted.length >= 2 && (
+          <>
+            <path d={energyPath} fill="none" stroke="#8b716c" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4,3" />
+            <path d={humorPath} fill="none" stroke="#1d1b1a" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        )}
+        {active && (
+          <line x1={toX(activeIdx)} x2={toX(activeIdx)} y1={toY(Math.max(active.humor, active.energia))} y2={PY + h} stroke="#3d674d" strokeWidth={1} strokeDasharray="3,3" />
+        )}
+        {sorted.map((d, i) => (
+          <g key={`${d.date}-${i}`}>
+            <circle cx={toX(i)} cy={toY(d.energia)} r={2} fill="#8b716c" />
+            <circle cx={toX(i)} cy={toY(d.humor)} r={i === activeIdx ? 4.5 : 2.6} fill={i === activeIdx ? "#3d674d" : "#1d1b1a"} stroke="#fff" strokeWidth={i === activeIdx ? 1.6 : 0} />
+            <circle
+              cx={toX(i)} cy={toY(d.humor)} r={13} fill="transparent"
+              style={{ cursor: "pointer" }}
+              onClick={() => setSelected(i)}
+            >
+              <title>{`${weekdayFmt.format(new Date(d.date + "T12:00:00")).replace(".", "")} · ${l("Humor", "Mood")} ${d.humor} · ${l("Energia", "Energy")} ${d.energia}`}</title>
+            </circle>
+          </g>
         ))}
-        {[1, 5, 10].map((v) => (
-          <text key={v} x={PX - 4} y={toY(v) + 3} textAnchor="end" fontSize={7.5} fill="var(--text-3)" fontFamily="Plus Jakarta Sans, sans-serif">
-            {v}
+        {active && (
+          <g pointerEvents="none">
+            <rect x={tooltipX} y={2} width={tooltipW} height={19} rx={9.5} fill="#254f36" />
+            <text x={tooltipX + tooltipW / 2} y={14.5} textAnchor="middle" fontSize={9} fontWeight={700} fill="#ffffff" fontFamily="Plus Jakarta Sans, sans-serif">{tooltipLabel}</text>
+          </g>
+        )}
+        {xIdxs.map((i) => (
+          <text key={i} x={toX(i)} y={H - 3} textAnchor="middle" fontSize={8.5} fontWeight={i === sorted.length - 1 ? 800 : 500} fill="#57423d" fontFamily="Plus Jakarta Sans, sans-serif">
+            {i === sorted.length - 1 ? l("Hoje", "Today") : shortDate.format(new Date(sorted[i].date + "T12:00:00"))}
           </text>
         ))}
       </svg>
-    );
-  }
-
-  const toX = (i: number) => sorted.length === 1 ? PX + w / 2 : PX + (i / (sorted.length - 1)) * w;
-  const humorPath = sorted.map((d, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)} ${toY(d.humor).toFixed(1)}`).join(" ");
-  const energyPath = sorted.map((d, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)} ${toY(d.energia).toFixed(1)}`).join(" ");
-  const step = Math.max(1, Math.floor(sorted.length / 5));
-  const xIdxs = Array.from({ length: sorted.length }, (_, i) => i).filter((i) => i % step === 0 || i === sorted.length - 1);
-  const uniqueXIdxs = [...new Set(xIdxs)];
-  return (
-    <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ overflow: "visible", display: "block" }}>
-      {[0, 0.25, 0.5, 0.75, 1].map((pct) => (
-        <line key={pct} x1={PX} x2={W - PX} y1={PY + h * (1 - pct)} y2={PY + h * (1 - pct)}
-          stroke="rgba(55,69,61,.08)" strokeWidth={1} strokeDasharray={pct === 0 ? undefined : "3,3"} />
-      ))}
-      {sorted.length >= 2 && (
-        <>
-          <path
-            d={`${humorPath} L${toX(sorted.length - 1).toFixed(1)} ${(PY + h).toFixed(1)} L${toX(0).toFixed(1)} ${(PY + h).toFixed(1)} Z`}
-            fill="var(--accent-primary-a1)"
-          />
-          <path d={energyPath} fill="none" stroke="rgba(99,152,169,0.65)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4,2" />
-          <path d={humorPath} fill="none" stroke="var(--accent-sage)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-        </>
-      )}
-      {sorted.map((d, i) => (
-        <g key={i}>
-          <circle cx={toX(i)} cy={toY(d.energia)} r={i === sorted.length - 1 ? 3 : 2} fill="rgba(99,152,169,0.8)" />
-          <circle cx={toX(i)} cy={toY(d.humor)} r={i === sorted.length - 1 ? 4 : 2.3} fill="var(--accent-sage)" />
-        </g>
-      ))}
-      {uniqueXIdxs.map((i) => {
-        const dt = new Date(sorted[i].date + "T12:00:00");
-        return (
-          <text key={i} x={toX(i)} y={H - 1} textAnchor="middle" fontSize={7.5} fill="var(--text-3)" fontFamily="Plus Jakarta Sans, sans-serif">
-            {shortDate.format(dt)}
-          </text>
-        );
-      })}
-      {[1, 5, 10].map((v) => (
-        <text key={v} x={PX - 4} y={toY(v) + 3} textAnchor="end" fontSize={7.5} fill="var(--text-3)" fontFamily="Plus Jakarta Sans, sans-serif">
-          {v}
-        </text>
-      ))}
-    </svg>
+      <div style={{ display: "flex", gap: 18, marginTop: 4, fontSize: 12, color: "#57423d", fontWeight: 600 }}>
+        <span><span aria-hidden="true" style={{ display: "inline-block", width: 16, borderTop: "2.4px solid #1d1b1a", verticalAlign: "middle", marginRight: 6 }} />{l("Humor", "Mood")}</span>
+        <span><span aria-hidden="true" style={{ display: "inline-block", width: 16, borderTop: "2px dashed #8b716c", verticalAlign: "middle", marginRight: 6 }} />{l("Energia", "Energy")}</span>
+      </div>
+    </div>
   );
 }
 
@@ -201,10 +197,6 @@ export function InsightsPage() {
   const { showError, showSuccess } = useToast();
   const locale = resolveIntlLocale(i18n.language);
   const phaseLabel = (phase: string, fallback: string) => t(`phases.${phase}.label`, { defaultValue: fallback });
-  const weekdayLabels = useMemo(() => {
-    const formatter = new Intl.DateTimeFormat(locale, { weekday: "short" });
-    return Array.from({ length: 7 }, (_, index) => formatter.format(new Date(Date.UTC(2023, 0, 1 + index))).replace(".", ""));
-  }, [locale]);
   const weekdayNarrow = useMemo(
     () => new Intl.DateTimeFormat(locale, { weekday: "narrow" }),
     [locale],
@@ -217,11 +209,11 @@ export function InsightsPage() {
   const [highlights, setHighlights] = useState<string[]>([]);
   const [taskAdded, setTaskAdded] = useState(false);
   const [canonicalFeedbackPending, setCanonicalFeedbackPending] = useState(false);
-  const [period, setPeriod] = useState<PeriodPreset>('7d');
+  const [period, setPeriod] = useState<PeriodPreset>('30d');
   // Intervalo personalizado: só é usado quando period === 'custom'.
   const [customStart, setCustomStart] = useState('');
   const [customEnd, setCustomEnd] = useState('');
-  const [insightTab, setInsightTab] = useState<'agora' | 'padroes'>('agora');
+  const [insightTab, setInsightTab] = useState<'agora' | 'padroes'>('padroes');
   const [monthlyReport, setMonthlyReport] = useState<string | null>(null);
   const [monthlyReportPhase, setMonthlyReportPhase] = useState<'idle' | 'loading' | 'done'>('idle');
   const goals = state.goals || [];
@@ -438,7 +430,6 @@ export function InsightsPage() {
   const avgHumor = history.length > 0 ? avgHumorNum.toFixed(1) : "—";
   const avgEnergia = history.length > 0 ? avgEnergiaNum.toFixed(1) : "—";
   const totalCheckins = String(history.length);
-  const todayIndex = new Date().getDay();
 
   function getWeekStartIso() {
     const now = new Date();
@@ -594,11 +585,153 @@ export function InsightsPage() {
     }
   }
 
+  // Melhores dias: dias da semana com maior humor médio na janela.
+  const bestWeekdays = chartData
+    .map((datum, index) => ({ ...datum, index }))
+    .filter((datum) => datum.hasData && datum.avgHumor !== null)
+    .sort((a, b) => (b.avgHumor ?? 0) - (a.avgHumor ?? 0))
+    .slice(0, 2);
+  const bestDaysAverage = bestWeekdays.length > 0
+    ? bestWeekdays.reduce((sum, datum) => sum + (datum.avgHumor ?? 0), 0) / bestWeekdays.length
+    : null;
+  const weekdayPlural = [
+    l("Domingos", "Sundays"), l("Segundas", "Mondays"), l("Terças", "Tuesdays"),
+    l("Quartas", "Wednesdays"), l("Quintas", "Thursdays"), l("Sextas", "Fridays"),
+    l("Sábados", "Saturdays"),
+  ];
+  const bestDaysLabel = bestWeekdays.map((datum) => weekdayPlural[datum.index]).join(l(" e ", " and "));
+  const positiveFactor = factorAssociations.find((f) => f.compositeDifference > 0) ?? null;
+  const negativeFactors = factorAssociations.filter((f) => f.compositeDifference < 0).slice(0, 2);
+  const dipForecastActive = cycleReport.energyForecast === "low" || cycleReport.energyForecast === "rest" || cycleReport.warningFlags.length > 0;
+
   return (
     <div className="insights-page">
       <div className="screen-content">
         <SafetyProtocolCard riskSafety={canonicalReading?.riskSafety} surface="insights" />
 
+        {/* ── Header Stitch: Seus ciclos / Padrões + 30/90 no topo ── */}
+        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
+          <div>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#57423d" }}>{l("Seus ciclos", "Your cycles")}</p>
+            <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Padrões", "Patterns")}</h1>
+          </div>
+          <div role="group" aria-label={l("Período", "Period")} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 999, background: "#f5efed", flexShrink: 0, marginTop: 6 }}>
+            {(['30d', '90d'] as const).map((p) => {
+              const active = period === p;
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setPeriod(p)}
+                  style={{
+                    border: 0, cursor: "pointer", borderRadius: 999, padding: "7px 14px",
+                    fontSize: 13, fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    background: active ? "#d8f0df" : "transparent",
+                    color: active ? "#254f36" : "#57423d",
+                  }}
+                >
+                  {p === '30d' ? l("30 dias", "30 days") : l("90 dias", "90 days")}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ── Gráfico completo abre a tela ── */}
+        <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "20px 18px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Humor × Energia completo", "Full mood × energy")}>
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Humor × Energia completo", "Full mood × energy")}</h2>
+              <p style={{ margin: "4px 0 0", fontSize: 13.5, color: "#57423d" }}>{l("Toque em um ponto para inspecionar", "Tap a point to inspect it")}</p>
+            </div>
+            <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 12.5, fontWeight: 800, padding: "6px 12px", textAlign: "center", lineHeight: 1.25 }}>
+              7+<br />{l("positivo", "positive")}
+            </span>
+          </div>
+          <div style={{ marginTop: 10 }}>
+            <MoodLineChart data={history.map(h => ({ date: h.date, humor: h.humor, energia: h.energia }))} />
+          </div>
+        </section>
+
+        {history.length < 3 && (
+          <div style={{ marginBottom: 14 }}>
+            <SmartEmptyState
+              icon={BarChart3}
+              title={l(`${history.length}/3 registros no período`, `${history.length}/3 records in this window`)}
+              description={l(
+                "Registre seu estado para liberar comparações mais firmes.",
+                "Log your state to unlock steadier comparisons.",
+              )}
+              ctaLabel={l("Fazer check-in", "Do a check-in")}
+              route="/checkin"
+            />
+          </div>
+        )}
+
+
+        {/* ── Melhores dias ── */}
+        <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "20px 18px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Melhores dias", "Best days")}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Melhores dias", "Best days")}</h2>
+            {bestDaysAverage !== null && (
+              <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 12.5, fontWeight: 800, padding: "6px 12px" }}>
+                {l("Média", "Average")} {bestDaysAverage.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+              </span>
+            )}
+          </div>
+          {bestWeekdays.length > 0 && history.length >= 3 ? (
+            <>
+              <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.55, color: "#32302f" }}>
+                {l(
+                  `${bestDaysLabel} concentram seus picos de humor e clareza.`,
+                  `${bestDaysLabel} hold your peaks of mood and clarity.`,
+                )}
+              </p>
+              {positiveFactor && (
+                <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
+                  {l(
+                    `Nos dias com ${positiveFactor.factor}, seu humor médio foi ${positiveFactor.averageWith.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} contra ${positiveFactor.averageWithout.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sem — associação dos seus registros, não certeza.`,
+                    `On days with ${positiveFactor.factor}, your average mood was ${positiveFactor.averageWith.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} versus ${positiveFactor.averageWithout.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} without — an association from your records, not a certainty.`,
+                  )}
+                </p>
+              )}
+            </>
+          ) : (
+            <p style={{ margin: "10px 0 0", fontSize: 14.5, lineHeight: 1.55, color: "#57423d" }}>
+              {l("Com mais check-ins, seus dias de pico aparecem aqui.", "With more check-ins, your peak days will show up here.")}
+            </p>
+          )}
+        </section>
+
+        {/* ── Previsão de queda ── */}
+        <section
+          role={dipForecastActive ? "status" : undefined}
+          style={{ background: "#fff8f6", borderRadius: 24, border: "1px solid #f3ddd4", padding: "20px 18px", marginBottom: 14, display: "flex", gap: 14, alignItems: "flex-start" }}
+          aria-label={l("Previsão de queda", "Dip forecast")}
+        >
+          <AiriaMascot phase={cycleReport.phase} motion="understand" size={72} decorative />
+          <div style={{ minWidth: 0 }}>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Previsão de queda", "Dip forecast")}</h2>
+            <p style={{ margin: "8px 0 0", fontSize: 15, fontWeight: 700, color: "#32302f" }}>{localizedEnergyForecast}</p>
+            <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
+              {l("Motivo", "Reason")}: {[
+                ...cycleReport.warningFlags.map(localizeWarningFlag),
+                ...negativeFactors.map((f) => f.factor),
+              ].join(" + ") || l("sem sinais de queda nos registros recentes", "no dip signs in recent records")}
+            </p>
+            <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
+              {l("Cuidado gentil", "Gentle care")}: {localizedPhaseTip}
+            </p>
+          </div>
+        </section>
+
+        {/* ── Extras abaixo, recolhidos ── */}
+        <details style={{ marginBottom: 14 }}>
+          <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 800, color: "#3d674d", padding: "10px 2px", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+            {l("Mais leituras e opções", "More readings and options")}
+          </summary>
+          <div style={{ marginTop: 8 }}>
         {canonicalReading?.decision && (
           <section style={{ marginBottom: 12, padding: 14, borderRadius: 16, background: "var(--airia-surface-strong)", border: "1.5px solid var(--phase-border)" }}>
             <p style={{ margin: "0 0 5px", fontSize: 10, fontWeight: 800, color: "var(--phase-accent-text)", textTransform: "uppercase", letterSpacing: ".1em" }}>{l("Proposta atual da Airia", "Airia's current proposal")}</p>
@@ -608,33 +741,7 @@ export function InsightsPage() {
           </section>
         )}
 
-        {(cycleReport.energyForecast === "low" || cycleReport.energyForecast === "rest" || cycleReport.warningFlags.length > 0) && (
-          <section role="status" style={{ marginBottom: 12, padding: 16, borderRadius: 18, background: "var(--phase-accent-soft)", border: "1.5px solid var(--phase-border)" }}>
-            <strong style={{ fontSize: 16 }}>{l("Previsão de queda", "Dip forecast")}</strong>
-            <p style={{ margin: "6px 0 0", color: "var(--text-2)", lineHeight: 1.5 }}>
-              {localizedEnergyForecast}
-              {cycleReport.warningFlags.length > 0 && <> · {cycleReport.warningFlags.map(localizeWarningFlag).join(" · ")}</>}
-              {factorAssociations.filter((f) => f.compositeDifference < 0).slice(0, 2).map((f) => <> · {f.factor}</>)}
-            </p>
-            <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--text-3)" }}>{l("Motivo lido dos seus registros — associação, não certeza. Alivie antes de forçar.", "Reason read from your records — association, not certainty. Ease off before pushing.")}</p>
-          </section>
-        )}
-
-        {/* ── Header ── */}
         <div className="aura-page-header insights-header">
-          {/* Padrões é a tela onde a Airia observa, não age — daí o movimento de
-              compreensão e o tamanho pequeno, ao lado do título em vez de acima
-              do conteúdo. */}
-          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
-            <div>
-              <p className="aura-page-kicker">{t("insights.yourPatterns")}</p>
-              <h1 className="aura-page-title insights-title">{t("insights.title")}</h1>
-            </div>
-            <AiriaMascot phase={cycleReport.phase} motion="understand" size={64} decorative />
-          </div>
-          <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--text-3)", lineHeight: 1.4 }}>
-            {l("Como suas fases se distribuem ao longo do tempo.", "How your phases unfold over time.")}
-          </p>
           {/* Seletor de período + Export */}
           <div style={{ display: "flex", gap: "6px", marginTop: "10px", alignItems: "center", flexWrap: "wrap" }}>
             {(['7d', '30d', '90d', '180d', 'custom'] as const).map(p => {
@@ -779,6 +886,7 @@ export function InsightsPage() {
           )}
         </div>
 
+
         {/* ── Abas: Agora / Padrões ── */}
         <div style={{ display: "flex", gap: 6, marginBottom: "calc(var(--a))" }}>
           {([
@@ -807,21 +915,6 @@ export function InsightsPage() {
           })}
         </div>
 
-        {history.length < 3 && (
-          <div style={{ marginBottom: 14 }}>
-            <SmartEmptyState
-              icon={BarChart3}
-              title={l(`${history.length}/3 registros no período`, `${history.length}/3 records in this window`)}
-              description={l(
-                "Registre seu estado para liberar comparações mais firmes.",
-                "Log your state to unlock steadier comparisons.",
-              )}
-              ctaLabel={l("Fazer check-in", "Do a check-in")}
-              route="/checkin"
-            />
-          </div>
-        )}
-
         {insightTab === "padroes" && (
           <div style={{
             borderRadius: 14, border: "1px solid var(--warm-border)", background: "rgba(255,255,255,.54)",
@@ -840,63 +933,6 @@ export function InsightsPage() {
               {stabilityReading.description}
             </p>
           </div>
-        )}
-
-        {/* ── Chart card ── */}
-        {insightTab === "padroes" && (
-        <div className="aura-card aura-card--chart insights-chart-card">
-          <div className="insights-chart-heading">
-            <span className="insights-chart-bullet" />
-            <p className="insights-chart-label">{l("Humor e energia", "Mood and energy")}</p>
-          </div>
-
-          {period !== '7d' ? (
-            <>
-              <MoodLineChart data={history.map(h => ({ date: h.date, humor: h.humor, energia: h.energia }))} />
-              <div className="insights-legend" style={{ marginTop: 8 }}>
-                <div className="insights-legend-item"><span className="insights-legend-dot insights-legend-dot--humor" /><span className="insights-legend-text">Humor</span></div>
-              <div className="insights-legend-item"><span className="insights-legend-dot insights-legend-dot--energia" /><span className="insights-legend-text">{t("insights.energy")}</span></div>
-              </div>
-            </>
-          ) : (
-          <>
-          <div className="insights-barchart">
-            {weekdayLabels.map((day, i) => {
-              const active = todayIndex === i;
-              const opacity = active ? 1.0 : (chartData[i].hasData ? 0.55 : 0.2);
-              return (
-                <div key={day} className="insights-bar-col">
-                  <div className="insights-bar-pair">
-                    <div
-                      className={`insights-bar insights-bar-humor${active ? " insights-bar--active" : ""}`}
-                      style={{ "--bar-h": `${chartData[i].humor}%`, "--bar-opacity": opacity } as React.CSSProperties}
-                    />
-                    <div
-                      className={`insights-bar insights-bar-energia${active ? " insights-bar--active" : ""}`}
-                      style={{ "--bar-h": `${chartData[i].energia}%`, "--bar-opacity": opacity } as React.CSSProperties}
-                    />
-                  </div>
-                  <p className={`insights-bar-day${active ? " insights-bar-day--active" : ""}`}>
-                    {day}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="insights-legend">
-            <div className="insights-legend-item">
-              <span className="insights-legend-dot insights-legend-dot--humor" />
-              <span className="insights-legend-text">Humor</span>
-            </div>
-            <div className="insights-legend-item">
-              <span className="insights-legend-dot insights-legend-dot--energia" />
-                  <span className="insights-legend-text">{t("insights.energy")}</span>
-            </div>
-          </div>
-          </>
-          )}
-        </div>
         )}
 
         {/* ── Stats row — 3 cards ── */}
@@ -2112,6 +2148,9 @@ export function InsightsPage() {
           )}
         </div>
         )}
+
+          </div>
+        </details>
 
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
 

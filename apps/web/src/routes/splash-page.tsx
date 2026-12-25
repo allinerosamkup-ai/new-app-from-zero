@@ -486,6 +486,212 @@ function ScreenshotPhone({ shot }: { shot: ScreenshotCard }) {
   );
 }
 
+/**
+ * Tela inicial pública literal (Stitch 12): primeira tela cheia.
+ * A landing longa existente continua abaixo como extras.
+ * Inline de propósito: a folha compartilhada conflita com o Stitch;
+ * transição só de cor, sem terracota.
+ */
+function PublicFirstScreen({
+  l,
+  navigate,
+}: {
+  l: (pt: string, en: string) => string;
+  navigate: (to: string) => void;
+}) {
+  const colorTransition = "background-color 200ms ease, border-color 200ms ease, color 200ms ease, opacity 200ms ease";
+  return (
+    <section
+      aria-label={l("Airia — Manifestação pelo estado", "Airia — Manifestation by state")}
+      style={{
+        minHeight: "100dvh",
+        background: "#FEF8F6",
+        color: "#1D1B1A",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        display: "flex",
+        justifyContent: "center",
+      }}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: 448,
+          minHeight: "100dvh",
+          boxSizing: "border-box",
+          padding: "32px 24px",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          gap: 32,
+        }}
+      >
+        <main style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+          <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+            <span style={{ fontSize: 22, fontWeight: 700, lineHeight: "28px", letterSpacing: "-0.25px" }}>airia</span>
+            <span
+              style={{
+                padding: "4px 12px",
+                borderRadius: 999,
+                background: "#FFD9DE",
+                color: "#51212B",
+                fontSize: 12,
+                fontWeight: 600,
+                lineHeight: "16px",
+                letterSpacing: "0.2px",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {l("Manifestação pelo estado", "Manifestation by state")}
+            </span>
+          </header>
+
+          <section style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 16 }}>
+            <div style={{ width: 176, height: 160, display: "flex", alignItems: "center", justifyContent: "center" }} aria-hidden="true">
+              <svg viewBox="0 0 220 200" style={{ width: "100%", height: "100%" }}>
+                <circle cx="110" cy="100" r="88" fill="#D8F0DF" opacity="0.55" />
+                <circle cx="110" cy="100" r="72" fill="#D8F0DF" opacity="0.85" />
+                <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#88B696" />
+                <path d="M 176 44 L 179 37 L 182 44 L 189 47 L 182 50 L 179 57 L 176 50 L 169 47 Z" fill="#88B696" />
+                <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" stroke="#88B696" strokeWidth="3" />
+                <ellipse cx="68" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
+                <ellipse cx="152" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
+                <path d="M 78 92 Q 86 82 94 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M 126 92 Q 134 82 142 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M 98 108 Q 110 120 122 108" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+              </svg>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <h1
+                style={{
+                  margin: 0,
+                  fontSize: 32,
+                  fontWeight: 800,
+                  lineHeight: "38px",
+                  letterSpacing: "-0.5px",
+                  textWrap: "balance",
+                }}
+              >
+                {l("Manifeste a partir de como você se sente.", "Manifest from how you feel.")}
+              </h1>
+              <p style={{ margin: 0, fontSize: 16, lineHeight: "24px", color: "#57423D", textWrap: "pretty" }}>
+                {l(
+                  "Acompanhe seu humor e energia todos os dias, perceba o que te eleva e entre na sua zona positiva com leveza.",
+                  "Track your mood and energy every day, notice what lifts you, and step into your positive zone with ease.",
+                )}
+              </p>
+            </div>
+          </section>
+
+          <section
+            aria-label={l("Prévia do gráfico humor e energia", "Mood and energy chart preview")}
+            style={{
+              background: "#FFFFFF",
+              borderRadius: 24,
+              padding: 20,
+              display: "flex",
+              flexDirection: "column",
+              gap: 16,
+              boxShadow: "0 8px 24px rgba(29,27,26,0.06)",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <span style={{ fontSize: 16, fontWeight: 600, lineHeight: "22px" }}>
+                {l("Humor × Energia", "Mood × Energy")}
+              </span>
+              <span
+                style={{
+                  padding: "4px 8px",
+                  borderRadius: 999,
+                  background: "#D8F0DF",
+                  color: "#254F36",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  lineHeight: "16px",
+                  letterSpacing: "0.2px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {l("Zona positiva (7+)", "Positive zone (7+)")}
+              </span>
+            </div>
+            <svg
+              viewBox="0 0 320 140"
+              style={{ width: "100%", height: "auto", overflow: "visible" }}
+              role="img"
+              aria-label={l(
+                "Prévia do gráfico de humor e energia com faixa verde-menta na zona positiva",
+                "Mood and energy chart preview with a mint band in the positive zone",
+              )}
+            >
+              <rect x="24" y="16" width="286" height="44" rx="10" fill="#D8F0DF" />
+              <line x1="24" y1="60" x2="310" y2="60" stroke="#88B696" strokeWidth="1.5" strokeDasharray="4 4" />
+              <line x1="24" y1="92" x2="310" y2="92" stroke="#EDE7E5" strokeWidth="1" />
+              <text x="14" y="24" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="600">10</text>
+              <text x="14" y="63" textAnchor="end" fill="#3D674D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="700">7</text>
+              <text x="14" y="95" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="500">4</text>
+              <path d="M 38 92 C 68 88, 92 72, 118 68 C 148 64, 174 52, 206 46 C 238 40, 268 38, 298 34" fill="none" stroke="#8B716C" strokeWidth="2.5" strokeDasharray="5 4" strokeLinecap="round" />
+              <path d="M 38 82 C 68 78, 92 58, 118 54 C 148 50, 174 38, 206 34 C 238 30, 268 28, 298 24" fill="none" stroke="#1D1B1A" strokeWidth="3" strokeLinecap="round" />
+              <circle cx="206" cy="34" r="5" fill="#1D1B1A" />
+              <circle cx="298" cy="24" r="6.5" fill="#3D674D" stroke="#FFFFFF" strokeWidth="2.5" />
+              <text x="38" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="600">{l("Dia 1", "Day 1")}</text>
+              <text x="168" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="600">{l("Dia 4", "Day 4")}</text>
+              <text x="298" y="124" textAnchor="middle" fill="#3D674D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="800">{l("Hoje", "Today")}</text>
+            </svg>
+          </section>
+        </main>
+
+        <footer style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, paddingTop: 32 }}>
+          <button
+            type="button"
+            onClick={() => navigate("/comecar")}
+            style={{
+              width: "100%",
+              minHeight: 52,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "#3D674D",
+              color: "#FFFFFF",
+              border: "none",
+              borderRadius: 999,
+              padding: "14px 32px",
+              fontFamily: "inherit",
+              fontSize: 15,
+              fontWeight: 700,
+              lineHeight: "20px",
+              letterSpacing: "0.1px",
+              cursor: "pointer",
+              boxShadow: "0 8px 20px rgba(61,103,77,0.28)",
+              transition: colorTransition,
+            }}
+          >
+            {l("Começar agora", "Start now")}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/login")}
+            style={{
+              background: "none",
+              border: "none",
+              padding: "4px 8px",
+              fontFamily: "inherit",
+              fontSize: 15,
+              fontWeight: 700,
+              lineHeight: "20px",
+              letterSpacing: "0.1px",
+              color: "#3D674D",
+              cursor: "pointer",
+              transition: colorTransition,
+            }}
+          >
+            {l("Já tenho conta", "I already have an account")}
+          </button>
+        </footer>
+      </div>
+    </section>
+  );
+}
+
 export function SplashPage() {
   const l = useLocalizedCopy();
   const language = useLanguage();
@@ -512,6 +718,9 @@ export function SplashPage() {
   const localizedHeroHighlights = heroHighlights.map((item, index) => l(item, heroHighlightsEn[index]));
 
   return (
+    <>
+      <PublicFirstScreen l={l} navigate={navigate} />
+      {/* Extras da landing, abaixo da tela literal do Stitch. */}
     <div
       style={{
         minHeight: "100vh",
@@ -1333,5 +1542,6 @@ export function SplashPage() {
         </footer>
       </div>
     </div>
+    </>
   );
 }

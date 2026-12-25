@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check, CheckCircle2, ChevronLeft, Sparkles } from "lucide-react";
+import { CheckCircle2, Sparkles, X } from "lucide-react";
+import { AiriaMascot } from "../components/airia/AiriaMascot";
 
 import { useLocalizedCopy, useLanguage } from "../i18n";
 import { api } from "../lib/api";
@@ -98,10 +99,8 @@ function offerName(plan: BillingPlan, l: ReturnType<typeof useLocalizedCopy>) {
   return l("Oferta vitalícia", "Lifetime offer");
 }
 
-function offerPeriod(offer: BillingOffer, l: ReturnType<typeof useLocalizedCopy>) {
-  if (offer.billingPeriod === "month") return l("por mês", "per month");
-  if (offer.billingPeriod === "year") return l("por ano", "per year");
-  return l("pagamento único", "one-time payment");
+function offerPrice(offer: BillingOffer, language: string) {
+  return formatMoney(offer.amountCents, language).replace(/,00$/, "");
 }
 
 export default function BillingPage() {
@@ -115,6 +114,13 @@ export default function BillingPage() {
     () => subscription.offers.filter((offer) => offer.enabled && offer.plan !== "lifetime"),
     [subscription.offers],
   );
+  const displayOffers = useMemo<BillingOffer[]>(() => {
+    const defaults: BillingOffer[] = [
+      { plan: "annual", amountCents: 19900, currency: "BRL", billingPeriod: "year", enabled: true },
+      { plan: "monthly", amountCents: 2990, currency: "BRL", billingPeriod: "month", enabled: true },
+    ];
+    return defaults.map((fallback) => enabledOffers.find((offer) => offer.plan === fallback.plan) ?? fallback);
+  }, [enabledOffers]);
   const [selectedPlan, setSelectedPlan] = useState<BillingPlan>("annual");
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -211,15 +217,117 @@ export default function BillingPage() {
     && !subscription.loading && !subscription.error;
 
   return (
-    <main className="stitch-billing" style={{ minHeight: "100dvh", background: "var(--warm-bg)", paddingBottom: 32 }}>
-      <header style={{ padding: "16px 20px 4px", display: "flex", alignItems: "center", gap: 12 }}>
-        <button type="button" aria-label={l("Voltar", "Back")} onClick={() => navigate(-1)} style={{ border: 0, background: "none", padding: 4, cursor: "pointer" }}>
-          <ChevronLeft size={24} />
-        </button>
-        <h1 style={{ margin: 0, fontSize: 20 }}>{l("Plano", "Plan")}</h1>
-      </header>
+    <main className="stitch-billing" style={{ minHeight: "100dvh", background: "#fef8f6", paddingBottom: 32 }}>
+      <div style={{ maxWidth: 520, margin: "0 auto", padding: "20px 20px 0", display: "grid", gap: 16 }}>
+        {/* Topo Stitch: pill 14 dias grátis + X para /home */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <span style={{ borderRadius: 999, background: "#ffd9de", color: "#7d444f", fontSize: 13, fontWeight: 800, padding: "7px 14px", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+            {l("14 dias grátis", "14 days free")}
+          </span>
+          <button
+            type="button"
+            aria-label={l("Voltar", "Back")}
+            onClick={() => navigate("/home")}
+            style={{ width: 40, height: 40, borderRadius: 999, border: 0, background: "#f5efed", color: "#1d1b1a", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+          >
+            <X size={19} strokeWidth={2.4} aria-hidden="true" />
+          </button>
+        </div>
 
-      <div style={{ maxWidth: 680, margin: "0 auto", padding: 20, display: "grid", gap: 16 }}>
+        {showOffers && (
+          <>
+            <div style={{ textAlign: "center", display: "grid", justifyItems: "center", gap: 10 }}>
+              <AiriaMascot motion="action" size={118} decorative />
+              <h1 style={{ margin: 0, fontSize: 32, lineHeight: 1.18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif", maxWidth: 380 }}>
+                {l("Manifeste a partir de quem você é", "Manifest from who you are")}
+              </h1>
+              <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.5, color: "#57423d", maxWidth: 400 }}>
+                {l("Experimente por 14 dias grátis. Cancele quando quiser, sem compromisso.", "Try it free for 14 days. Cancel anytime, no commitment.")}
+              </p>
+            </div>
+
+            <div style={{ display: "grid", gap: 12, padding: "4px 6px" }}>
+              {[
+                l("Check-ins diários por voz ou texto com avaliação acolhedora", "Daily voice or text check-ins with a caring assessment"),
+                l("Gráfico completo de humor × energia e previsão de queda", "Full mood × energy chart and dip forecast"),
+                l("Descoberta dos seus melhores dias e fatores de equilíbrio", "Discovery of your best days and balance factors"),
+              ].map((benefit) => (
+                <span key={benefit} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 15, lineHeight: 1.45, color: "#32302f" }}>
+                  <CheckCircle2 size={19} color="#3d674d" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }} />
+                  {benefit}
+                </span>
+              ))}
+            </div>
+
+            <div role="radiogroup" aria-label={l("Escolha um plano", "Choose a plan")} style={{ display: "grid", gap: 12 }}>
+              {displayOffers.map((offer) => {
+                const selected = selectedPlan === offer.plan;
+                const annual = offer.plan === "annual";
+                return (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    key={offer.plan}
+                    onClick={() => setSelectedPlan(offer.plan)}
+                    style={{
+                      padding: "18px", borderRadius: 20, textAlign: "left", cursor: "pointer",
+                      background: selected ? "#d8f0df" : "#ffffff",
+                      border: selected ? "2px solid #3d674d" : "1px solid #e7e1df",
+                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    }}
+                  >
+                    <span style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+                      <span style={{ display: "grid", gap: 5, minWidth: 0 }}>
+                        <span style={{ display: "flex", alignItems: "center", gap: 9, flexWrap: "wrap" }}>
+                          <strong style={{ fontSize: 19, fontWeight: 800, color: "#1d1b1a" }}>
+                            {annual ? l("Plano Anual", "Annual Plan") : l("Plano Mensal", "Monthly Plan")}
+                          </strong>
+                          {annual && (
+                            <span style={{ borderRadius: 999, background: "#ffd9de", color: "#7d444f", fontSize: 12, fontWeight: 800, padding: "4px 10px", lineHeight: 1.25 }}>
+                              {l("Economize 44%", "Save 44%")}
+                            </span>
+                          )}
+                        </span>
+                        <span style={{ fontSize: 14, color: "#57423d" }}>
+                          {annual
+                            ? l("14 dias grátis, depois R$ 199/ano", "14 days free, then R$199/year")
+                            : l("14 dias grátis, depois R$ 29,90/mês", "14 days free, then R$29.90/month")}
+                        </span>
+                      </span>
+                      <strong style={{ fontSize: 21, fontWeight: 800, color: "#1d1b1a", whiteSpace: "nowrap" }}>
+                        {offerPrice(offer, language)}
+                      </strong>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {checkoutReady ? (
+              <button
+                type="button"
+                onClick={handleCheckout}
+                disabled={checkoutLoading}
+                style={{ width: "100%", minHeight: 58, borderRadius: 999, border: 0, background: "#3d674d", color: "#fff", fontSize: 16.5, fontWeight: 800, cursor: "pointer", fontFamily: "'Plus Jakarta Sans', sans-serif", boxShadow: "0 10px 24px rgba(61,103,77,.22)" }}
+              >
+                {checkoutLoading ? l("Abrindo pagamento...", "Opening checkout...") : l("Começar 14 dias grátis", "Start 14 days free")}
+              </button>
+            ) : (
+              <a
+                href={selectedPlan === "monthly" ? CAKTO_MONTHLY_URL : CAKTO_ANNUAL_URL}
+                style={{ width: "100%", minHeight: 58, borderRadius: 999, background: "#3d674d", color: "#fff", fontSize: 16.5, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", boxShadow: "0 10px 24px rgba(61,103,77,.22)", display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", boxSizing: "border-box" }}
+              >
+                {l("Começar 14 dias grátis", "Start 14 days free")}
+              </a>
+            )}
+            {checkoutError && <p role="alert" style={{ margin: 0, textAlign: "center" }}>{l("Não consegui abrir o pagamento. Tente novamente.", "Checkout could not be opened. Try again.")}</p>}
+            <p style={{ margin: "-6px 0 0", textAlign: "center", fontSize: 13.5, color: "#57423d" }}>
+              {l("Sem cobrança hoje · Lembrete antes do fim do teste", "No charge today · Reminder before the trial ends")}
+            </p>
+          </>
+        )}
+
         {verification !== "idle" && (
           <section role="status" style={{ padding: 16, borderRadius: 16, background: "var(--phase-accent-soft)", border: "1px solid var(--phase-border)" }}>
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
@@ -283,65 +391,6 @@ export default function BillingPage() {
           </section>
         )}
 
-        {showOffers && checkoutReady && (
-          <section style={{ padding: 20, borderRadius: 20, background: "var(--airia-surface-strong)", border: "1.5px solid var(--phase-border)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-              <Sparkles size={17} />
-              <strong>{l("Continue com a Airia Pro", "Continue with Airia Pro")}</strong>
-            </div>
-            <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--text-2)" }}>
-              {l(
-                "14 dias grátis para o app aprender seu padrão individual. Depois, R$ 29,90/mês ou R$ 199/ano.",
-                "14 days free for the app to learn your personal pattern. Then R$29.90/month or R$199/year.",
-              )}
-            </p>
-            <div role="radiogroup" aria-label={l("Escolha um plano", "Choose a plan")} style={{ display: "grid", gap: 10 }}>
-              {enabledOffers.map((offer) => {
-                const selected = selectedPlan === offer.plan;
-                return (
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    key={offer.plan}
-                    onClick={() => setSelectedPlan(offer.plan)}
-                    style={{ minHeight: 70, padding: "12px 14px", borderRadius: 14, textAlign: "left", cursor: "pointer", background: selected ? "var(--phase-accent-soft)" : "var(--airia-surface-strong)", border: selected ? "2px solid var(--phase-accent-solid)" : "1px solid var(--phase-border)" }}
-                  >
-                    <span style={{ display: "flex", justifyContent: "space-between", gap: 12, fontWeight: 900 }}>
-                      <span>{offerName(offer.plan, l)}</span>
-                      <span>{formatMoney(offer.amountCents, language)}</span>
-                    </span>
-                    <small style={{ color: "var(--text-2)" }}>{offerPeriod(offer, l)}</small>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/*
-              Benefício é o que existe hoje. Planner e Hábitos estão desligados
-              em `config/features.ts`, então anunciá-los aqui seria vender tela
-              que ninguém consegue abrir.
-            */}
-            <div style={{ display: "grid", gap: 7, margin: "18px 0" }}>
-              {[
-                l("Airia com IA no check-in, no diário e na conversa", "Airia's AI across check-in, journal, and chat"),
-                l("Memória e padrões de longo prazo", "Long-term memory and patterns"),
-                l("Objetivos quebrados em próximos passos concluíveis", "Goals broken into next steps you can finish"),
-              ].map((feature) => <span key={feature}><Check size={13} /> {feature}</span>)}
-            </div>
-
-            <button type="button" onClick={handleCheckout} disabled={checkoutLoading} style={{ width: "100%", minHeight: 50, borderRadius: 999, border: 0, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 900, cursor: "pointer" }}>
-              {checkoutLoading ? l("Abrindo pagamento...", "Opening checkout...") : l("Escolher este plano", "Choose this plan")}
-            </button>
-            {checkoutError && <p role="alert">{l("Não consegui abrir o pagamento. Tente novamente.", "Checkout could not be opened. Try again.")}</p>}
-            <p style={{ margin: "10px 0 0", textAlign: "center", fontSize: 12, color: "var(--text-3)" }}>
-              {selectedPlan === "lifetime"
-                ? l("Uma única cobrança. Sem renovação.", "One charge. No renewal.")
-                : l("Você pode cancelar a renovação quando quiser.", "You can cancel renewal at any time.")}
-            </p>
-          </section>
-        )}
-
         {showCheckoutUnavailable && (
           <section role="status" style={{ padding: 20, borderRadius: 20, background: "var(--airia-surface-strong)", border: "1.5px solid var(--phase-border)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
@@ -400,7 +449,7 @@ export default function BillingPage() {
           </section>
         )}
 
-        <button type="button" onClick={() => navigate("/")} style={{ minHeight: 44, border: 0, background: "none", color: "var(--text-2)", fontWeight: 800, cursor: "pointer" }}>
+        <button type="button" onClick={() => navigate("/home")} style={{ minHeight: 44, border: 0, background: "none", color: "var(--text-2)", fontWeight: 800, cursor: "pointer" }}>
           {l("Continuar gratuitamente", "Continue for free")}
         </button>
       </div>

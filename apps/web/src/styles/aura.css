@@ -2607,7 +2607,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   min-width: 0;
   height: var(--bar-h);
   min-height: 2px;
-  opacity: var(--bar-opacity);
+  opacity: var(--bar-opacity, 1);
   transition: height 300ms ease, opacity 180ms ease;
 }
 

@@ -17,11 +17,24 @@ vi.mock("react-i18next", async (importOriginal) => {
 });
 
 vi.mock("../features/aura/store", () => ({
-  useAuraStore: () => ({
-    state: { checkinHistory: [], cycleStart: null, cycleLength: null, lutealLength: null },
-    setMood: vi.fn(),
-    addCheckin: vi.fn(),
-  }),
+  useAuraStore: () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const key = [
+      yesterday.getFullYear(),
+      String(yesterday.getMonth() + 1).padStart(2, "0"),
+      String(yesterday.getDate()).padStart(2, "0"),
+    ].join("-");
+    return {
+      state: {
+        checkinHistory: [{ date: key, humor: 8, energia: 7 }],
+        cycleStart: null, cycleLength: null, lutealLength: null,
+      },
+      setMood: vi.fn(),
+      addCheckin: vi.fn(),
+      setPreviewMoodPhase: vi.fn(),
+    };
+  },
 }));
 
 vi.mock("../i18n", async (importOriginal) => {
@@ -44,17 +57,57 @@ describe("CheckinPage integrated flow", () => {
     );
 
     expect(html).toContain('data-testid="checkin-contextual-flow"');
-    expect(html).toContain('data-section="voice-emotion"');
+    // Passo 1 literal Stitch: H1, mascote, selo de ontem, pré-preenchido
+    // (8/7), extremos nomeados e os 8 chips — sem voz neste passo.
+    expect(html).toContain("Como está seu estado?");
+    expect(html).toContain("Sinta seu momento atual sem tentar mudar nada.");
+    expect(html).toContain("Sugerido a partir de ontem — ajuste se mudou");
+    expect(html).toContain("1 · Pesado");
+    expect(html).toContain("10 · Radiante");
+    expect(html).toContain("1 · Esgotada");
+    expect(html).toContain("10 · Vibrante");
+    for (const chip of ["Serena", "Grata", "Confiante", "Animada", "Cansada", "Ansiosa", "Pensativa", "Leve"]) {
+      expect(html).toContain(chip);
+    }
+    expect(html).not.toContain("Gravar um áudio rápido");
     expect(html).toContain('data-section="mood-energy"');
     expect(html).not.toContain('data-choice-group="capacity"');
     expect(html).not.toContain('data-choice-group="priority-goal"');
     expect(html).toContain("Passo 1 de 5");
     const source = readFileSync(resolve(process.cwd(), "src/routes/checkin-page.tsx"), "utf8");
-    for (const section of ["voice-emotion","mood-energy","influences","optional-context","airia-interpretation","note"]) {
+    for (const section of ["mood-energy","presence","influences","optional-context","voice-note"]) {
       expect(source).toContain(`section="${section}"`);
     }
     expect(source).toContain("Não identifiquei um fator agora");
-    expect(source).toContain("Registrar");
+    expect(source).toContain("Concluir check-in");
+    expect(source).not.toContain('section="voice-emotion"');
+    // Passo 2: 6 chips de mente + intenção em textarea com presets.
+    for (const chip of ["Mente clara", "Presente", "Acelerada", "Dispersa", "Tranquila", "Sobrecarregada"]) {
+      expect(source).toContain(chip);
+    }
+    expect(source).toContain('id="checkin-intention"');
+    expect(source).toContain("Manter a calma");
+    expect(source).toContain("Focar no essencial");
+    // Passo 3: 10 áreas com ícone; extras recolhidos abaixo.
+    for (const area of ["Sono", "Manhã ao sol", "Trabalho", "Relações", "Movimento físico", "Alimentação", "Redes sociais", "Natureza", "Finanças", "Descanso"]) {
+      expect(source).toContain(area);
+    }
+    expect(source).toContain("Mais fatores");
+    // Passo 4: 6 escalas 1–5 visíveis no card.
+    for (const scale of ["Sono", "Clareza", "Irritabilidade", "Físico", "Carga social", "Foco"]) {
+      expect(source).toContain(`FivePointScale label={l("${scale}"`);
+    }
+    // Passo 5: microfone grande, divisor e textarea.
+    expect(source).toContain("Gravar um áudio rápido");
+    expect(source).toContain("ou escreva livremente");
+    expect(source).toContain("Escreva livremente sobre seu momento");
+    // Header: passo centralizado; seta volta passo, passo 1 sai.
+    expect(source).toContain('textAlign: "center"');
+    expect(source).toContain("if (step > 1) setStep(step - 1); else navigate(-1)");
+    // Aviso sem terracota/vermelho: rosa/sálvia.
+    expect(source).not.toContain("#C44444");
+    expect(source).not.toContain("#A24B43");
+    expect(source).toContain("#FFD9DE");
     expect(html).not.toContain("Adicionar contexto");
     expect(html).not.toContain("checkin.stepOf");
     expect(source).toContain("<fieldset");
@@ -97,8 +150,11 @@ describe("CheckinPage integrated flow", () => {
     expect(source).not.toMatch(/group="menstrual-status"[\s\S]{0,400}\bno=\{/);
     expect(source).not.toContain('Ainda não", "Not yet"');
     expect(source).toContain('data-choice-group="flow-intensity"');
-    expect(source).toContain('section="airia-interpretation"');
-    expect(source).toContain('A Airia cuida da próxima decisão');
+    // O ciclo mora só nos extras do passo 4: não vaza para todos os passos.
+    expect(source.indexOf('data-choice-group="menstrual-status"'))
+      .toBeGreaterThan(source.indexOf('section="optional-context"'));
+    expect(source.indexOf('data-choice-group="menstrual-early"'))
+      .toBeGreaterThan(source.indexOf('section="optional-context"'));
     expect(source).not.toContain('Hoje você lida melhor com algo:');
     expect(source).not.toContain('O que mais precisa da sua atenção hoje?');
     expect(source).toMatch(/outcome\.status === "queued"[\s\S]{0,900}return;[\s\S]{0,180}finalizeContextualCheckin/);

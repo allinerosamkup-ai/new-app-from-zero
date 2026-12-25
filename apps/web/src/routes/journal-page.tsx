@@ -126,7 +126,7 @@ export function JournalPage() {
   const initialDraft = typeof routeState?.initialDraft === "string" ? routeState.initialDraft : "";
   const cycleReport = useMemo(() => computeMoodCycle(state.checkinHistory || []), [state.checkinHistory]);
 
-  const [view, setView] = useState<"overview" | "chat">("chat");
+  const [view, setView] = useState<"overview" | "chat">(initialDraft ? "chat" : "overview");
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [input, setInput] = useState(initialDraft);
@@ -188,7 +188,7 @@ export function JournalPage() {
    * diferentes, e empilhadas na mesma tela a segunda ficava soterrada abaixo da
    * primeira — quem queria reler tinha que rolar por tudo.
    */
-  const [journalTab, setJournalTab] = useState<"today" | "past">("today");
+  const [journalTab, setJournalTab] = useState<"today" | "past">("past");
   const [searchQuery, setSearchQuery] = useState("");
   const [filterEmotion, setFilterEmotion] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -221,7 +221,9 @@ export function JournalPage() {
   }, [messages, isTyping, lastRiskSafety]);
 
   useEffect(() => {
-    if (hasAutoOpenedRef.current) return;
+    // Diário abre na lista (Stitch). O chat só abre sozinho quando a pessoa
+    // chega com uma nota do check-in para continuar escrevendo.
+    if (hasAutoOpenedRef.current || !initialDraft) return;
     hasAutoOpenedRef.current = true;
     void openJournal();
   }, []);
@@ -601,6 +603,28 @@ export function JournalPage() {
     navigate("/home");
   }
 
+  // Cards da lista Stitch: registros reais do check-in, mais recentes primeiro.
+  const journalEntries = [...(state.checkinHistory || [])]
+    .sort((a, b) => `${b.date}T${b.recordedAt ?? ""}`.localeCompare(`${a.date}T${a.recordedAt ?? ""}`))
+    .slice(0, 30);
+  const journalEntryDayLabel = (dateKey: string, recordedAt?: string) => {
+    const today = new Date(); today.setHours(12, 0, 0, 0);
+    const day = new Date(`${dateKey}T12:00:00`);
+    const diffDays = Math.round((today.getTime() - day.getTime()) / 86_400_000);
+    const label = diffDays === 0 ? l("Hoje", "Today")
+      : diffDays === 1 ? l("Ontem", "Yesterday")
+      : new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), { weekday: "long" }).format(day).replace(/^./, (c) => c.toUpperCase());
+    const time = recordedAt && recordedAt.includes("T")
+      ? new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), { hour: "2-digit", minute: "2-digit" }).format(new Date(recordedAt))
+      : null;
+    return time ? `${label} · ${time}` : label;
+  };
+  const journalEntryIsAudio = (entry: (typeof journalEntries)[number]) => {
+    const meta = entry.signalMetadata ?? {};
+    const mode = String(meta.inputMode ?? meta.input_mode ?? entry.source ?? "").toLowerCase();
+    return mode.includes("voice") || mode.includes("audio") || mode.includes("áudio");
+  };
+
   const activePersistedSession = sessions.find((session) => session.status === "active");
   const mainButtonLabel = sessionId || activePersistedSession ? "Continuar meu diário" : "Abrir meu diário";
 
@@ -800,24 +824,94 @@ export function JournalPage() {
   if (view === "overview") {
     return (
       <div style={{ flex: 1, overflowY: "auto", background: "var(--warm-bg)" }}>
-        <div className="screen-content journal-stitch" style={{ padding: "20px 24px 28px", display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: 8 }}>
-            {/* Diário é escuta: as pétalas se aproximam e o brilho central
-                pulsa, sem nada que puxe o toque. */}
+        <div className="screen-content journal-stitch" style={{ padding: "20px 24px 28px", display: "flex", flexDirection: "column", gap: 16 }}>
+          {/* Header Stitch: eyebrow + H1 à esquerda, mascote à direita */}
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
             <div>
-              <AiriaMascot phase={cycleReport.phase} motion="listen" size={84} decorative />
+              <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#57423d" }}>{l("Sua história emocional", "Your emotional story")}</p>
+              <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Diário", "Journal")}</h1>
             </div>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "var(--primary)", margin: 0 }}>
-              {t("journal.aiJournal")}
-            </p>
-            <h2 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 24, fontWeight: 800, color: "var(--text-1)", margin: 0 }}>
-              {t("journal.onePlace")}
-            </h2>
-            <p style={{ fontSize: 13.5, color: "var(--text-2)", lineHeight: 1.6, margin: 0 }}>
-              {t("journal.overviewBody")}
-            </p>
+            <AiriaMascot phase={cycleReport.phase} motion="listen" size={64} decorative />
           </div>
 
+          <button
+            type="button"
+            onClick={() => { tapHaptic(); navigate("/checkin"); }}
+            style={{
+              width: "100%", minHeight: 56, border: 0, borderRadius: 999, cursor: "pointer",
+              background: "#3d674d", color: "#ffffff", fontSize: 16, fontWeight: 800,
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+              boxShadow: "0 10px 24px rgba(61,103,77,.22)",
+            }}
+          >
+            <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1 }}>+</span>
+            {l("Novo registro", "New entry")}
+          </button>
+
+          {sharedRiskSafety && <SafetyProtocolCard riskSafety={sharedRiskSafety} surface="journal" />}
+
+          {/* Lista de registros */}
+          {journalEntries.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: "#57423d", background: "#ffffff", border: "1px solid #f2edeb", borderRadius: 24, padding: "20px 18px" }}>
+              {l("Seus registros aparecem aqui depois do primeiro check-in.", "Your entries will appear here after your first check-in.")}
+            </p>
+          ) : journalEntries.map((entry, index) => {
+            const emotion = entry.emotion || entry.emotions?.[0] || entry.stateLabel || l("Registro", "Entry");
+            const audio = journalEntryIsAudio(entry);
+            return (
+              <article
+                key={`${entry.date}-${entry.recordedAt ?? index}`}
+                style={{ background: "#ffffff", border: "1px solid #f2edeb", borderRadius: 24, padding: "18px", boxShadow: "0 8px 24px rgba(87,66,61,.05)" }}
+              >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                  <span style={{ fontSize: 13.5, fontWeight: 600, color: "#57423d" }}>{journalEntryDayLabel(entry.date, entry.recordedAt)}</span>
+                  <span style={{
+                    flexShrink: 0, borderRadius: 999, padding: "5px 11px", fontSize: 12.5, fontWeight: 700,
+                    background: entry.humor >= 7 ? "#d8f0df" : "#f5efed",
+                    color: entry.humor >= 7 ? "#254f36" : "#57423d",
+                  }}>
+                    {l("Humor", "Mood")} {entry.humor} · {l("Energia", "Energy")} {entry.energia}
+                  </span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 9, marginTop: 10 }}>
+                  <strong style={{ fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif", textTransform: "capitalize" }}>{emotion}</strong>
+                  <span style={{
+                    borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 700,
+                    background: audio ? "#f5efed" : "#ffd9de",
+                    color: audio ? "#57423d" : "#7d444f",
+                  }}>
+                    {audio ? `🎙 ${l("Áudio", "Audio")}` : l("Texto", "Text")}
+                  </span>
+                </div>
+                {entry.note?.trim() && (
+                  <p style={{ margin: "9px 0 0", fontSize: 14.5, lineHeight: 1.55, color: "#57423d" }}>“{entry.note.trim()}”</p>
+                )}
+              </article>
+            );
+          })}
+
+          {/* Chat do diário continua acessível, abaixo da lista */}
+          <button
+            type="button"
+            onClick={() => { tapHaptic(); void openJournal(); }}
+            style={{
+              width: "100%", minHeight: 52, borderRadius: 999, cursor: "pointer",
+              border: "1.5px solid #88b696", background: "#fffdf9", color: "#254f36",
+              fontSize: 15, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif",
+            }}
+          >
+            {sessionId || activePersistedSession
+              ? l("Continuar conversa com a Airia", "Continue chatting with Airia")
+              : l("Conversar com a Airia no diário", "Chat with Airia in the journal")}
+          </button>
+
+          {/* Extras abaixo, recolhidos: sessões, resumos e busca */}
+          <details>
+            <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 800, color: "#3d674d", padding: "8px 2px", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+              {l("Sessões e resumos anteriores", "Past sessions and summaries")}
+            </summary>
+            <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 10 }}>
           <div
             role="tablist"
             aria-label={l("Seções do diário", "Journal sections")}
@@ -1173,6 +1267,8 @@ export function JournalPage() {
             )}
           </div>
           )}
+            </div>
+          </details>
         </div>
         {finalizationModal}
       </div>

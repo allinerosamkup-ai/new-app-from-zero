@@ -35,25 +35,21 @@ describe("story onboarding completion", () => {
     await setLanguage("pt");
   });
 
-  it("keeps the active onboarding focused on 7 steps for female and 6 for male without clinical steps", () => {
+  it("keeps the 10 literal Stitch steps for any sex without clinical steps", () => {
     expect(STORY_STEPS).toEqual([
-      "identity",
-      "cycle",
-      "wellbeing",
-      "energyMap",
-      "blocker",
-      "focus",
-      "goal",
+      "welcome",
+      "objective",
+      "moodEnergy",
+      "sleep",
+      "lifeMoment",
+      "weighs",
+      "wantFeel",
+      "intention",
+      "result",
+      "invite",
     ]);
-    expect(resolveActiveOnboardingSteps("female")).toHaveLength(7);
-    expect(resolveActiveOnboardingSteps("male")).toEqual([
-      "identity",
-      "wellbeing",
-      "energyMap",
-      "blocker",
-      "focus",
-      "goal",
-    ]);
+    expect(resolveActiveOnboardingSteps("female")).toHaveLength(10);
+    expect(resolveActiveOnboardingSteps("male")).toEqual(STORY_STEPS);
     expect(SEX_CHOICES.map((c) => c.label)).toEqual(["Feminino", "Masculino"]);
   });
 

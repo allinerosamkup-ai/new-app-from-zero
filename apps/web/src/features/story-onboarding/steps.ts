@@ -1,10 +1,9 @@
 /**
  * Conteúdo do primeiro acesso (executado apenas no primeiro uso).
  *
- * 6 perguntas para sexo masculino, 7 perguntas para sexo feminino (etapa de ciclo
- * condicional). Perguntas de escolha única avançam automaticamente ao tocar;
- * múltipla escolha, escalas e texto mantêm botão Continuar. Sem diagnósticos
- * clínicos nem pergunta de medicação.
+ * 10 passos literais do Stitch (boas-vindas → convite). Nome/sexo/ciclo ficam
+ * recolhidos no passo 1. Selecionar nunca avança sozinho: só o botão
+ * Começar/Continuar avança. Sem diagnósticos clínicos nem pergunta de medicação.
  */
 
 import type { BlockerId } from './reading';
@@ -117,34 +116,26 @@ export const LIST_PREFERENCE: Choice[] = [
 ];
 
 export const STORY_STEP_IDS = [
-  'identity',
-  'cycle',
-  'wellbeing',
-  'energyMap',
-  'blocker',
-  'focus',
-  'goal',
+  'welcome',
+  'objective',
+  'moodEnergy',
+  'sleep',
+  'lifeMoment',
+  'weighs',
+  'wantFeel',
+  'intention',
+  'result',
+  'invite',
 ] as const;
 
 export type StoryStepId = (typeof STORY_STEP_IDS)[number];
 
-/** Sequência canônica (6 passos para masculino; 7 passos para feminino). */
-export const STORY_STEPS: StoryStepId[] = [
-  'identity',
-  'cycle',
-  'wellbeing',
-  'energyMap',
-  'blocker',
-  'focus',
-  'goal',
-];
+/** Sequência canônica dos 10 passos Stitch, igual para qualquer sexo. */
+export const STORY_STEPS: StoryStepId[] = [...STORY_STEP_IDS];
 
-export function resolveActiveOnboardingSteps(sex: string | null): StoryStepId[] {
-  if (sex === 'male') {
-    return STORY_STEPS.filter((step) => step !== 'cycle');
-  }
-  return [...STORY_STEPS];
+export function resolveActiveOnboardingSteps(_sex?: string | null): StoryStepId[] {
+  return [...STORY_STEP_IDS];
 }
 
-/** Etapas de escolha única que avançam automaticamente ao tocar. */
-export const AUTO_ADVANCE_STEPS = new Set<StoryStepId>(['blocker', 'focus']);
+/** Nenhuma etapa avança sozinha ao selecionar (Stitch: só o botão avança). */
+export const AUTO_ADVANCE_STEPS = new Set<StoryStepId>();

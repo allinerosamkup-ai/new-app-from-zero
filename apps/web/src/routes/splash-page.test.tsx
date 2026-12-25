@@ -13,6 +13,16 @@ describe("SplashPage", () => {
       </MemoryRouter>,
     );
 
+    // Tela literal Stitch 12 primeiro; extras da landing abaixo.
+    expect(html).toContain("Manifestação pelo estado");
+    expect(html).toContain("Manifeste a partir de como você se sente.");
+    expect(html).toContain("Humor × Energia");
+    expect(html).toContain("Zona positiva (7+)");
+    expect(html).toContain("Começar agora");
+    expect(html).toContain("Já tenho conta");
+    expect(html.indexOf("Manifeste a partir de como você se sente.")).toBeLessThan(
+      html.indexOf("padrão individual em 7 a 14 dias"),
+    );
     expect(html).toContain("padrão individual em 7 a 14 dias");
     expect(html).toContain("baseline individual de 7 a 14 dias");
     expect(html).toContain("Como funciona");

@@ -31,7 +31,7 @@ type NavItem = {
   center?: boolean;
 };
 
-// Ordem por valor: Hoje · Objetivos · Airia (centro) · Padrões · Diário.
+// Ordem Stitch: Hoje · Objetivos · mascote/check-in (centro) · Padrões · Diário.
 // Config saiu da barra e virou o gear no header da Home.
 //
 // Planner segue declarado aqui de propósito, mesmo desligado: a filtragem por
@@ -60,10 +60,11 @@ const NAV_ITEMS: NavItem[] = [
     iconName: "calendar_month",
   },
   {
+    // Centro Stitch (mascote) abre o check-in, não o chat /aura.
     key: "aura",
     center: true,
-    labelKey: "nav.aura",
-    route: "/aura",
+    labelKey: "nav.checkin",
+    route: "/checkin",
     iconName: "aura",
   },
   {
@@ -287,6 +288,7 @@ export function AuraLayout() {
     return <Navigate to="/comecar" replace />;
   }
 
+  const hideBottomNav = location.pathname === "/checkin" || location.pathname === "/checkin-result";
   const hasPhaseAlert = Boolean(state.phaseTransitionAlert && !state.phaseTransitionAlert.dismissed);
   const hasFollowUp = Boolean(state.pendingFollowUp?.followUpMessage && state.pendingFollowUp.response === null);
   const activeBanner = resolveActiveBanner({ hasPhaseAlert, showOnboarding: false && showOnboardingPrompt, hasFollowUp });
@@ -443,7 +445,7 @@ export function AuraLayout() {
         paddingTop: activeBanner === "phase"
           ? "calc(80px + env(safe-area-inset-top))"
           : "calc(18px + env(safe-area-inset-top))",
-        paddingBottom: "calc(96px + env(safe-area-inset-bottom))",
+        paddingBottom: hideBottomNav ? "calc(24px + env(safe-area-inset-bottom))" : "calc(96px + env(safe-area-inset-bottom))",
       }}>
         <ErrorBoundary key={location.pathname}>
           <motion.div
@@ -456,13 +458,9 @@ export function AuraLayout() {
           </motion.div>
         </ErrorBoundary>
 
-        <div style={{ padding: "40px 0 20px", textAlign: "center", opacity: 0.4 }}>
-            <a href="https://airia.pro/privacy" target="_blank" rel="noreferrer" style={{ fontSize: 10, color: "var(--text-3)", textDecoration: "none", fontWeight: 600, letterSpacing: "0.05em" }}>
-                {t("privacy")}
-            </a>
-        </div>
       </div>
 
+      {!hideBottomNav && (
       <div
         className="bottom-nav airia-bottom-nav"
         data-tour="nav"
@@ -512,6 +510,7 @@ export function AuraLayout() {
           {rightNavItems.map(renderNavItem)}
         </div>
       </div>
+      )}
     </div>
   );
 }

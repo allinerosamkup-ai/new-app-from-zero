@@ -7,11 +7,10 @@ function source(path: string): string {
 }
 
 describe("first access home", () => {
-  it("takes the completed onboarding directly to the first check-in, not an empty Home", () => {
+  it("onboarding saves the first check-in and lands on Hoje (Stitch tela 23)", () => {
     const onboardingSource = source("src/routes/story-onboarding-page.tsx");
 
-    expect(onboardingSource).toContain('navigate("/checkin", { replace: true });');
-    expect(onboardingSource).not.toContain('navigate("/home", { replace: true });');
+    expect(onboardingSource).toContain('navigate("/home", { replace: true });');
   });
 
   it("shows the initial goal and a visible first-check-in CTA while no check-in exists", () => {

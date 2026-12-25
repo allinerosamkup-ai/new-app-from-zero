@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Sparkles,
   Sun,
+  X,
 } from "lucide-react";
 import { useAuraStore } from "../features/aura/store";
 import { computeMoodCycle } from "../utils/mood-cycle-engine";
@@ -285,8 +286,20 @@ export function CheckinResultPage() {
       : analysisUnavailable
         ? l("Check-in salvo", "Check-in saved")
         : positiveZone.inPositiveZone
-          ? l("Bom momento para aproveitar o ritmo", "Good moment to ride this pace")
+          ? l("Hoje você vibra em calma e presença.", "Today you vibrate in calm and presence.")
           : l("Check-in registrado", "Check-in recorded"));
+
+  const gentleReminder =
+    guidance?.positiveZone?.note ||
+    (positiveZone.inPositiveZone
+        ? l(
+            "proteja pequenos intervalos de silêncio ao longo do dia para manter essa leveza até o fim.",
+            "protect small pockets of silence through the day to keep this lightness until the end.",
+          )
+        : l(
+            "um passo pequeno já conta — proteja seu ritmo sem pressa hoje.",
+            "one small step already counts — protect your pace without rushing today.",
+          ));
 
   const handleCycleStep = () => {
     tapHaptic();
@@ -383,59 +396,172 @@ export function CheckinResultPage() {
   return (
     <div className="result-shell">
       <div className="cr-screen">
-        {/* Top period cue + compact mascot + dynamic diagnosis */}
+        {/* Resultado Stitch: selo + X, frase grande, mascote grande,
+            card de leitura. O resto (passo, ação, métricas, diário) é
+            extra e mora abaixo dos CTAs. */}
         <motion.section
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-          className="cr-card cr-card--hero"
+          aria-label={l("Resultado do check-in", "Check-in result")}
         >
-          <div className="cr-hero-head">
-            <div className="cr-mascot-tile">
-              <AiriaMascot phase={moodPhase} motion="understand" size={48} decorative />
-            </div>
-
-            <div className="cr-hero-copy">
-              <p className="cr-period-cue">
-                <PeriodIcon period={displayPeriod} />
-                <span>{displayPeriodLabel}</span>
-              </p>
-              <h1 className="cr-headline">{headline}</h1>
-            </div>
-          </div>
-
-          {/* Unboxed telemetry row with middle-dot separators */}
-          <div className="cr-metrics-row">
-            {moodScore !== null && (
-              <span>
-                {l("Humor", "Mood")} <strong>{moodScore}/10</strong>
-              </span>
-            )}
-            {moodScore !== null && energyScore !== null && (
-              <span aria-hidden="true" className="cr-metrics-dot">·</span>
-            )}
-            {energyScore !== null && (
-              <span>
-                {l("Energia", "Energy")} <strong>{energyScore}/10</strong>
-              </span>
-            )}
-            {(moodScore !== null || energyScore !== null) && (
-              <span aria-hidden="true" className="cr-metrics-dot">·</span>
-            )}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 22 }}>
             <span
-              className={
-                positiveZone.inPositiveZone
-                  ? "cr-zone-label cr-zone-label--positive"
-                  : "cr-zone-label"
-              }
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 6,
+                padding: "8px 16px", borderRadius: 999,
+                background: "#D8F0DF", color: "#254F36",
+                fontSize: 14, fontWeight: 700,
+              }}
             >
-              {isEnglish ? positiveZone.labelEn : positiveZone.labelPt}
+              <Check size={15} strokeWidth={2.6} aria-hidden="true" />
+              {l("Check-in concluído", "Check-in complete")}
             </span>
+            <button
+              type="button"
+              aria-label={l("Fechar e voltar para Hoje", "Close and go back to Today")}
+              onClick={() => { tapHaptic(); navigate("/home", { replace: true }); }}
+              style={{
+                width: 46, height: 46, borderRadius: "50%",
+                border: "1.5px solid #F2EDEB", background: "#FFFFFF",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                color: "#1D1B1A", cursor: "pointer", flexShrink: 0,
+              }}
+            >
+              <X size={20} />
+            </button>
           </div>
 
-          {/* Subtle progress bar with 7+ positive-zone target marker */}
+          <h1 style={{ margin: "0 0 8px", fontSize: 34, lineHeight: 1.18, fontWeight: 800, letterSpacing: -0.5, color: "#1D1B1A" }}>
+            {headline}
+          </h1>
+
+          <div
+            aria-hidden="true"
+            style={{
+              display: "flex", justifyContent: "center", margin: "18px 0 26px",
+            }}
+          >
+            <div
+              style={{
+                width: 196, height: 196, borderRadius: "50%",
+                background: "radial-gradient(circle, #D8F0DF 0%, rgba(216,240,223,.45) 62%, rgba(216,240,223,0) 78%)",
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}
+            >
+              <AiriaMascot phase={moodPhase} motion="understand" size={168} decorative />
+            </div>
+          </div>
+
+          <div
+            style={{
+              background: "#FFFFFF", borderRadius: 24,
+              padding: "22px 22px 24px",
+              boxShadow: "0 10px 30px rgba(61,103,77,.08)",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+              <h2 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "#57423D" }}>
+                {l("Leitura do seu estado", "Reading of your state")}
+              </h2>
+              {(moodScore !== null || energyScore !== null) && (
+                <span
+                  style={{
+                    padding: "6px 13px", borderRadius: 999,
+                    background: "#D8F0DF", color: "#254F36",
+                    fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {[
+                    moodScore !== null ? `${l("Humor", "Mood")} ${moodScore}` : null,
+                    energyScore !== null ? `${l("Energia", "Energy")} ${energyScore}` : null,
+                  ].filter(Boolean).join(" · ")}
+                </span>
+              )}
+            </div>
+
+            {guidanceLoading ? (
+              <AiLoading english={isEnglish} />
+            ) : guidanceError ? (
+              <div role="alert">
+                <p style={{ margin: "0 0 12px", fontSize: 15, lineHeight: 1.55, color: "#51212B" }}>{guidanceError}</p>
+                <button
+                  type="button"
+                  onClick={handleRetryGuidance}
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: 7,
+                    padding: "9px 16px", borderRadius: 999,
+                    border: "1.5px solid #FDB2BF", background: "#FFD9DE",
+                    color: "#51212B", fontSize: 13, fontWeight: 800,
+                    fontFamily: "inherit", cursor: "pointer",
+                  }}
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  {l("Tentar de novo", "Try again")}
+                </button>
+              </div>
+            ) : (
+              <>
+                {guidance?.diagnosis && (
+                  <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "#1D1B1A" }}>{guidance.diagnosis}</p>
+                )}
+                <p style={{ margin: "16px 0 0", fontSize: 15, lineHeight: 1.6, color: "#57423D" }}>
+                  <strong style={{ color: "#3D674D" }}>{l("Lembrete gentil: ", "Gentle reminder: ")}</strong>
+                  {gentleReminder}
+                </p>
+              </>
+            )}
+          </div>
+
+          <div style={{ display: "grid", gap: 12, marginTop: 26 }}>
+            <button
+              type="button"
+              onClick={() => { tapHaptic(); navigate("/home", { replace: true }); }}
+              style={{
+                width: "100%", minHeight: 60, borderRadius: 999, border: 0,
+                background: "#3D674D", color: "#FFFFFF",
+                fontSize: 17, fontWeight: 800, fontFamily: "inherit", cursor: "pointer",
+              }}
+            >
+              {l("Voltar para Hoje", "Back to Today")}
+            </button>
+            <button
+              type="button"
+              onClick={() => { tapHaptic(); navigate("/insights"); }}
+              style={{
+                width: "100%", minHeight: 60, borderRadius: 999,
+                border: "1.5px solid #DEC0B9", background: "#FFFFFF",
+                color: "#1D1B1A", fontSize: 17, fontWeight: 800,
+                fontFamily: "inherit", cursor: "pointer",
+              }}
+            >
+              {l("Ver meus padrões", "See my patterns")}
+            </button>
+          </div>
+        </motion.section>
+
+        {/* Safety protocol takes absolute priority */}
+        <SafetyProtocolCard riskSafety={effectiveRiskSafety} surface="checkin_result" />
+
+        {/* Extras abaixo dos CTAs: período, métricas e próximos passos. */}
+        <div style={{ marginTop: 10 }}>
+          <h2 style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 800, color: "#1D1B1A" }}>
+            {l("Próximos passos", "Next steps")}
+          </h2>
+          <p style={{ margin: 0, fontSize: 13, color: "#57423D", display: "flex", alignItems: "center", gap: 6 }}>
+            <PeriodIcon period={displayPeriod} />
+            <span>{displayPeriodLabel}</span>
+            {(moodScore !== null || energyScore !== null) && (
+              <span aria-hidden="true">·</span>
+            )}
+            {moodScore !== null && <span>{l("Humor", "Mood")} <strong>{moodScore}/10</strong></span>}
+            {moodScore !== null && energyScore !== null && <span aria-hidden="true">·</span>}
+            {energyScore !== null && <span>{l("Energia", "Energy")} <strong>{energyScore}/10</strong></span>}
+            <span aria-hidden="true">·</span>
+            <span>{isEnglish ? positiveZone.labelEn : positiveZone.labelPt}</span>
+          </p>
           {avgMeterScore !== null && (
-            <div className="cr-meter">
+            <div className="cr-meter" aria-hidden="true">
               <div className="cr-meter-track">
                 <motion.div
                   initial={{ width: 0 }}
@@ -451,45 +577,12 @@ export function CheckinResultPage() {
               </div>
               <div className="cr-meter-scale">
                 <span>1</span>
-                <span className="cr-meter-target-label">
-                  {l("Zona 7+", "7+ zone")}
-                </span>
+                <span className="cr-meter-target-label">{l("Zona 7+", "7+ zone")}</span>
                 <span>10</span>
               </div>
             </div>
           )}
-
-          {/* Diagnosis body / shimmer / honest error */}
-          <div className="cr-diagnosis">
-            {guidanceLoading ? (
-              <AiLoading english={isEnglish} />
-            ) : guidanceError ? (
-              <div role="alert" className="cr-error-row">
-                <p className="cr-error-copy">{guidanceError}</p>
-                <button
-                  type="button"
-                  onClick={handleRetryGuidance}
-                  className="cr-btn cr-btn--outline cr-btn--sm"
-                >
-                  <RotateCcw size={13} aria-hidden="true" />
-                  <span>{l("Tentar de novo", "Try again")}</span>
-                </button>
-              </div>
-            ) : (
-              <div className="cr-diagnosis-text">
-                {guidance?.diagnosis && (
-                  <p className="cr-diagnosis-main">{guidance.diagnosis}</p>
-                )}
-                {guidance?.positiveZone?.note && (
-                  <p className="cr-diagnosis-note">{guidance.positiveZone.note}</p>
-                )}
-              </div>
-            )}
-          </div>
-        </motion.section>
-
-        {/* Safety protocol takes absolute priority */}
-        <SafetyProtocolCard riskSafety={effectiveRiskSafety} surface="checkin_result" />
+        </div>
 
         {/* Two complementary directional cards (hidden when safety protocol demands pause) */}
         {!safetySuppressed && (
@@ -681,7 +774,7 @@ export function CheckinResultPage() {
           </div>
         )}
 
-        {/* Compact footer row */}
+        {/* Extra: registrar no diário continua a um toque, abaixo de tudo. */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -696,21 +789,10 @@ export function CheckinResultPage() {
               navigate("/journal", { state: { contextLabel: "check-in" } });
             }}
             className="cr-btn cr-btn--outline cr-btn--lg"
+            style={{ width: "100%", borderRadius: 999, borderColor: "#DEC0B9", color: "#1D1B1A" }}
           >
             <BookOpen size={14} strokeWidth={2.1} aria-hidden="true" />
             <span>{l("Registrar no Diário", "Write in Journal")}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              tapHaptic();
-              navigate("/home", { replace: true });
-            }}
-            className="cr-btn cr-btn--primary cr-btn--lg"
-          >
-            <span>{l("Ir para o início", "Go to home")}</span>
-            <ArrowRight size={14} strokeWidth={2.2} aria-hidden="true" />
           </button>
         </motion.div>
       </div>

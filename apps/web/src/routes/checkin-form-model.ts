@@ -1,9 +1,166 @@
 import type { CheckinEntry } from "../features/aura/types";
 
 export const CHECKIN_EMOTION_IDS = [
-  "radiant", "calm", "happy", "anxious", "tired", "focused", "sad", "angry",
+  // Os 8 chips do passo 1 (Stitch): Serena, Grata, Confiante, Animada,
+  // Cansada, Ansiosa, Pensativa, Leve. `tired`/`anxious` já existiam; os
+  // outros seis são ids novos — emoção é texto livre no contrato do backend
+  // (`emotions: string[]`, máx. 3), então nenhum dado antigo muda de sentido.
+  "serene", "grateful", "confident", "animated", "tired", "anxious",
+  "thoughtful", "light",
+  // Extras recolhidos abaixo dos 8: as emoções que a tela já coletava
+  // continuam alcançáveis e a voz continua podendo preenchê-las.
+  "radiant", "calm", "happy", "focused", "sad", "angry",
   "stressed", "sensitive", "exhausted", "agitated",
 ] as const;
+
+/** Os 8 chips de emoção do passo 1, na ordem da tela do Stitch. */
+export const CHECKIN_PRIMARY_EMOTION_IDS = [
+  "serene", "grateful", "confident", "animated",
+  "tired", "anxious", "thoughtful", "light",
+] as const;
+
+/**
+ * Os 6 chips de mente do passo 2 (Stitch). O id exato vai em
+ * `signalMetadata.mindState`; `presenceState` (passado/presente/futuro)
+ * continua sendo derivado para quem já lê esse campo.
+ */
+export const CHECKIN_MIND_STATE_IDS = [
+  "mente_clara", "presente", "acelerada", "dispersa", "tranquila", "sobrecarregada",
+] as const;
+
+export type CheckinMindState = (typeof CHECKIN_MIND_STATE_IDS)[number];
+
+export function presenceStateForMindState(
+  mindState: CheckinMindState | null,
+): "past" | "present" | "future" | null {
+  switch (mindState) {
+    case "mente_clara":
+    case "presente":
+    case "tranquila":
+      return "present";
+    case "acelerada":
+    case "sobrecarregada":
+      return "future";
+    case "dispersa":
+      return null;
+    default:
+      return null;
+  }
+}
+
+/**
+ * Os 10 chips do passo 3 (Stitch) são áreas neutras ("Sono", "Trabalho");
+ * o dado gravado continua sendo o fator existente mais próximo, para a
+ * leitura do backend (valência em `checkin-factors.ts`) não mudar. A área
+ * exata tocada vai em `signalMetadata.influenceAreas` — é ela que distingue
+ * "Manhã ao sol" de "Natureza", que mapeiam para o mesmo `fresh_air`.
+ * Todos os outros fatores existentes ficam nos extras recolhidos abaixo.
+ */
+export const CHECKIN_INFLUENCE_AREAS = [
+  { id: "sono", factorId: "slept_well" },
+  { id: "manha_ao_sol", factorId: "fresh_air" },
+  { id: "trabalho", factorId: "work_pressure" },
+  { id: "relacoes", factorId: "good_talk" },
+  { id: "movimento_fisico", factorId: "exercise" },
+  { id: "alimentacao", factorId: "healthy_meal" },
+  { id: "redes_sociais", factorId: "social_drain" },
+  { id: "natureza", factorId: "fresh_air" },
+  { id: "financas", factorId: "financial_stress" },
+  { id: "descanso", factorId: "rest" },
+] as const;
+
+export type CheckinInfluenceAreaId = (typeof CHECKIN_INFLUENCE_AREAS)[number]["id"];
+
+/**
+ * Liga/desliga uma área do passo 3 mantendo `factors` em sincronia, sem
+ * apagar fator escolhido nos extras: desligar uma área só remove o fator
+ * mapeado quando nenhuma outra área selecionada mapeia para ele.
+ */
+export function toggleInfluenceArea(
+  areas: readonly string[],
+  factors: readonly string[],
+  areaId: string,
+): { areas: string[]; factors: string[] } {
+  const area = CHECKIN_INFLUENCE_AREAS.find((item) => item.id === areaId);
+  if (!area) return { areas: [...areas], factors: [...factors] };
+  if (!areas.includes(areaId)) {
+    return {
+      areas: [...areas, areaId],
+      factors: factors.includes(area.factorId) ? [...factors] : [...factors, area.factorId],
+    };
+  }
+  const nextAreas = areas.filter((id) => id !== areaId);
+  const stillMapped = CHECKIN_INFLUENCE_AREAS.some(
+    (item) => item.factorId === area.factorId && nextAreas.includes(item.id),
+  );
+  return {
+    areas: nextAreas,
+    factors: stillMapped ? [...factors] : factors.filter((id) => id !== area.factorId),
+  };
+}
+
+/**
+ * Passo 4 mostra botões 1–5; o dado gravado continua 1–10 (contrato e
+ * histórico). `n * 2` mantém inteiro em todas as escalas — inclusive
+ * `focusScore`, que o backend exige inteiro — e a volta é o botão mais
+ * próximo do valor gravado.
+ */
+export function fivePointToTenPoint(value: number): number {
+  return Math.max(1, Math.min(5, Math.round(value))) * 2;
+}
+
+export function tenPointToFivePoint(value: number | null): number | null {
+  if (value === null || !Number.isFinite(value)) return null;
+  return Math.max(1, Math.min(5, Math.round(value / 2)));
+}
+
+export type SuggestedCheckinScores = {
+  humor: number;
+  energia: number;
+  source: "yesterday" | "today" | "previous";
+};
+
+/**
+ * Humor/energia pré-preenchidos do passo 1: o check-in mais recente antes
+ * de hoje (ontem, no caso comum do selo "Sugerido a partir de ontem").
+ * Sem histórico anterior, cai para o de hoje (segundo check-in do dia);
+ * sem nenhum, `null` — a tela não inventa número.
+ */
+export function suggestedCheckinScores(
+  history: readonly Pick<CheckinEntry, "date" | "humor" | "energia">[] | null | undefined,
+  todayKey: string,
+): SuggestedCheckinScores | null {
+  if (!history || history.length === 0) return null;
+  const yesterday = new Date(`${todayKey}T12:00:00`);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayKey = [
+    yesterday.getFullYear(),
+    String(yesterday.getMonth() + 1).padStart(2, "0"),
+    String(yesterday.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  let bestBefore: { key: string; humor: number; energia: number } | null = null;
+  let bestToday: { humor: number; energia: number } | null = null;
+  for (const entry of history) {
+    const key = typeof entry.date === "string" ? entry.date.slice(0, 10) : "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+    if (typeof entry.humor !== "number" || typeof entry.energia !== "number") continue;
+    if (key < todayKey && (!bestBefore || key >= bestBefore.key)) {
+      bestBefore = { key, humor: entry.humor, energia: entry.energia };
+    } else if (key === todayKey) {
+      bestToday = { humor: entry.humor, energia: entry.energia };
+    }
+  }
+  if (bestBefore) {
+    return {
+      humor: bestBefore.humor,
+      energia: bestBefore.energia,
+      source: bestBefore.key === yesterdayKey ? "yesterday" : "previous",
+    };
+  }
+  if (bestToday) return { ...bestToday, source: "today" };
+  return null;
+}
 
 export const CHECKIN_FACTOR_IDS = [
   "slept_well", "slept_little", "woke_up_night", "exercise", "no_exercise", "healthy_meal",
