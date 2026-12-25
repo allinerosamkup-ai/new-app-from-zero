@@ -65,3 +65,25 @@ describe("Hoje idêntica ao Stitch", () => {
     expect(hoje).toContain(".home-stitch.home-collapsed>");
   });
 });
+
+describe("cores originais e mudança de cor por fase", () => {
+  const globals = fs.readFileSync(path.join(import.meta.dirname, "globals.css"), "utf8");
+  it("fundo e superfícies seguem a fase, CTA verde fixo", () => {
+    expect(css).toContain("var(--phase-bg)");
+    expect(css).toContain("color-mix(in srgb, #ffffff 86%, var(--phase-accent-soft))");
+    expect(css).toMatch(/\.stitch-primary-cta \{[^}]*background: var\(--cta-primary\) !important;/s);
+  });
+  it("paletas de fase na família original, sólido sempre verde fechado", () => {
+    for (const phase of ["elevated","flowing","stable","falling","low","depleted","recovering","mixed","insufficient_data"]) {
+      const block = globals.match(new RegExp(`\\[data-airia-phase="${phase}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+      expect(block, phase).toContain("--phase-accent-solid:#3D674D");
+      expect(block, phase).not.toMatch(/#A8493A|#D98274|#8B5B1E/i);
+    }
+    expect(globals).toContain("--phase-bg:#EFF9F1"); // positiva brilha menta
+    expect(globals).toContain("--phase-bg:#FDF6F2"); // queda acolhe suave
+  });
+  it("halo do mascote é brilho difuso, sem anel", () => {
+    expect(css).toMatch(/\.stitch-mascot::before \{[^}]*radial-gradient[^}]*blur\(18px\)/s);
+    expect(css).not.toMatch(/\.stitch-mascot::before \{[^}]*border/s);
+  });
+});

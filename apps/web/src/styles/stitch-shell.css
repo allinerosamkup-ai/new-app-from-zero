@@ -554,3 +554,49 @@ input[type="range"]::-moz-range-thumb {
 /* Mascote da navegação (aparece na home): sem anel, círculo ou halo */
 .airia-nav-center,.airia-nav-center.active,.aura-layout-root .airia-nav-center,.aura-layout-root .airia-nav-center.active{background:transparent!important;border:0!important;border-color:transparent!important;box-shadow:none!important}
 .airia-nav-center svg{filter:none!important}
+
+/* ══ Cores originais + mudança de cor por estado (25/12 noite) ══
+   Estrutura idêntica ao Stitch; a cor volta a respirar com a fase:
+   fundo, superfícies, bordas e atmosfera mudam suavemente (--phase-*).
+   Zona positiva brilha menta, queda acolhe rosa/creme suave.
+   CTA sempre verde sálvia fechado, nunca terracota. */
+.aura-layout-root {
+  background:
+    radial-gradient(ellipse 120% 60% at 50% -10%, color-mix(in srgb, var(--phase-accent) 20%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--phase-bg) 0%, color-mix(in srgb, var(--phase-bg) 55%, #fef8f6) 55%, #fef8f6 100%) !important;
+  transition: background 620ms ease;
+}
+.aura-layout-root .home-stitch { background: transparent !important; }
+.aura-layout-root .home-stitch .mini-chart-area,
+.aura-layout-root .home-stitch section,
+.aura-layout-root .home-stitch .aura-card,
+.aura-layout-root .home-stitch .home-cycle-card,
+.aura-layout-root .aura-card {
+  background: color-mix(in srgb, #ffffff 86%, var(--phase-accent-soft)) !important;
+  border: 1px solid color-mix(in srgb, var(--phase-border) 55%, transparent) !important;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--phase-accent) 12%, transparent) !important;
+  transition: background 520ms ease, border-color 520ms ease, box-shadow 520ms ease;
+}
+.aura-layout-root .stitch-eyebrow { color: var(--phase-accent-text) !important; }
+.aura-layout-root .stitch-zone-chip {
+  background: var(--phase-accent-soft) !important;
+  color: var(--phase-accent-text) !important;
+  transition: background 520ms ease, color 520ms ease;
+}
+.aura-layout-root .home-more-toggle { color: var(--phase-accent-text) !important; }
+/* Halo de atmosfera atrás do mascote: brilho difuso da fase, sem anel,
+   sem círculo, sem contorno — o blob continua idêntico ao Stitch. */
+.aura-layout-root .stitch-mascot::before {
+  content: ""; position: absolute; inset: 6% -8%;
+  background: radial-gradient(ellipse at 50% 55%, var(--phase-aura-glow) 0%, transparent 68%);
+  filter: blur(18px); pointer-events: none; z-index: 0;
+  transition: background 620ms ease;
+}
+.aura-layout-root .stitch-mascot-svg { position: relative; z-index: 1; }
+.aura-layout-root .stitch-primary-cta {
+  background: var(--cta-primary) !important;
+  box-shadow: 0 6px 20px var(--phase-aura-glow) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-layout-root, .aura-layout-root .aura-card { transition: none; }
+}
