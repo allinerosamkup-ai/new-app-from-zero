@@ -787,3 +787,99 @@ button[style*="--phase-accent-solid"], a[style*="--phase-accent-solid"] {
 .bottom-nav.airia-bottom-nav .airia-nav-center:focus-visible {
   outline: 3px solid rgba(136, 182, 150, 0.65); outline-offset: -3px;
 }
+
+/* ══ LITERAL Stitch (MCP get_screen Hoje, 25/12) — sem invenção ══
+   Referência: nav fixed bottom-0 bg-white border-t; inner max-w-md
+   px-gutter-md(16) h-20(80) grid-cols-5; item flex-col gap-gutter-xs(4),
+   ícone headline-md(22) Material Symbols, label-sm 12/16 ls.2 w600;
+   ativo só text-sage-action #3D674D + FILL 1, inativo on-surface-variant
+   (trocado p/ cinza-sálvia original, sem marrom/terracota); centro
+   -mt-6(-24) w-16 h-16(64) rounded-full bg-blob-cream #FFFDF9
+   border-2 border-sage-positive #88B696 shadow-md, svg w-12(48), sem rótulo.
+   Primário: bg-sage-action chapado, label-lg 15/20 ls.1 w700,
+   px-gutter-xl(32) py-gutter-md(16) rounded-full shadow-md,
+   active:scale-95 hover:opacity-95, transição 150ms ease-out. */
+:root {
+  --btn-primary-bg: #3d674d;
+  --btn-primary-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+  --btn-primary-shadow-hover: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+}
+.btn-primary, .btn-aura-primary, .editorial-btn-primary, .aura-btn-primary,
+.airia-button--primary, .ui-btn-gradient, .stitch-primary-cta,
+.cr-btn--primary, .qcc-btn--primary, .ow-root .ow-btn--primary {
+  background: #3d674d !important;
+  font-size: 15px !important; line-height: 20px; letter-spacing: .1px; font-weight: 700 !important;
+  padding: 16px 32px !important; min-height: 52px;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1) !important;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
+}
+.btn-primary:hover:not(:disabled), .btn-aura-primary:hover:not(:disabled),
+.aura-btn-primary:hover:not(:disabled), .airia-button--primary:hover:not(:disabled),
+.cr-btn--primary:hover:not(:disabled), .qcc-btn--primary:hover:not(:disabled),
+.ow-root .ow-btn--primary:hover:not(:disabled), .stitch-primary-cta:hover:not(:disabled) {
+  opacity: .95; filter: none; transform: none;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1) !important;
+}
+.btn-primary:active:not(:disabled), .btn-aura-primary:active:not(:disabled),
+.cr-btn:active:not(:disabled), .qcc-btn:active:not(:disabled),
+.ow-root .ow-btn:active:not(:disabled), .btn-ghost:active:not(:disabled),
+.btn-secondary:active:not(:disabled), .chip:active, .emotion-chip:active, .factor-chip:active {
+  transform: scale(.95); box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1) !important;
+}
+/* secundário Stitch: branco, border outline-variant (→ sálvia claro original), label-lg, px32 py16 */
+.btn-ghost, .btn-secondary, .cr-btn--outline, .qcc-btn--outline, .ow-root .ow-btn--ghost {
+  background: #ffffff !important; border: 1px solid #d8e6dc !important;
+  color: #1d1b1a !important; box-shadow: none;
+  font-size: 15px; line-height: 20px; font-weight: 700; padding: 16px 32px; min-height: 52px;
+}
+.btn-ghost:hover:not(:disabled), .btn-secondary:hover:not(:disabled),
+.cr-btn--outline:hover:not(:disabled), .qcc-btn--outline:hover:not(:disabled) {
+  background: #f8f2f0 !important; border-color: #d8e6dc !important; transform: none;
+}
+/* chips Stitch: emotion px16 py8, factor px16 py16, label-lg, branco border; selecionado mint+sage */
+.chip, .emotion-chip {
+  min-height: 0; padding: 8px 16px; font-size: 15px; line-height: 20px; font-weight: 700;
+  background: #ffffff; border: 1px solid #d8e6dc; color: #1d1b1a; box-shadow: none;
+}
+.factor-chip {
+  min-height: 0; padding: 16px; font-size: 15px; line-height: 20px; font-weight: 700;
+  background: #ffffff; border: 1px solid #d8e6dc; color: #1d1b1a; box-shadow: none;
+}
+.chip.selected, .chip[aria-pressed="true"], .emotion-chip.selected,
+.emotion-chip[aria-pressed="true"], .factor-chip.selected, .factor-chip[aria-pressed="true"] {
+  background: #d8f0df !important; border: 1px solid #3d674d !important;
+  color: #254f36 !important; box-shadow: none;
+}
+/* barra inferior literal */
+.bottom-nav.airia-bottom-nav {
+  height: calc(80px + env(safe-area-inset-bottom)) !important; min-height: 80px;
+  padding: 0 16px env(safe-area-inset-bottom) !important;
+  background: #ffffff !important; border-top: 1px solid #e7e1df !important;
+  box-shadow: none !important; align-items: center !important;
+}
+.bottom-nav.airia-bottom-nav .airia-nav-item {
+  min-height: 0; padding: 0 !important; gap: 4px; border-radius: 0;
+  background: transparent !important; color: #5c665e;
+}
+.bottom-nav.airia-bottom-nav .airia-nav-icon {
+  font-size: 22px; line-height: 28px; width: 22px; height: 28px; overflow: hidden;
+  font-variation-settings: 'FILL' 0;
+}
+.bottom-nav.airia-bottom-nav .airia-nav-label {
+  font-size: 12px !important; line-height: 16px; font-weight: 600; letter-spacing: .2px;
+}
+.bottom-nav.airia-bottom-nav .airia-nav-item.active { color: #3d674d !important; background: transparent !important; }
+.bottom-nav.airia-bottom-nav .airia-nav-item.active .airia-nav-icon { font-variation-settings: 'FILL' 1; }
+.bottom-nav.airia-bottom-nav .airia-nav-item:hover:not(.active) { color: #1d1b1a; }
+.bottom-nav.airia-bottom-nav .airia-nav-center {
+  flex: 0 0 64px !important; width: 64px !important; min-width: 64px !important;
+  height: 64px !important; min-height: 64px !important;
+  margin-top: -24px !important; padding: 0 !important;
+  border-radius: 9999px !important; background: #fffdf9 !important;
+  border: 2px solid #88b696 !important;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1) !important;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 150ms ease-out;
+}
+.bottom-nav.airia-bottom-nav .airia-nav-center:active { transform: scale(.95); }
+.bottom-nav.airia-bottom-nav .airia-nav-center-mascot { width: 48px !important; height: 48px !important; }

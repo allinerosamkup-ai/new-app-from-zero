@@ -88,38 +88,37 @@ describe("cores originais e mudança de cor por fase", () => {
   });
 });
 
-describe("botões bonitos padrão Stitch/original", () => {
-  it("primário pílula verde fechado, sombra suave, Jakarta 700, altura confortável", () => {
-    expect(css).toContain("--btn-primary-bg: linear-gradient(180deg, #47755a");
-    expect(css).toMatch(/\.stitch-primary-cta \{[^}]*min-height: 56px/s);
-    expect(css).toMatch(/\.cr-btn--primary, \.qcc-btn--primary[\s\S]*?border-radius: 9999px !important/);
-    expect(css).toContain("box-shadow: var(--btn-primary-shadow) !important");
+describe("botões e barra LITERAIS do Stitch (MCP Hoje)", () => {
+  it("primário chapado sage-action, label-lg, px32 py16, shadow-md, scale-95", () => {
+    expect(css).toContain("--btn-primary-bg: #3d674d;");
+    expect(css).toMatch(/\.stitch-primary-cta,[\s\S]*?background: #3d674d !important/);
+    expect(css).toContain("padding: 16px 32px !important; min-height: 52px;");
+    expect(css).toContain("transform: scale(.95)");
+    expect(css).toContain("opacity: .95; filter: none; transform: none;");
   });
-  it("secundário branco borda sálvia, chips pílula, aba ativa verde", () => {
-    expect(css).toMatch(/\.btn-secondary, \.cr-btn--outline[\s\S]*?background: #ffffff !important/);
-    expect(css).toContain("border: 1.5px solid var(--btn-border-sage) !important");
-    expect(css).toMatch(/\.chip\.selected[\s\S]*?color: #ffffff !important/);
-    expect(css).toContain('.ow-segmented__btn[aria-selected="true"] .ow-segmented__indicator');
+  it("secundário branco border 1px, chips Stitch, selecionado mint+sage", () => {
+    expect(css).toContain("border: 1px solid #d8e6dc !important");
+    expect(css).toMatch(/\.chip, \.emotion-chip \{[\s\S]*?padding: 8px 16px/);
+    expect(css).toMatch(/\.factor-chip \{[\s\S]*?padding: 16px;/);
+    expect(css).toMatch(/\.emotion-chip\[aria-pressed="true"\][\s\S]*?background: #d8f0df !important; border: 1px solid #3d674d !important/);
   });
-  it("hover levanta, press afunda, disabled apaga, foco visível", () => {
-    expect(css).toContain("transform: translateY(-1px)");
-    expect(css).toContain("transform: scale(0.97)");
-    expect(css).toMatch(/\.btn-primary:disabled[\s\S]*?opacity: 0\.45 !important/);
-    expect(css).toContain(":focus-visible");
+  it("barra h-20 branca border-t, item gap4 ícone22 label12/16 w600, ativo só verde FILL", () => {
+    expect(css).toContain("height: calc(80px + env(safe-area-inset-bottom)) !important");
+    expect(css).toContain("padding: 0 16px env(safe-area-inset-bottom) !important;");
+    expect(css).toMatch(/\.airia-nav-icon \{[\s\S]*?font-size: 22px/);
+    expect(css).toContain("font-size: 12px !important; line-height: 16px; font-weight: 600; letter-spacing: .2px;");
+    expect(css).toMatch(/\.airia-nav-item\.active \{ color: #3d674d !important; background: transparent !important; \}/);
+    expect(css).toContain("font-variation-settings: 'FILL' 1;");
   });
-});
-
-describe("barra inferior bonita padrão Stitch", () => {
-  it("branca ponta a ponta, respiro, rótulo legível, ativo verde", () => {
-    expect(css).toMatch(/\.bottom-nav\.airia-bottom-nav \{[^}]*width: 100% !important[^}]*background: #ffffff !important/s);
-    expect(css).toMatch(/\.airia-nav-item \{[^}]*min-height: 60px/s);
-    expect(css).toContain("font-size: 11.5px !important");
-    expect(css).toMatch(/\.airia-nav-item\.active \{ color: #2f513c !important; \}/);
-  });
-  it("mascote centro sem caixa, com rótulo Airia", () => {
-    expect(css).toMatch(/\.airia-nav-center \{[^}]*background: transparent !important; border: 0 !important; box-shadow: none !important;/s);
+  it("centro -mt-6 64 círculo blob-cream border-2 sage-positive, svg48, sem rótulo nem pílula", () => {
+    expect(css).toContain("margin-top: -24px !important;");
+    expect(css).toMatch(/\.airia-nav-center \{[\s\S]*?width: 64px !important[\s\S]*?background: #fffdf9 !important;[\s\S]*?border: 2px solid #88b696 !important;/);
+    expect(css).toContain(".airia-nav-center-mascot { width: 48px !important; height: 48px !important; }");
     const layout = fs.readFileSync(path.join(import.meta.dirname, "../routes/aura-layout.tsx"), "utf8");
-    expect(layout).toContain("airia-nav-center-label");
-    expect(layout).toContain('background: "#d8f0df"');
+    expect(layout).not.toContain("airia-nav-center-label");
+    expect(layout).not.toContain("airia-nav-active-pill");
+    for (const icon of ["home", "auto_awesome", "insights", "book_2"]) expect(layout).toContain(`>${icon}</span>`);
+    const home = fs.readFileSync(path.join(import.meta.dirname, "../routes/home-page.tsx"), "utf8");
+    expect(home).not.toContain("home-chart-tab-pill");
   });
 });

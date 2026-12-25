@@ -10,7 +10,6 @@ import { supabase } from "../lib/supabase";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { AutonomousAIEngine } from "../components/AutonomousAIEngine";
 import { AuraIcon } from "../components/AuraIcon";
-import { AiriaMascot } from "../components/airia/AiriaMascot";
 import { useHabitReminders } from "../hooks/useHabitReminders";
 import { getActivationState } from "../features/aura/activation";
 import { requiresMandatoryOnboarding } from "../features/aura/onboarding-route-guard";
@@ -43,39 +42,21 @@ const NAV_ITEMS: NavItem[] = [
     side: "left",
     labelKey: "nav.home",
     route: "/home",
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5Z" />
-        <path d="M9 21V12h6v9" />
-      </svg>
-    ),
+    icon: <span className="material-symbols-outlined airia-nav-icon" aria-hidden="true">home</span>,
   },
   {
     key: "goals",
     side: "left",
     labelKey: "nav.metas",
     route: "/goals",
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="9" />
-        <circle cx="12" cy="12" r="5" />
-        <circle cx="12" cy="12" r="1.5" />
-      </svg>
-    ),
+    icon: <span className="material-symbols-outlined airia-nav-icon" aria-hidden="true">auto_awesome</span>,
   },
   {
     key: "planner",
     side: "left",
     labelKey: "nav.planner",
     route: "/planner",
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="4" width="18" height="18" rx="2" />
-        <line x1="16" y1="2" x2="16" y2="6" />
-        <line x1="8" y1="2" x2="8" y2="6" />
-        <line x1="3" y1="10" x2="21" y2="10" />
-      </svg>
-    ),
+    icon: <span className="material-symbols-outlined airia-nav-icon" aria-hidden="true">calendar_month</span>,
   },
   {
     key: "aura",
@@ -89,27 +70,14 @@ const NAV_ITEMS: NavItem[] = [
     side: "right",
     labelKey: "nav.insights",
     route: "/insights",
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="3 15 8 10 13 13 21 5" />
-        <polyline points="15 5 21 5 21 11" />
-      </svg>
-    ),
+    icon: <span className="material-symbols-outlined airia-nav-icon" aria-hidden="true">insights</span>,
   },
   {
     key: "journal",
     side: "right",
     labelKey: "nav.journal",
     route: "/journal",
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-        <line x1="8" y1="7" x2="16" y2="7" />
-        <line x1="8" y1="11" x2="16" y2="11" />
-        <line x1="8" y1="15" x2="12" y2="15" />
-      </svg>
-    ),
+    icon: <span className="material-symbols-outlined airia-nav-icon" aria-hidden="true">book_2</span>,
   },
 ];
 
@@ -209,23 +177,8 @@ export function AuraLayout() {
         style={{ position: "relative" }}
         onClick={() => { tapHaptic(); navigate(item.route); }}
       >
-        {isActive && (
-          <motion.span
-            layoutId="airia-nav-active-pill"
-            transition={{ type: "spring", stiffness: 420, damping: 32 }}
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: "0 2px",
-              borderRadius: 9999,
-              background: "#d8f0df",
-              border: "0",
-              zIndex: 0,
-            }}
-          />
-        )}
-        <span className="mb-0.5" style={{ position: "relative", zIndex: 1 }}>{item.icon}</span>
-        <span className="airia-nav-label text-[10px] font-bold tracking-normal" style={{ position: "relative", zIndex: 1 }}>{t(item.labelKey)}</span>
+        {item.icon}
+        <span className="airia-nav-label">{t(item.labelKey)}</span>
       </motion.button>
     );
   }
@@ -507,8 +460,14 @@ export function AuraLayout() {
           aria-label={t(centerNavItem.labelKey)}
           onClick={() => { tapHaptic(); navigate(centerNavItem.route); }}
         >
-          <AiriaMascot phase={moodPhase} size={88} decorative />
-          <span className="airia-nav-center-label">{t(centerNavItem.labelKey)}</span>
+          <svg viewBox="0 0 64 64" className="airia-nav-center-mascot" aria-hidden="true">
+            <path d="M 32 8 C 48 8, 56 20, 56 35 C 56 50, 46 56, 32 56 C 18 56, 8 50, 8 35 C 8 20, 16 8, 32 8 Z" fill="#FFFDF9" />
+            <ellipse cx="18" cy="37" rx="5" ry="3" fill="#FDB2BF" />
+            <ellipse cx="46" cy="37" rx="5" ry="3" fill="#FDB2BF" />
+            <circle cx="24" cy="30" r="2.5" fill="#1D1B1A" />
+            <circle cx="40" cy="30" r="2.5" fill="#1D1B1A" />
+            <path d="M 28 36 Q 32 40 36 36" fill="none" stroke="#1D1B1A" strokeWidth="2" strokeLinecap="round" />
+          </svg>
         </motion.button>
         <div style={{ display: "flex", flex: 1, minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
           {rightNavItems.map(renderNavItem)}

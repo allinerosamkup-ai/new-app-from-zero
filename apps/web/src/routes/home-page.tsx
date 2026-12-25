@@ -57,7 +57,6 @@ import {
   Activity,
   Target,
   TrendingUp,
-  ChevronRight,
   Wind,
   Sparkles,
   Pencil,
@@ -109,13 +108,6 @@ type ChartPoint = {
 };
 
 type HomeChartMode = "week" | "monthly" | "day" | "forecast";
-
-const HOME_CHART_TABS: Array<{ id: HomeChartMode; labelKey: string }> = [
-  { id: "week", labelKey: "home.weekTab" },
-  { id: "monthly", labelKey: "home.monthlyTab" },
-  { id: "day", labelKey: "home.todayTab" },
-  { id: "forecast", labelKey: "home.forecastTab" },
-];
 
 const EMPTY_HOME_TASK_TITLES: string[] = [];
 
@@ -779,11 +771,6 @@ export function HomePage() {
     }
     return t("home.moodEnergyAvg");
   })();
-  const advanceHomeChartMode = () => {
-    const currentIndex = HOME_CHART_TABS.findIndex((tab) => tab.id === homeChartMode);
-    const nextIndex = (currentIndex + 1) % HOME_CHART_TABS.length;
-    setHomeChartMode(HOME_CHART_TABS[nextIndex].id);
-  };
 
   useEffect(() => {
     const t = setInterval(() => setClockTime(new Date()), 60_000);
@@ -1606,72 +1593,6 @@ export function HomePage() {
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <TrendingUp size={14} color="var(--horizon)" />
               <span className="chart-title">{l("Humor × Energia", "Mood × Energy")}</span><span className="stitch-zone-chip">{l("Zona positiva (7+)", "Positive zone (7+)")}</span>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "flex-end", marginLeft: "auto" }}>
-              <div style={{ display: "flex", padding: 3, borderRadius: 999, background: "rgba(244,240,234,.95)", border: "1px solid rgba(17,24,39,.06)" }}>
-                {HOME_CHART_TABS.map((option) => {
-                  const active = homeChartMode === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => {
-                        tapHaptic();
-                        setHomeChartMode(option.id);
-                      }}
-                      style={{
-                        position: "relative",
-                        border: "none",
-                        background: "transparent",
-                        color: active ? "var(--phase-accent-text)" : "var(--text-2)",
-                        borderRadius: 999,
-                        padding: "5px 9px",
-                        fontSize: 11.5,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="home-chart-tab-pill"
-                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                          style={{
-                            position: "absolute",
-                            inset: 0,
-                            borderRadius: 999,
-                            background: "var(--phase-accent-soft)",
-                            zIndex: 0,
-                          }}
-                        />
-                      )}
-                      <span style={{ position: "relative", zIndex: 1 }}>{t(option.labelKey)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  tapHaptic();
-                  advanceHomeChartMode();
-                }}
-                aria-label={t("home.nextChartAria")}
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 999,
-                  border: "1px solid var(--warm-border)",
-                  background: "rgba(255,255,255,.85)",
-                  color: "var(--text-3)",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  padding: 0,
-                }}
-              >
-                <ChevronRight size={14} />
-              </button>
             </div>
             <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
               <span style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>
