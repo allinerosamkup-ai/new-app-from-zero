@@ -34,16 +34,51 @@
   background: rgba(255, 255, 255, 0.92) !important;
   border: 1px solid rgba(70, 99, 79, 0.14) !important;
   box-shadow: 0 18px 40px rgba(70, 99, 79, 0.12) !important;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
 }
-.home-stitch .mini-chart-area svg {
+/* Só o gráfico (filho direto do cartão) cresce. Ícones do cabeçalho
+   (seta TrendingUp, chevron) são svg aninhados e ficam pequenos —
+   sem este escopo, a seta virava um ícone gigante empurrando o título. */
+.home-stitch .mini-chart-area > svg {
   width: 100%;
   height: 190px;
+  display: block;
+}
+.home-stitch .mini-chart-area .chart-header svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+.home-stitch .mini-chart-area .chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.home-stitch .mini-chart-area .chart-header > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.home-stitch .mini-chart-area .chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 100%;
 }
 .home-stitch .chart-title {
   font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.01em;
   color: var(--stitch-ink);
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Mascote presente, reagindo: halo menta respirando (brilha na zona alta,
