@@ -9,6 +9,7 @@
 // Fallback: pt-BR.
 
 import i18n from "i18next";
+import { useCallback } from "react";
 import { initReactI18next } from "react-i18next";
 import { useSyncExternalStore } from "react";
 import LanguageDetector from "i18next-browser-languagedetector";
@@ -128,7 +129,7 @@ export function useLanguage(): string {
 /** Reactive helper for long-form/editorial copy that would make locale catalogs unreadable. */
 export function useLocalizedCopy() {
   const language = useLanguage();
-  return (portuguese: string, english: string) => selectLocalizedCopy(language, portuguese, english);
+  return useCallback((portuguese: string, english: string) => selectLocalizedCopy(language, portuguese, english), [language]);
 }
 
 export default i18n;

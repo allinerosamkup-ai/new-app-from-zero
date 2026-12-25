@@ -135,7 +135,7 @@ describe("BillingPage", () => {
     const root = createRoot(host);
     await act(async () => root.render(<MemoryRouter><BillingPage /></MemoryRouter>));
     await act(async () => { await Promise.resolve(); });
-    expect(host.textContent).toContain("A compra da Airia Pro está indisponível agora");
+    expect(host.textContent).toContain("Continue com a Airia Pro pela Cakto");
     expect(host.textContent).toContain("Seu acesso atual continua valendo");
     expect(host.textContent).toContain("Verificar de novo");
     await act(async () => root.unmount());
@@ -149,7 +149,7 @@ describe("BillingPage", () => {
     await act(async () => { await Promise.resolve(); });
     expect([...host.querySelectorAll("button")].filter((button) => button.disabled)).toHaveLength(0);
     expect(host.textContent).not.toContain("Escolher este plano");
-    expect(host.textContent).toContain("A compra da Airia Pro está indisponível agora");
+    expect(host.textContent).toContain("Continue com a Airia Pro pela Cakto");
     await act(async () => root.unmount());
   });
 

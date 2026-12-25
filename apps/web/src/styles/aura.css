@@ -2993,8 +2993,8 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 /* ─── Checkin Result ─── */
 .result-shell {
   flex: 1;
-  overflow-y: auto;
-  min-height: 100vh;
+  overflow: visible;
+  min-height: auto;
   background: transparent;
   color: var(--text-1);
 }

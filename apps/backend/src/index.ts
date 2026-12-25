@@ -3012,6 +3012,9 @@ export function createApp(dependencies: AppDependencies = {}) {
    * tabela, mesmo upsert. Zero migração.
    */
   const ProfileTraitsSchema = z.object({
+    fullName: z.string().trim().min(1).max(80).optional(),
+    cycleStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+    cycleLength: z.number().int().min(15).max(60).nullable().optional(),
     biologicalSex: BiologicalSexSchema.nullable().optional(),
     medicationCurrentlyUsing: z.boolean().nullable().optional(),
     priorDiagnoses: z.array(PriorDiagnosisSchema).max(5).optional(),
@@ -3028,11 +3031,22 @@ export function createApp(dependencies: AppDependencies = {}) {
       if (traits.medicationCurrentlyUsing !== undefined) data.medicationCurrentlyUsing = traits.medicationCurrentlyUsing;
       if (traits.priorDiagnoses !== undefined) data.priorDiagnoses = traits.priorDiagnoses;
 
-      await prisma.onboardingResponse.upsert({
-        where: { userId },
-        update: data as any,
-        create: { userId, ...(data as any) },
-      });
+      const profileData: Record<string, unknown> = {};
+      if (traits.fullName !== undefined) profileData.fullName = traits.fullName;
+      if (traits.cycleStart !== undefined) profileData.cycleStart = traits.cycleStart ? new Date(`${traits.cycleStart}T00:00:00.000Z`) : null;
+      if (traits.cycleLength !== undefined) profileData.cycleLength = traits.cycleLength;
+      await prisma.$transaction([
+        prisma.onboardingResponse.upsert({
+          where: { userId },
+          update: data as any,
+          create: { userId, ...(data as any) },
+        }),
+        ...(Object.keys(profileData).length ? [prisma.profile.upsert({
+          where: { id: userId },
+          update: profileData as any,
+          create: { id: userId, ...(profileData as any) },
+        })] : []),
+      ]);
       return res.json({ saved: true });
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -3046,10 +3060,21 @@ export function createApp(dependencies: AppDependencies = {}) {
   app.post('/api/onboarding/complete', async (req: Request, res: Response) => {
     const userId = (req as AuthRequest).userId;
     try {
+      const body = z.object({
+        fullName: z.string().trim().min(1).max(80).optional(),
+        cycleStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        cycleLength: z.number().int().min(15).max(60).optional(),
+      }).parse(req.body ?? {});
+      const profileData = {
+        onboardingDone: true,
+        ...(body.fullName ? { fullName: body.fullName } : {}),
+        ...(body.cycleStart ? { cycleStart: new Date(`${body.cycleStart}T00:00:00.000Z`) } : {}),
+        ...(body.cycleLength ? { cycleLength: body.cycleLength } : {}),
+      };
       await prisma.profile.upsert({
         where: { id: userId },
-        update: { onboardingDone: true },
-        create: { id: userId, onboardingDone: true },
+        update: profileData,
+        create: { id: userId, ...profileData },
       });
       const billing = await billingAccessService.grantInitialTrial(userId);
       return res.json({ saved: true, billing });
@@ -5385,7 +5410,7 @@ app.get('/api/journal/sessions', requireAuth, async (req: Request, res: Response
     try {
       const [prefs, profile, onboarding] = await Promise.all([
         prisma.userPreference.findUnique({ where: { userId } }),
-        prisma.profile.findUnique({ where: { id: userId }, select: { fullName: true } }),
+        prisma.profile.findUnique({ where: { id: userId }, select: { fullName: true, cycleStart: true, cycleLength: true, onboardingDone: true } }),
         // O gate do bloco menstrual vive aqui porque /api/preferences já é
         // buscado por toda superfície que precisa dele. Um endpoint novo só
         // para um campo somaria uma requisição em cada tela.
@@ -5403,6 +5428,9 @@ app.get('/api/journal/sessions', requireAuth, async (req: Request, res: Response
           prefs?.notificationPreferences ?? defaultUserPreferences.notificationPreferences,
         ),
         fullName: profile?.fullName ?? null,
+        cycleStart: profile?.cycleStart ? profile.cycleStart.toISOString().slice(0, 10) : null,
+        cycleLength: profile?.cycleLength ?? null,
+        onboardingDone: profile?.onboardingDone ?? false,
         biologicalSex,
         tracksMenstrualCycle: tracksMenstrualCycle(biologicalSex),
         // Mesma lógica do gate menstrual: quem nunca respondeu (`null`) continua

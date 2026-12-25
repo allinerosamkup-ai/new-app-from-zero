@@ -1883,8 +1883,8 @@ export function InsightsPage() {
                 </div>
                 <button
                   className="insights-ai-save-btn"
-                  onClick={applyAction}
-                  disabled={taskAdded || !insightDecision?.canSaveToPlanner}
+                  onClick={insightDecision?.canSaveToPlanner ? applyAction : () => navigate("/checkin")}
+                  disabled={taskAdded}
                 >
                   {taskAdded ? l("✓ Salvo", "✓ Saved") : insightDecision?.canSaveToPlanner ? l("Guardar como próximo passo", "Save as a next step") : l("Continuar registrando", "Keep recording")}
                 </button>

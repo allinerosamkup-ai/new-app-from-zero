@@ -346,12 +346,12 @@ export default function BillingPage() {
           <section role="status" style={{ padding: 20, borderRadius: 20, background: "var(--airia-surface-strong)", border: "1.5px solid var(--phase-border)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
               <Sparkles size={17} />
-              <strong>{l("A compra da Airia Pro está indisponível agora", "Buying Airia Pro is unavailable right now")}</strong>
+              <strong>{l("Continue com a Airia Pro pela Cakto", "Continue with Airia Pro via Cakto")}</strong>
             </div>
             <p style={{ margin: "0 0 8px", color: "var(--text-2)" }}>
               {l(
-                "Não é o seu cadastro: os planos não estão abertos neste momento, do nosso lado.",
-                "This is not about your account: plans are not open at the moment, on our side.",
+                "Escolha mensal ou anual abaixo. Pix, Pix Automático e cartão no checkout da Cakto.",
+                "Choose monthly or annual below. Pix, Pix Automático, and card at Cakto checkout.",
               )}
             </p>
             <p style={{ margin: "0 0 14px", color: "var(--text-2)" }}>
