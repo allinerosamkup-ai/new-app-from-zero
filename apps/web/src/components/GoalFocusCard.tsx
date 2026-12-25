@@ -80,7 +80,7 @@ export function GoalFocusCard() {
             <span style={eyebrowStyle}>{l("Objetivo em foco", "Goal in focus")}</span>
           </header>
 
-          <h2 style={{ margin: "0 0 4px", fontSize: 17, fontWeight: 800, lineHeight: 1.25, color: "var(--text-1)" }}>
+          <h2 style={{ margin: "0 0 4px", fontSize: 17, fontWeight: 800, lineHeight: 1.25, color: "var(--text-1)", overflowWrap: "anywhere" }}>
             {focus.result}
           </h2>
           <p style={{ margin: "0 0 14px", fontSize: 11, color: "var(--text-3)", fontVariantNumeric: "tabular-nums" }}>
@@ -123,7 +123,7 @@ export function GoalFocusCard() {
                 style={rowStyle}
               >
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--text-1)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--text-1)", overflowWrap: "anywhere", lineHeight: 1.35 }}>
                     {model.result}
                   </span>
                   <ProgressBar completed={model.completedActions} total={model.totalActions} compact />

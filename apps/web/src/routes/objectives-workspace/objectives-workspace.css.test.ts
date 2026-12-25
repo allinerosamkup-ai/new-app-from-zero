@@ -39,3 +39,15 @@ describe("objetivos largura literal", () => {
     expect(page).not.toContain("ow-stage--wide");
   });
 });
+
+describe("título do objetivo inteiro no mobile", () => {
+  it("sem truncamento/ellipsis, quebra linha completa", () => {
+    const titleRules = [...css.matchAll(/\.ow-goal-chip__title\s*\{([^}]*)\}/g)].map(m => m[1]).join(" ");
+    expect(titleRules).toContain("white-space:normal");
+    expect(titleRules).toContain("overflow-wrap:anywhere");
+    expect(titleRules).not.toContain("ellipsis");
+    expect(titleRules).not.toContain("nowrap");
+    const card = fs.readFileSync(path.resolve(import.meta.dirname, "../../components/GoalFocusCard.tsx"), "utf8");
+    expect(card).not.toContain('textOverflow: "ellipsis"');
+  });
+});
