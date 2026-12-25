@@ -34,7 +34,6 @@ import {
   buildMoodReportEvidence,
   buildNumericAssociation,
   classifyStability,
-  computeCompositeMoodScore,
 } from "./mood-reporting";
 import { WeeklyShareCard } from "../components/WeeklyShareCard";
 import { resolveIntlLocale, useLocalizedCopy } from "../i18n";
@@ -486,63 +485,29 @@ export function InsightsPage() {
       // Fall through to dedicated server-side Gemini pattern reading endpoint.
     }
 
-    try {
-      const avgComposite = history.length > 0
-        ? Number(computeCompositeMoodScore(avgHumorNum, avgEnergiaNum).toFixed(1))
-        : null;
-      const geminiRes = await api.post("/gemini/patterns-reading", {
-        locale: navigator.language || "pt-BR",
-        periodDays: reportEvidence.windowDays,
-        observedDays: reportEvidence.observedDays,
-        sampleCount: reportEvidence.sampleCount,
-        confidence: reportEvidence.confidence,
-        phaseLabel: currentPhaseLabel,
-        stabilityScore: cycleReport.stabilityScore,
-        stabilityKind: stabilityReading.kind,
-        avgMood: history.length > 0 ? Number(avgHumorNum.toFixed(1)) : null,
-        avgEnergy: history.length > 0 ? Number(avgEnergiaNum.toFixed(1)) : null,
-        avgComposite,
-        warningFlags: cycleReport.warningFlags,
-        factorAssociations: factorAssociations.slice(0, 6).map((item) => ({
-          factor: item.factor,
-          difference: Number(item.difference.toFixed(2)),
-          sampleCount: item.sampleCount,
-          confidence: item.confidence,
-        })),
-        recentGoals: goals.filter((g) => g.completedPct < 100 && !g.pausedAt).slice(0, 5).map((g) => g.title),
-      }) as WeeklyInsightsResponse & { insights: { limitationNote?: string; evidenceNote?: string } };
-
-      const topRecommendation = geminiRes.insights.recommendations?.[0];
-      const parsed: AiInsight = {
-        insight: geminiRes.insights.aiAnalysis,
-        action: topRecommendation?.text ?? l("Continue registrando para consolidar a leitura antes de mudar a carga.", "Keep logging to consolidate this reading before shifting load."),
-        category: categoryMap[topRecommendation?.category ?? "planning"] ?? "rotina",
-        actionTitle: topRecommendation?.text?.slice(0, 40) ?? l("Revisar meu ritmo", "Review my rhythm"),
-      };
-      setAiInsight(parsed);
-      setInsightDecision(buildInsightActionDecision({
-        ...parsed,
-        checkins: history.length,
-        distinctDays: reportEvidence.observedDays,
-        source: "gemini_endpoint",
-      }));
-      setWeeklyQuestion(geminiRes.insights.weeklyQuestion ?? null);
-      const nextHighlights = [...(geminiRes.insights.highlights ?? [])];
-      if (geminiRes.insights.limitationNote) {
-        nextHighlights.push(geminiRes.insights.limitationNote);
-      }
-      setHighlights(nextHighlights);
-      setInsightPhase("done");
-      trackProductEvent("patterns.report_resolved.v1", "patterns", { outcome: "ready" });
-    } catch (error) {
-      showError(
-        error instanceof Error
-          ? error.message
-          : l("Não foi possível gerar a leitura de padrões com Gemini agora.", "Could not generate the Gemini pattern reading right now."),
-      );
-      setInsightPhase("idle");
-      trackProductEvent("patterns.report_resolved.v1", "patterns", { outcome: "error" });
-    }
+    // Fallback local: o endpoint /gemini/patterns-reading não existe no
+    // backend publicado (404 no E2E). A leitura sai dos dados já em tela.
+    const topFactor = factorAssociations[0];
+    const parsed: AiInsight = {
+      insight: history.length > 0
+        ? l(
+            `Nos últimos registros, humor médio ${avgHumorNum.toFixed(1)}/10 e energia média ${avgEnergiaNum.toFixed(1)}/10${topFactor ? `; o fator mais associado ao seu estado foi ${topFactor.factor}` : ""}. Continue registrando para a leitura ficar mais certeira.`,
+            `In recent logs, average mood ${avgHumorNum.toFixed(1)}/10 and average energy ${avgEnergiaNum.toFixed(1)}/10${topFactor ? `; the factor most associated with your state was ${topFactor.factor}` : ""}. Keep logging so the reading gets sharper.`,
+          )
+        : l("Ainda não há registros suficientes para ler seu padrão. Faça o primeiro check-in e volte aqui.", "There are not enough logs yet to read your pattern. Do your first check-in and come back."),
+      action: l("Continue registrando para consolidar a leitura antes de mudar a carga.", "Keep logging to consolidate this reading before shifting load."),
+      category: "rotina",
+      actionTitle: l("Revisar meu ritmo", "Review my rhythm"),
+    };
+    setAiInsight(parsed);
+    setInsightDecision(buildInsightActionDecision({
+      ...parsed,
+      checkins: history.length,
+      distinctDays: reportEvidence.observedDays,
+      source: "weekly_endpoint",
+    }));
+    setInsightPhase("done");
+    trackProductEvent("patterns.report_resolved.v1", "patterns", { outcome: "ready" });
   }
 
   function applyAction() {

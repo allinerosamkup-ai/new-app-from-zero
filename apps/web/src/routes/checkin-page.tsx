@@ -1047,7 +1047,7 @@ export function CheckinPage() {
             explicou, e a leitura foi "fiz o check-in e não apareceu o
             resultado". O log do servidor confirmou que nenhum envio chegou.
             Agora a tela diz o que falta, com o nome exato do campo. ── */}
-        {!canSubmit && !isSaving && (
+        {step === 5 && !canSubmit && !isSaving && (
           <p
             aria-live="polite"
             style={{ margin: "0 0 10px", fontSize: 13, lineHeight: 1.5, color: "var(--text-2)", textAlign: "center" }}

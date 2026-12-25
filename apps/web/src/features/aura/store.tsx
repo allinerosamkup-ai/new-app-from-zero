@@ -506,7 +506,7 @@ export function AuraStoreProvider({ children }: { children: ReactNode }) {
 
         setState(current => ({
           ...current,
-          name: preferences?.fullName ?? session.user.user_metadata?.full_name ?? session.user.user_metadata?.name ?? current.name,
+          name: preferences?.fullName || session.user.user_metadata?.full_name || session.user.user_metadata?.name || current.name,
           email: session.user.email ?? current.email,
           accountCreatedAt: profile?.created_at ?? session.user.created_at ?? current.accountCreatedAt ?? null,
           checkinHistory: reconcileCheckinHistory(current.checkinHistory, mappedCheckins),
@@ -566,10 +566,10 @@ export function AuraStoreProvider({ children }: { children: ReactNode }) {
             : current.habits,
           theme: current.theme,
           cycleStart:
-            profile?.cycle_start !== undefined
-              ? (profile.cycle_start ? profile.cycle_start.slice(0, 10) : undefined)
-              : preferences?.cycleStart !== undefined
-                ? (preferences.cycleStart ? preferences.cycleStart.slice(0, 10) : undefined)
+            profile?.cycle_start
+              ? profile.cycle_start.slice(0, 10)
+              : preferences?.cycleStart
+                ? preferences.cycleStart.slice(0, 10)
                 : current.cycleStart,
           cycleLength: profile?.cycle_length ?? preferences?.cycleLength ?? current.cycleLength,
           lutealLength: profile?.luteal_length ?? current.lutealLength,

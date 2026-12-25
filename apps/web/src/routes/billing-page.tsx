@@ -365,6 +365,10 @@ export default function BillingPage() {
                   "Your current access keeps working exactly as it is — check-in, goals, patterns, and journal stay open.",
                 )}
             </p>
+            <div style={{ display: "grid", gap: 8, marginBottom: 10 }}>
+              <a href={CAKTO_ANNUAL_URL} style={{ padding: 14, borderRadius: 999, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 900, textAlign: "center", textDecoration: "none" }}>{l("Anual · R$ 199/ano na Cakto", "Annual · R$199/year via Cakto")}</a>
+              <a href={CAKTO_MONTHLY_URL} style={{ padding: 14, borderRadius: 999, background: "#fff", color: "var(--text-1)", fontWeight: 900, textAlign: "center", textDecoration: "none", border: "1px solid var(--warm-border)" }}>{l("Mensal · R$ 29,90/mês na Cakto", "Monthly · R$29.90/month via Cakto")}</a>
+            </div>
             <button type="button" onClick={subscription.refresh} style={{ width: "100%", minHeight: 48, borderRadius: 999, border: "1px solid var(--warm-border)", background: "#fff", fontWeight: 800, cursor: "pointer" }}>
               {l("Verificar de novo", "Check again")}
             </button>

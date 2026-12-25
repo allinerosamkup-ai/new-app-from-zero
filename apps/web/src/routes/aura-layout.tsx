@@ -147,6 +147,8 @@ export function AuraLayout() {
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [showOnboardingPrompt, setShowOnboardingPrompt] = useState(false);
 
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [location.pathname]);
+
   useHabitReminders(
     FEATURES.habits ? state.habits ?? [] : [],
     FEATURES.planner ? state.tasks ?? [] : [],
@@ -458,7 +460,7 @@ export function AuraLayout() {
           : "calc(18px + env(safe-area-inset-top))",
         paddingBottom: "calc(96px + env(safe-area-inset-bottom))",
       }}>
-        <ErrorBoundary>
+        <ErrorBoundary key={location.pathname}>
           <motion.div
             key={location.pathname}
             initial={{ opacity: 0, y: 8 }}
