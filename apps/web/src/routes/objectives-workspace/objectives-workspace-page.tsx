@@ -1600,7 +1600,7 @@ export function ObjectivesWorkspacePage() {
         </div>
 
         <div className="ow-header__actions" ref={menuRef}>
-          <AiriaMascot phase={resolveLiveVisualPhase(state.checkinHistory)} motion="action" size={64} decorative />
+          <AiriaMascot phase={resolveLiveVisualPhase(state.checkinHistory)} motion="action" size={88} decorative />
           <button
             type="button"
             className="ow-btn ow-btn--icon"
