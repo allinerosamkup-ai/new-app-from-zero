@@ -1,7 +1,7 @@
 {
   "_comment": "Fonte única do texto de busca. Lida pelo app (src/lib/seo.ts) e pelo gerador de HTML estático (scripts/build-seo-html.mjs). JSON de propósito: os dois lados leem sem compilar nada, então a versão em inglês servida ao WhatsApp não pode divergir da que o app aplica em tempo de execução.",
   "origin": "https://airia.pro",
-  "image": "https://airia.pro/screenshots/hoje.png",
+  "image": "https://airia.pro/screenshots/hoje.webp",
   "languages": {
     "pt": {
       "htmlLang": "pt-BR",

@@ -126,22 +126,22 @@ const screenshots: ScreenshotCard[] = [
   {
     title: "Home com leitura do dia",
     description: "Abertura com seu estado atual: flow ou queda energética, e o direcionamento do dia.",
-    src: "/screenshots/hoje.png",
+    src: "/screenshots/hoje.webp",
   },
   {
     title: "Check-in rápido e tátil",
     description: "Fluxo simples para registrar humor e energia sem fricção desnecessária.",
-    src: "/screenshots/checkin.png",
+    src: "/screenshots/checkin.webp",
   },
   {
     title: "Insights e padrões",
     description: "Visualizações para perceber flow, quedas e o seu padrão individual.",
-    src: "/screenshots/padroes.png",
+    src: "/screenshots/padroes.webp",
   },
   {
     title: "Planos, sem letra miúda",
     description: "14 dias grátis, depois R$ 29,90 por mês ou R$ 199 por ano. Sem vitalício.",
-    src: "/screenshots/planos.png",
+    src: "/screenshots/planos.webp",
   },
 ];
 
@@ -903,7 +903,7 @@ export function SplashPage() {
                     }}
                   />
                   <img
-                    src="/screenshots/hoje.png"
+                    src="/screenshots/hoje.webp"
                     alt="Airia — tela Hoje"
                     style={{
                       width: "100%",
