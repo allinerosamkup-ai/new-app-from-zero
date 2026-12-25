@@ -613,7 +613,7 @@ export function CheckinPage() {
         paddingBottom: 36,
       }}
     >
-      <div className="screen-content">
+      <div className="screen-content stitch-checkin">
         <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "8px 0 22px" }}>
           <button type="button" aria-label={l("Voltar", "Back")} onClick={() => navigate(-1)} style={{ border: 0, background: "none", padding: 4, color: "var(--text-1)" }}>
             <ChevronLeft size={22} />

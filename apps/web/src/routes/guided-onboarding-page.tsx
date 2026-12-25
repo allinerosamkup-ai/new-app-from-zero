@@ -188,7 +188,7 @@ export function GuidedOnboardingPage() {
 
   if (libraryError) {
     return (
-      <div className="aura-page-shell">
+      <div className="aura-page-shell stitch-onboarding">
         <div className="screen-content" style={{ padding: 24 }}>
           <h1 className="aura-page-title">{g('loadError')}</h1>
           <p className="aura-page-subtitle">{g('loadErrorHint')}</p>
@@ -200,7 +200,7 @@ export function GuidedOnboardingPage() {
 
   if (!library) {
     return (
-      <div className="aura-page-shell">
+      <div className="aura-page-shell stitch-onboarding">
         <div className="screen-content" style={{ padding: 24 }}>
           <div style={{ height: 8, borderRadius: 999, background: 'var(--warm-border)', marginBottom: 20 }} />
           <div style={{ height: 28, width: '70%', borderRadius: 8, background: 'var(--warm-border)', marginBottom: 12 }} />
@@ -215,7 +215,7 @@ export function GuidedOnboardingPage() {
   }
 
   return (
-    <div className="aura-page-shell">
+    <div className="aura-page-shell stitch-onboarding">
       <div
         className="screen-content"
         style={{ display: 'flex', flexDirection: 'column', padding: '18px 20px 120px', minHeight: '100dvh' }}

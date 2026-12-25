@@ -41,7 +41,7 @@ export function OnboardingPage() {
   }
 
   return (
-    <div className="aura-page-shell">
+    <div className="aura-page-shell stitch-onboarding">
       <div
         className="screen-content"
         style={{

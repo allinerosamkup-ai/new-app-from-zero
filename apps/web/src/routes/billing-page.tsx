@@ -211,7 +211,7 @@ export default function BillingPage() {
     && !subscription.loading && !subscription.error;
 
   return (
-    <main style={{ minHeight: "100dvh", background: "var(--warm-bg)", paddingBottom: 32 }}>
+    <main className="stitch-billing" style={{ minHeight: "100dvh", background: "var(--warm-bg)", paddingBottom: 32 }}>
       <header style={{ padding: "16px 20px 4px", display: "flex", alignItems: "center", gap: 12 }}>
         <button type="button" aria-label={l("Voltar", "Back")} onClick={() => navigate(-1)} style={{ border: 0, background: "none", padding: 4, cursor: "pointer" }}>
           <ChevronLeft size={24} />

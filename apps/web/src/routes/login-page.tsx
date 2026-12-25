@@ -127,7 +127,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="aura-page-shell" style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div className="aura-page-shell stitch-login" style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       {/* Status bar simulada */}
       <div className="phone-status">
         <span>9:41</span>
