@@ -18,9 +18,11 @@ describe("hierarquia da Home", () => {
   });
 
   it("ordena visualmente estado, gráfico e extras sem trocar cores do Stitch", () => {
+    expect(home).toContain('data-home-step="checkin-first"');
     expect(home).toContain('data-home-step="state" style={{ order: 2 }}');
-    expect(home).toContain("order: 3,\n            marginTop: 4,");
-    expect(home).toContain('className="home-more-toggle" style={{ order: 4 }}');
+    // Reestruturação aprovada: página inteira, sem mostrar mais/menos.
+    expect(home).not.toContain("home-more-toggle");
+    expect(home).not.toContain("Ver mais do seu dia");
     expect(home).toContain('className="stitch-primary-cta"');
     expect(home).toContain('background: "#ffffff"');
   });

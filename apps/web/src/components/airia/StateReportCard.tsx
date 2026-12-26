@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { BookOpen, CheckCircle2, Smile, Zap, type LucideIcon } from "lucide-react";
 
 import { api } from "../../lib/api";
 import { useAuraStore } from "../../features/aura/store";
@@ -38,10 +39,10 @@ export function useJournalSessions(provided?: ReportJournalSession[]) {
   return sessions;
 }
 
-function Stat({ icon, label, value }: { icon: string; label: string; value: string }) {
+function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
     <div style={{ flex: "1 1 0", minWidth: 0, background: "#f5efed", borderRadius: 16, padding: "10px 12px" }}>
-      <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#57423d", textTransform: "uppercase", letterSpacing: ".06em" }}><span aria-hidden="true">{icon}</span> {label}</p>
+      <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#57423d", textTransform: "uppercase", letterSpacing: ".06em" }}><Icon aria-hidden="true" size={13} strokeWidth={2.4} style={{ verticalAlign: "-2px" }} /> {label}</p>
       <p style={{ margin: "3px 0 0", fontSize: 16, fontWeight: 800, color: "#1d1b1a", fontFamily: FONT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</p>
     </div>
   );
@@ -152,16 +153,16 @@ export function StateReportCard({
       <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "#57423d" }}>{report.base}</p>
 
       <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-        <Stat icon="☀️"
+        <Stat icon={Smile}
           label={l("Humor 7 dias", "Mood 7 days")}
           value={report.checkin.avgMood7 !== null ? `${report.checkin.avgMood7}/10` : "—"}
         />
-        <Stat icon="☀️"
+        <Stat icon={Zap}
           label={l("Energia 7 dias", "Energy 7 days")}
           value={report.checkin.avgEnergy7 !== null ? `${report.checkin.avgEnergy7}/10` : "—"}
         />
-        <Stat icon="📖" label={l("Diário 7 dias", "Journal 7 days")} value={String(report.journal.last7)} />
-        <Stat icon="☀️"
+        <Stat icon={BookOpen} label={l("Diário 7 dias", "Journal 7 days")} value={String(report.journal.last7)} />
+        <Stat icon={CheckCircle2}
           label={l("Passos feitos", "Steps done")}
           value={`${report.goals.stepsDone}/${report.goals.stepsDone + report.goals.stepsPending}`}
         />
@@ -212,13 +213,13 @@ export function StateReportCard({
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
           {report.frequency.factorsUp.length > 0 && (
             <p style={{ margin: 0, fontSize: 13, color: "#32302f" }}>
-              <strong style={{ color: "#254f36" }}>{l("↑ sobe", "↑ raises")}</strong>{" "}
+              <strong style={{ color: "#254f36" }}>{l("↑ Sobem sua frequência", "↑ Raise your frequency")}</strong>{" "}
               {report.frequency.factorsUp.map((e) => `${e.factor} (+${e.delta})`).join(" · ")}
             </p>
           )}
           {report.frequency.factorsDown.length > 0 && (
             <p style={{ margin: 0, fontSize: 13, color: "#32302f" }}>
-              <strong style={{ color: "#7d444f" }}>{l("↓ derruba", "↓ lowers")}</strong>{" "}
+              <strong style={{ color: "#7d444f" }}>{l("↓ Derrubam sua frequência", "↓ Lower your frequency")}</strong>{" "}
               {report.frequency.factorsDown.map((e) => `${e.factor} (${e.delta})`).join(" · ")}
             </p>
           )}

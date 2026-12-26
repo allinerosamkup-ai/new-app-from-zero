@@ -11,12 +11,12 @@ const progress = readFileSync(resolve(process.cwd(), "src/components/ProgressStr
 // O visual dessas superfícies mora inline (Stitch: card branco raio 24,
 // pílulas, respiro), sem depender de classe.
 describe("home inline Stitch (sem depender de CSS)", () => {
-  it("Acesso rápido é card inline com botões em coluna e textos separados", () => {
+  it("sem acesso rápido duplicando a barra; check-in é o primeiro card", () => {
     expect(home).not.toContain('className="shortcut-card"');
     expect(home).not.toContain('className="shortcut-grid"');
-    expect(home).toContain('gridTemplateColumns: "repeat(3, minmax(0, 1fr))"');
-    expect(home).toContain('flexDirection: "column"');
-    expect(home).toContain("minHeight: 112");
+    expect(home).not.toContain("Acesso rápido");
+    expect(home).toContain('data-home-step="checkin-first"');
+    expect(home.indexOf('data-home-step="checkin-first"')).toBeLessThan(home.indexOf('data-home-step="chart"'));
   });
 
   it("Nível não sobrepõe números: XP e contadores em pílulas que quebram de linha", () => {
@@ -32,7 +32,8 @@ describe("home inline Stitch (sem depender de CSS)", () => {
     expect(home).not.toContain("Médias na janela: Humor ${");
     expect(home).toContain('l("Médias na janela", "Window averages")');
     expect(home).not.toContain('className="home-cycle-metric"');
-    expect(home).toContain('gridTemplateColumns: "repeat(auto-fit, minmax(104px, 1fr))"');
+    // Médias em chips visuais com respiro, sem métrica colada.
+    expect(home).toContain('flexWrap: "wrap"');
   });
 
   it("fases do histórico e 'ver as 8' são pílulas inline na home e em Insights", () => {

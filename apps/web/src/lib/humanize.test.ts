@@ -20,8 +20,10 @@ describe("humanização completa — nenhum código em inglês na tela", () => {
   });
   it("presença e marcos são botões com ação", () => {
     const card = fs.readFileSync(path.join(import.meta.dirname, "../components/PresenceCard.tsx"), "utf8");
-    expect(card).toContain('navigate(present ? "/insights" : "/checkin")');
-    expect(card).toContain('onClick={() => navigate("/insights")}');
+    // Aviso pequeno de constância: um botão só, ação real (Padrões ou check-in).
+    expect(card).toContain('window.location.assign(retention.checkedToday ? "/insights" : "/checkin")');
+    expect(card).toContain('type="button"');
+    expect(card).toContain("dias constantes");
     expect(card).not.toContain("<span key={m}");
   });
 });
