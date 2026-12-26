@@ -481,6 +481,7 @@ export function CheckinPage() {
     : l("Sua menstruação veio hoje?", "Did your period start today?");
 
   const [step, setStep] = useState(1);
+  const [expressMode, setExpressMode] = useState(true);
   // Passo 1 pré-preenchido a partir do check-in anterior (selo no topo);
   // sem histórico, começa vazio — número inventado não entra.
   const [suggestion] = useState(() =>
@@ -676,13 +677,13 @@ export function CheckinPage() {
   }
 
   const missing = missingCheckinAnswers({ humor, energia, factors, noFactorIdentified });
-  const canSubmit = missing.length === 0;
 
-  async function handleSubmit() {
+  async function handleSubmit(mode: "express" | "full" = expressMode ? "express" : "full") {
     if (isSaving) return;
-    if (!canSubmit) {
+    const effectiveMissing = mode === "express" ? missing.filter((f) => f !== "fator") : missing;
+    if (effectiveMissing.length > 0) {
       trackProductEvent("checkin.validation_blocked.v1", "checkin", {
-        missingFieldCodes: missing.map((field) => field === "humor" ? "mood" : field === "energia" ? "energy" : "factors"),
+        missingFieldCodes: effectiveMissing.map((field) => field === "humor" ? "mood" : field === "energia" ? "energy" : "factors"),
       });
       // Validação suave, sem prender: volta ao passo que falta com o aviso
       // em rosa/sálvia, em vez de botão desabilitado e mudo.
@@ -690,7 +691,7 @@ export function CheckinPage() {
         "Quase lá — falta só responder o que ficou pendente neste passo.",
         "Almost there — just answer what is still pending on this step.",
       ));
-      setStep(missing.includes("humor") || missing.includes("energia") ? 1 : 3);
+      setStep(effectiveMissing.includes("humor") || effectiveMissing.includes("energia") ? 1 : 3);
       return;
     }
     setSubmitError(null);
@@ -709,13 +710,14 @@ export function CheckinPage() {
         ...(mindState ? { mindState } : {}),
         ...(influenceAreas.length > 0 ? { influenceAreas } : {}),
         ...(cleanIntention ? { dailyIntention: cleanIntention } : {}),
+        checkinMode: mode,
       };
       const entry = buildContextualCheckinEntry({
         humor,
         energia,
         emotions,
         factors,
-        noFactorIdentified,
+        noFactorIdentified: noFactorIdentified || (mode === "express" && factors.length === 0),
         ...(sono !== null ? { sono } : {}),
         ...(sleepHours !== null ? { sleepHours } : {}),
         ...(clareza !== null ? { clareza } : {}),
@@ -831,7 +833,7 @@ export function CheckinPage() {
             <ArrowLeft size={20} />
           </button>
           <p style={{ margin: 0, textAlign: "center", fontSize: 14, fontWeight: 600, color: "#57423D" }}>
-            {l(`Passo\u00A0${step}\u00A0de\u00A05`, `Step ${step} of 5`)}
+            {expressMode && step === 1 ? l("Registro rápido · menos de 1 minuto", "Quick check-in · under 1 minute") : l(`Passo\u00A0${step}\u00A0de\u00A05`, `Step ${step} of 5`)}
           </p>
           <span aria-hidden="true" />
         </div>
@@ -1361,7 +1363,18 @@ export function CheckinPage() {
 
         {/* Continuar nunca trava: validação é suave e só o Concluir volta
             ao passo pendente, dizendo o que falta. */}
-        {step < 5 && (
+        {expressMode && step === 1 && (
+          <div style={{ display: "grid", gap: 12 }}>
+            <button type="button" onClick={() => handleSubmit("express")} disabled={isSaving} style={{ width: "100%", minHeight: 60, borderRadius: 999, border: 0, background: "#3D674D", color: "#FFFFFF", fontSize: 17, fontWeight: 800, fontFamily: "inherit", cursor: "pointer" }}>
+              {isSaving ? l("Registrando...", "Saving...") : l("Concluir registro rápido", "Finish quick check-in")}
+            </button>
+            <button type="button" onClick={() => { tapHaptic(); setExpressMode(false); setStep(2); }} style={{ width: "100%", minHeight: 56, borderRadius: 999, border: "1.5px solid #DEC0B9", background: "#FFFFFF", color: "#1D1B1A", fontSize: 16, fontWeight: 800, fontFamily: "inherit", cursor: "pointer" }}>
+              {l("Quero completar com mais detalhes", "I want to add more details")}
+            </button>
+            <p style={{ margin: 0, textAlign: "center", fontSize: 13, color: "#57423D" }}>{l("Humor e energia já bastam. O resto é opcional e nada do que você marcou se perde.", "Mood and energy are enough. The rest is optional and nothing you picked is lost.")}</p>
+          </div>
+        )}
+        {step < 5 && !(expressMode && step === 1) && (
           <button
             type="button"
             onClick={() => { tapHaptic(); setSubmitError(null); setStep(step + 1); }}
@@ -1377,7 +1390,7 @@ export function CheckinPage() {
         {step === 5 && (
           <AuraButtonV2
             variant="primary"
-            onClick={handleSubmit}
+            onClick={() => handleSubmit("full")}
             disabled={isSaving}
             style={{ width: "100%", minHeight: 60, borderRadius: 999, fontSize: 17, fontWeight: 800 }}
           >

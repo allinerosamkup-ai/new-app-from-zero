@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setLanguage } from "../i18n";
 
 import {
+  MidOnboardingReward,
   OnboardingCompletionOffer,
   completeStoryOnboarding,
   finalizeStoryOnboarding,
@@ -13,9 +14,12 @@ import {
   type BillingAccessSummary,
 } from "./story-onboarding-page";
 import {
+  AUTO_ADVANCE_STEPS,
   SEX_CHOICES,
   STORY_STEPS,
+  nextStoryStep,
   resolveActiveOnboardingSteps,
+  shouldAutoAdvance,
 } from "../features/story-onboarding/steps";
 
 const trial14: BillingAccessSummary = {
@@ -35,22 +39,62 @@ describe("story onboarding completion", () => {
     await setLanguage("pt");
   });
 
-  it("keeps the 10 literal Stitch steps for any sex without clinical steps", () => {
+  it("keeps the 10 Stitch steps for any sex, with intention early and no clinical steps", () => {
     expect(STORY_STEPS).toEqual([
       "welcome",
       "objective",
+      "intention",
       "moodEnergy",
       "sleep",
       "lifeMoment",
       "weighs",
       "wantFeel",
-      "intention",
       "result",
       "invite",
     ]);
+    // Intenção cedo: passo 3, antes das perguntas de estado, sem perder profundidade.
+    expect(STORY_STEPS.indexOf("intention")).toBe(2);
+    expect(STORY_STEPS.indexOf("intention")).toBeLessThan(STORY_STEPS.indexOf("moodEnergy"));
+    expect(new Set(STORY_STEPS).size).toBe(10);
+    // Sexo/ciclo opcionais nunca mudam a sequência nem a profundidade.
     expect(resolveActiveOnboardingSteps("female")).toHaveLength(10);
     expect(resolveActiveOnboardingSteps("male")).toEqual(STORY_STEPS);
+    expect(resolveActiveOnboardingSteps(null)).toEqual(STORY_STEPS);
     expect(SEX_CHOICES.map((c) => c.label)).toEqual(["Feminino", "Masculino"]);
+  });
+
+  it("auto-advances only on single-choice steps", () => {
+    expect([...AUTO_ADVANCE_STEPS].sort()).toEqual(["lifeMoment", "objective"]);
+    expect(shouldAutoAdvance("objective")).toBe(true);
+    expect(shouldAutoAdvance("lifeMoment")).toBe(true);
+    // Texto, múltipla escolha, várias respostas e plano nunca avançam sozinhos.
+    for (const step of ["welcome", "intention", "moodEnergy", "sleep", "weighs", "wantFeel", "result", "invite"] as const) {
+      expect(shouldAutoAdvance(step)).toBe(false);
+    }
+    expect(nextStoryStep("objective")).toBe("intention");
+    expect(nextStoryStep("lifeMoment")).toBe("weighs");
+    expect(nextStoryStep("invite")).toBeNull();
+  });
+
+  it("shows the mid-flow micro-reward with her own answers halfway through", async () => {
+    // A recompensa mora no passo 6 de 10 (lifeMoment), logo após a metade.
+    expect(STORY_STEPS.indexOf("lifeMoment")).toBe(5);
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    await act(async () => {
+      root.render(<MidOnboardingReward humor={7} energia={6} intention="Confiar no meu ritmo" />);
+    });
+    expect(host.textContent).toContain("Você já está na metade");
+    expect(host.textContent).toContain("humor 7 · energia 6");
+    expect(host.textContent).toContain("Confiar no meu ritmo");
+    // Intenção longa não vira parede de texto: só confirma que guardou.
+    const longIntention = "Quero ".repeat(30).trim();
+    await act(async () => {
+      root.render(<MidOnboardingReward humor={4} energia={3} intention={longIntention} />);
+    });
+    expect(host.textContent).toContain("Sua intenção ficou guardada.");
+    expect(host.textContent).not.toContain(longIntention);
+    await act(async () => root.unmount());
   });
 
   it("completes only after core persistence and refreshes the store afterward", async () => {
@@ -238,6 +282,23 @@ describe("pending onboarding draft (sem conta)", () => {
     clearPendingOnboarding(storage);
     expect(loadPendingOnboarding(storage)).toBeNull();
     expect(hasPendingOnboarding()).toBe(false);
+  });
+  it("sexo e ciclo pulados sobrevivem no rascunho sem conta", async () => {
+    const { savePendingOnboarding, loadPendingOnboarding } = await import("../features/story-onboarding/pending");
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+      removeItem: (k: string) => { store.delete(k); },
+    };
+    const draft = {
+      name: "", sex: null, cycleStart: "", cycleLength: 28, cycleSkipped: true,
+      objectiveId: "foco", humor: 6, energia: 5, emotions: [], sleepQuality: 3,
+      sleepHours: "6h a 7h", lifeMomentId: "transicao", weighs: [], wantFeel: [],
+      intention: "Ter clareza", plan: null, savedAt: "2026-12-26T03:00:00.000Z",
+    };
+    expect(savePendingOnboarding(draft, storage)).toBe(true);
+    expect(loadPendingOnboarding(storage)).toEqual(draft);
   });
   it("rascunho corrompido não quebra o fluxo", async () => {
     const { loadPendingOnboarding } = await import("../features/story-onboarding/pending");

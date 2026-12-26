@@ -14,7 +14,14 @@ import {
   flagFirstDayTourPending,
   saveDailyIntentionLocal,
 } from "../features/aura/presence-flow";
-import { CYCLE_LENGTH_CHOICES, SEX_CHOICES } from "../features/story-onboarding/steps";
+import {
+  CYCLE_LENGTH_CHOICES,
+  SEX_CHOICES,
+  STORY_STEPS,
+  nextStoryStep,
+  shouldAutoAdvance,
+  type StoryStepId,
+} from "../features/story-onboarding/steps";
 import "../features/story-onboarding/story.css";
 import { AiLoading } from "../components/airia/AiLoading";
 import { supabase } from "../lib/supabase";
@@ -257,11 +264,15 @@ export function OnboardingCompletionOffer({
 
 
 /**
- * Onboarding literal em 10 passos (Stitch 14–23), inline onde a folha
- * compartilhada conflita: transição só de cor, sem terracota, selecionar
- * nunca avança sozinho — só o botão Continuar/Começar avança.
- * Nome/sexo/ciclo ficam recolhidos no passo 1 e mapeados no salvamento
- * real existente (perfil, 1º check-in, objetivo, conclusão/trial).
+ * Onboarding em 10 passos (Stitch 14–23), inline onde a folha
+ * compartilhada conflita: transição só de cor, sem terracota.
+ * Intenção cedo (passo 3, logo após o objetivo); passo de escolha única
+ * (objetivo, momento de vida) avança sozinho ao tocar, com o botão
+ * Continuar mantido como alternativa; micro-recompensa no meio (passo 6)
+ * devolve o que já foi respondido antes de seguir.
+ * Nome/sexo/ciclo ficam recolhidos e opcionais no passo 1, explicados em
+ * linguagem simples, e mapeados no salvamento real existente (perfil, 1º
+ * check-in, objetivo, conclusão/trial) ou no rascunho pending sem conta.
  */
 const C = {
   bg: "#FEF8F6",
@@ -280,19 +291,12 @@ const C = {
 const colorTransition =
   "background-color 200ms ease, border-color 200ms ease, color 200ms ease, opacity 200ms ease";
 
-const STEPS = [
-  "welcome",
-  "objective",
-  "moodEnergy",
-  "sleep",
-  "lifeMoment",
-  "weighs",
-  "wantFeel",
-  "intention",
-  "result",
-  "invite",
-] as const;
-type StepId = (typeof STEPS)[number];
+/** Ordem única dos 10 passos: a mesma de features/story-onboarding/steps. */
+const STEPS = STORY_STEPS;
+type StepId = StoryStepId;
+
+/** Tempo para a escolha aparecer marcada antes de avançar sozinho. */
+const AUTO_ADVANCE_DELAY_MS = 350;
 
 const OBJECTIVES = [
   { id: "manifestar", label: "Manifestar", labelEn: "Manifest", hint: "Alinhar meu estado ao que desejo atrair", hintEn: "Align my state with what I want to attract", icon: "sparkles", appFocus: "manifest_goals", goalTitle: "Manifestar a partir do meu estado" },
@@ -423,6 +427,64 @@ function ChoiceIcon({ name, color }: { name: string; color: string }) {
   }
 }
 
+/**
+ * Micro-recompensa do meio do fluxo (passo 6 de 10): devolve, em linguagem
+ * simples, o que a pessoa já respondeu — primeiro ponto de humor/energia e
+ * a intenção guardada — para ela sentir progresso antes de continuar.
+ * Só repete respostas dela; não inventa leitura nenhuma.
+ */
+export function MidOnboardingReward({
+  humor,
+  energia,
+  intention,
+}: {
+  humor: number;
+  energia: number;
+  intention: string;
+}) {
+  const l = useLocalizedCopy();
+  const trimmedIntention = intention.trim();
+  // Intenção longa não vira parede de texto no cartão: só confirma que guardou.
+  const shownIntention = trimmedIntention.length <= 80 ? trimmedIntention : "";
+  return (
+    <section
+      role="status"
+      aria-live="polite"
+      style={{
+        background: C.mint, color: C.onMint, borderRadius: 24, padding: "16px 20px",
+        display: "flex", alignItems: "flex-start", gap: 12, transition: colorTransition,
+      }}
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          width: 28, height: 28, borderRadius: 999, flexShrink: 0,
+          display: "inline-flex", alignItems: "center", justifyContent: "center",
+          background: C.sage, color: "#FFFFFF", fontSize: 15, fontWeight: 800,
+        }}
+      >
+        ✓
+      </span>
+      <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+        <span style={{ fontSize: 16, fontWeight: 800, lineHeight: "22px" }}>
+          {l("Você já está na metade", "You are already halfway")}
+        </span>
+        <span style={{ fontSize: 14, lineHeight: "21px", overflowWrap: "anywhere" }}>
+          {l(
+            `Seu primeiro ponto já existe: humor ${humor} · energia ${energia}.`,
+            `Your first point already exists: mood ${humor} · energy ${energia}.`,
+          )}{" "}
+          {shownIntention
+            ? l(`Sua intenção ficou guardada: “${shownIntention}”.`, `Your intention is saved: “${shownIntention}”.`)
+            : trimmedIntention
+              ? l("Sua intenção ficou guardada.", "Your intention is saved.")
+              : l("Faltam só alguns passos para ver seu retrato.", "Only a few steps left to see your portrait.")}
+        </span>
+      </span>
+    </section>
+  );
+}
+
 export default function StoryOnboardingPage() {
   const l = useLocalizedCopy();
   const navigate = useNavigate();
@@ -458,6 +520,9 @@ export default function StoryOnboardingPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const startedRef = useRef(false);
+  const autoAdvanceTimerRef = useRef<number | null>(null);
+  const stepIdRef = useRef(stepId);
+  useEffect(() => { stepIdRef.current = stepId; }, [stepId]);
   const confirmedGoalsRef = useRef(new Set<string>());
   const checkinSavedRef = useRef(false);
   const todayIso = useMemo(() => getLocalDateKey(), []);
@@ -469,14 +534,43 @@ export default function StoryOnboardingPage() {
     trackEvent("story_onboarding_started", {});
   }, []);
 
+  const cancelAutoAdvance = () => {
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => cancelAutoAdvance, []);
+
   const goNext = () => {
+    cancelAutoAdvance();
     tapHaptic();
-    if (currentIndex < STEPS.length - 1) setStepId(STEPS[currentIndex + 1]);
+    const next = nextStoryStep(stepId);
+    if (next) setStepId(next);
   };
   const goBack = () => {
+    cancelAutoAdvance();
     tapHaptic();
     if (currentIndex === 0) navigate("/");
     else setStepId(STEPS[currentIndex - 1]);
+  };
+
+  /**
+   * Escolha única: mostra a opção marcada por um instante e avança.
+   * Tocar em outra opção reinicia o tempo; avançar/voltar na mão cancela,
+   * e o avanço só acontece se a pessoa ainda estiver no mesmo passo —
+   * nunca pula um passo por cima de uma ação manual.
+   */
+  const scheduleAutoAdvance = (fromStep: StepId) => {
+    if (!shouldAutoAdvance(fromStep)) return;
+    cancelAutoAdvance();
+    autoAdvanceTimerRef.current = window.setTimeout(() => {
+      autoAdvanceTimerRef.current = null;
+      if (stepIdRef.current !== fromStep) return;
+      const next = nextStoryStep(fromStep);
+      if (next) setStepId(next);
+    }, AUTO_ADVANCE_DELAY_MS);
   };
 
   const liveCyclePreview = useMemo(() => {
@@ -799,6 +893,12 @@ export default function StoryOnboardingPage() {
                       {l("Seu nome, sexo e ciclo (opcional)", "Your name, sex and cycle (optional)")}
                     </summary>
                     <div style={{ display: "flex", flexDirection: "column", gap: 16, paddingTop: 16 }}>
+                      <p style={{ margin: 0, fontSize: 13, lineHeight: "19px", color: C.variant }}>
+                        {l(
+                          "Tudo aqui é opcional: pode pular e continuar. O nome é só para te chamar do seu jeito. Sexo e ciclo servem para a Airia perceber se seu humor e sua energia mudam ao longo do mês. Sem isso, o app funciona igual — só não mostra a fase do ciclo. Você pode preencher ou mudar depois.",
+                          "Everything here is optional: you can skip it and continue. Your name is just how we call you. Sex and cycle help Airia notice whether your mood and energy change through the month. Without them, the app works the same — it just does not show your cycle phase. You can add or change this later.",
+                        )}
+                      </p>
                       <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                         <span style={{ fontSize: 12, fontWeight: 600, color: C.variant }}>{l("Como você quer ser chamada(o)?", "What should we call you?")}</span>
                         <input
@@ -808,7 +908,7 @@ export default function StoryOnboardingPage() {
                         />
                       </label>
                       <div>
-                        <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 600, color: C.variant }}>{l("Sexo", "Sex")}</p>
+                        <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 600, color: C.variant }}>{l("Sexo (opcional)", "Sex (optional)")}</p>
                         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                           {SEX_CHOICES.map((choice) => (
                             <button
@@ -825,13 +925,25 @@ export default function StoryOnboardingPage() {
                               {choice.id === "female" ? l("Feminino", "Female") : l("Masculino", "Male")}
                             </button>
                           ))}
+                          <button
+                            type="button" aria-pressed={sex === null}
+                            style={chipStyle(sex === null)}
+                            onClick={() => {
+                              tapHaptic();
+                              setSex(null);
+                              setCycleStart("");
+                              setCycleSkipped(true);
+                            }}
+                          >
+                            {l("Prefiro não informar", "Prefer not to say")}
+                          </button>
                         </div>
                       </div>
                       {sex === "female" && (
                         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                           <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                             <span style={{ fontSize: 12, fontWeight: 600, color: C.variant }}>
-                              {l("Quando começou sua última menstruação?", "When did your last period start?")}
+                              {l("Quando começou sua última menstruação? (opcional)", "When did your last period start? (optional)")}
                             </span>
                             <input
                               type="date" max={todayIso} value={cycleStart} style={inputStyle}
@@ -864,12 +976,20 @@ export default function StoryOnboardingPage() {
                             </div>
                           </div>
                           <button
-                            type="button"
+                            type="button" aria-pressed={cycleSkipped}
                             onClick={() => { tapHaptic(); setCycleStart(""); setCycleSkipped(true); }}
-                            style={{ background: "none", border: "none", padding: 4, fontFamily: "inherit", fontSize: 13, fontWeight: 700, color: C.variant, cursor: "pointer", transition: colorTransition }}
+                            style={{ background: "none", border: "none", padding: 4, fontFamily: "inherit", fontSize: 13, fontWeight: 700, color: cycleSkipped ? C.sage : C.variant, cursor: "pointer", transition: colorTransition }}
                           >
-                            {l("Prefiro não acompanhar agora", "Skip for now")}
+                            {l("Pular o ciclo por enquanto", "Skip the cycle for now")}
                           </button>
+                          {cycleSkipped && (
+                            <p style={{ margin: 0, fontSize: 13, lineHeight: "19px", color: C.variant }}>
+                              {l(
+                                "Sem problema: seguimos sem o ciclo. Se quiser, você preenche depois.",
+                                "No problem: we will continue without the cycle. You can add it later if you want.",
+                              )}
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>
@@ -881,13 +1001,13 @@ export default function StoryOnboardingPage() {
                 <>
                   {headWithMascot(
                     l("Qual é seu objetivo principal?", "What is your main goal?"),
-                    l("Escolha o que mais importa para você neste momento.", "Choose what matters most to you right now."),
+                    l("Toque em uma opção e a gente continua.", "Tap one option and we will continue."),
                   )}
                   <section style={{ display: "flex", flexDirection: "column", gap: 16 }} aria-label={l("Opções de objetivo principal", "Main goal options")}>
                     {OBJECTIVES.map((item) => {
                       const selected = objective.id === item.id;
                       return (
-                        <button key={item.id} type="button" aria-pressed={selected} style={cardStyle(selected)} onClick={() => { tapHaptic(); setObjective(item); }}>
+                        <button key={item.id} type="button" aria-pressed={selected} style={cardStyle(selected)} onClick={() => { tapHaptic(); setObjective(item); scheduleAutoAdvance("objective"); }}>
                           <span style={{ display: "flex", alignItems: "center", gap: 16 }}>
                             <ChoiceIcon name={item.icon} color={selected ? C.sage : C.variant} />
                             <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -1011,15 +1131,16 @@ export default function StoryOnboardingPage() {
 
               {stepId === "lifeMoment" && (
                 <>
+                  <MidOnboardingReward humor={humor} energia={energia} intention={intention} />
                   {headWithMascot(
                     l("Qual é seu momento de vida?", "What is your life moment?"),
-                    l("Escolha a fase que mais combina com seus dias agora.", "Choose the phase that best matches your days now."),
+                    l("Toque na fase que mais combina com seus dias agora e a gente continua.", "Tap the phase that best matches your days now and we will continue."),
                   )}
                   <section style={{ display: "flex", flexDirection: "column", gap: 16 }} aria-label={l("Opções de momento de vida", "Life moment options")}>
                     {LIFE_MOMENTS.map((item) => {
                       const selected = lifeMoment.id === item.id;
                       return (
-                        <button key={item.id} type="button" aria-pressed={selected} style={cardStyle(selected)} onClick={() => { tapHaptic(); setLifeMoment(item); }}>
+                        <button key={item.id} type="button" aria-pressed={selected} style={cardStyle(selected)} onClick={() => { tapHaptic(); setLifeMoment(item); scheduleAutoAdvance("lifeMoment"); }}>
                           <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                             <span style={{ fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>{l(item.label, item.labelEn)}</span>
                             <span style={{ fontSize: 14, lineHeight: "21px", color: C.variant }}>{l(item.hint, item.hintEn)}</span>
@@ -1080,7 +1201,10 @@ export default function StoryOnboardingPage() {
                 <>
                   {headWithMascot(
                     l("Qual é a sua intenção?", "What is your intention?"),
-                    l("Escreva com suas palavras ou toque em uma sugestão.", "Write in your own words or tap a suggestion."),
+                    l(
+                      `Você escolheu ${objective.label.toLowerCase()}. Escreva em uma frase o que você quer, com suas palavras, ou toque em uma sugestão. Pode deixar em branco e continuar.`,
+                      `You chose ${objective.labelEn.toLowerCase()}. Write what you want in one sentence, in your own words, or tap a suggestion. You can leave it blank and continue.`,
+                    ),
                   )}
                   <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>

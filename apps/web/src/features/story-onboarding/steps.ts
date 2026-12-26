@@ -1,9 +1,12 @@
 /**
  * Conteúdo do primeiro acesso (executado apenas no primeiro uso).
  *
- * 10 passos literais do Stitch (boas-vindas → convite). Nome/sexo/ciclo ficam
- * recolhidos no passo 1. Selecionar nunca avança sozinho: só o botão
- * Começar/Continuar avança. Sem diagnósticos clínicos nem pergunta de medicação.
+ * 10 passos do Stitch (boas-vindas → convite), com a intenção cedo: logo
+ * depois do objetivo, antes das perguntas de estado. Nome/sexo/ciclo ficam
+ * recolhidos e opcionais no passo 1, com explicação simples do uso.
+ * Passo de escolha única (objetivo, momento de vida) avança sozinho ao
+ * tocar; os demais seguem no botão Continuar. Sem diagnósticos clínicos
+ * nem pergunta de medicação.
  */
 
 import type { BlockerId } from './reading';
@@ -118,24 +121,49 @@ export const LIST_PREFERENCE: Choice[] = [
 export const STORY_STEP_IDS = [
   'welcome',
   'objective',
+  'intention',
   'moodEnergy',
   'sleep',
   'lifeMoment',
   'weighs',
   'wantFeel',
-  'intention',
   'result',
   'invite',
 ] as const;
 
 export type StoryStepId = (typeof STORY_STEP_IDS)[number];
 
-/** Sequência canônica dos 10 passos Stitch, igual para qualquer sexo. */
+/**
+ * Sequência canônica dos 10 passos, igual para qualquer sexo (sexo/ciclo
+ * são opcionais e nunca mudam a profundidade do fluxo). A intenção vem no
+ * passo 3, cedo, para a pessoa dizer o que quer antes de responder sobre
+ * como está.
+ */
 export const STORY_STEPS: StoryStepId[] = [...STORY_STEP_IDS];
 
 export function resolveActiveOnboardingSteps(_sex?: string | null): StoryStepId[] {
   return [...STORY_STEP_IDS];
 }
 
-/** Nenhuma etapa avança sozinha ao selecionar (Stitch: só o botão avança). */
-export const AUTO_ADVANCE_STEPS = new Set<StoryStepId>();
+/**
+ * Passos de escolha única: tocar numa opção já avança, sem precisar do
+ * botão Continuar (que continua visível como alternativa).
+ *
+ * Fora da lista de propósito:
+ * - welcome: tem nome/sexo/ciclo opcionais para preencher com calma;
+ * - intention: texto livre/sugestão editável, a pessoa pode ajustar;
+ * - moodEnergy/sleep: mais de uma resposta no mesmo passo;
+ * - weighs/wantFeel: escolha múltipla;
+ * - result/invite: leitura e plano, avanço sempre consciente.
+ */
+export const AUTO_ADVANCE_STEPS = new Set<StoryStepId>(['objective', 'lifeMoment']);
+
+export function shouldAutoAdvance(step: StoryStepId): boolean {
+  return AUTO_ADVANCE_STEPS.has(step);
+}
+
+/** Próximo passo da sequência, ou null no último. */
+export function nextStoryStep(step: StoryStepId): StoryStepId | null {
+  const index = STORY_STEP_IDS.indexOf(step);
+  return index >= 0 && index < STORY_STEP_IDS.length - 1 ? STORY_STEP_IDS[index + 1] : null;
+}

@@ -509,6 +509,17 @@ export function CheckinResultPage() {
                   <strong style={{ color: "#3D674D" }}>{l("Lembrete gentil: ", "Gentle reminder: ")}</strong>
                   {gentleReminder}
                 </p>
+                <div style={{ marginTop: 18, padding: "16px", borderRadius: 18, background: "#EFF9F1" }}>
+                  <p style={{ margin: "0 0 6px", fontSize: 13, fontWeight: 800, color: "#254F36" }}>{l("Uma coisinha agora", "One small thing now")}</p>
+                  <p style={{ margin: "0 0 12px", fontSize: 15, lineHeight: 1.55, color: "#1D1B1A" }}>
+                    {guidance?.freshAction?.title ?? ((moodScore ?? 0) >= 7 && (energyScore ?? 0) >= 7
+                      ? l("Use 2 minutos desse estado bom para adiantar algo que você quer manifestar.", "Use 2 minutes of this good state to move forward something you want to manifest.")
+                      : l("Respire devagar por 1 minuto e beba um copo de água.", "Breathe slowly for 1 minute and drink a glass of water."))}
+                  </p>
+                  <button type="button" disabled={freshDone} onClick={() => { tapHaptic(); setFreshDone(true); }} style={{ minHeight: 48, padding: "0 22px", borderRadius: 999, border: 0, background: freshDone ? "#D8F0DF" : "#3D674D", color: freshDone ? "#254F36" : "#FFFFFF", fontSize: 15, fontWeight: 800, fontFamily: "inherit", cursor: freshDone ? "default" : "pointer" }}>
+                    {freshDone ? l("Feito ✓", "Done ✓") : l("Fazer agora", "Do it now")}
+                  </button>
+                </div>
               </>
             )}
           </div>

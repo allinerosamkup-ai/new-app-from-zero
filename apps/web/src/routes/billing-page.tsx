@@ -7,7 +7,7 @@ import { useLocalizedCopy, useLanguage } from "../i18n";
 import { api } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { trackEvent } from "../lib/track";
-import { CAKTO_ANNUAL_URL, CAKTO_MONTHLY_URL, trialPhase } from "../lib/trial";
+import { CAKTO_ANNUAL_URL, CAKTO_MONTHLY_URL, DEFAULT_BILLING_PLAN, resolveTrialSchedule, trialPhase } from "../lib/trial";
 import {
   useSubscription,
   type BillingOffer,
@@ -103,6 +103,20 @@ function offerPrice(offer: BillingOffer, language: string) {
   return formatMoney(offer.amountCents, language).replace(/,00$/, "");
 }
 
+function formatBillingDate(date: Date, language: string) {
+  return date.toLocaleDateString(language === "en" ? "en-US" : "pt-BR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function parseBillingDate(value: string | null) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 export default function BillingPage() {
   const l = useLocalizedCopy();
   const language = useLanguage();
@@ -115,14 +129,15 @@ export default function BillingPage() {
     [subscription.offers],
   );
   const displayOffers = useMemo<BillingOffer[]>(() => {
+    // Mensal primeiro e selecionado por padrão; anual é a alternativa.
     const defaults: BillingOffer[] = [
-      { plan: "annual", amountCents: 19900, currency: "BRL", billingPeriod: "year", enabled: true },
       { plan: "monthly", amountCents: 2990, currency: "BRL", billingPeriod: "month", enabled: true },
+      { plan: "annual", amountCents: 19900, currency: "BRL", billingPeriod: "year", enabled: true },
     ];
     // Preço canônico da oferta (199/29,90) vence catálogo antigo do backend.
     return defaults;
   }, [enabledOffers]);
-  const [selectedPlan, setSelectedPlan] = useState<BillingPlan>("annual");
+  const [selectedPlan, setSelectedPlan] = useState<BillingPlan>(DEFAULT_BILLING_PLAN);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [cancelLoading, setCancelLoading] = useState(false);
@@ -136,8 +151,9 @@ export default function BillingPage() {
     ?? readCheckoutVerification());
 
   useEffect(() => {
-    if (!enabledOffers.some((offer) => offer.plan === selectedPlan) && enabledOffers[0]) {
-      setSelectedPlan(enabledOffers[0].plan);
+    // Só troca o padrão se o catálogo real não tiver o mensal ligado.
+    if (enabledOffers.length > 0 && !enabledOffers.some((offer) => offer.plan === selectedPlan)) {
+      setSelectedPlan(enabledOffers.find((offer) => offer.plan === DEFAULT_BILLING_PLAN)?.plan ?? enabledOffers[0].plan);
     }
   }, [enabledOffers, selectedPlan]);
 
@@ -203,7 +219,7 @@ export default function BillingPage() {
   }
 
   const paid = subscription.source === "paid";
-  const showOffers = subscription.source === "free" || subscription.source === "trial";
+  const showOffers = !subscription.loading && (subscription.source === "free" || subscription.source === "trial");
   /**
    * Comprar depende de duas coisas independentes: existir oferta ligada e o
    * provedor de pagamento estar configurado no servidor (`checkoutAvailable`).
@@ -216,6 +232,15 @@ export default function BillingPage() {
   const checkoutReady = enabledOffers.length > 0 && subscription.checkoutAvailable;
   const showCheckoutUnavailable = showOffers && !checkoutReady
     && !subscription.loading && !subscription.error;
+  const selectedOffer = displayOffers.find((offer) => offer.plan === selectedPlan) ?? displayOffers[0];
+  const trialSchedule = resolveTrialSchedule({
+    trialEndsAt: subscription.source === "trial" ? subscription.trialEndsAt : null,
+  });
+  const periodEnd = parseBillingDate(subscription.periodEnd);
+  const renewalCanceled = subscription.subscriptionStatus === "canceled"
+    || subscription.subscriptionStatus === "cancelled";
+  const selectedPrice = selectedOffer ? offerPrice(selectedOffer, language) : "";
+  const selectedPeriod = selectedPlan === "annual" ? l("por ano", "per year") : l("por mês", "per month");
 
   return (
     <main className="stitch-billing" style={{ minHeight: "100dvh", background: "#fef8f6", paddingBottom: 32 }}>
@@ -249,9 +274,9 @@ export default function BillingPage() {
 
             <div style={{ display: "grid", gap: 12, padding: "4px 6px" }}>
               {[
-                l("Check-ins diários por voz ou texto com avaliação acolhedora", "Daily voice or text check-ins with a caring assessment"),
-                l("Gráfico completo de humor × energia e previsão de queda", "Full mood × energy chart and dip forecast"),
-                l("Descoberta dos seus melhores dias e fatores de equilíbrio", "Discovery of your best days and balance factors"),
+                l("Conte como você está, por voz ou texto, em poucos segundos", "Say how you feel, by voice or text, in a few seconds"),
+                l("Veja seu humor e sua energia no gráfico, dia após dia", "See your mood and energy on the chart, day after day"),
+                l("Descubra quais dias costumam ser melhores para você", "Find out which days usually feel better for you"),
               ].map((benefit) => (
                 <span key={benefit} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 15, lineHeight: 1.45, color: "#32302f" }}>
                   <CheckCircle2 size={19} color="#3d674d" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }} />
@@ -284,9 +309,13 @@ export default function BillingPage() {
                           <strong style={{ fontSize: 19, fontWeight: 800, color: "#1d1b1a" }}>
                             {annual ? l("Plano Anual", "Annual Plan") : l("Plano Mensal", "Monthly Plan")}
                           </strong>
-                          {annual && (
+                          {annual ? (
                             <span style={{ borderRadius: 999, background: "#ffd9de", color: "#7d444f", fontSize: 12, fontWeight: 800, padding: "4px 10px", lineHeight: 1.25 }}>
                               {l("Economize 44%", "Save 44%")}
+                            </span>
+                          ) : (
+                            <span style={{ borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 12, fontWeight: 800, padding: "4px 10px", lineHeight: 1.25 }}>
+                              {l("Para começar", "Start here")}
                             </span>
                           )}
                         </span>
@@ -304,6 +333,49 @@ export default function BillingPage() {
                 );
               })}
             </div>
+
+            {/* Datas sem letra miúda: teste, primeira cobrança e cancelamento. */}
+            <section
+              aria-label={l("Datas do teste e da primeira cobrança", "Trial and first-charge dates")}
+              style={{ padding: 18, borderRadius: 20, background: "#ffffff", border: "1px solid #e7e1df", display: "grid", gap: 12 }}
+            >
+              <strong style={{ fontSize: 16, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                {l("Como funciona, com as datas", "How it works, with the dates")}
+              </strong>
+              {[
+                {
+                  title: trialSchedule.isExistingTrial
+                    ? l("Agora: você já está no teste grátis", "Now: your free trial is already running")
+                    : l(`Hoje, ${formatBillingDate(trialSchedule.startsAt ?? new Date(), language)}: começa o teste`, `Today, ${formatBillingDate(trialSchedule.startsAt ?? new Date(), language)}: your trial starts`),
+                  text: l("Você não paga nada hoje.", "You pay nothing today."),
+                },
+                {
+                  title: l(`Fim do teste: ${formatBillingDate(trialSchedule.trialEndsAt, language)}`, `Trial ends: ${formatBillingDate(trialSchedule.trialEndsAt, language)}`),
+                  text: l("Avisamos antes de o teste terminar.", "We will remind you before the trial ends."),
+                },
+                {
+                  title: l(`Primeira cobrança: ${formatBillingDate(trialSchedule.firstChargeAt, language)}`, `First charge: ${formatBillingDate(trialSchedule.firstChargeAt, language)}`),
+                  text: l(
+                    `${selectedPrice} ${selectedPeriod}, só se você não cancelar antes dessa data.`,
+                    `${selectedPrice} ${selectedPeriod}, only if you do not cancel before that date.`,
+                  ),
+                },
+              ].map((row) => (
+                <div key={row.title} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                  <CheckCircle2 size={18} color="#3d674d" aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <span style={{ fontSize: 14.5, lineHeight: 1.45, color: "#57423d" }}>
+                    <strong style={{ color: "#1d1b1a" }}>{row.title}.</strong> {row.text}
+                  </span>
+                </div>
+              ))}
+              <p style={{ margin: 0, paddingTop: 12, borderTop: "1px solid #f0e9e6", fontSize: 14.5, lineHeight: 1.5, color: "#57423d" }}>
+                <strong style={{ color: "#1d1b1a" }}>{l("Para cancelar: ", "To cancel: ")}</strong>
+                {l(
+                  `volte aqui em Configurações → Assinatura e toque em “Cancelar renovação” antes de ${formatBillingDate(trialSchedule.firstChargeAt, language)}. Você continua com o Pro até o fim do teste e não recebe essa cobrança.`,
+                  `come back to Settings → Subscription and tap “Cancel renewal” before ${formatBillingDate(trialSchedule.firstChargeAt, language)}. You keep Pro until the trial ends and that charge will not happen.`,
+                )}
+              </p>
+            </section>
 
             {checkoutReady ? (
               <button
@@ -361,7 +433,7 @@ export default function BillingPage() {
         ) : (
           <section style={{ padding: 20, borderRadius: 20, background: "#fff", border: "1px solid var(--warm-border)" }}>
             <small style={{ fontWeight: 900, textTransform: "uppercase", color: "var(--text-3)" }}>
-              {l("Seu acesso", "Your access")}
+              {l("Sua assinatura hoje", "Your subscription today")}
             </small>
             <h2 style={{ margin: "5px 0", fontSize: 22 }}>
               {subscription.source === "trial"
@@ -372,10 +444,30 @@ export default function BillingPage() {
                     ? `Airia Pro · ${offerName(subscription.plan ?? "monthly", l)}`
                     : l("Plano gratuito", "Free plan")}
             </h2>
-            {subscription.trialEndsAt && subscription.source === "trial" && (
-              <p style={{ margin: 0, color: "var(--text-2)" }}>
-                {l("Seu período Pro continua até ", "Your Pro period continues until ")}
-                {new Date(subscription.trialEndsAt).toLocaleDateString(language === "en" ? "en-US" : "pt-BR")}.
+            {subscription.source === "trial" && (
+              <p style={{ margin: 0, color: "var(--text-2)", lineHeight: 1.5 }}>
+                {l(
+                  `Teste grátis até ${formatBillingDate(trialSchedule.trialEndsAt, language)}. Se você assinar e não cancelar, a primeira cobrança é em ${formatBillingDate(trialSchedule.firstChargeAt, language)}.`,
+                  `Free trial until ${formatBillingDate(trialSchedule.trialEndsAt, language)}. If you subscribe and do not cancel, the first charge is on ${formatBillingDate(trialSchedule.firstChargeAt, language)}.`,
+                )}
+              </p>
+            )}
+            {paid && periodEnd && (
+              <p style={{ margin: 0, color: "var(--text-2)", lineHeight: 1.5 }}>
+                {renewalCanceled
+                  ? l(
+                    `A renovação já está cancelada. Você continua com o Pro até ${formatBillingDate(periodEnd, language)} e não recebe outra cobrança.`,
+                    `Renewal is already canceled. You keep Pro until ${formatBillingDate(periodEnd, language)} and will not be charged again.`,
+                  )
+                  : l(
+                    `Próxima renovação: ${formatBillingDate(periodEnd, language)}. Se cancelar antes, você continua com o Pro até essa data.`,
+                    `Next renewal: ${formatBillingDate(periodEnd, language)}. If you cancel before then, you keep Pro until that date.`,
+                  )}
+              </p>
+            )}
+            {subscription.source === "free" && (
+              <p style={{ margin: 0, color: "var(--text-2)", lineHeight: 1.5 }}>
+                {l("Você pode usar o plano gratuito. Se começar o teste, as datas aparecem acima antes de qualquer cobrança.", "You can keep using the free plan. If you start the trial, the dates appear above before any charge.")}
               </p>
             )}
           </section>
@@ -384,10 +476,10 @@ export default function BillingPage() {
         {trialPhase(subscription.source, subscription.daysRemaining) === "ending" && (
           <section role="status" style={{ padding: 20, borderRadius: 20, background: "var(--phase-accent-soft)", border: "1.5px solid var(--phase-border)" }}>
             <strong>{l("Seus 14 dias grátis estão acabando", "Your 14 free days are ending")}</strong>
-            <p style={{ color: "var(--text-2)" }}>{l("Nada foi cobrado até aqui. Para continuar sem perder seu padrão, escolha um plano — o pagamento é na Cakto, por Pix, Pix Automático ou cartão.", "Nothing has been charged so far. To continue without losing your pattern, choose a plan — payment is via Cakto, by Pix, automatic Pix or card.")}</p>
+            <p style={{ color: "var(--text-2)" }}>{l(`Nada foi cobrado até aqui. O teste termina em ${formatBillingDate(trialSchedule.trialEndsAt, language)}. Para continuar, escolha um plano — o pagamento é na Cakto, por Pix, Pix Automático ou cartão.`, `Nothing has been charged so far. The trial ends on ${formatBillingDate(trialSchedule.trialEndsAt, language)}. To continue, choose a plan — payment is via Cakto, by Pix, automatic Pix or card.`)}</p>
             <div style={{ display: "grid", gap: 8 }}>
-              <a href={CAKTO_ANNUAL_URL} style={{ padding: 14, borderRadius: 999, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 900, textAlign: "center", textDecoration: "none" }}>{l("Anual · R$ 199/ano", "Annual · R$ 199/year")}</a>
-              <a href={CAKTO_MONTHLY_URL} style={{ padding: 14, borderRadius: 999, background: "#fff", color: "var(--text-1)", fontWeight: 900, textAlign: "center", textDecoration: "none", border: "1px solid var(--warm-border)" }}>{l("Mensal · R$ 29,90/mês", "Monthly · R$ 29.90/month")}</a>
+              <a href={CAKTO_MONTHLY_URL} style={{ padding: 14, borderRadius: 999, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 900, textAlign: "center", textDecoration: "none" }}>{l("Mensal · R$ 29,90/mês", "Monthly · R$ 29.90/month")}</a>
+              <a href={CAKTO_ANNUAL_URL} style={{ padding: 14, borderRadius: 999, background: "#fff", color: "var(--text-1)", fontWeight: 900, textAlign: "center", textDecoration: "none", border: "1px solid var(--warm-border)" }}>{l("Anual · R$ 199/ano", "Annual · R$ 199/year")}</a>
             </div>
           </section>
         )}
@@ -416,8 +508,8 @@ export default function BillingPage() {
                 )}
             </p>
             <div style={{ display: "grid", gap: 8, marginBottom: 10 }}>
-              <a href={CAKTO_ANNUAL_URL} style={{ padding: 14, borderRadius: 999, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 900, textAlign: "center", textDecoration: "none" }}>{l("Anual · R$ 199/ano na Cakto", "Annual · R$ 199/year via Cakto")}</a>
-              <a href={CAKTO_MONTHLY_URL} style={{ padding: 14, borderRadius: 999, background: "#fff", color: "var(--text-1)", fontWeight: 900, textAlign: "center", textDecoration: "none", border: "1px solid var(--warm-border)" }}>{l("Mensal · R$ 29,90/mês na Cakto", "Monthly · R$ 29.90/month via Cakto")}</a>
+              <a href={CAKTO_MONTHLY_URL} style={{ padding: 14, borderRadius: 999, background: "var(--phase-accent-solid)", color: "#fff", fontWeight: 900, textAlign: "center", textDecoration: "none" }}>{l("Mensal · R$ 29,90/mês na Cakto", "Monthly · R$ 29.90/month via Cakto")}</a>
+              <a href={CAKTO_ANNUAL_URL} style={{ padding: 14, borderRadius: 999, background: "#fff", color: "var(--text-1)", fontWeight: 900, textAlign: "center", textDecoration: "none", border: "1px solid var(--warm-border)" }}>{l("Anual · R$ 199/ano na Cakto", "Annual · R$ 199/year via Cakto")}</a>
             </div>
             <button type="button" onClick={subscription.refresh} style={{ width: "100%", minHeight: 48, borderRadius: 999, border: "1px solid var(--warm-border)", background: "#fff", fontWeight: 800, cursor: "pointer" }}>
               {l("Verificar de novo", "Check again")}
@@ -425,8 +517,17 @@ export default function BillingPage() {
           </section>
         )}
 
-        {paid && subscription.provider === "cakto" && subscription.plan !== "lifetime" && (
-          <section style={{ display: "grid", gap: 10 }}>
+        {paid && subscription.provider === "cakto" && subscription.plan !== "lifetime" && !renewalCanceled && (
+          <section aria-label={l("Cancelar assinatura", "Cancel subscription")} style={{ display: "grid", gap: 10, padding: 18, borderRadius: 20, background: "#fff", border: "1px solid var(--warm-border)" }}>
+            <strong>{l("Quer cancelar?", "Want to cancel?")}</strong>
+            <p style={{ margin: 0, color: "var(--text-2)", lineHeight: 1.5 }}>
+              {periodEnd
+                ? l(
+                  `Cancele a renovação aqui. Você continua com o Pro até ${formatBillingDate(periodEnd, language)} e não recebe a próxima cobrança.`,
+                  `Cancel renewal here. You keep Pro until ${formatBillingDate(periodEnd, language)} and will not receive the next charge.`,
+                )
+                : l("Cancele a renovação aqui. Você continua com o Pro até o fim do período já pago e não recebe a próxima cobrança.", "Cancel renewal here. You keep Pro through the paid period and will not receive the next charge.")}
+            </p>
             {!cancelConfirm ? (
               <button type="button" onClick={() => setCancelConfirm(true)} style={{ minHeight: 48, borderRadius: 999, border: "1px solid var(--warm-border)", background: "#fff", fontWeight: 800 }}>
                 {l("Cancelar renovação", "Cancel renewal")}
@@ -434,7 +535,9 @@ export default function BillingPage() {
             ) : (
               <div role="alert" style={{ padding: 16, borderRadius: 16, background: "#fff", border: "1px solid var(--warm-border)" }}>
                 <strong>{l("Confirmar cancelamento da renovação?", "Confirm renewal cancellation?")}</strong>
-                <p>{l("Seu acesso continua até o fim do período já pago.", "Your access continues through the paid period.")}</p>
+                <p>{periodEnd
+                  ? l(`Você continua com o Pro até ${formatBillingDate(periodEnd, language)}. Depois disso, volta ao plano gratuito.`, `You keep Pro until ${formatBillingDate(periodEnd, language)}. After that, you return to the free plan.`)
+                  : l("Você continua com o Pro até o fim do período já pago. Depois disso, volta ao plano gratuito.", "You keep Pro through the paid period. After that, you return to the free plan.")}</p>
                 <div style={{ display: "flex", gap: 8 }}>
                   <button type="button" onClick={handleCancel} disabled={cancelLoading}>
                     {cancelLoading ? l("Cancelando...", "Canceling...") : l("Confirmar cancelamento", "Confirm cancellation")}
@@ -446,12 +549,29 @@ export default function BillingPage() {
               </div>
             )}
             {cancelMessage === "canceled" && <p role="status">{l("Renovação cancelada. Seu acesso continua até o fim do período pago.", "Renewal canceled. Access continues through the paid period.")}</p>}
-            {cancelMessage === "error" && <p role="alert">{l("Não consegui cancelar agora. Tente novamente.", "Cancellation failed. Try again.")}</p>}
+            {cancelMessage === "error" && (
+              <p role="alert" style={{ margin: 0, lineHeight: 1.5 }}>
+                {l("Não consegui cancelar agora. Tente de novo ou fale com a gente em ", "Cancellation failed. Try again or contact us at ")}
+                <a href={`mailto:support@airia.pro?subject=${encodeURIComponent(l("Cancelar assinatura Airia", "Cancel Airia subscription"))}`}>support@airia.pro</a>.
+              </p>
+            )}
+          </section>
+        )}
+
+        {paid && subscription.provider !== "cakto" && subscription.plan !== "lifetime" && !renewalCanceled && (
+          <section style={{ padding: 18, borderRadius: 20, background: "#fff", border: "1px solid var(--warm-border)", display: "grid", gap: 8 }}>
+            <strong>{l("Quer cancelar?", "Want to cancel?")}</strong>
+            <p style={{ margin: 0, color: "var(--text-2)", lineHeight: 1.5 }}>
+              {l("Fale com a gente e cancelamos a renovação para você: ", "Contact us and we will cancel renewal for you: ")}
+              <a href={`mailto:support@airia.pro?subject=${encodeURIComponent(l("Cancelar assinatura Airia", "Cancel Airia subscription"))}`}>support@airia.pro</a>.
+            </p>
           </section>
         )}
 
         <button type="button" onClick={() => navigate("/home")} style={{ minHeight: 44, border: 0, background: "none", color: "var(--text-2)", fontWeight: 800, cursor: "pointer" }}>
-          {l("Continuar gratuitamente", "Continue for free")}
+          {paid || subscription.source === "trial" || subscription.source === "professional"
+            ? l("Voltar para a tela inicial", "Back to home")
+            : l("Continuar gratuitamente", "Continue for free")}
         </button>
       </div>
     </main>

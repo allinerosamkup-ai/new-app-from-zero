@@ -823,10 +823,9 @@ export function HomePage() {
   // A Home pode gerar recomendações de fontes diferentes, mas só uma recebe
   // destaque por vez: leitura canônica > nudge contextual > autonomia > ação
   // de momento. Assim o próximo passo não disputa espaço nem se contradiz.
-  const showMomentPrimaryAction = Boolean(
-    primaryAction && !showActivationHome && !hasCanonicalDecision
-      && !hasProactiveNudge && visibleAutonomyActions.length === 0,
-  );
+  // A próxima ação mora no hero (estado → ação → gráfico). O card antigo,
+  // mais abaixo, repetiria a mesma decisão e quebraria a hierarquia.
+  const showMomentPrimaryAction = false;
   const latestCheckinKey = useMemo(() => {
     const history = state.checkinHistory || [];
     if (history.length === 0) return null;
@@ -1131,6 +1130,104 @@ export function HomePage() {
     </>
   );
 
+  // ── Hierarquia da Home: frase do estado → uma próxima ação → gráfico ──
+  const homeStateSentence = latestTodayCheckin
+    ? l(
+      `Hoje, seu humor está em ${latestTodayCheckin.humor} de 10 e sua energia em ${latestTodayCheckin.energia} de 10.`,
+      `Today, your mood is ${latestTodayCheckin.humor} out of 10 and your energy is ${latestTodayCheckin.energia} out of 10.`,
+    )
+    : latestRecordedCheckin
+      ? l(
+        `No seu último registro, humor ${latestRecordedCheckin.humor} de 10 e energia ${latestRecordedCheckin.energia} de 10. Hoje pode estar diferente.`,
+        `In your last entry, mood was ${latestRecordedCheckin.humor} out of 10 and energy ${latestRecordedCheckin.energia} out of 10. Today may feel different.`,
+      )
+      : l("Ainda não sei como você está hoje.", "I do not know how you feel today yet.");
+
+  const canonicalDecision = canonicalReading?.decision;
+  const homeNextAction: {
+    title: string;
+    subtitle: string;
+    cta: string;
+    disabled?: boolean;
+    onClick: () => void;
+  } = (() => {
+    if ((todayCheckinData.length === 0 || showActivationHome) && primaryAction) {
+      return {
+        title: firstCheckinPending
+          ? l("Conte como você está agora", "Say how you feel now")
+          : primaryAction.title,
+        subtitle: firstCheckinPending && firstActiveGoal
+          ? l(`Seu objetivo “${firstActiveGoal.title}” já está guardado. Leva poucos segundos e a Airia ajusta o dia ao seu estado.`, `Your goal “${firstActiveGoal.title}” is saved. It takes a few seconds and Airia adjusts the day to your state.`)
+          : l("Leva poucos segundos e a Airia ajusta o dia ao seu estado.", "It takes a few seconds and Airia adjusts the day to your state."),
+        cta: firstCheckinPending
+          ? l("Fazer meu primeiro check-in", "Do my first check-in")
+          : l("Fazer check-in agora", "Check in now"),
+        onClick: () => selectNextStep("checkin", firstCheckinPending ? "empty_state" : "reading", primaryAction.route),
+      };
+    }
+    if (canonicalDecision && (canonicalDecision.status === "proposed" || canonicalDecision.status === "accepted")) {
+      return {
+        title: polishHomeActionTitle(canonicalDecision.title),
+        subtitle: canonicalDecision.reason,
+        cta: canonicalDecision.requiresConfirmation && canonicalDecision.status === "proposed"
+          ? l("Fazer isso agora", "Do this now")
+          : l("Abrir meu objetivo", "Open my goal"),
+        disabled: canonicalFeedbackPending,
+        onClick: () => {
+          if (canonicalDecision.requiresConfirmation && canonicalDecision.status === "proposed") {
+            void acceptCanonicalDecision();
+          } else {
+            selectNextStep("goals", "reading", "/goals");
+          }
+        },
+      };
+    }
+    if (state.proactiveNudge?.action) {
+      const nudge = state.proactiveNudge;
+      return {
+        title: nudge.title,
+        subtitle: nudge.message,
+        cta: nudge.action!.label,
+        onClick: () => {
+          dismissProactiveNudgeForToday(nudge);
+          setProactiveNudge(null);
+          navigate(nudge.action!.path);
+        },
+      };
+    }
+    const autonomyAction = visibleAutonomyActions[0];
+    if (autonomyAction) {
+      return {
+        title: polishHomeActionTitle(autonomyAction.title),
+        subtitle: autonomyAction.why,
+        cta: l("Colocar nas minhas próximas ações", "Add to my next actions"),
+        onClick: () => void acceptHomeAction(autonomyAction),
+      };
+    }
+    if (primaryAction) {
+      return {
+        title: primaryAction.title,
+        subtitle: primaryAction.subtitle,
+        cta: l("Fazer agora", "Do it now"),
+        onClick: () => navigate(primaryAction.route),
+      };
+    }
+    if (firstActiveGoal) {
+      return {
+        title: l(`Continuar: ${firstActiveGoal.title}`, `Continue: ${firstActiveGoal.title}`),
+        subtitle: l("Um passo pequeno já mantém o objetivo andando.", "One small step keeps the goal moving."),
+        cta: l("Ver meu objetivo", "See my goal"),
+        onClick: () => selectNextStep("goals", "reading", "/goals"),
+      };
+    }
+    return {
+      title: l("Escrever como você está", "Write how you feel"),
+      subtitle: l("Poucas linhas já ajudam a Airia a entender seu dia.", "A few lines already help Airia understand your day."),
+      cta: l("Abrir o diário", "Open journal"),
+      onClick: () => selectNextStep("journal", "reading", "/journal"),
+    };
+  })();
+
   return (
     <>
     <div ref={containerRef as React.RefObject<HTMLDivElement>} style={{ flex: 1, overflowY: "auto", background: "var(--warm-bg)", position: "relative", WebkitOverflowScrolling: "touch" }}>
@@ -1149,13 +1246,6 @@ export function HomePage() {
       )}
       <div className={`screen-content home-stitch${showMoreHome ? " home-expanded" : " home-collapsed"}`} style={{ position: "relative", zIndex: 1 }}>
         <SafetyProtocolCard riskSafety={canonicalReading?.riskSafety} surface="home" />
-        {checkinSyncUnavailable && (
-          <Card accent="sky" style={{ marginBottom: "calc(var(--a))" }}>
-            <p role="status">{l("Não foi possível atualizar seus check-ins. Os últimos registros disponíveis podem estar desatualizados.", "Your check-ins could not be refreshed. The last available entries may be outdated.")}</p>
-            <AuraButtonV2 onClick={() => void refreshData()}>{l("Tentar novamente", "Try again")}</AuraButtonV2>
-          </Card>
-        )}
-
         {/* A caixa "O que cabe hoje" mora só no resultado do check-in.
             Aqui ela errava o lugar: a Home responde "o que eu faço agora", e uma
             caixa de explicação acima da ação empurra a ação para baixo e compete
@@ -1163,7 +1253,7 @@ export function HomePage() {
             — quem calcula é o mesmo servidor —, só deixa de ser dita duas vezes. */}
 
         {/* Header com relógio */}
-        <div className="home-header" style={{ position: "relative", paddingBottom: "18px" }}>
+        <div className="home-header" style={{ position: "relative", paddingBottom: "18px", order: 1 }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
             <div>
               <p className="stitch-eyebrow">{l(`Hoje, ${clockTime.getDate()} de ${clockTime.toLocaleDateString("pt-BR", { month: "long" })}`, `Today, ${clockTime.toLocaleDateString("en-US", { month: "long", day: "numeric" })}`)}</p>
@@ -1208,9 +1298,16 @@ export function HomePage() {
               criatura desenhada seriam dois indicadores da mesma fase empilhados
               — e o nome dela já vem escrito logo abaixo, por isso o mascote
               entra como decoração para leitor de tela. */}
-          <section className="stitch-hero" aria-label={l("Seu estado agora", "Your state now")}>
+          <section className="stitch-hero" data-home-step="state" style={{ order: 2 }} aria-label={l("Seu estado agora", "Your state now")}>
             {/* Mascote exatamente como no HTML do Stitch (tela Hoje):
                 blob creme sem anel/círculo/halo nem contorno, brilhos, bochechas rosas. */}
+        {checkinSyncUnavailable && (
+          <Card accent="sky" style={{ marginBottom: "calc(var(--a))", width: "100%", maxWidth: 420, textAlign: "left" }}>
+            <p role="status">{l("Não foi possível atualizar seus check-ins. Os últimos registros disponíveis podem estar desatualizados.", "Your check-ins could not be refreshed. The last available entries may be outdated.")}</p>
+            <AuraButtonV2 onClick={() => void refreshData()}>{l("Tentar novamente", "Try again")}</AuraButtonV2>
+          </Card>
+        )}
+
             <div className="stitch-mascot" aria-hidden="true">
               <svg viewBox="0 0 220 200" className="stitch-mascot-svg">
                 <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#88B696" />
@@ -1227,7 +1324,7 @@ export function HomePage() {
               {currentPhaseLabel}
             </h2>
             <p className="stitch-hero-sub">
-              {t(`phases.${cycleReport.phase}.tip`, PHASE_CONFIG[cycleReport.phase]?.tip ?? l("Airia organiza seu dia respeitando seu humor e energia.", "Airia organizes your day around your mood and energy."))}
+              {homeStateSentence}
             </p>
             {menstrualReport && (
               <div style={{
@@ -1245,12 +1342,43 @@ export function HomePage() {
                 </span>
               </div>
             )}
-                      <button type="button" className="stitch-primary-cta" onClick={() => navigate("/checkin")}>
-              {l("Como está seu estado agora?", "How is your state now?")}
-            </button>
+            <div
+              data-home-step="next-action"
+              style={{
+                width: "100%",
+                maxWidth: 420,
+                display: "grid",
+                gap: 8,
+                textAlign: "left",
+                padding: "16px",
+                borderRadius: 24,
+                background: "#ffffff",
+                border: "1px solid #e7e1df",
+                boxSizing: "border-box",
+              }}
+            >
+              <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
+                {l("Próxima ação", "Next action")}
+              </p>
+              <p style={{ margin: 0, fontSize: 18, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", overflowWrap: "anywhere" }}>
+                {homeNextAction.title}
+              </p>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#57423d" }}>
+                {homeNextAction.subtitle}
+              </p>
+              <button
+                type="button"
+                className="stitch-primary-cta"
+                disabled={homeNextAction.disabled}
+                onClick={homeNextAction.onClick}
+                style={{ marginTop: 4, opacity: homeNextAction.disabled ? 0.65 : 1 }}
+              >
+                {homeNextAction.cta}
+              </button>
+            </div>
           </section>
 
-        <button type="button" className="home-more-toggle" aria-expanded={showMoreHome} onClick={() => setShowMoreHome((v) => !v)}>
+        <button type="button" className="home-more-toggle" style={{ order: 4 }} aria-expanded={showMoreHome} onClick={() => setShowMoreHome((v) => !v)}>
           {showMoreHome ? l("Mostrar menos", "Show less") : l("Ver mais do seu dia", "See more of your day")}
         </button>
 
@@ -1579,7 +1707,9 @@ export function HomePage() {
         <div
           className="mini-chart-area"
           data-tour="chart"
+          data-home-step="chart"
           style={{
+            order: 3,
             marginTop: 4,
             marginBottom: 12,
             borderRadius: 22,
@@ -1592,7 +1722,7 @@ export function HomePage() {
           <div className="chart-header" style={{ alignItems: "flex-start", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <TrendingUp size={14} color="var(--horizon)" />
-              <span className="chart-title">{l("Humor × Energia", "Mood × Energy")}</span><span className="stitch-zone-chip">{l("Zona positiva (7+)", "Positive zone (7+)")}</span>
+              <span className="chart-title">{l("Seu humor e sua energia", "Your mood and energy")}</span><span className="stitch-zone-chip">{l("Zona boa: 7 ou mais", "Good zone: 7 or more")}</span>
             </div>
             <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
               <span style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>

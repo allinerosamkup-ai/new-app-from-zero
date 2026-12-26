@@ -1,6 +1,6 @@
 import { AuraButtonV2 } from "../components/editorial/AuraButtonV2";
 // Preferences Page v2 — Configurações
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { setLanguage, getCurrentLanguage, resolveIntlLocale, useLocalizedCopy, type SupportedLanguage } from "../i18n";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -398,9 +398,12 @@ type DeletionStatusResponse =
   | { status: "confirmed"; confirmedAt: string; scheduledFor: string }
   | { status: "cancelled"; cancelledAt: string };
 
-function PrivacyDeleteSection({ onStatusChange }: { onStatusChange: (msg: string | null) => void }) {
-  const { t, i18n } = useTranslation();
+export function PrivacyDeleteSection({ onStatusChange }: { onStatusChange: (msg: string | null) => void }) {
+  const l = useLocalizedCopy();
+  const { i18n } = useTranslation();
   const [busy, setBusy] = useState(false);
+  const [confirmingStart, setConfirmingStart] = useState(false);
+  const [localStatus, setLocalStatus] = useState<string | null>(null);
   const [state, setState] = useState<DeletionStatusResponse>({ status: "none" });
 
   const refresh = useCallback(async () => {
@@ -408,7 +411,7 @@ function PrivacyDeleteSection({ onStatusChange }: { onStatusChange: (msg: string
       const data = (await api.get("/privacy/deletion-status")) as DeletionStatusResponse;
       setState(data);
     } catch {
-      // tolerate transient errors; user can retry
+      // Se a consulta falhar, a pessoa ainda pode iniciar o pedido abaixo.
     }
   }, []);
 
@@ -416,16 +419,28 @@ function PrivacyDeleteSection({ onStatusChange }: { onStatusChange: (msg: string
     void refresh();
   }, [refresh]);
 
+  function report(message: string) {
+    setLocalStatus(message);
+    onStatusChange(message);
+  }
+
   async function handleRequest() {
-    if (!confirm(t("config.data.requestConfirm"))) return;
     setBusy(true);
+    setLocalStatus(null);
     onStatusChange(null);
     try {
       const data = (await api.post("/privacy/delete-request", {})) as DeletionStatusResponse;
       setState(data);
-      onStatusChange(t("config.data.requestStarted"));
+      setConfirmingStart(false);
+      report(l(
+        "Pedido iniciado. Para valer, confirme abaixo em até 24 horas.",
+        "Request started. To make it count, confirm below within 24 hours.",
+      ));
     } catch {
-      onStatusChange(t("config.data.requestError"));
+      report(l(
+        "Não consegui iniciar o pedido agora. Toque de novo para tentar outra vez.",
+        "I could not start the request right now. Tap again to retry.",
+      ));
     } finally {
       setBusy(false);
     }
@@ -433,15 +448,22 @@ function PrivacyDeleteSection({ onStatusChange }: { onStatusChange: (msg: string
 
   async function handleConfirm() {
     if (state.status !== "requested") return;
-    if (!confirm(t("config.data.deleteConfirm"))) return;
     setBusy(true);
+    setLocalStatus(null);
     onStatusChange(null);
     try {
       const data = (await api.post("/privacy/delete-confirm", { token: state.token })) as DeletionStatusResponse;
       setState(data);
-      onStatusChange(t("config.data.deleteScheduled"));
+      report(l(
+        "Exclusão confirmada. Você ainda pode cancelar até a data marcada abaixo.",
+        "Deletion confirmed. You can still cancel until the date shown below.",
+      ));
     } catch {
-      onStatusChange(t("config.data.confirmError"));
+      report(l(
+        "Não consegui confirmar agora. Se o prazo de 24 horas passou, comece o pedido de novo.",
+        "I could not confirm right now. If the 24-hour window has passed, start the request again.",
+      ));
+      void refresh();
     } finally {
       setBusy(false);
     }
@@ -449,103 +471,186 @@ function PrivacyDeleteSection({ onStatusChange }: { onStatusChange: (msg: string
 
   async function handleCancel() {
     setBusy(true);
+    setLocalStatus(null);
     onStatusChange(null);
     try {
       const data = (await api.post("/privacy/delete-cancel", {})) as DeletionStatusResponse;
       setState(data);
-      onStatusChange(t("config.data.cancelled"));
+      setConfirmingStart(false);
+      report(l("Pedido de exclusão cancelado. Sua conta continua como está.", "Deletion request canceled. Your account stays as it is."));
     } catch {
-      onStatusChange(t("config.data.cancelError"));
+      report(l(
+        "Não consegui cancelar agora. Tente de novo em alguns instantes.",
+        "I could not cancel right now. Try again in a moment.",
+      ));
     } finally {
       setBusy(false);
     }
   }
 
   const locale = resolveIntlLocale(i18n.language);
-  const subText =
-    state.status === "requested"
-      ? t("config.data.awaiting", { date: new Date(state.confirmDeadline).toLocaleString(locale) })
-      : state.status === "confirmed"
-      ? t("config.data.scheduled", { date: new Date(state.scheduledFor).toLocaleDateString(locale) })
-      : t("config.data.deleteDescription");
-
-  const primaryLabel =
-    state.status === "requested"
-      ? t("config.data.confirmDelete")
-      : state.status === "confirmed"
-      ? t("config.data.cancelDelete")
-      : t("config.data.requestDelete");
-
-  const primaryAction =
-    state.status === "requested"
-      ? handleConfirm
-      : state.status === "confirmed"
-      ? handleCancel
-      : handleRequest;
-
-  const dangerColor = state.status === "confirmed" ? "var(--accent-sky)" : "var(--accent-warm-coral, #d77b6c)";
+  const formatDate = (value: string) => new Date(value).toLocaleDateString(locale, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  const dangerColor = "var(--accent-warm-coral, #d77b6c)";
+  const panelStyle: CSSProperties = {
+    margin: "4px 0 10px",
+    padding: 14,
+    borderRadius: 16,
+    background: "rgba(215,123,108,.08)",
+    border: "1px solid rgba(215,123,108,.28)",
+    display: "grid",
+    gap: 10,
+  };
+  const primaryButtonStyle: CSSProperties = {
+    minHeight: 44,
+    borderRadius: 999,
+    border: 0,
+    background: dangerColor,
+    color: "#fff",
+    fontWeight: 800,
+    cursor: busy ? "wait" : "pointer",
+    fontFamily: "inherit",
+    padding: "10px 16px",
+  };
+  const secondaryButtonStyle: CSSProperties = {
+    minHeight: 44,
+    borderRadius: 999,
+    border: "1px solid var(--warm-border)",
+    background: "#fff",
+    color: "var(--text-1)",
+    fontWeight: 800,
+    cursor: busy ? "wait" : "pointer",
+    fontFamily: "inherit",
+    padding: "10px 16px",
+  };
 
   return (
-    <div
-      className="config-row"
-      style={{ cursor: busy ? "wait" : "pointer", opacity: busy ? 0.72 : 1 }}
-      onClick={() => {
-        if (!busy) void primaryAction();
-      }}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(event) => {
-        if ((event.key === "Enter" || event.key === " ") && !busy) {
-          event.preventDefault();
-          void primaryAction();
-        }
-      }}
-    >
-      <div className="config-row-label">
-        <div className="icon-bg" style={{ background: "rgba(215,123,108,.12)" }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={dangerColor} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 6h18" />
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-            <path d="M10 11v6" />
-            <path d="M14 11v6" />
-          </svg>
+    <div>
+      <button
+        type="button"
+        className="config-row"
+        style={{
+          width: "100%",
+          textAlign: "left",
+          fontFamily: "inherit",
+          cursor: busy ? "wait" : "pointer",
+          opacity: busy ? 0.72 : 1,
+        }}
+        disabled={busy}
+        aria-expanded={confirmingStart || state.status === "requested" || state.status === "confirmed"}
+        onClick={() => {
+          if (state.status === "none" || state.status === "cancelled") {
+            setConfirmingStart((open) => !open);
+          } else {
+            document.getElementById("privacy-delete-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }}
+      >
+        <span className="config-row-label">
+          <span className="icon-bg" style={{ background: "rgba(215,123,108,.12)" }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={dangerColor} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+            </svg>
+          </span>
+          <span>
+            <span className="config-row-text" style={{ display: "block" }}>
+              {busy
+                ? l("Processando...", "Processing...")
+                : state.status === "requested"
+                  ? l("Pedido de exclusão iniciado", "Deletion request started")
+                  : state.status === "confirmed"
+                    ? l("Exclusão da conta marcada", "Account deletion scheduled")
+                    : l("Apagar minha conta", "Delete my account")}
+            </span>
+            <span className="config-row-sub" style={{ display: "block" }}>
+              {state.status === "requested"
+                ? l(`Confirme até ${formatDate(state.confirmDeadline)} para o pedido valer.`, `Confirm by ${formatDate(state.confirmDeadline)} for the request to count.`)
+                : state.status === "confirmed"
+                  ? l(`Apagamos tudo em ${formatDate(state.scheduledFor)}. Até lá, dá para cancelar.`, `We delete everything on ${formatDate(state.scheduledFor)}. Until then, you can cancel.`)
+                  : l("Apaga perfil, check-ins, diário e objetivos. Pedimos confirmação antes.", "Deletes profile, check-ins, journal, and goals. We ask for confirmation first.")}
+            </span>
+          </span>
+        </span>
+      </button>
+
+      {confirmingStart && (state.status === "none" || state.status === "cancelled") && (
+        <div role="alert" id="privacy-delete-panel" style={panelStyle}>
+          <strong>{l("Tem certeza de que quer apagar sua conta?", "Are you sure you want to delete your account?")}</strong>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "var(--text-2)" }}>
+            {l(
+              "Funciona em duas confirmações: primeiro você inicia o pedido e confirma em até 24 horas. Depois, a exclusão fica marcada para 30 dias depois — e você pode cancelar até lá. Se quiser guardar seus dados, baixe a cópia acima antes.",
+              "It takes two confirmations: first you start the request and confirm within 24 hours. Then deletion is scheduled 30 days later — and you can cancel until then. If you want to keep your data, download the copy above first.",
+            )}
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <button type="button" style={primaryButtonStyle} disabled={busy} onClick={() => void handleRequest()}>
+              {l("Sim, iniciar pedido de exclusão", "Yes, start deletion request")}
+            </button>
+            <button type="button" style={secondaryButtonStyle} disabled={busy} onClick={() => setConfirmingStart(false)}>
+              {l("Manter minha conta", "Keep my account")}
+            </button>
+          </div>
         </div>
-        <div>
-          <p className="config-row-text">{busy ? t("config.data.processing") : primaryLabel}</p>
-          <p className="config-row-sub">{subText}</p>
+      )}
+
+      {state.status === "requested" && (
+        <div role="alert" id="privacy-delete-panel" style={panelStyle}>
+          <strong>{l("Falta a confirmação final", "One final confirmation is missing")}</strong>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "var(--text-2)" }}>
+            {l(
+              `Se você confirmar, a exclusão fica marcada para 30 dias depois e pode ser cancelada até lá. Sem confirmar até ${formatDate(state.confirmDeadline)}, o pedido deixa de valer.`,
+              `If you confirm, deletion is scheduled 30 days later and can be canceled until then. Without confirmation by ${formatDate(state.confirmDeadline)}, the request expires.`,
+            )}
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <button type="button" style={primaryButtonStyle} disabled={busy} onClick={() => void handleConfirm()}>
+              {l("Confirmar exclusão da conta", "Confirm account deletion")}
+            </button>
+            <button type="button" style={secondaryButtonStyle} disabled={busy} onClick={() => void handleCancel()}>
+              {l("Cancelar pedido", "Cancel request")}
+            </button>
+          </div>
         </div>
-      </div>
-      {state.status === "requested" ? (
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            if (!busy) void handleCancel();
-          }}
-          style={{
-            fontSize: 11,
-            fontWeight: 700,
-            color: "var(--text-2)",
-            background: "transparent",
-            border: "none",
-            padding: "6px 10px",
-            cursor: busy ? "wait" : "pointer",
-          }}
-        >
-          {t("common.cancel")}
-        </button>
-      ) : null}
+      )}
+
+      {state.status === "confirmed" && (
+        <div role="status" id="privacy-delete-panel" style={panelStyle}>
+          <strong>{l(`Exclusão marcada para ${formatDate(state.scheduledFor)}`, `Deletion scheduled for ${formatDate(state.scheduledFor)}`)}</strong>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "var(--text-2)" }}>
+            {l("Mudou de ideia? Cancele aqui e sua conta continua como está.", "Changed your mind? Cancel here and your account stays as it is.")}
+          </p>
+          <div>
+            <button type="button" style={secondaryButtonStyle} disabled={busy} onClick={() => void handleCancel()}>
+              {l("Cancelar exclusão e manter minha conta", "Cancel deletion and keep my account")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {localStatus && (
+        <p role="status" style={{ margin: "4px 0 8px", fontSize: 12, lineHeight: 1.5, color: "var(--text-2)" }}>
+          {localStatus}
+        </p>
+      )}
     </div>
   );
 }
 
-function PrivacyDataSection({ onStatusChange }: { onStatusChange: (msg: string | null) => void }) {
-  const { t } = useTranslation();
+export function PrivacyDataSection({ onStatusChange }: { onStatusChange: (msg: string | null) => void }) {
+  const l = useLocalizedCopy();
   const [exporting, setExporting] = useState(false);
+  const [localStatus, setLocalStatus] = useState<string | null>(null);
 
   async function handleExport() {
     setExporting(true);
+    setLocalStatus(null);
     onStatusChange(null);
 
     try {
@@ -560,47 +665,63 @@ function PrivacyDataSection({ onStatusChange }: { onStatusChange: (msg: string |
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      onStatusChange(t("config.data.exportGenerated"));
+      const message = l("Pronto. O arquivo com seus dados foi baixado.", "Done. The file with your data was downloaded.");
+      setLocalStatus(message);
+      onStatusChange(message);
     } catch {
-      onStatusChange(t("config.data.exportError"));
+      const message = l(
+        "Não consegui baixar seus dados agora. Toque de novo para tentar outra vez.",
+        "I could not download your data right now. Tap again to retry.",
+      );
+      setLocalStatus(message);
+      onStatusChange(message);
     } finally {
       setExporting(false);
     }
   }
 
   return (
-    <div
-      className="config-row"
-      style={{ cursor: exporting ? "wait" : "pointer", opacity: exporting ? 0.72 : 1 }}
-      onClick={() => {
-        if (!exporting) void handleExport();
-      }}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(event) => {
-        if ((event.key === "Enter" || event.key === " ") && !exporting) {
-          event.preventDefault();
-          void handleExport();
-        }
-      }}
-    >
-      <div className="config-row-label">
-        <div className="icon-bg" style={{ background: "rgba(176,180,196,.12)" }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-sky)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-            <path d="M14 2v6h6" />
-            <path d="M12 18v-6" />
-            <path d="m9 15 3 3 3-3" />
-          </svg>
-        </div>
-        <div>
-          <p className="config-row-text">{exporting ? t("config.data.exporting") : t("config.data.export")}</p>
-          <p className="config-row-sub">{t("config.data.exportDescription")}</p>
-        </div>
-      </div>
-      <span style={{ fontSize: 11, fontWeight: 800, color: "var(--accent-sky)", flexShrink: 0 }}>
-        JSON
-      </span>
+    <div>
+      <button
+        type="button"
+        className="config-row"
+        style={{
+          width: "100%",
+          textAlign: "left",
+          fontFamily: "inherit",
+          cursor: exporting ? "wait" : "pointer",
+          opacity: exporting ? 0.72 : 1,
+        }}
+        disabled={exporting}
+        onClick={() => void handleExport()}
+      >
+        <span className="config-row-label">
+          <span className="icon-bg" style={{ background: "rgba(176,180,196,.12)" }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-sky)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+              <path d="M14 2v6h6" />
+              <path d="M12 18v-6" />
+              <path d="m9 15 3 3 3-3" />
+            </svg>
+          </span>
+          <span>
+            <span className="config-row-text" style={{ display: "block" }}>
+              {exporting ? l("Preparando seu arquivo...", "Preparing your file...") : l("Baixar uma cópia dos meus dados", "Download a copy of my data")}
+            </span>
+            <span className="config-row-sub" style={{ display: "block" }}>
+              {l("Perfil, check-ins, diário e objetivos em um arquivo para você guardar.", "Profile, check-ins, journal, and goals in one file for you to keep.")}
+            </span>
+          </span>
+        </span>
+        <span style={{ fontSize: 11, fontWeight: 800, color: "var(--accent-sky)", flexShrink: 0 }}>
+          {l("Baixar", "Download")}
+        </span>
+      </button>
+      {localStatus && (
+        <p role="status" style={{ margin: "4px 0 8px", fontSize: 12, lineHeight: 1.5, color: "var(--text-2)" }}>
+          {localStatus}
+        </p>
+      )}
     </div>
   );
 }
@@ -782,8 +903,41 @@ export function PreferencesPage() {
         <div className="aura-page-header">
           <p className="aura-page-kicker">{t("config.kicker")}</p>
           <h2 className="aura-page-title">{t("config.title")}</h2>
-          <p className="aura-page-subtitle">{t("config.subtitle")}</p>
+          <p className="aura-page-subtitle">{l("Assinatura, lembretes, privacidade e ajuda em um só lugar.", "Subscription, reminders, privacy, and help in one place.")}</p>
         </div>
+
+        {/* Atalhos: o que a pessoa mais procura, sem caçar na tela */}
+        <nav
+          aria-label={l("Atalhos das configurações", "Settings shortcuts")}
+          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: "calc(var(--a) * 1.2)" }}
+        >
+          {[
+            { id: "settings-subscription", label: l("Assinatura", "Subscription") },
+            { id: "settings-reminders", label: l("Lembretes", "Reminders") },
+            { id: "settings-privacy", label: l("Privacidade e dados", "Privacy and data") },
+            { id: "settings-help", label: l("Ajuda", "Help") },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              style={{
+                minHeight: 44,
+                borderRadius: 999,
+                border: "1px solid #e7e1df",
+                background: "#ffffff",
+                color: "#1d1b1a",
+                fontWeight: 800,
+                fontSize: 13,
+                cursor: "pointer",
+                fontFamily: "inherit",
+                padding: "10px 12px",
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
 
         {/* Profile card */}
         <div
@@ -931,7 +1085,7 @@ export function PreferencesPage() {
                   margin: "0 0 4px",
                 }}
               >
-                {t("config.aboutApp.label")}
+                {l("Como a Airia funciona", "How Airia works")}
               </p>
               <p
                 style={{
@@ -941,7 +1095,7 @@ export function PreferencesPage() {
                   lineHeight: 1.45,
                 }}
               >
-                {t("config.aboutApp.description")}
+                {l("Entenda, em linguagem simples, como a Airia lê seu dia.", "Understand, in plain language, how Airia reads your day.")}
               </p>
             </div>
             <span
@@ -1197,15 +1351,15 @@ export function PreferencesPage() {
           )}
         </div>
 
-        {/* Notificações section */}
-        <div className="config-section">
+        {/* Lembretes */}
+        <div className="config-section" id="settings-reminders" style={{ scrollMarginTop: 16 }}>
           <button
             type="button"
             className="config-section-title config-section-toggle"
             onClick={() => setNotificationsOpen((open) => !open)}
             aria-expanded={notificationsOpen}
           >
-            <span>{t("config.notifications")}</span>
+            <span>{l("Lembretes", "Reminders")}</span>
             <span>{notificationsOpen ? t("config.collapse") : t("config.open")}</span>
           </button>
           {notificationsOpen && (
@@ -1218,7 +1372,7 @@ export function PreferencesPage() {
                 </svg>
               </div>
               <div>
-                <p className="config-row-text">{t("config.checkinReminders")}</p>
+                <p className="config-row-text">{l("Lembrar de fazer check-in", "Remind me to check in")}</p>
                 <p className="config-row-sub">{t("config.checkinReminderTimes", { morning: state.morningCheckinTime, evening: state.eveningCheckinTime })}</p>
               </div>
             </div>
@@ -1232,8 +1386,8 @@ export function PreferencesPage() {
                 </svg>
               </div>
               <div>
-                <p className="config-row-text">{t("config.checkinTimes")}</p>
-                <p className="config-row-sub">{t("config.checkinTimesDescription")}</p>
+                <p className="config-row-text">{l("Horários desses lembretes", "Times for these reminders")}</p>
+                <p className="config-row-sub">{l("Primeiro horário de manhã, segundo à noite", "First time in the morning, second at night")}</p>
               </div>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
@@ -1263,7 +1417,7 @@ export function PreferencesPage() {
                 </svg>
               </div>
               <div>
-                <p className="config-row-text">{t("config.journalReminders")}</p>
+                <p className="config-row-text">{l("Lembrar de escrever no diário", "Remind me to write in the journal")}</p>
                 <p className="config-row-sub">{t("config.journalReminderTimes", { morning: notificationPrefs.journalMorningTime, evening: notificationPrefs.journalEveningTime })}</p>
               </div>
             </div>
@@ -1281,7 +1435,7 @@ export function PreferencesPage() {
                   </svg>
                 </div>
                 <div>
-                  <p className="config-row-text">{t("config.journalTimes")}</p>
+                  <p className="config-row-text">{l("Horários do diário", "Journal reminder times")}</p>
                   <p className="config-row-sub">{t("config.journalTimesDescription")}</p>
                 </div>
               </div>
@@ -1313,8 +1467,8 @@ export function PreferencesPage() {
                 </svg>
               </div>
               <div>
-                <p className="config-row-text">{t("config.aiSuggestions")}</p>
-                <p className="config-row-sub">{t("config.aiSuggestionsDescription")}</p>
+                <p className="config-row-text">{l("Avisos da Airia", "Messages from Airia")}</p>
+                <p className="config-row-sub">{l("Quando seu ritmo muda ou vale retomar algo", "When your rhythm changes or something is worth resuming")}</p>
               </div>
             </div>
             <Toggle
@@ -1330,7 +1484,7 @@ export function PreferencesPage() {
                 </svg>
               </div>
               <div>
-                <p className="config-row-text">{t("config.quietMode")}</p>
+                <p className="config-row-text">{l("Não me avisar à noite", "Do not notify me at night")}</p>
                 <p className="config-row-sub">{t("config.quietModeDescription", { start: state.quietModeStartTime, end: state.quietModeEndTime })}</p>
               </div>
             </div>
@@ -1423,16 +1577,16 @@ export function PreferencesPage() {
           </div>
         </div>
 
-        {/* Plano section */}
-        <div className="config-section">
-          <p className="config-section-title">{t("config.plan")}</p>
+        {/* Assinatura */}
+        <div className="config-section" id="settings-subscription" style={{ scrollMarginTop: 16 }}>
+          <p className="config-section-title">{l("Assinatura", "Subscription")}</p>
           <div
             className="config-row"
             style={{ cursor: "pointer" }}
             onClick={() => navigate("/billing")}
             role="button"
             tabIndex={0}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") navigate("/billing"); }}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/billing"); } }}
           >
             <div className="config-row-label">
               <div className="icon-bg" style={{ background: "var(--phase-accent-soft)" }}>
@@ -1441,8 +1595,8 @@ export function PreferencesPage() {
                 </svg>
               </div>
               <div>
-                <p className="config-row-text">Airia Pro</p>
-                <p className="config-row-sub">{t("config.proDescription")}</p>
+                <p className="config-row-text">{l("Ver meu plano", "See my plan")}</p>
+                <p className="config-row-sub">{l("Teste grátis, primeira cobrança e cancelamento, com as datas", "Free trial, first charge, and cancellation, with the dates")}</p>
               </div>
             </div>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1451,13 +1605,38 @@ export function PreferencesPage() {
           </div>
         </div>
 
-        {/* Conta e Integrações section */}
-        <div className="config-section">
-          <p className="config-section-title">{t("config.accountIntegrations")}</p>
-          
+        {/* Privacidade e dados */}
+        <div className="config-section" id="settings-privacy" style={{ scrollMarginTop: 16 }}>
+          <p className="config-section-title">{l("Privacidade e dados", "Privacy and data")}</p>
+          <p style={{ margin: "0 0 8px", fontSize: 12.5, lineHeight: 1.5, color: "var(--text-3)" }}>
+            {l("Seus dados são seus: baixe uma cópia quando quiser ou apague a conta com confirmação.", "Your data is yours: download a copy whenever you want or delete your account with confirmation.")}
+          </p>
           <PrivacyDataSection onStatusChange={setAccountStatus} />
           <div style={{ height: 1, background: "var(--warm-border)", opacity: 0.65, margin: "2px 0" }} />
           <PrivacyDeleteSection onStatusChange={setAccountStatus} />
+          <div style={{ height: 1, background: "var(--warm-border)", opacity: 0.65, margin: "2px 0" }} />
+          <button
+            type="button"
+            className="config-row"
+            style={{ width: "100%", textAlign: "left", fontFamily: "inherit", cursor: "pointer" }}
+            onClick={() => navigate("/privacy")}
+          >
+            <span className="config-row-label">
+              <span>
+                <span className="config-row-text" style={{ display: "block" }}>{l("Política de privacidade", "Privacy policy")}</span>
+                <span className="config-row-sub" style={{ display: "block" }}>{l("O que guardamos, por quê e quais são seus direitos", "What we keep, why, and what your rights are")}</span>
+              </span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Conta e conexões (só quando existe alguma conexão para mostrar) */}
+        {(FEATURES.connectedCalendar || isNativeShell()) && (
+        <div className="config-section">
+          <p className="config-section-title">{l("Conta e conexões", "Account and connections")}</p>
           {FEATURES.connectedCalendar && (
             <>
               <div style={{ height: 1, background: "var(--warm-border)", opacity: 0.65, margin: "2px 0" }} />
@@ -1470,7 +1649,12 @@ export function PreferencesPage() {
               <HealthConnectSettingsSection onStatusChange={setAccountStatus} />
             </>
           )}
-          <div style={{ height: 1, background: "var(--warm-border)", opacity: 0.65, margin: "2px 0" }} />
+        </div>
+        )}
+
+        {/* Ajuda */}
+        <div className="config-section" id="settings-help" style={{ scrollMarginTop: 16 }}>
+          <p className="config-section-title">{l("Ajuda", "Help")}</p>
           <div
             className="config-row"
             style={{ cursor: "pointer" }}
@@ -1491,8 +1675,8 @@ export function PreferencesPage() {
                 </svg>
               </div>
               <div>
-                <p className="config-row-text">{l("Rever tour inicial", "Replay intro tour")}</p>
-                <p className="config-row-sub">{l("Mostra novamente a animação rápida dos botões", "Shows the quick button animation again")}</p>
+                <p className="config-row-text">{l("Ver a apresentação de novo", "See the intro again")}</p>
+                <p className="config-row-sub">{l("Um passeio rápido pelos botões principais", "A quick tour of the main buttons")}</p>
               </div>
             </div>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1520,8 +1704,8 @@ export function PreferencesPage() {
                 </svg>
               </div>
               <div>
-                <p className="config-row-text">{t("config.redoOnboarding")}</p>
-                <p className="config-row-sub">{t("config.redoOnboardingDescription")}</p>
+                <p className="config-row-text">{l("Refazer minhas respostas iniciais", "Redo my first answers")}</p>
+                <p className="config-row-sub">{l("Ajusta seu perfil sem apagar seu histórico", "Adjusts your profile without deleting your history")}</p>
               </div>
             </div>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1529,7 +1713,43 @@ export function PreferencesPage() {
             </svg>
           </div>
           <div style={{ height: 1, background: "var(--warm-border)", opacity: 0.65, margin: "2px 0" }} />
-          
+          <a
+            className="config-row"
+            href="mailto:support@airia.pro?subject=Ajuda%20com%20a%20Airia"
+            style={{ textDecoration: "none", color: "inherit" }}
+          >
+            <span className="config-row-label">
+              <span>
+                <span className="config-row-text" style={{ display: "block" }}>{l("Falar com a gente", "Talk to us")}</span>
+                <span className="config-row-sub" style={{ display: "block" }}>support@airia.pro</span>
+              </span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </a>
+          <div style={{ height: 1, background: "var(--warm-border)", opacity: 0.65, margin: "2px 0" }} />
+          <button
+            type="button"
+            className="config-row"
+            style={{ width: "100%", textAlign: "left", fontFamily: "inherit", cursor: "pointer" }}
+            onClick={() => navigate("/terms")}
+          >
+            <span className="config-row-label">
+              <span>
+                <span className="config-row-text" style={{ display: "block" }}>{l("Termos de uso", "Terms of use")}</span>
+                <span className="config-row-sub" style={{ display: "block" }}>{l("As regras do serviço, sem letra miúda escondida", "The service rules, with no hidden fine print")}</span>
+              </span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Conta */}
+        <div className="config-section">
+          <p className="config-section-title">{l("Conta", "Account")}</p>
           <div
             className="config-row"
             style={{ cursor: isSigningOut ? "wait" : "pointer", opacity: isSigningOut ? 0.7 : 1 }}

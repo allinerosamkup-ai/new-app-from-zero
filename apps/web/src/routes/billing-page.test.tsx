@@ -127,8 +127,12 @@ describe("BillingPage", () => {
     expect(host.textContent).toContain("Economize 44%");
     expect(host.textContent).toContain("14 dias grátis, depois R$ 199/ano");
     expect(host.textContent).toContain("Sem cobrança hoje · Lembrete antes do fim do teste");
-    const annual = [...host.querySelectorAll('[role="radio"]')].find((el) => el.textContent?.includes("Plano Anual"));
-    expect(annual?.getAttribute("aria-checked")).toBe("true");
+    const radios = [...host.querySelectorAll('[role="radio"]')];
+    const monthly = radios.find((el) => el.textContent?.includes("Plano Mensal"));
+    const annual = radios.find((el) => el.textContent?.includes("Plano Anual"));
+    expect(radios[0]).toBe(monthly);
+    expect(monthly?.getAttribute("aria-checked")).toBe("true");
+    expect(annual?.getAttribute("aria-checked")).toBe("false");
     expect(host.textContent).not.toContain("R$ 99,00");
     expect(host.textContent).not.toContain("Oferta vitalícia");
     expect(host.textContent).toContain("14 dias grátis");
@@ -250,13 +254,75 @@ describe("BillingPage", () => {
     const checkout = [...host.querySelectorAll("button")]
       .find((button) => button.textContent?.includes("Começar 14 dias grátis"));
     await act(async () => { checkout?.click(); });
-    const annualAttempt = mocks.post.mock.calls[0][1]?.attemptKey;
-    const monthly = [...host.querySelectorAll("button")]
-      .find((button) => button.textContent?.includes("Mensal"));
-    await act(async () => { monthly?.click(); });
+    expect(mocks.post.mock.calls[0][1]?.plan).toBe("monthly");
+    const monthlyAttempt = mocks.post.mock.calls[0][1]?.attemptKey;
+    const annual = [...host.querySelectorAll("button")]
+      .find((button) => button.textContent?.includes("Plano Anual"));
+    await act(async () => { annual?.click(); });
     await act(async () => { checkout?.click(); });
-    const monthlyAttempt = mocks.post.mock.calls[1][1]?.attemptKey;
-    expect(monthlyAttempt).not.toBe(annualAttempt);
+    expect(mocks.post.mock.calls[1][1]?.plan).toBe("annual");
+    const annualAttempt = mocks.post.mock.calls[1][1]?.attemptKey;
+    expect(annualAttempt).not.toBe(monthlyAttempt);
     await act(async () => root.unmount());
+  });
+
+  it("shows trial end, first charge date and how to cancel before checkout", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date(2026, 11, 26, 12, 0, 0));
+    try {
+      mocks.get.mockResolvedValue(freeSummary);
+      const host = document.createElement("div");
+      const root = createRoot(host);
+      await act(async () => root.render(<MemoryRouter><BillingPage /></MemoryRouter>));
+      await act(async () => { await Promise.resolve(); });
+      expect(host.textContent).toContain("Como funciona, com as datas");
+      expect(host.textContent).toContain("Você não paga nada hoje");
+      expect(host.textContent).toContain("Fim do teste: 9 de janeiro de 2027");
+      expect(host.textContent).toContain("Primeira cobrança: 9 de janeiro de 2027");
+      expect(host.textContent).toContain("só se você não cancelar antes dessa data");
+      expect(host.textContent).toContain("Configurações → Assinatura");
+      expect(host.textContent).toContain("Cancelar renovação");
+      await act(async () => root.unmount());
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("paid plan shows renewal date and clear cancellation; canceled renewal is not offered again", async () => {
+    mocks.get.mockResolvedValue({
+      ...freeSummary,
+      access: "pro",
+      source: "paid",
+      provider: "cakto",
+      plan: "monthly",
+      subscriptionStatus: "active",
+      periodEnd: "2027-01-26T12:00:00.000Z",
+    });
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    await act(async () => root.render(<MemoryRouter><BillingPage /></MemoryRouter>));
+    await act(async () => { await Promise.resolve(); });
+    expect(host.textContent).toContain("Próxima renovação: 26 de janeiro de 2027");
+    expect(host.textContent).toContain("Quer cancelar?");
+    expect(host.textContent).toContain("não recebe a próxima cobrança");
+    expect(host.textContent).toContain("Voltar para a tela inicial");
+    await act(async () => root.unmount());
+
+    mocks.get.mockResolvedValue({
+      ...freeSummary,
+      access: "pro",
+      source: "paid",
+      provider: "cakto",
+      plan: "monthly",
+      subscriptionStatus: "canceled",
+      periodEnd: "2027-01-26T12:00:00.000Z",
+    });
+    const host2 = document.createElement("div");
+    const root2 = createRoot(host2);
+    await act(async () => root2.render(<MemoryRouter><BillingPage /></MemoryRouter>));
+    await act(async () => { await Promise.resolve(); });
+    expect(host2.textContent).toContain("A renovação já está cancelada");
+    expect(host2.textContent).not.toContain("Quer cancelar?");
+    await act(async () => root2.unmount());
   });
 });
