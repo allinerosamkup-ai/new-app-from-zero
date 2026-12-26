@@ -1,0 +1,14 @@
+/* Fase 5 — sistema visual único Airia/Stitch. Importado por último:
+   vence definições legadas conflitantes de botão/card/chip. */
+:root{--airia-action:#3d674d;--airia-mint:#d8f0df;--airia-cream:#fffdf9;--airia-ink:#1d1b1a;--airia-border:#dec0b9}
+button{font-family:"Plus Jakarta Sans",sans-serif}
+button:not([class]){min-height:52px;padding:16px 32px;border:0;border-radius:999px;background:var(--airia-action);color:#fff;font-size:15px;line-height:20px;font-weight:700;cursor:pointer}
+.btn,.aura-button,.airia-button,.ow-btn,.qcc-btn,.ui-btn-gradient,.btn-gradient{border-radius:999px!important;font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;box-shadow:0 8px 20px rgba(61,103,77,.16)}
+.btn-primary,.aura-button--primary,.airia-button--primary,.ow-btn--primary,.qcc-btn--primary,.ui-btn-gradient,.btn-gradient{background:var(--airia-action)!important;color:#fff!important;border:1px solid var(--airia-action)!important}
+.btn-secondary,.btn-ghost,.aura-button--secondary,.airia-button--secondary,.ow-btn--ghost,.qcc-btn--outline,.qcc-btn--ghost{background:#fff!important;color:var(--airia-ink)!important;border:1px solid var(--airia-border)!important;box-shadow:none}
+.airia-card{background:#fff;border:1px solid var(--airia-border);border-radius:24px;padding:24px;box-shadow:0 10px 28px rgba(87,66,61,.08)}
+.airia-chip,.airia-seal{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--airia-mint);color:#254f36;font-size:12px;line-height:16px;font-weight:700;white-space:normal}
+.airia-seal{background:#fff;border:1px solid var(--airia-border)}
+p,span,strong,small{overflow-wrap:break-word}
+.ow-root,.ow-stage{width:100%!important;max-width:448px!important;margin-inline:auto!important;box-sizing:border-box}
+.ow-stage{display:grid!important;grid-template-columns:minmax(0,1fr)!important}

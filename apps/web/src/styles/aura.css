@@ -971,8 +971,6 @@ body {
   border-color: transparent;
   box-shadow: 0 4px 14px var(--phase-aura-glow);
 }
-.btn-sage:hover:not(:disabled) { filter: brightness(0.95); transform: translateY(-1px); }
-.btn-sage:active:not(:disabled) { filter: brightness(0.88); transform: translateY(0); box-shadow: none; }
 
 /* Sky Accent (energia / foco) */
 .btn-sky {
@@ -981,7 +979,6 @@ body {
   border-color: transparent;
   box-shadow: 0 2px 10px rgba(137,168,178,.3);
 }
-.btn-sky:hover:not(:disabled) { filter: brightness(0.95); transform: translateY(-1px); }
 
 /* ── Pill modifier — border-radius 999px (Web Button Collection ref) ── */
 .btn-pill { border-radius: 999px !important; }
@@ -1010,7 +1007,6 @@ body {
   border-color: transparent;
   box-shadow: 0 2px 10px rgba(203,204,190,.38);
 }
-.btn-sage-gradient:hover:not(:disabled) { filter: brightness(0.95); transform: translateY(-1px); }
 
 /* ── Soft / Neumorphic (Neumorphic UI Kit ref, recolorido) ── */
 .btn-soft {
