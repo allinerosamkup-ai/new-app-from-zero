@@ -10,6 +10,7 @@ import { PrismaClient } from '@app/database';
 import { prisma as sharedPrisma } from './lib/prisma';
 import { requireAuth, AuthRequest } from './middleware/auth';
 import { createGeminiOpenAiCompatClient, isGeminiConfigured } from './lib/gemini';
+import { specificFallback, isSpecificGuidance } from './services/guidance-specific';
 import { AIService } from './services/ai.service';
 import { KnowledgeGraphService } from './services/knowledge-graph.service';
 import { KnowledgeGraphBackfillService } from './services/knowledge-graph-backfill.service';
@@ -3494,31 +3495,31 @@ export function createApp(dependencies: AppDependencies = {}) {
   // POST /api/checkin/guidance - avaliação do check-in
 app.post('/api/checkin/guidance', requireAuth, async (req: Request, res: Response) => {
   try {
-    const body = (req.body ?? {}) as Record<string, unknown>;
-    const mood = Math.min(10, Math.max(1, Number(body.mood) || 5));
-    const energy = Math.min(10, Math.max(1, Number(body.energy) || 5));
-    const hour = Number.isFinite(Number(body.hour)) ? Number(body.hour) : new Date().getHours();
-    const note = typeof body.note === 'string' ? body.note.slice(0, 500) : '';
-    const locale = typeof body.locale === 'string' ? body.locale : 'pt-BR';
-    const period = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
-    const periodLabel = period === 'morning' ? 'Começo do dia' : period === 'afternoon' ? 'Meio do dia' : 'Fechamento do dia';
-    const inZone = (mood + energy) / 2 >= 7;
-    let headline = inZone ? 'Você está na zona positiva' : 'Seu estado pede um passo gentil';
-    let diagnosis = inZone ? 'Humor ' + mood + '/10 e energia ' + energy + '/10: média acima de 7. Aproveite esse estado para avançar no que importa, sem se sobrecarregar.' : 'Humor ' + mood + '/10 e energia ' + energy + '/10: abaixo da zona positiva (7). Um passo pequeno e concreto agora vale mais que esperar o momento perfeito.';
-    let freshAction: Record<string, unknown> = { title: inZone ? 'Avançar 15 minutos no objetivo principal' : 'Fazer uma pausa ativa de 5 minutos', why: inZone ? 'Seu estado atual sustenta foco e execução.' : 'Movimento leve ajuda a recuperar energia e clareza.', estimatedMinutes: inZone ? 15 : 5, focusTag: inZone ? 'foco' : 'energia', canSaveAsObjective: false };
-    if (isGeminiConfigured()) {
-      try {
-        const client = createGeminiOpenAiCompatClient();
-        const completion = await client.chat.completions.create({ model: process.env.GEMINI_MODEL || 'gemini-2.5-flash', messages: [{ role: 'system', content: 'Você é a Airia: o algoritmo lê humor e energia, você traduz o estado em direção prática e acolhedora, em português brasileiro. Responda só JSON válido.' }, { role: 'user', content: 'Check-in: humor ' + mood + '/10, energia ' + energy + '/10, hora ' + hour + ' (' + periodLabel + '), idioma ' + locale + (note ? ', nota: ' + note : '') + '. Retorne JSON {"headline": string curta, "diagnosis": string de 2-3 frases, "freshAction": {"title": string, "why": string, "estimatedMinutes": number, "focusTag": string, "canSaveAsObjective": boolean}}.' }], response_format: { type: 'json_object' } } as never);
-        const text = (completion as { choices?: Array<{ message?: { content?: string } }> }).choices?.[0]?.message?.content ?? '';
-        const parsed = JSON.parse(text.replace(/```json|```/g, '').trim()) as Record<string, unknown>;
-        if (typeof parsed.headline === 'string' && parsed.headline) headline = parsed.headline;
-        if (typeof parsed.diagnosis === 'string' && parsed.diagnosis) diagnosis = parsed.diagnosis;
-        if (parsed.freshAction && typeof parsed.freshAction === 'object') freshAction = { ...freshAction, ...(parsed.freshAction as Record<string, unknown>) };
-      } catch (aiError) { console.error('[checkin/guidance] AI fallback:', aiError instanceof Error ? aiError.message : aiError); }
-    }
-    res.json({ period, periodLabel, headline, diagnosis, positiveZone: { target: 7, inZone, moodScore: mood, energyScore: energy, note: inZone ? 'Média na zona positiva.' : 'Média abaixo da zona positiva (7).' }, objectiveStep: null, freshAction, alternatives: [] });
-  } catch (error) { console.error('[checkin/guidance] error:', error instanceof Error ? error.message : error); res.status(500).json({ error: 'Não foi possível gerar a avaliação agora.' }); }
+    const userId=(req as AuthRequest).userId; const body=(req.body??{}) as Record<string,unknown>;
+    const mood=Math.min(10,Math.max(1,Number(body.mood)||5)); const energy=Math.min(10,Math.max(1,Number(body.energy)||5));
+    const hour=Number.isFinite(Number(body.hour))?Number(body.hour):new Date().getHours(); const note=typeof body.note==='string'?body.note.slice(0,500):'';
+    const locale=typeof body.locale==='string'?body.locale:'pt-BR'; const period=hour<12?'morning':hour<18?'afternoon':'evening';
+    const periodLabel=period==='morning'?'Começo do dia':period==='afternoon'?'Meio do dia':'Fechamento do dia'; const inZone=(mood+energy)/2>=7;
+    const [objectives,recent,onboarding]=await Promise.all([
+      prisma.objective.findMany({where:{userId,archived:false,progress:{lt:100}},orderBy:{updatedAt:'desc'},take:3,select:{title:true,progress:true}}).catch(()=>[]),
+      prisma.dailyCheckin.findMany({where:{userId},orderBy:[{localDate:'desc'},{recordedAt:'desc'}],take:7,select:{moodScore:true,energyScore:true,factors:true,emotions:true}}).catch(()=>[]),
+      prisma.onboardingResponse.findUnique({where:{userId},select:{aiProfileSummary:true,aiProfilePayload:true}}).catch(()=>null),
+    ]);
+    const payload:any=onboarding?.aiProfilePayload||{}; const op=payload.operational||payload;
+    const ctx={mood,energy,goal:objectives[0]?.title||op.primaryGoal,intention:op.intention,factors:[...((recent[0] as any)?.factors||[]),...(op.blockers||[])],emotions:(recent[0] as any)?.emotions||[],history:(recent as any[]).map(x=>({mood:x.moodScore,energy:x.energyScore})),note};
+    let result=specificFallback(ctx); let source='specific-fallback';
+    if(isGeminiConfigured()){try{
+      const client=createGeminiOpenAiCompatClient();
+      const completion=await client.chat.completions.create({model:process.env.GEMINI_MODEL||'gemini-2.5-flash',messages:[
+        {role:'system',content:'Você é a Airia. PROIBIDO frase genérica, horóscopo ou conselho que serviria para qualquer pessoa. Cite humor e energia exatos, objetivo literal, fator/emoção literal e comparação com histórico quando houver. Microação concreta com minutos cabendo no estado. JSON válido.'},
+        {role:'user',content:JSON.stringify({mood,energy,hour,periodLabel,locale,note,goal:ctx.goal,factors:ctx.factors,emotions:ctx.emotions,history:ctx.history,onboarding:onboarding?.aiProfileSummary||op})+' Retorne {"headline":string,"diagnosis":string,"freshAction":{"title":string,"why":string,"estimatedMinutes":number,"focusTag":string,"canSaveAsObjective":boolean}}'}
+      ],response_format:{type:'json_object'}} as never);
+      const text=(completion as any)?.choices?.[0]?.message?.content??''; const parsed=JSON.parse(text.replace(/```json|```/g,'').trim());
+      const candidate={headline:parsed.headline,diagnosis:parsed.diagnosis,freshAction:{...result.freshAction,...parsed.freshAction}};
+      if(isSpecificGuidance(candidate,ctx)){result=candidate;source='ai-validated';}
+    }catch(e){console.error('[checkin/guidance] AI fallback:',e instanceof Error?e.message:e);}}
+    res.json({period,periodLabel,...result,source,positiveZone:{target:7,inZone,moodScore:mood,energyScore:energy,note:`Média ${((mood+energy)/2).toFixed(1).replace('.',',')}/10; zona boa começa em 7.`},objectiveStep:null,alternatives:[]});
+  }catch(error){console.error('[checkin/guidance] error:',error instanceof Error?error.message:error);res.status(500).json({error:'Não foi possível gerar a avaliação agora.'});}
 });
 
 app.get('/api/journal/sessions', requireAuth, async (req: Request, res: Response) => {

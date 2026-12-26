@@ -1,0 +1,2 @@
+import {describe,it,expect} from "vitest";import {readFileSync} from "fs";import {resolve} from "path";
+describe("tour",()=>{it("covers areas with mascot skip replay",()=>{const s=readFileSync(resolve(process.cwd(),"src/components/airia/FirstDayTour.tsx"),"utf8");for(const x of ["Hoje, sua área central","Diário: falar e escrever","Objetivos","Padrões","nav-center","AiriaMascot","Pular guia"])expect(s).toContain(x);const pref=readFileSync(resolve(process.cwd(),"src/routes/preferences-page.tsx"),"utf8");expect(pref).toContain("Ver a apresentação de novo");});});

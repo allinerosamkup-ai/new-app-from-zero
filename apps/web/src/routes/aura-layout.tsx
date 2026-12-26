@@ -180,6 +180,7 @@ export function AuraLayout() {
         whileTap={{ scale: 0.92 }}
         transition={{ type: "spring", stiffness: 500, damping: 28 }}
         className={`airia-nav-item${isActive ? ' active' : ''}`}
+        data-tour={`nav-${item.key}`}
         aria-current={isActive ? "page" : undefined}
         style={{
           appearance: "none", WebkitAppearance: "none",
@@ -484,6 +485,7 @@ export function AuraLayout() {
           whileTap={{ scale: 0.95 }}
           transition={{ type: "spring", stiffness: 420, damping: 24 }}
           className={`airia-nav-center${location.pathname === centerNavItem.route ? " active" : ""}`}
+          data-tour="nav-center"
           aria-label={t(centerNavItem.labelKey)}
           style={{
             appearance: "none", WebkitAppearance: "none",

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Sparkles, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { tapHaptic } from "../../utils/haptics";
 import { useLocalizedCopy } from "../../i18n";
+import { AiriaMascot } from "./AiriaMascot";
 
 type TourStep = {
   target: string;
@@ -13,34 +14,11 @@ type TourStep = {
 };
 
 const STEPS: TourStep[] = [
-  {
-    target: "presence",
-    titlePt: "Estado presente",
-    titleEn: "Present state",
-    hintPt: "Veja seu nível de flow e respire em 1 toque.",
-    hintEn: "See your flow level and ground yourself in 1 tap.",
-  },
-  {
-    target: "chart",
-    titlePt: "Humor e energia",
-    titleEn: "Mood & energy",
-    hintPt: "Seu gráfico fica sempre aqui. Alterne por semana, dia ou mês.",
-    hintEn: "Your chart stays right here. Switch week, day, or month.",
-  },
-  {
-    target: "start",
-    titlePt: "Começar ação",
-    titleEn: "Start action",
-    hintPt: "Aperte para focar com animação até concluir.",
-    hintEn: "Tap to enter a calm animated focus bubble until done.",
-  },
-  {
-    target: "nav",
-    titlePt: "Navegação rápida",
-    titleEn: "Quick navigation",
-    hintPt: "Hoje, Objetivos, Aura no centro, Padrões e Diário.",
-    hintEn: "Today, Goals, Aura in the center, Patterns, and Journal.",
-  },
+  { target:"presence", titlePt:"Hoje, sua área central", titleEn:"Today, your home base", hintPt:"Eu sou a Airia. Aqui você vê como está, sua frase do estado e a próxima ação. Seu gráfico já nasceu das suas respostas.", hintEn:"I am Airia. Here you see your state, your sentence and next action. Your chart was born from your answers." },
+  { target:"nav-journal", titlePt:"Diário: falar e escrever", titleEn:"Journal: speak and write", hintPt:"Aqui você se expressa falando ou escrevendo, sem precisar organizar tudo antes. Eu guardo e cruzo com seu estado.", hintEn:"Express yourself by speaking or writing. I keep it and cross it with your state." },
+  { target:"nav-goals", titlePt:"Objetivos", titleEn:"Goals", hintPt:"Seu objetivo do começo já está aqui, em passos pequenos que cabem no seu humor e na sua energia de cada dia.", hintEn:"Your starting goal is here, in small steps that fit your daily mood and energy." },
+  { target:"nav-insights", titlePt:"Padrões", titleEn:"Patterns", hintPt:"Aqui seu padrão nasce preenchido e fica mais firme: melhores dias, janela de cuidado e o que ajuda ou pesa.", hintEn:"Your pattern starts filled in and grows steadier: best days, care window and what helps or weighs." },
+  { target:"nav-center", titlePt:"Eu, no centro: check-in", titleEn:"Me, in the center: check-in", hintPt:"Toque em mim para registrar como está em menos de 1 minuto. É assim que eu aprendo seu ritmo de verdade.", hintEn:"Tap me to log how you feel in under 1 minute. That is how I learn your real rhythm." },
 ];
 
 type Rect = { top: number; left: number; width: number; height: number };
@@ -68,7 +46,7 @@ export function FirstDayTour({
       setRect(null);
       return;
     }
-    if (step.target !== "nav") {
+    if (!step.target.startsWith("nav")) {
       el.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     window.setTimeout(() => {
@@ -81,7 +59,7 @@ export function FirstDayTour({
           height: Math.min(window.innerHeight - 16, box.height + 12),
         });
       }
-    }, step.target === "nav" ? 40 : 220);
+    }, step.target.startsWith("nav") ? 40 : 220);
   }, []);
 
   useEffect(() => {
@@ -188,7 +166,7 @@ export function FirstDayTour({
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--phase-accent-text)", fontSize: 12, fontWeight: 800 }}>
-              <Sparkles size={14} />
+              <AiriaMascot size={44} decorative />
               <span>{l(current.titlePt, current.titleEn)}</span>
             </div>
             <button

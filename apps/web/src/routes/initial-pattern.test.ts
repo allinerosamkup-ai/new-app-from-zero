@@ -1,0 +1,2 @@
+import {describe,it,expect} from "vitest";import {buildInitialPattern} from "./initial-pattern";
+describe("initial pattern",()=>{it("never empty after onboarding",()=>{const p=buildInitialPattern([{humor:8,energia:6,factors:["Sono bom · 7h a 8h","Construção"]}], [{title:"Manifestar a partir do meu estado"}]);expect(p.title).toContain("7,0");expect(p.body).toContain("Manifestar");expect(p.body).toContain("Sono bom");});});

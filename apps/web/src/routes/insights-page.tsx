@@ -1,6 +1,5 @@
 // Insights Page v4 — Analytics profundo + Line chart + Correlações + Export + Relatório mensal
 import { AuraButtonV2 } from "../components/editorial/AuraButtonV2";
-import { SmartEmptyState } from "../components/activation/SmartEmptyState";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -21,7 +20,7 @@ import { AiriaMascot } from "../components/airia/AiriaMascot";
 import { buildPeriodReportData, resolvePeriodRange, type PeriodPreset } from "../utils/period-report";
 import { getLocalDateKey, normalizeDateKey } from "../utils/day-context";
 import { computeFlowInsights, getFlowSessions } from "../features/aura/presence-flow";
-import { BarChart3, ClipboardCheck, Network, Sparkles } from "lucide-react";
+import { ClipboardCheck, Network, Sparkles } from "lucide-react";
 import {
   buildInsightActionDecision,
   buildTemporalRhythmSignal,
@@ -35,6 +34,7 @@ import {
   buildNumericAssociation,
   classifyStability,
 } from "./mood-reporting";
+import { buildInitialPattern } from "./initial-pattern";
 import { WeeklyShareCard } from "../components/WeeklyShareCard";
 import { resolveIntlLocale, useLocalizedCopy } from "../i18n";
 import "../styles/aura.css";
@@ -654,20 +654,13 @@ export function InsightsPage() {
           </div>
         </section>
 
-        {history.length < 3 && (
-          <div style={{ marginBottom: 14 }}>
-            <SmartEmptyState
-              icon={BarChart3}
-              title={l(`${history.length}/3 registros no período`, `${history.length}/3 records in this window`)}
-              description={l(
-                "Registre seu estado para liberar comparações mais firmes.",
-                "Log your state to unlock steadier comparisons.",
-              )}
-              ctaLabel={l("Fazer check-in", "Do a check-in")}
-              route="/checkin"
-            />
-          </div>
-        )}
+        {history.length < 3 && (() => { const initial = buildInitialPattern(allHistory, goals); return (
+          <section style={{ background:"#eff9f1",borderRadius:24,border:"1px solid #d8f0df",padding:"20px 18px",marginBottom:14 }} aria-label={l("Seu padrão inicial","Your initial pattern")}>
+            <p style={{margin:0,fontSize:12,fontWeight:800,letterSpacing:".08em",textTransform:"uppercase",color:"#3d674d"}}>{l("Padrão inicial do seu começo","Initial pattern from your start")}</p>
+            <h2 style={{margin:"6px 0 0",fontSize:20,fontWeight:800,color:"#1d1b1a"}}>{initial.title}</h2>
+            <p style={{margin:"8px 0 0",fontSize:15,lineHeight:1.55,color:"#32302f"}}>{initial.body}</p>
+            <button type="button" onClick={()=>navigate("/checkin")} style={{marginTop:14,border:0,cursor:"pointer",borderRadius:999,padding:"12px 20px",background:"#3d674d",color:"#fff",fontWeight:800}}>{l("Registrar de novo","Log again")}</button>
+          </section>); })()}
 
 
         {/* ── Melhores dias ── */}
@@ -699,7 +692,7 @@ export function InsightsPage() {
             </>
           ) : (
             <p style={{ margin: "10px 0 0", fontSize: 14.5, lineHeight: 1.55, color: "#57423d" }}>
-              {l("Com mais check-ins, seus dias de pico aparecem aqui.", "With more check-ins, your peak days will show up here.")}
+              {buildInitialPattern(allHistory, goals).body}
             </p>
           )}
         </section>

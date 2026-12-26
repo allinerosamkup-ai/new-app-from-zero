@@ -1133,7 +1133,7 @@ export function HomePage() {
   // ── Hierarquia da Home: frase do estado → uma próxima ação → gráfico ──
   const homeStateSentence = latestTodayCheckin
     ? l(
-      `Hoje, seu humor está em ${latestTodayCheckin.humor} de 10 e sua energia em ${latestTodayCheckin.energia} de 10.`,
+      `Hoje, humor ${latestTodayCheckin.humor}/10 e energia ${latestTodayCheckin.energia}/10${latestTodayCheckin.factors?.length?`, com ${latestTodayCheckin.factors.slice(0,3).join(", ")} no seu registro`:""}${firstActiveGoal?`, ligado a “${firstActiveGoal.title}”`:""}.`,
       `Today, your mood is ${latestTodayCheckin.humor} out of 10 and your energy is ${latestTodayCheckin.energia} out of 10.`,
     )
     : latestRecordedCheckin
