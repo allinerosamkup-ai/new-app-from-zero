@@ -37,6 +37,7 @@ import {
   type DayPeriodKey,
 } from "../lib/airia-interlink";
 import { getLocalDateKey } from "../utils/day-context";
+import { milestoneCopy, readRetention } from "../lib/retention";
 import { successHaptic, tapHaptic } from "../utils/haptics";
 import "../styles/aura.css";
 
@@ -110,6 +111,10 @@ export function CheckinResultPage() {
   const savedReceipt = (location.state as SavedCheckinReceipt | null) ?? null;
   const { state, moodPhase, prepareJournalFromMood, refreshData, refreshObjectives, toggleSubGoal } = useAuraStore();
   const { reading } = useAiriaReading();
+  const retention = useMemo(
+    () => readRetention(state.checkinHistory || [], { english: isEnglish }),
+    [state.checkinHistory, isEnglish],
+  );
   const { showSuccess, showError } = useToast();
 
   const [guidance, setGuidance] = useState<CheckinGuidanceResponse | null>(null);
@@ -463,6 +468,29 @@ export function CheckinResultPage() {
               <AiriaMascot phase={moodPhase} motion="understand" size={168} decorative />
             </div>
           </div>
+
+          {(retention.reachedMilestone || retention.microDiscovery) && (
+            <div style={{ margin: "0 0 18px", padding: "16px 18px", borderRadius: 20, background: "#EFF9F1", border: "1px solid #B9D4C2", boxSizing: "border-box" }}>
+              {retention.reachedMilestone && (
+                <p style={{ margin: 0, fontSize: 16, fontWeight: 800, lineHeight: 1.45, color: "#254F36" }}>
+                  {milestoneCopy(retention.reachedMilestone, isEnglish)}
+                </p>
+              )}
+              {retention.microDiscovery && (
+                <p style={{ margin: retention.reachedMilestone ? "8px 0 0" : 0, fontSize: 14.5, lineHeight: 1.55, color: "#1D1B1A" }}>
+                  {retention.microDiscovery}
+                </p>
+              )}
+              {!retention.reachedMilestone && retention.nextMilestone && (
+                <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.5, color: "#57423D" }}>
+                  {l(
+                    `${retention.presenceDays} ${retention.presenceDays === 1 ? "dia" : "dias"} de presença — faltam ${retention.daysToNextMilestone} para o marco de ${retention.nextMilestone}, no seu ritmo.`,
+                    `${retention.presenceDays} ${retention.presenceDays === 1 ? "day" : "days"} present — ${retention.daysToNextMilestone} to the ${retention.nextMilestone}-day milestone, at your pace.`,
+                  )}
+                </p>
+              )}
+            </div>
+          )}
 
           <div
             style={{

@@ -1,5 +1,7 @@
 import type { CheckinEntry } from "../features/aura/types";
 import { useLocalizedCopy } from "../i18n";
+import { AiriaMascot } from "./airia/AiriaMascot";
+import { PRESENCE_MILESTONES, milestoneCopy, readRetention } from "../lib/retention";
 
 interface PresenceCardProps {
   checkinHistory: CheckinEntry[];
@@ -32,6 +34,7 @@ export function PresenceCard({ checkinHistory }: PresenceCardProps) {
   const weekDays = getWeekDays();
   const weekPresent = weekDays.filter((d) => checkedDays.has(d)).length;
   const todayKey = new Date().toISOString().split("T")[0];
+  const retention = readRetention(checkinHistory, { english: l("pt", "en") === "en" });
 
   // Label baseado em total de dias
   function presenceLabel(n: number): string {
@@ -62,13 +65,12 @@ export function PresenceCard({ checkinHistory }: PresenceCardProps) {
             {presenceLabel(totalDays)}
           </p>
         </div>
-        <div style={{
-          width: 44, height: 44, borderRadius: "50%",
-          background: "var(--phase-accent-soft)",
+        <div aria-hidden="true" style={{
+          width: 56, height: 56, borderRadius: "50%", flexShrink: 0,
+          background: "radial-gradient(circle, #D8F0DF 0%, rgba(216,240,223,.4) 65%, rgba(216,240,223,0) 80%)",
           display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: 22,
         }}>
-          🌱
+          <AiriaMascot motion={retention.checkedToday ? "action" : "listen"} size={48} decorative />
         </div>
       </div>
 
@@ -107,6 +109,50 @@ export function PresenceCard({ checkinHistory }: PresenceCardProps) {
           );
         })}
       </div>
+
+      {/* Marcos 3/7/12 — presença que destrava leitura, sem sequência punitiva */}
+      <div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }} aria-label={l("Marcos de presença", "Presence milestones")}>
+          {PRESENCE_MILESTONES.map((m) => {
+            const reached = retention.presenceDays >= m;
+            return (
+              <span key={m} style={{
+                padding: "6px 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 800,
+                background: reached ? "#3D674D" : "#EFF9F1",
+                color: reached ? "#FFFFFF" : "#254F36",
+                border: reached ? "1px solid #3D674D" : "1px solid #B9D4C2",
+              }}>
+                {reached ? "✓ " : ""}{m} {l("dias", "days")}
+              </span>
+            );
+          })}
+        </div>
+        {retention.reachedMilestone ? (
+          <p style={{ margin: "10px 0 0", fontSize: 13.5, fontWeight: 700, color: "#254F36", lineHeight: 1.5 }}>
+            {milestoneCopy(retention.reachedMilestone, l("pt", "en") === "en")}
+          </p>
+        ) : retention.nextMilestone ? (
+          <p style={{ margin: "10px 0 0", fontSize: 13, color: "var(--text-3)", lineHeight: 1.5 }}>
+            {l(
+              `Faltam ${retention.daysToNextMilestone} ${retention.daysToNextMilestone === 1 ? "dia" : "dias"} de presença para o marco de ${retention.nextMilestone} — no seu ritmo, sem perder nada se um dia passar.`,
+              `${retention.daysToNextMilestone} more ${retention.daysToNextMilestone === 1 ? "day" : "days"} present to reach ${retention.nextMilestone} — at your pace, nothing lost if a day passes.`,
+            )}
+          </p>
+        ) : null}
+        <div aria-hidden="true" style={{ marginTop: 10, height: 8, borderRadius: 999, background: "#D8F0DF", overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${Math.round(retention.milestoneProgress * 100)}%`, borderRadius: 999, background: "#3D674D", transition: "width .45s ease" }} />
+        </div>
+      </div>
+
+      {retention.microDiscovery && (
+        <p style={{ margin: 0, padding: "12px 14px", borderRadius: 16, background: "#FFF6F8", border: "1px solid #F6D9E0", fontSize: 13.5, lineHeight: 1.55, color: "#1D1B1A" }}>
+          {retention.microDiscovery}
+        </p>
+      )}
+
+      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "var(--text-3)" }}>
+        {retention.gentleReminder}
+      </p>
 
       {weekPresent > 0 && (
         <p style={{ margin: 0, fontSize: 11.5, color: "var(--text-3)", lineHeight: 1.4 }}>
