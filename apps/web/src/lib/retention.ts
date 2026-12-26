@@ -5,6 +5,7 @@
 
 import type { CheckinEntry } from "../features/aura/types";
 import { frequencyOf } from "./state-engine";
+import { humanizeCode } from "./humanize";
 
 export const PRESENCE_MILESTONES = [3, 7, 12] as const;
 
@@ -46,8 +47,8 @@ function microDiscovery(history: CheckinEntry[], english: boolean): string | nul
 
   if (topFactor && topFactor[1] >= 2) {
     return english
-      ? `Micro-discovery: “${topFactor[0]}” showed up on ${topFactor[1]} of your high-frequency days.`
-      : `Microdescoberta: “${topFactor[0]}” apareceu em ${topFactor[1]} dos seus dias de frequência alta.`;
+      ? `Micro-discovery: “${humanizeCode(topFactor[0])}” showed up on ${topFactor[1]} of your high-frequency days.`
+      : `Microdescoberta: “${humanizeCode(topFactor[0])}” apareceu em ${topFactor[1]} dos seus dias de frequência alta.`;
   }
   if (Math.abs(delta) >= 0.5) {
     return english

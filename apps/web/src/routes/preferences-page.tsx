@@ -13,7 +13,6 @@ import { FEATURES } from "../config/features";
 import { trackEvent } from "../lib/track";
 import { isNativeShell, requestNativeHealthConnectSync } from "../utils/native-shell";
 import { ReferralCard } from "../components/ReferralCard";
-import { ProfessionalPartnerSection } from "../components/ProfessionalPartnerSection";
 import { restartOnboardingFlow } from "../features/aura/onboarding";
 import { computeSmartCyclePrompt, resetFirstDayTour } from "../features/aura/presence-flow";
 import { getLocalDateKey } from "../utils/day-context";
@@ -897,7 +896,7 @@ export function PreferencesPage() {
   ] as const;
 
   return (
-    <div className="aura-page-shell">
+    <div className="aura-page-shell airia-settings">
       <div className="screen-content">
         {/* Header */}
         <div className="aura-page-header">
@@ -1781,7 +1780,6 @@ export function PreferencesPage() {
         {(state.checkinHistory || []).length >= 7 && (
           <ReferralCard />
         )}
-        <ProfessionalPartnerSection />
 
       </div>
       <PhaseLegendSheet

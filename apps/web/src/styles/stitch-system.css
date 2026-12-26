@@ -12,3 +12,27 @@ button:not([class]){min-height:52px;padding:16px 32px;border:0;border-radius:999
 p,span,strong,small{overflow-wrap:break-word}
 .ow-root,.ow-stage{width:100%!important;max-width:448px!important;margin-inline:auto!important;box-sizing:border-box}
 .ow-stage{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+
+/* Baixa visão: foco visível, alvo grande, contraste e movimento reduzido */
+:focus-visible{outline:3px solid #254f36!important;outline-offset:3px}
+button,a,input,select,textarea{min-height:48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){body{color:#000}button{border:2px solid currentColor}}
+
+/* Configurações no padrão Stitch: campo, botão e texto com respiro */
+.airia-settings .screen-content{max-width:448px;margin-inline:auto;padding:20px 16px 110px;box-sizing:border-box}
+.airia-settings .aura-card,.airia-settings .config-section{background:#fff!important;border:1px solid #e7e1df!important;border-radius:24px!important;padding:20px!important;margin-bottom:16px!important;box-shadow:0 8px 24px rgba(87,66,61,.06);box-sizing:border-box}
+.airia-settings .config-section-title{font-size:15px!important;font-weight:800!important;color:#1d1b1a!important;margin:0 0 14px!important;line-height:1.35}
+.airia-settings .config-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;padding:14px 0!important;border-bottom:1px solid #f1e9e6;width:100%;box-sizing:border-box;text-align:left;background:transparent}
+.airia-settings .config-row:last-child{border-bottom:0}
+.airia-settings .config-row-label{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.airia-settings .config-row-text{display:block;font-size:14.5px!important;font-weight:700!important;line-height:1.4!important;color:#1d1b1a!important}
+.airia-settings .config-row-sub{display:block;font-size:12.5px!important;line-height:1.5!important;color:#6f625e!important;margin-top:3px!important}
+.airia-settings input,.airia-settings select,.airia-settings textarea{width:100%;min-height:52px;padding:13px 16px!important;border:1.5px solid #d8e6dc!important;border-radius:16px!important;background:#fffdf9!important;color:#1d1b1a!important;font:600 15px "Plus Jakarta Sans",sans-serif!important;box-sizing:border-box}
+.airia-settings .aura-input,.airia-settings .aura-inline-field{background:transparent!important;border:0!important;padding:0!important}
+.airia-settings .aura-input-label{display:block;font-size:12px;font-weight:800;color:#57423d;margin:0 0 7px}
+.airia-settings button{border-radius:999px;font-family:"Plus Jakarta Sans",sans-serif;font-weight:800}
+.airia-settings .toggle{width:52px!important;height:32px!important;min-height:32px!important;border-radius:999px!important;background:#e7e1df!important;position:relative;flex-shrink:0}
+.airia-settings .toggle.on{background:#3d674d!important}
+.airia-settings .toggle-knob{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.airia-settings .toggle.on .toggle-knob{transform:translateX(20px)}

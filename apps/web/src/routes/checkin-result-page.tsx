@@ -71,8 +71,8 @@ const pillSoft={...pillBase,border:"1px solid transparent",background:"#D8F0DF",
 const pillOutline={...pillBase,border:"1.5px solid #B9D4C2",background:"#FFFFFF",color:"#1D1B1A"} as const;
 const pillSmall={...pillOutline,minHeight:44,padding:"10px 18px",fontSize:14} as const;
 const resultCard={background:"#FFFFFF",border:"1px solid #D8E6DC",borderRadius:24,padding:22,boxShadow:"0 8px 24px rgba(61,103,77,.08)",boxSizing:"border-box",width:"100%"} as const;
-const INTERNAL_LABELS:Record<string,string>={good_talk:"Boa conversa",kind_words:"Palavras gentis",slept_well:"Dormi bem",slept_little:"Dormi pouco",woke_up_night:"Acordei no meio da noite",no_exercise:"Fiquei parada",healthy_meal:"Me alimentei bem",skipped_meals:"Pulei refeições",took_meds:"Tomei minha medicação",forgot_meds:"Esqueci a medicação",fresh_air:"Ar fresco",social_drain:"Interação social me drenou",relationship_conflict:"Conflito no relacionamento",focused_session:"Consegui me concentrar",hyperfocus_stuck:"Hiperfoco travado",small_win:"Pequena vitória",finished_task:"Tarefa concluída",feeling_valued:"Me senti valorizada",work_pressure:"Pressão no trabalho",plan_changed:"Planos mudaram",hard_decision:"Decisão difícil",low_dopamine:"Nada parece interessante",financial_stress:"Estresse financeiro",bad_news:"Notícia ruim",pms_symptoms:"Sintomas de TPM",heavy_period:"Ciclo intenso",fiz_algo_gosto:"Fiz algo que gosto",self_trust:"Confiança em mim",overwhelmed:"Sobrecarga mental",dissociated:"Piloto automático",loneliness:"Solidão",support:"Me senti apoiada",exercise:"Mexi o corpo",stuck:"Paralisada",rest:"Descanso"};
-export function humanizeInternalCodes(text?:string|null):string{if(!text)return "";let out=text;for(const [code,label] of Object.entries(INTERNAL_LABELS))out=out.split(code).join(label);return out.replace(/\b[a-z]+(?:_[a-z]+)+\b/g,(m)=>m.split("_").join(" "));}
+export { humanizeInternalCodes } from "../lib/humanize";
+import { humanizeInternalCodes } from "../lib/humanize";
 
 function PeriodIcon({ period }: { period: DayPeriodKey }) {
   if (period === "morning") return <Sun size={14} strokeWidth={2.2} aria-hidden="true" />;
@@ -124,6 +124,7 @@ export function CheckinResultPage() {
   const [stepIndex, setStepIndex] = useState(0);
   const [completedStepIds, setCompletedStepIds] = useState<string[]>([]);
   const [freshDone, setFreshDone] = useState(false);
+  const [stateCorrected, setStateCorrected] = useState(false);
   const [savingFresh, setSavingFresh] = useState(false);
   const [freshSavedGoalId, setFreshSavedGoalId] = useState<string | null>(null);
   const [activeModal, setActiveModal] = useState<ActiveModalTarget | null>(null);
@@ -552,12 +553,12 @@ export function CheckinResultPage() {
                   </div>
                 )}
                 {guidance?.stateReport && (
-                  <p style={{ margin: "12px 0 0", fontSize: 13.5, lineHeight: 1.55, color: "#57423D" }}>
-                    <strong style={{ color: "#3D674D" }}>{l("Frequência", "Frequency")} {String(guidance.stateReport.frequency).replace(".", ",")}/10</strong>
-                    {" · "}{guidance.stateReport.combinationLabel}
-                    {guidance.stateReport.trend ? ` · ${l("tendência", "trend")} ${guidance.stateReport.trend.frequency >= 0 ? "+" : ""}${String(guidance.stateReport.trend.frequency).replace(".", ",")}` : ""}
-                    {" · "}{guidance.stateReport.label}
-                  </p>
+                  <div style={{ marginTop: 14, padding: 16, borderRadius: 18, border: "2px solid #3D674D", background: "#EFF9F1" }}>
+                    <p style={{ margin: 0, fontSize: 21, lineHeight: 1.3, fontWeight: 800, color: "#1D1B1A" }}>{guidance.stateReport.combinationLabel}{guidance.stateReport.trend ? ` · ${l("tendência", "trend")} ${guidance.stateReport.trend.frequency >= 0 ? "+" : ""}${String(guidance.stateReport.trend.frequency).replace(".", ",")}` : ""}</p>
+                    <p style={{ margin: "6px 0 0", fontSize: 14, color: "#32302F" }}>{l("Frequência (média)", "Frequency (average)")} {String(guidance.stateReport.frequency).replace(".", ",")}/10 · {guidance.stateReport.label}</p>
+                    <button type="button" disabled={stateCorrected} onClick={() => { tapHaptic(); localStorage.setItem("airia.stateCorrection", JSON.stringify({ at: new Date().toISOString(), combination: guidance.stateReport?.combinationLabel })); setStateCorrected(true); }} style={{ marginTop: 12, minHeight: 52, padding: "12px 20px", borderRadius: 999, border: "2px solid #3D674D", background: stateCorrected ? "#D8F0DF" : "#FFF", color: "#254F36", fontSize: 15, fontWeight: 800, fontFamily: "inherit", cursor: stateCorrected ? "default" : "pointer" }}>{stateCorrected ? l("Anotado — vou ajustar a leitura ✓", "Noted — I will adjust the reading ✓") : l("Não é bem isso", "Not quite")}</button>
+                    <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.5, color: "#32302F" }}>{l("Sua memória e sua voz são só suas — nada é vendido nem usado para anúncio.", "Your memory and voice are yours alone — never sold or used for ads.")}</p>
+                  </div>
                 )}
                 <p style={{ margin: "16px 0 0", fontSize: 15, lineHeight: 1.6, color: "#57423D" }}>
                   <strong style={{ color: "#3D674D" }}>{l("Lembrete gentil: ", "Gentle reminder: ")}</strong>

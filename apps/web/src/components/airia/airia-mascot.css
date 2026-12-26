@@ -13,6 +13,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  border-radius: 50%;
   user-select: none;
   animation: airia-mascot-float 4.8s ease-in-out infinite;
   transform-origin: 50% 54%;

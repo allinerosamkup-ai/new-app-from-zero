@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import type { CheckinEntry } from "../features/aura/types";
 import { useLocalizedCopy } from "../i18n";
 import { AiriaMascot } from "./airia/AiriaMascot";
@@ -27,6 +28,7 @@ const DAY_LABELS = ["S", "T", "Q", "Q", "S", "S", "D"];
 const DAY_LABELS_EN = ["M", "T", "W", "T", "F", "S", "S"];
 
 export function PresenceCard({ checkinHistory }: PresenceCardProps) {
+  const navigate = useNavigate();
   const l = useLocalizedCopy();
   const checkedDays = new Set(checkinHistory.map((c) => c.date));
   const totalDays = checkedDays.size;
@@ -81,7 +83,7 @@ export function PresenceCard({ checkinHistory }: PresenceCardProps) {
           const isToday = day === todayKey;
           const isPast = day < todayKey;
           return (
-            <div key={day} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flex: 1 }}>
+            <button key={day} type="button" aria-label={present ? l("Ver meus padrões", "See my patterns") : l("Registrar meu dia", "Log my day")} onClick={() => navigate(present ? "/insights" : "/checkin")} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flex: 1, background: "transparent", border: 0, cursor: "pointer", padding: 4, minHeight: 48, fontFamily: "inherit" }}>
               <div style={{
                 width: 28, height: 28, borderRadius: "50%",
                 background: present
@@ -105,7 +107,7 @@ export function PresenceCard({ checkinHistory }: PresenceCardProps) {
               }}>
                 {l(DAY_LABELS[i], DAY_LABELS_EN[i])}
               </span>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -116,14 +118,14 @@ export function PresenceCard({ checkinHistory }: PresenceCardProps) {
           {PRESENCE_MILESTONES.map((m) => {
             const reached = retention.presenceDays >= m;
             return (
-              <span key={m} style={{
+              <button key={m} type="button" aria-label={l(`Marco de ${m} dias — ver meus padrões`, `${m}-day milestone — see my patterns`)} onClick={() => navigate("/insights")} style={{ cursor: "pointer", fontFamily: "inherit", minHeight: 40,
                 padding: "6px 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 800,
                 background: reached ? "#3D674D" : "#EFF9F1",
                 color: reached ? "#FFFFFF" : "#254F36",
                 border: reached ? "1px solid #3D674D" : "1px solid #B9D4C2",
               }}>
                 {reached ? "✓ " : ""}{m} {l("dias", "days")}
-              </span>
+              </button>
             );
           })}
         </div>

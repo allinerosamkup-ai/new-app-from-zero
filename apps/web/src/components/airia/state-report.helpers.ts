@@ -1,3 +1,4 @@
+import { humanizeCode } from "../../lib/humanize";
 // Relatório de estado integrado: cruza check-in, diário, objetivos, passos,
 // padrões e planos que a pessoa já registrou no app. Só afirma o que os dados
 // sustentam (com contagem e janela) — sem dado, diz que falta base.
@@ -374,7 +375,7 @@ export function buildFactorEffects(history: ReportCheckin[]): {
     const withoutRows = history.filter((row) => !(row.factors ?? []).some((f) => f.trim().toLowerCase() === factor));
     if (withRows.length < 2 || withoutRows.length < 2) continue;
     const delta = round1(avg(withRows.map(frequencyOf))! - avg(withoutRows.map(frequencyOf))!)!;
-    if (Math.abs(delta) >= 0.5) effects.push({ factor, delta, sample: withRows.length });
+    if (Math.abs(delta) >= 0.5) effects.push({ factor: humanizeCode(factor), delta, sample: withRows.length });
   }
   return {
     up: effects.filter((e) => e.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 4),

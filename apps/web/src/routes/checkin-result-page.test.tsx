@@ -74,7 +74,7 @@ describe("CheckinResultPage — literal Stitch", () => {
     expect(html.indexOf("Próximos passos")).toBeLessThan(html.indexOf("Registrar no Diário"));
   });
   it("código interno nunca vaza e botão Diário é pílula inline", () => {
-    expect(humanizeInternalCodes('e "good_talk" pesando')).toBe('e "Boa conversa" pesando');
+    expect(humanizeInternalCodes('e "good_talk" pesando')).toBe('e "Conversa boa" pesando');
     const html = renderToStaticMarkup(<MemoryRouter initialEntries={[{pathname:"/checkin-result",state:{mood:7,energy:9}}]}><CheckinResultPage /></MemoryRouter>);
     expect(html).toContain("Registrar no Diário"); expect(html).toContain("border-radius:999px"); expect(html).not.toContain("cr-btn");
   });

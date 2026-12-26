@@ -2,7 +2,7 @@
   <defs><clipPath id="ball-stable"><circle cx="160" cy="158" r="92"/></clipPath></defs>
   <ellipse cx="160" cy="268" rx="62" ry="14" fill="#5E876F" opacity="0.22"/>
   <g transform="rotate(0 160 160)">
-    <circle cx="160" cy="158" r="92" fill="#F4EBDD"/>
+    <circle cx="160" cy="158" r="92" fill="#F4EBDD" stroke="#D9C2A3" stroke-width="3"/>
     <g clip-path="url(#ball-stable)">
     <ellipse cx="168" cy="196" rx="70" ry="48" fill="#E2D3BE" opacity="0.35"/>
     <ellipse cx="128" cy="122" rx="38" ry="28" fill="#FFFFFF" opacity="0.42"/>
