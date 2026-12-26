@@ -61,8 +61,8 @@ describe("frequência = média humor+energia", () => {
 
   it("fatores que sobem e derrubam a frequência, com base mínima", () => {
     const { up, down } = buildFactorEffects(checkins());
-    assert.ok(up.some((e) => e.factor === "sol" && e.delta > 0));
-    assert.ok(down.some((e) => e.factor === "trabalho" && e.delta < 0));
+    assert.ok(up.some((e) => e.factor === "Sol" && e.delta > 0));
+    assert.ok(down.some((e) => e.factor === "Trabalho" && e.delta < 0));
   });
 });
 

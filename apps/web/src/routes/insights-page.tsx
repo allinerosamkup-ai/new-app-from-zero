@@ -616,7 +616,7 @@ export function InsightsPage() {
         {/* ── Header Stitch: Seus ciclos / Padrões + 30/90 no topo ── */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
           <div>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#57423d" }}>{l("Seus ciclos", "Your cycles")}</p>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#57423d" }}>{l("Seus ciclos, em palavras simples", "Your cycles, in simple words")}</p>
             <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Padrões", "Patterns")}</h1>
           </div>
           <div role="group" aria-label={l("Período", "Period")} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 999, background: "#f5efed", flexShrink: 0, marginTop: 6 }}>
@@ -642,8 +642,10 @@ export function InsightsPage() {
           </div>
         </div>
 
-        {/* ── Gráfico completo abre a tela ── */}
-        <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "20px 18px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Humor × Energia completo", "Full mood × energy")}>
+        <StateReportCard variant="full" />
+
+        {/* ── Gráfico completo ── */}
+        <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "24px 20px", marginBottom: 20, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Humor × Energia completo", "Full mood × energy")}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
             <div>
               <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Humor × Energia completo", "Full mood × energy")}</h2>
@@ -667,11 +669,10 @@ export function InsightsPage() {
           </section>); })()}
 
 
-        <StateReportCard variant="full" />
         <EnergyMoodPatterns history={history.map(h => ({ date: h.date, humor: h.humor, energia: h.energia }))} />
 
         {/* ── Melhores dias ── */}
-        <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "20px 18px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Melhores dias", "Best days")}>
+        <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "24px 20px", marginBottom: 20, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Melhores dias", "Best days")}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Melhores dias", "Best days")}</h2>
             {bestDaysAverage !== null && (
@@ -707,12 +708,12 @@ export function InsightsPage() {
         {/* ── Previsão de queda ── */}
         <section
           role={dipForecastActive ? "status" : undefined}
-          style={{ background: "#fff8f6", borderRadius: 24, border: "1px solid #f3ddd4", padding: "20px 18px", marginBottom: 14, display: "flex", gap: 14, alignItems: "flex-start" }}
-          aria-label={l("Previsão de queda", "Dip forecast")}
+          style={{ background: "#fff8f6", borderRadius: 24, border: "1px solid #f3ddd4", padding: "24px 20px", marginBottom: 20, display: "flex", gap: 14, alignItems: "flex-start" }}
+          aria-label={l("Janela de cuidado", "Care window")}
         >
           <AiriaMascot phase={cycleReport.phase} motion="understand" size={72} decorative />
           <div style={{ minWidth: 0 }}>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Previsão de queda", "Dip forecast")}</h2>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Janela de cuidado", "Care window")}</h2>
             <p style={{ margin: "8px 0 0", fontSize: 15, fontWeight: 700, color: "#32302f" }}>{localizedEnergyForecast}</p>
             <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
               {l("Motivo", "Reason")}: {[
@@ -729,7 +730,7 @@ export function InsightsPage() {
         {/* ── Extras abaixo, recolhidos ── */}
         <details style={{ marginBottom: 14 }}>
           <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 800, color: "#3d674d", padding: "10px 2px", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-            {l("Mais leituras e opções", "More readings and options")}
+            {l("Ver mais leituras, se quiser", "See more readings, if you like")}
           </summary>
           <div style={{ marginTop: 8 }}>
         {canonicalReading?.decision && (
@@ -1374,7 +1375,7 @@ export function InsightsPage() {
           };
 
           return (
-            <div style={{ borderRadius: 24, border: "1px solid #f2edeb", background: "#ffffff", boxShadow: "0 8px 24px rgba(87,66,61,.05)", padding: "20px 18px", marginBottom: 14 }}>
+            <div style={{ borderRadius: 24, border: "1px solid #f2edeb", background: "#ffffff", boxShadow: "0 8px 24px rgba(87,66,61,.05)", padding: "24px 20px", marginBottom: 20 }}>
               <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", margin: "0 0 16px" }}>
                 {t("insights.periodCorrelations")}
               </p>
@@ -1447,7 +1448,7 @@ export function InsightsPage() {
             <div style={{
               borderRadius: 24, border: "1px solid #f2edeb",
               background: "#ffffff", boxShadow: "0 8px 24px rgba(87,66,61,.05)",
-              padding: "20px 18px", marginBottom: 14,
+              padding: "24px 20px", marginBottom: 20,
             }}>
               <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", margin: "0 0 16px" }}>
                 {t("insights.moodInfluences")}
@@ -2129,7 +2130,7 @@ export function InsightsPage() {
         <div style={{
           borderRadius: 24, border: "1px solid #f2edeb",
           background: "#ffffff", boxShadow: "0 8px 24px rgba(87,66,61,.05)",
-          padding: "20px 18px", marginBottom: 14,
+          padding: "24px 20px", marginBottom: 20,
         }}>
           <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--text-3)", margin: "0 0 12px" }}>
             {t("insights.reportTitle")}
