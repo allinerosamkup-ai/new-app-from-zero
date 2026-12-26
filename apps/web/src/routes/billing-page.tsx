@@ -375,6 +375,12 @@ export default function BillingPage() {
                   `come back to Settings → Subscription and tap “Cancel renewal” before ${formatBillingDate(trialSchedule.firstChargeAt, language)}. You keep Pro until the trial ends and that charge will not happen.`,
                 )}
               </p>
+              <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.5, color: "#57423d" }}>
+                {l(
+                  "Quem cobra é a Cakto, por Pix, Pix Automático ou cartão — é esse nome que aparece na cobrança. Avisamos 2 dias antes do fim do teste. O anual de R$ 199 equivale a cerca de R$ 16,58 por mês.",
+                  "Billing is handled by Cakto, via Pix, automatic Pix or card — that is the name on the charge. We remind you 2 days before the trial ends. The R$ 199 yearly plan equals about R$ 16.58 per month.",
+                )}
+              </p>
             </section>
 
             {checkoutReady ? (
