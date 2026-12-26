@@ -17,6 +17,9 @@ import {
 import { CYCLE_LENGTH_CHOICES, SEX_CHOICES } from "../features/story-onboarding/steps";
 import "../features/story-onboarding/story.css";
 import { AiLoading } from "../components/airia/AiLoading";
+import { supabase } from "../lib/supabase";
+import { clearPendingOnboarding, loadPendingOnboarding, savePendingOnboarding } from "../features/story-onboarding/pending";
+export { PENDING_ONBOARDING_KEY, clearPendingOnboarding, hasPendingOnboarding, loadPendingOnboarding, savePendingOnboarding, type PendingOnboardingDraft } from "../features/story-onboarding/pending";
 
 export type BillingAccessSummary = {
   access: "pro" | "free";
@@ -252,6 +255,7 @@ export function OnboardingCompletionOffer({
 }
 
 
+
 /**
  * Onboarding literal em 10 passos (Stitch 14–23), inline onde a folha
  * compartilhada conflita: transição só de cor, sem terracota, selecionar
@@ -422,31 +426,32 @@ function ChoiceIcon({ name, color }: { name: string; color: string }) {
 export default function StoryOnboardingPage() {
   const l = useLocalizedCopy();
   const navigate = useNavigate();
-  const { hydrated, state, refreshData } = useAuraStore();
+  const { hydrated, state, refreshData, setName: setStoreName } = useAuraStore();
+  const [draft] = useState(loadPendingOnboarding);
 
-  const [stepId, setStepId] = useState<StepId>("welcome");
+  const [stepId, setStepId] = useState<StepId>(draft ? "invite" : "welcome");
 
   // Recolhidos no passo 1 (função preservada, sem apagar campo nenhum)
-  const [name, setName] = useState(() => (state.name && state.name !== "Você" ? state.name : ""));
+  const [name, setName] = useState(() => draft?.name || (state.name && state.name !== "Você" ? state.name : ""));
   const [sex, setSex] = useState<"female" | "male" | null>(
-    state.biologicalSex === "female" || state.biologicalSex === "male" ? state.biologicalSex : null,
+    draft ? draft.sex : state.biologicalSex === "female" || state.biologicalSex === "male" ? state.biologicalSex : null,
   );
-  const [cycleStart, setCycleStart] = useState<string>(state.cycleStart ?? "");
-  const [cycleLength, setCycleLength] = useState<number>(state.cycleLength ?? 28);
-  const [cycleSkipped, setCycleSkipped] = useState(false);
+  const [cycleStart, setCycleStart] = useState<string>(draft?.cycleStart ?? state.cycleStart ?? "");
+  const [cycleLength, setCycleLength] = useState<number>(draft?.cycleLength ?? state.cycleLength ?? 28);
+  const [cycleSkipped, setCycleSkipped] = useState(draft?.cycleSkipped ?? false);
 
   // Respostas dos 10 passos Stitch
-  const [objective, setObjective] = useState<(typeof OBJECTIVES)[number]>(OBJECTIVES[0]);
-  const [humor, setHumor] = useState(7);
-  const [energia, setEnergia] = useState(6);
-  const [emotions, setEmotions] = useState<string[]>([]);
-  const [sleepQuality, setSleepQuality] = useState(4);
-  const [sleepHours, setSleepHours] = useState("6h a 7h");
-  const [lifeMoment, setLifeMoment] = useState<(typeof LIFE_MOMENTS)[number]>(LIFE_MOMENTS[0]);
-  const [weighs, setWeighs] = useState<string[]>([]);
-  const [wantFeel, setWantFeel] = useState<string[]>([]);
-  const [intention, setIntention] = useState("");
-  const [plan, setPlan] = useState<"annual" | "monthly">("annual");
+  const [objective, setObjective] = useState<(typeof OBJECTIVES)[number]>(OBJECTIVES.find(o=>o.id===draft?.objectiveId) ?? OBJECTIVES[0]);
+  const [humor, setHumor] = useState(draft?.humor ?? 7);
+  const [energia, setEnergia] = useState(draft?.energia ?? 6);
+  const [emotions, setEmotions] = useState<string[]>(draft?.emotions ?? []);
+  const [sleepQuality, setSleepQuality] = useState(draft?.sleepQuality ?? 4);
+  const [sleepHours, setSleepHours] = useState(draft?.sleepHours ?? "6h a 7h");
+  const [lifeMoment, setLifeMoment] = useState<(typeof LIFE_MOMENTS)[number]>(LIFE_MOMENTS.find(m=>m.id===draft?.lifeMomentId) ?? LIFE_MOMENTS[0]);
+  const [weighs, setWeighs] = useState<string[]>(draft?.weighs ?? []);
+  const [wantFeel, setWantFeel] = useState<string[]>(draft?.wantFeel ?? []);
+  const [intention, setIntention] = useState(draft?.intention ?? "");
+  const [plan, setPlan] = useState<"annual" | "monthly">(draft?.plan ?? "annual");
 
   const [saving, setSaving] = useState(false);
   const [savingLabel, setSavingLabel] = useState("");
@@ -500,6 +505,22 @@ export default function StoryOnboardingPage() {
       wantFeel.length ? `Quer sentir: ${wantFeel.join(", ")}` : "",
       trimmedIntention ? `Intenção: ${trimmedIntention}` : "",
     ].filter(Boolean);
+
+    // Sem conta ainda: guarda tudo no aparelho e leva ao cadastro/login.
+    // Ao voltar autenticada, o rascunho restaura no passo 10 e salva de verdade.
+    savePendingOnboarding({
+      name: trimmedName, sex, cycleStart, cycleLength, cycleSkipped,
+      objectiveId: objective.id, humor, energia, emotions, sleepQuality, sleepHours,
+      lifeMomentId: lifeMoment.id, weighs, wantFeel, intention: trimmedIntention,
+      plan: chosenPlan, savedAt: new Date().toISOString(),
+    });
+    if (trimmedName) setStoreName(trimmedName);
+    const { data: { session } } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+    if (!session) {
+      setSaving(false);
+      navigate("/login?tab=criar&from=onboarding");
+      return;
+    }
 
     try {
       setSavingLabel(l("Salvando seu perfil...", "Saving your profile..."));
@@ -606,6 +627,7 @@ export default function StoryOnboardingPage() {
         plan_choice: chosenPlan ?? "later",
         has_intention: Boolean(trimmedIntention),
       });
+      clearPendingOnboarding();
       await withTimeout(refreshData(), 5000);
       navigate("/home", { replace: true });
     } catch {
@@ -621,6 +643,7 @@ export default function StoryOnboardingPage() {
 
   if (
     hydrated
+    && !draft
     && !saving
     && (state.onboardingDone || state.checkinHistory.length > 0 || state.goals.length > 0)
   ) {

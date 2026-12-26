@@ -7,6 +7,7 @@ import { supabase } from "../lib/supabase";
 import { trackRegistrationConversion } from "../lib/meta-pixel";
 import { trackEvent } from "../lib/track";
 import { capturePendingReferral, claimPendingReferral } from "../features/referrals/capture";
+import { hasPendingOnboarding, loadPendingOnboarding } from "../features/story-onboarding/pending";
 
 type Tab = "entrar" | "criar";
 const REMEMBER_ME_KEY = "aura.rememberMe";
@@ -126,6 +127,9 @@ export function LoginPage() {
 
   useEffect(() => {
     capturePendingReferral();
+    const draft = loadPendingOnboarding();
+    if (draft?.name && !state.name) setName(draft.name);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -134,14 +138,14 @@ export function LoginPage() {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!active || !session) return;
       void claimPendingReferral().finally(() => {
-        if (active) navigate("/home", { replace: true });
+        if (active) navigate(hasPendingOnboarding() ? "/comecar" : "/home", { replace: true });
       });
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active || !session || event === "SIGNED_OUT") return;
       void claimPendingReferral().finally(() => {
-        if (active) navigate("/home", { replace: true });
+        if (active) navigate(hasPendingOnboarding() ? "/comecar" : "/home", { replace: true });
       });
     });
 
@@ -222,11 +226,12 @@ export function LoginPage() {
         trackRegistrationConversion("email");
         trackEvent("user_signed_up", { method: "email" });
         if (authenticated) await claimPendingReferral();
+        if (authenticated && hasPendingOnboarding()) { navigate("/comecar", { replace: true }); return; }
         setShowConfirmEmail(true);
         return;
       }
       if (authenticated) await claimPendingReferral();
-      navigate("/home");
+      navigate(hasPendingOnboarding() ? "/comecar" : "/home");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : t("auth.errors.generic");
       if (msg.includes("Invalid login credentials")) setError(t("auth.errors.credentials"));
@@ -305,9 +310,11 @@ export function LoginPage() {
                   : l("Que bom te ver de novo", "Good to see you again")}
               </h1>
               <p style={{ margin: 0, fontSize: 14, lineHeight: "21px", color: C.variant, textWrap: "pretty" }}>
-                {tab === "criar"
-                  ? l("Comece a acompanhar seu estado emocional.", "Start tracking your emotional state.")
-                  : l("Entre para continuar acompanhando seu estado emocional.", "Sign in to keep tracking your emotional state.")}
+                {searchParams.get("from") === "onboarding" || hasPendingOnboarding()
+                  ? l("Suas respostas estão guardadas neste aparelho. Crie sua conta ou entre para salvar tudo e começar seus 14 dias grátis.", "Your answers are saved on this device. Create your account or sign in to save everything and start your 14 free days.")
+                  : tab === "criar"
+                    ? l("Comece a acompanhar seu estado emocional.", "Start tracking your emotional state.")
+                    : l("Entre para continuar acompanhando seu estado emocional.", "Sign in to keep tracking your emotional state.")}
               </p>
             </div>
           </section>

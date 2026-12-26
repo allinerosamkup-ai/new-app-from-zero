@@ -217,3 +217,31 @@ describe("story goal persistence", () => {
     expect(writes).toEqual(["First", "Second", "Second"]);
   });
 });
+
+describe("pending onboarding draft (sem conta)", () => {
+  it("salva, restaura e limpa as respostas sem perder nada", async () => {
+    const { savePendingOnboarding, loadPendingOnboarding, clearPendingOnboarding, hasPendingOnboarding } = await import("../features/story-onboarding/pending");
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+      removeItem: (k: string) => { store.delete(k); },
+    };
+    const draft = {
+      name: "Alinê", sex: "female" as const, cycleStart: "2026-12-20", cycleLength: 28, cycleSkipped: false,
+      objectiveId: "manifestar", humor: 8, energia: 7, emotions: ["Esperançosa"], sleepQuality: 4,
+      sleepHours: "7h a 8h", lifeMomentId: "construcao", weighs: ["Trabalho"], wantFeel: ["Calma"],
+      intention: "Confiar no meu ritmo", plan: "annual" as const, savedAt: "2026-12-26T03:00:00.000Z",
+    };
+    expect(savePendingOnboarding(draft, storage)).toBe(true);
+    expect(loadPendingOnboarding(storage)).toEqual(draft);
+    clearPendingOnboarding(storage);
+    expect(loadPendingOnboarding(storage)).toBeNull();
+    expect(hasPendingOnboarding()).toBe(false);
+  });
+  it("rascunho corrompido não quebra o fluxo", async () => {
+    const { loadPendingOnboarding } = await import("../features/story-onboarding/pending");
+    expect(loadPendingOnboarding({ getItem: () => "{quebrado" })).toBeNull();
+    expect(loadPendingOnboarding({ getItem: () => JSON.stringify({ humor: "x" }) })).toBeNull();
+  });
+});
