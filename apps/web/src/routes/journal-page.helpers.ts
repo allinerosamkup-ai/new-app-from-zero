@@ -169,6 +169,17 @@ export function nextGuidePrompt(mode: JournalGuideMode, userMessageCount: number
   return userMessageCount < prompts.length ? prompts[userMessageCount] : null;
 }
 
+/** Retomada visível: última sessão com resumo, sem repetir pergunta. */
+export function lastJournalMemoryLine(
+  sessions: Array<{ summary?: string | null; themes?: string[] }>,
+): string | null {
+  const last = sessions.find((s) => s.summary?.trim());
+  if (!last?.summary) return null;
+  const clean = last.summary.trim().replace(/\s+/g, " ");
+  const short = clean.length > 140 ? `${clean.slice(0, 137)}…` : clean;
+  return `Da última vez, ficou isto: ${short}`;
+}
+
 /** Memória visível: temas/emoções que voltam nas sessões guardadas. */
 export function buildJournalMemory(
   sessions: Array<{ themes?: string[]; emotions?: string[]; summary?: string | null }>,

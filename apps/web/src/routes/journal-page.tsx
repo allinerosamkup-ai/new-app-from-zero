@@ -22,6 +22,7 @@ import {
   buildJournalClosePrompt,
   buildJournalGuideContext,
   buildJournalMemory,
+  lastJournalMemoryLine,
   JOURNAL_GUIDES,
   JOURNAL_TONES,
   nextGuidePrompt,
@@ -1464,6 +1465,11 @@ export function JournalPage() {
                 {guidePrompt}
               </button>
             )}
+            {messages.length <= 1 && lastJournalMemoryLine(sessions) && (
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "#254f36", background: "#eff9f1", border: "1px solid #d8f0df", borderRadius: 16, padding: "10px 14px" }}>
+                {lastJournalMemoryLine(sessions)}
+              </p>
+            )}
             {(journalMemory.themes.length > 0 || journalMemory.emotions.length > 0) && (
               <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: "#57423d" }}>
                 {l("Sua memória aqui: ", "Your memory here: ")}
@@ -1472,6 +1478,9 @@ export function JournalPage() {
               </p>
             )}
             {messages.length <= 1 && <StateReportCard variant="compact" journalSessions={sessions} />}
+            <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: "#57423d" }}>
+              {l("Só você vê o seu diário. Exportar ou apagar fica em Configurações.", "Only you see your journal. Export or delete lives in Settings.")}
+            </p>
           </div>
         )}
 

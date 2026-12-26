@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 
-import { buildJournalClosePrompt, buildJournalPlannerSlot, stripCheckinOperations } from "./journal-page.helpers.ts";
+import { buildJournalClosePrompt, buildJournalPlannerSlot, stripCheckinOperations, buildJournalGuideContext, buildJournalMemory, lastJournalMemoryLine, nextGuidePrompt } from "./journal-page.helpers.ts";
 
 describe("journal page helpers", () => {
   it("never creates a zero-duration planner block at 20h", () => {
@@ -81,5 +81,21 @@ describe("journal page helpers", () => {
     assert.deepEqual(stripCheckinOperations(plan)?.operations.map((op) => op.id), ["o2"]);
     assert.equal(stripCheckinOperations({ id: "p2", operations: [{ id: "o1", type: "record_checkin" }] }), null);
     assert.equal(stripCheckinOperations(null), null);
+  });
+  it("guiado: contexto cruza estado e prompts avançam em sequência", () => {
+    const ctx = buildJournalGuideContext("clareza", "direto-gentil");
+    assert.match(ctx, /Clareza/);
+    assert.match(ctx, /Cruze com estado/);
+    assert.equal(nextGuidePrompt("livre", 0), "Hoje pesou um pouco…");
+    assert.equal(nextGuidePrompt("livre", 99), null);
+  });
+  it("memória visível conta temas e retoma a última sessão", () => {
+    const sessions = [
+      { summary: "  Falou do trabalho e do sono.  ", themes: ["trabalho"], emotions: ["cansaço"] },
+      { summary: "Outra", themes: ["Trabalho"], emotions: ["calma"] },
+    ];
+    assert.deepEqual(buildJournalMemory(sessions).themes[0], { value: "trabalho", count: 2 });
+    assert.match(lastJournalMemoryLine(sessions) ?? "", /Da última vez/);
+    assert.equal(lastJournalMemoryLine([]), null);
   });
 });
