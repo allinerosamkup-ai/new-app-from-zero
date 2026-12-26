@@ -62,6 +62,17 @@ type ActiveModalTarget =
   | { kind: "objective"; objectiveId: string; actionId: string; task: ActiveFocusTask }
   | { kind: "fresh"; task: ActiveFocusTask };
 
+
+// Stitch inline: resultado nunca depende de folha externa (print 26/12 botões crus).
+const pillBase={display:"inline-flex",alignItems:"center",justifyContent:"center",gap:8,minHeight:52,padding:"14px 26px",borderRadius:999,fontSize:15,lineHeight:"20px",fontWeight:800,fontFamily:"inherit",cursor:"pointer",boxSizing:"border-box"} as const;
+const pillPrimary={...pillBase,border:0,background:"#3D674D",color:"#FFFFFF",boxShadow:"0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)"} as const;
+const pillSoft={...pillBase,border:"1px solid transparent",background:"#D8F0DF",color:"#254F36"} as const;
+const pillOutline={...pillBase,border:"1.5px solid #B9D4C2",background:"#FFFFFF",color:"#1D1B1A"} as const;
+const pillSmall={...pillOutline,minHeight:44,padding:"10px 18px",fontSize:14} as const;
+const resultCard={background:"#FFFFFF",border:"1px solid #D8E6DC",borderRadius:24,padding:22,boxShadow:"0 8px 24px rgba(61,103,77,.08)",boxSizing:"border-box",width:"100%"} as const;
+const INTERNAL_LABELS:Record<string,string>={good_talk:"Boa conversa",kind_words:"Palavras gentis",slept_well:"Dormi bem",slept_little:"Dormi pouco",woke_up_night:"Acordei no meio da noite",no_exercise:"Fiquei parada",healthy_meal:"Me alimentei bem",skipped_meals:"Pulei refeições",took_meds:"Tomei minha medicação",forgot_meds:"Esqueci a medicação",fresh_air:"Ar fresco",social_drain:"Interação social me drenou",relationship_conflict:"Conflito no relacionamento",focused_session:"Consegui me concentrar",hyperfocus_stuck:"Hiperfoco travado",small_win:"Pequena vitória",finished_task:"Tarefa concluída",feeling_valued:"Me senti valorizada",work_pressure:"Pressão no trabalho",plan_changed:"Planos mudaram",hard_decision:"Decisão difícil",low_dopamine:"Nada parece interessante",financial_stress:"Estresse financeiro",bad_news:"Notícia ruim",pms_symptoms:"Sintomas de TPM",heavy_period:"Ciclo intenso",fiz_algo_gosto:"Fiz algo que gosto",self_trust:"Confiança em mim",overwhelmed:"Sobrecarga mental",dissociated:"Piloto automático",loneliness:"Solidão",support:"Me senti apoiada",exercise:"Mexi o corpo",stuck:"Paralisada",rest:"Descanso"};
+export function humanizeInternalCodes(text?:string|null):string{if(!text)return "";let out=text;for(const [code,label] of Object.entries(INTERNAL_LABELS))out=out.split(code).join(label);return out.replace(/\b[a-z]+(?:_[a-z]+)+\b/g,(m)=>m.split("_").join(" "));}
+
 function PeriodIcon({ period }: { period: DayPeriodKey }) {
   if (period === "morning") return <Sun size={14} strokeWidth={2.2} aria-hidden="true" />;
   if (period === "afternoon") return <CloudSun size={14} strokeWidth={2.2} aria-hidden="true" />;
@@ -503,16 +514,16 @@ export function CheckinResultPage() {
             ) : (
               <>
                 {guidance?.diagnosis && (
-                  <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "#1D1B1A" }}>{guidance.diagnosis}</p>
+                  <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "#1D1B1A" }}>{humanizeInternalCodes(guidance.diagnosis)}</p>
                 )}
                 <p style={{ margin: "16px 0 0", fontSize: 15, lineHeight: 1.6, color: "#57423D" }}>
                   <strong style={{ color: "#3D674D" }}>{l("Lembrete gentil: ", "Gentle reminder: ")}</strong>
-                  {gentleReminder}
+                  {humanizeInternalCodes(gentleReminder)}
                 </p>
                 <div style={{ marginTop: 18, padding: "16px", borderRadius: 18, background: "#EFF9F1" }}>
                   <p style={{ margin: "0 0 6px", fontSize: 13, fontWeight: 800, color: "#254F36" }}>{l("Uma coisinha agora", "One small thing now")}</p>
                   <p style={{ margin: "0 0 12px", fontSize: 15, lineHeight: 1.55, color: "#1D1B1A" }}>
-                    {guidance?.freshAction?.title ?? ((moodScore ?? 0) >= 7 && (energyScore ?? 0) >= 7
+                    {humanizeInternalCodes(guidance?.freshAction?.title) || ((moodScore ?? 0) >= 7 && (energyScore ?? 0) >= 7
                       ? l("Use 2 minutos desse estado bom para adiantar algo que você quer manifestar.", "Use 2 minutes of this good state to move forward something you want to manifest.")
                       : l("Respire devagar por 1 minuto e beba um copo de água.", "Breathe slowly for 1 minute and drink a glass of water."))}
                   </p>
@@ -555,11 +566,11 @@ export function CheckinResultPage() {
         <SafetyProtocolCard riskSafety={effectiveRiskSafety} surface="checkin_result" />
 
         {/* Extras abaixo dos CTAs: período, métricas e próximos passos. */}
-        <div style={{ marginTop: 10 }}>
-          <h2 style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 800, color: "#1D1B1A" }}>
+        <div style={{marginTop:26,background:"#FFFDF9",border:"1px solid #D8E6DC",borderRadius:28,padding:22,boxShadow:"0 8px 24px rgba(61,103,77,.06)",boxSizing:"border-box"}}>
+          <h2 style={{ margin: 0, fontSize: 22, lineHeight:1.25, fontWeight: 800, color: "#1D1B1A" }}>
             {l("Próximos passos", "Next steps")}
           </h2>
-          <p style={{ margin: 0, fontSize: 13, color: "#57423D", display: "flex", alignItems: "center", gap: 6 }}>
+          <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.5, color: "#57423D", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px" }}>
             <PeriodIcon period={displayPeriod} />
             <span>{displayPeriodLabel}</span>
             {(moodScore !== null || energyScore !== null) && (
@@ -572,23 +583,23 @@ export function CheckinResultPage() {
             <span>{isEnglish ? positiveZone.labelEn : positiveZone.labelPt}</span>
           </p>
           {avgMeterScore !== null && (
-            <div className="cr-meter" aria-hidden="true">
-              <div className="cr-meter-track">
+            <div aria-hidden="true" style={{marginTop:14}}>
+              <div style={{position:"relative",height:8,borderRadius:999,background:"#D8F0DF",overflow:"visible"}}>
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${meterPercent}%` }}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="cr-meter-fill"
+                  style={{height:"100%",borderRadius:999,background:"#3D674D"}}
                 />
                 <div
-                  className="cr-meter-marker"
-                  style={{ left: `${(POSITIVE_ZONE_TARGET / 10) * 100}%` }}
+                  
+                  style={{position:"absolute",left:`${(POSITIVE_ZONE_TARGET/10)*100}%`,top:"50%",width:2,height:16,borderRadius:2,transform:"translate(-50%,-50%)",background:"#254F36"}}
                   title={l("Referência zona positiva (7+)", "Positive zone target (7+)")}
                 />
               </div>
-              <div className="cr-meter-scale">
+              <div style={{position:"relative",marginTop:8,minHeight:18,display:"flex",justifyContent:"space-between",fontSize:12,fontWeight:700,color:"#57423D"}}>
                 <span>1</span>
-                <span className="cr-meter-target-label">{l("Zona 7+", "7+ zone")}</span>
+                <span style={{position:"absolute",left:"70%",transform:"translateX(-50%)",whiteSpace:"nowrap",color:"#254F36"}}>{l("Zona 7+", "7+ zone")}</span>
                 <span>10</span>
               </div>
             </div>
@@ -597,16 +608,16 @@ export function CheckinResultPage() {
 
         {/* Two complementary directional cards (hidden when safety protocol demands pause) */}
         {!safetySuppressed && (
-          <div className="cr-cards-stack">
+          <div style={{display:"grid",gap:14,marginTop:16}}>
             {/* Card 1: 1 step from user's Objectives */}
             <motion.section
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.34, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-              className="cr-card cr-card--step"
+              style={resultCard}
             >
-              <div className="cr-card-header">
-                <p className="cr-kicker">
+              <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:10}}>
+                <p style={{margin:0,display:"inline-flex",alignItems:"center",gap:7,fontSize:13,fontWeight:800,color:"#254F36"}}>
                   <Compass size={14} strokeWidth={2.2} aria-hidden="true" />
                   <span>{l("Passo dos seus objetivos", "Step from your objectives")}</span>
                 </p>
@@ -614,7 +625,7 @@ export function CheckinResultPage() {
                   <button
                     type="button"
                     onClick={handleCycleStep}
-                    className="cr-swap-btn"
+                    style={pillSmall}
                   >
                     <RefreshCw size={12} strokeWidth={2.2} aria-hidden="true" />
                     <span>{l("Trocar passo", "Swap step")}</span>
@@ -632,19 +643,19 @@ export function CheckinResultPage() {
                     transition={{ duration: 0.18 }}
                     className="cr-step-body"
                   >
-                    <p className="cr-step-meta">
-                      {currentStep.objectiveTitle} · ~{currentStep.estimatedMinutes} min
+                    <p style={{margin:"16px 0 0",fontSize:14,fontWeight:700,color:"#57423D"}}>
+                      {humanizeInternalCodes(currentStep.objectiveTitle)} · ~{currentStep.estimatedMinutes} min
                     </p>
-                    <h2 className="cr-step-title">{currentStep.title}</h2>
+                    <h2 style={{margin:"8px 0 0",fontSize:24,lineHeight:1.25,fontWeight:800,color:"#1D1B1A",overflowWrap:"anywhere"}}>{humanizeInternalCodes(currentStep.title)}</h2>
                     {currentStep.reason && (
-                      <p className="cr-step-reason">{currentStep.reason}</p>
+                      <p style={{margin:"10px 0 0",fontSize:15,lineHeight:1.55,color:"#57423D"}}>{humanizeInternalCodes(currentStep.reason)}</p>
                     )}
 
-                    <div className="cr-actions-row">
+                    <div style={{display:"flex",flexWrap:"wrap",gap:10,marginTop:18}}>
                       <button
                         type="button"
                         onClick={() => handleStartObjectiveStep(currentStep)}
-                        className="cr-btn cr-btn--primary"
+                        style={pillPrimary}
                       >
                         <Play size={13} fill="currentColor" strokeWidth={2} aria-hidden="true" />
                         <span>{l("Começar", "Start")}</span>
@@ -660,7 +671,7 @@ export function CheckinResultPage() {
                             },
                           });
                         }}
-                        className="cr-btn cr-btn--outline"
+                        style={pillOutline}
                       >
                         <span>{l("Abrir", "Open")}</span>
                         <ArrowRight size={13} strokeWidth={2.2} aria-hidden="true" />
@@ -668,13 +679,13 @@ export function CheckinResultPage() {
                     </div>
                   </motion.div>
                 ) : guidanceLoading ? (
-                  <div className="cr-step-body cr-shimmer-stack">
-                    <div className="cr-shimmer-line cr-shimmer-line--sm" style={{ width: "38%" }} />
-                    <div className="cr-shimmer-line cr-shimmer-line--lg" style={{ width: "76%" }} />
+                  <div style={{display:"grid",gap:10,marginTop:16}}>
+                    <div style={{height:14,width:"38%",borderRadius:999,background:"#EFF9F1"}} />
+                    <div style={{height:14,width:"76%",borderRadius:999,background:"#EFF9F1"}} />
                   </div>
                 ) : (
-                  <div className="cr-empty-row">
-                    <p className="cr-empty-copy">
+                  <div style={{display:"grid",gap:12,marginTop:14}}>
+                    <p style={{margin:0,fontSize:15,lineHeight:1.55,color:"#57423D"}}>
                       {completedStepIds.length > 0
                         ? l("Passo concluído. Tudo em dia por aqui.", "Step completed. All caught up here.")
                         : l("Nenhum passo pendente nos seus objetivos ainda.", "No pending steps in your objectives yet.")}
@@ -685,7 +696,7 @@ export function CheckinResultPage() {
                         tapHaptic();
                         navigate("/goals");
                       }}
-                      className="cr-btn cr-btn--soft cr-btn--sm"
+                      style={pillSoft}
                     >
                       <Plus size={13} strokeWidth={2.2} aria-hidden="true" />
                       <span>{l("Despejar em Objetivos", "Add to Objectives")}</span>
@@ -697,11 +708,11 @@ export function CheckinResultPage() {
 
             {/* Card 2: 1 fresh energy & presence action */}
             {guidanceLoading ? (
-              <section className="cr-card cr-card--fresh" aria-busy="true">
-                <div className="cr-shimmer-stack">
-                  <div className="cr-shimmer-line cr-shimmer-line--sm" style={{ width: "44%" }} />
-                  <div className="cr-shimmer-line cr-shimmer-line--lg" style={{ width: "68%" }} />
-                  <div className="cr-shimmer-line" style={{ width: "84%" }} />
+              <section style={resultCard} aria-busy="true">
+                <div style={{display:"grid",gap:10}}>
+                  <div style={{height:14,width:"44%",borderRadius:999,background:"#EFF9F1"}} />
+                  <div style={{height:14,width:"68%",borderRadius:999,background:"#EFF9F1"}} />
+                  <div style={{height:14,width:"84%",borderRadius:999,background:"#EFF9F1"}} />
                 </div>
               </section>
             ) : guidance?.freshAction ? (
@@ -709,10 +720,10 @@ export function CheckinResultPage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.34, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className="cr-card cr-card--fresh"
+                style={resultCard}
               >
-                <div className="cr-card-header">
-                  <p className="cr-kicker cr-kicker--muted">
+                <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:10}}>
+                  <p style={{margin:0,display:"inline-flex",alignItems:"center",gap:7,fontSize:13,fontWeight:800,color:"#254F36"}}>
                     <Sparkles
                       size={14}
                       strokeWidth={2.2}
@@ -721,18 +732,18 @@ export function CheckinResultPage() {
                     />
                     <span>{l("Ação de energia e presença", "Energy and presence action")}</span>
                   </p>
-                  <span className="cr-kicker-meta">
+                  <span style={{fontSize:13,fontWeight:700,color:"#57423D",whiteSpace:"nowrap"}}>
                     {focusTagLabel(guidance.freshAction.focusTag, l)} · ~{guidance.freshAction.estimatedMinutes} min
                   </span>
                 </div>
 
                 <div className="cr-step-body">
-                  <h2 className="cr-step-title">{guidance.freshAction.title}</h2>
-                  <p className="cr-step-reason">{guidance.freshAction.why}</p>
+                  <h2 style={{margin:"8px 0 0",fontSize:24,lineHeight:1.25,fontWeight:800,color:"#1D1B1A",overflowWrap:"anywhere"}}>{humanizeInternalCodes(guidance.freshAction.title)}</h2>
+                  <p style={{margin:"10px 0 0",fontSize:15,lineHeight:1.55,color:"#57423D"}}>{humanizeInternalCodes(guidance.freshAction.why)}</p>
 
-                  <div className="cr-actions-row">
+                  <div style={{display:"flex",flexWrap:"wrap",gap:10,marginTop:18}}>
                     {freshDone ? (
-                      <span className="cr-done-tag">
+                      <span style={pillSoft}>
                         <Check size={14} strokeWidth={2.5} aria-hidden="true" />
                         <span>{l("Feito agora", "Done now")}</span>
                       </span>
@@ -740,7 +751,7 @@ export function CheckinResultPage() {
                       <button
                         type="button"
                         onClick={handleStartFreshAction}
-                        className="cr-btn cr-btn--soft"
+                        style={pillSoft}
                       >
                         <Play size={13} fill="currentColor" strokeWidth={2} aria-hidden="true" />
                         <span>{l("Começar", "Start")}</span>
@@ -757,7 +768,7 @@ export function CheckinResultPage() {
                               state: freshSavedGoalId !== "saved" ? { openGoalId: freshSavedGoalId } : undefined,
                             });
                           }}
-                          className="cr-btn cr-btn--soft"
+                          style={pillSoft}
                         >
                           <Check size={13} strokeWidth={2.4} aria-hidden="true" />
                           <span>{l("Salvo · Abrir", "Saved · Open")}</span>
@@ -767,7 +778,7 @@ export function CheckinResultPage() {
                           type="button"
                           disabled={savingFresh}
                           onClick={() => void handleSaveFreshAsObjective()}
-                          className="cr-btn cr-btn--outline"
+                          style={pillOutline}
                         >
                           <Plus size={13} strokeWidth={2.2} aria-hidden="true" />
                           <span>
@@ -790,7 +801,7 @@ export function CheckinResultPage() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.16 }}
-          className="cr-footer"
+          style={{marginTop:16}}
         >
           <button
             type="button"
@@ -799,8 +810,7 @@ export function CheckinResultPage() {
               prepareJournalFromMood();
               navigate("/journal", { state: { contextLabel: "check-in" } });
             }}
-            className="cr-btn cr-btn--outline cr-btn--lg"
-            style={{ width: "100%", borderRadius: 999, borderColor: "#DEC0B9", color: "#1D1B1A" }}
+            style={{...pillOutline,width:"100%",minHeight:56}}
           >
             <BookOpen size={14} strokeWidth={2.1} aria-hidden="true" />
             <span>{l("Registrar no Diário", "Write in Journal")}</span>

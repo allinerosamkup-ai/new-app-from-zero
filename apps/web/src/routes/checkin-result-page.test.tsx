@@ -46,7 +46,7 @@ vi.mock("../components/Toast", () => ({
   useToast: () => ({ showSuccess: vi.fn(), showError: vi.fn() }),
 }));
 
-import { CheckinResultPage } from "./checkin-result-page";
+import { CheckinResultPage, humanizeInternalCodes } from "./checkin-result-page";
 
 describe("CheckinResultPage — literal Stitch", () => {
   it("selo + X, frase grande, mascote grande, leitura, lembrete e CTAs; extras abaixo", () => {
@@ -72,5 +72,10 @@ describe("CheckinResultPage — literal Stitch", () => {
     // Extras (próximos passos, métricas, diário) ficam abaixo dos CTAs.
     expect(html.indexOf("Ver meus padrões")).toBeLessThan(html.indexOf("Próximos passos"));
     expect(html.indexOf("Próximos passos")).toBeLessThan(html.indexOf("Registrar no Diário"));
+  });
+  it("código interno nunca vaza e botão Diário é pílula inline", () => {
+    expect(humanizeInternalCodes('e "good_talk" pesando')).toBe('e "Boa conversa" pesando');
+    const html = renderToStaticMarkup(<MemoryRouter initialEntries={[{pathname:"/checkin-result",state:{mood:7,energy:9}}]}><CheckinResultPage /></MemoryRouter>);
+    expect(html).toContain("Registrar no Diário"); expect(html).toContain("border-radius:999px"); expect(html).not.toContain("cr-btn");
   });
 });
