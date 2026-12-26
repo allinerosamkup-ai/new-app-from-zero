@@ -142,6 +142,8 @@ export type DayMoment = {
   status: "feito" | "agora" | "depois";
   cost?: EnergyCost;
   goalTitle?: string;
+  goalId?: string | number;
+  actionId?: string | number;
 };
 
 export type AdaptiveDayLine = {
@@ -242,7 +244,7 @@ export function buildAdaptiveDayLine(input: {
       kind: "estado",
       status: "agora",
     },
-    ...chosen.map(({ goalTitle, step }, index) => ({
+    ...chosen.map(({ goalId, goalTitle, step }, index) => ({
       id: `passo-${step.id}`,
       period: index === 0 ? periodNow : hour < 12 ? "Tarde" : "Noite",
       title: step.title,
@@ -251,6 +253,8 @@ export function buildAdaptiveDayLine(input: {
       status: index === 0 ? ("agora" as const) : ("depois" as const),
       cost: energyCost(step.effortSize),
       goalTitle,
+      goalId,
+      actionId: step.id,
     })),
     {
       id: "pausa",

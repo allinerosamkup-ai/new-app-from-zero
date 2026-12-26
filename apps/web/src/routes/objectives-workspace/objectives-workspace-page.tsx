@@ -27,6 +27,7 @@ import {
 
 import { useToast } from "../../components/Toast";
 import { AiriaMascot } from "../../components/airia/AiriaMascot";
+import { JornadaOptionalCard } from "../../components/JornadaOptionalCard";
 import { resolveLiveVisualPhase } from "../../utils/mood-phase-theme";
 import { TaskFlowRunModal, type ActiveFocusTask } from "../../components/airia/TaskFlowRunModal";
 import { useAuraStore } from "../../features/aura/store";
@@ -34,7 +35,6 @@ import type { Goal, SubGoal } from "../../features/aura/types";
 import { useLocalizedCopy } from "../../i18n";
 import { api } from "../../lib/api";
 import {
-  computePositiveZoneStatus,
   getLatestCheckin,
   rankGoalsForEnergy,
 } from "../../lib/airia-interlink";
@@ -256,10 +256,6 @@ export function ObjectivesWorkspacePage() {
   const currentPhase = latestCheckin?.stateLabel ?? state.mood ?? null;
   const currentEnergy = typeof latestCheckin?.energia === "number" ? latestCheckin.energia : state.energia;
   const currentMood = typeof latestCheckin?.humor === "number" ? latestCheckin.humor : null;
-  const positiveZone = useMemo(
-    () => computePositiveZoneStatus(currentMood, typeof currentEnergy === "number" ? currentEnergy : null),
-    [currentMood, currentEnergy],
-  );
   const rankedGoals = useMemo(
     () =>
       rankGoalsForEnergy(
@@ -271,11 +267,6 @@ export function ObjectivesWorkspacePage() {
   );
   const fitByGoalId = useMemo(
     () => new Map(rankedGoals.map((entry) => [String(entry.goal.id), entry])),
-    [rankedGoals],
-  );
-  const topRankedGoal = rankedGoals[0] ?? null;
-  const waitGoalsCount = useMemo(
-    () => rankedGoals.filter((entry) => entry.fit === "wait").length,
     [rankedGoals],
   );
 
@@ -1834,75 +1825,6 @@ export function ObjectivesWorkspacePage() {
         </div>
       </form>
 
-      {/* Cross-goal mood/energy availability reading */}
-      {statusFilter === "active" && topRankedGoal && (latestCheckin || rankedGoals.length > 1) ? (
-        <div className="ow-fit-bar" role="region" aria-label={l("Leitura de energia agora", "Current energy fit")}>
-          <div className="ow-fit-bar__body">
-            <div className="ow-fit-bar__meta">
-              {currentMood !== null ? <span>{l(`Humor ${currentMood}/10`, `Mood ${currentMood}/10`)}</span> : null}
-              {currentMood !== null && typeof currentEnergy === "number" ? <span aria-hidden="true">·</span> : null}
-              {typeof currentEnergy === "number" ? (
-                <span>{l(`Energia ${currentEnergy}/10`, `Energy ${currentEnergy}/10`)}</span>
-              ) : null}
-              {positiveZone.tier !== "unknown" ? (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{l(positiveZone.labelPt, positiveZone.labelEn)}</span>
-                </>
-              ) : null}
-            </div>
-            <p className="ow-fit-bar__line">
-              {l("Melhor ponto de partida:", "Best place to start:")}{" "}
-              <strong>{topRankedGoal.goal.title}</strong>
-              {" — "}
-              {topRankedGoal.action.title}
-              <span className="ow-fit-bar__muted">{` · ~${formatDurationShort(topRankedGoal.estimatedMinutes)}`}</span>
-              {waitGoalsCount > 0 ? (
-                <span className="ow-fit-bar__muted">
-                  {" · "}
-                  {l(
-                    waitGoalsCount === 1
-                      ? "1 item mais pesado pode esperar"
-                      : `${waitGoalsCount} itens mais pesados podem esperar`,
-                    waitGoalsCount === 1
-                      ? "1 heavier item can wait"
-                      : `${waitGoalsCount} heavier items can wait`,
-                  )}
-                </span>
-              ) : null}
-            </p>
-          </div>
-          <div className="ow-fit-bar__actions">
-            {selected && String(selected.id) !== String(topRankedGoal.goal.id) ? (
-              <button
-                type="button"
-                className="ow-btn ow-btn--sm"
-                onClick={() => {
-                  tapHaptic();
-                  setSelectedId(topRankedGoal.goal.id);
-                }}
-              >
-                {l("Ir para este", "Open this")}
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className="ow-btn ow-btn--sm ow-btn--primary"
-              onClick={() =>
-                startFocusTask(
-                  topRankedGoal.goal,
-                  String(topRankedGoal.action.id),
-                  topRankedGoal.action.title,
-                )
-              }
-            >
-              <Play size={12} fill="currentColor" />
-              {l("Começar", "Start")}
-            </button>
-          </div>
-        </div>
-      ) : null}
-
       {/* Compact horizontal goal selector strip */}
       {visibleGoals.length > 0 ? (
         <div className="ow-goal-strip-wrap">
@@ -2025,6 +1947,8 @@ export function ObjectivesWorkspacePage() {
             })}
           </div>
       </div>
+
+      <div style={{ padding: "0 16px 12px" }}><JornadaOptionalCard onCreated={refreshObjectives} /></div>
 
       {/* Main focused stage */}
       {selected && progress ? (

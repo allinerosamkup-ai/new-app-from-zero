@@ -457,8 +457,8 @@ function PublicFirstScreen({
               </h1>
               <p style={{ margin: 0, fontSize: 16, lineHeight: "24px", color: "#57423D", textWrap: "pretty" }}>
                 {l(
-                  "Acompanhe seu humor e energia todos os dias, perceba o que te eleva e entre na sua zona positiva com leveza.",
-                  "Track your mood and energy every day, notice what lifts you, and step into your positive zone with ease.",
+                  "Você conta como está em menos de 1 minuto. O Airia cruza humor, energia, sono, diário e objetivos e devolve sua frequência e o próximo passo do tamanho do seu dia.",
+                  "Tell how you feel in under a minute. Airia crosses mood, energy, sleep, journal and goals and returns your frequency and a next step sized to your day.",
                 )}
               </p>
             </div>
@@ -520,6 +520,15 @@ function PublicFirstScreen({
               <text x="298" y="124" textAnchor="middle" fill="#3D674D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="800">{l("Hoje", "Today")}</text>
             </svg>
           </section>
+          <section aria-label={l("Exemplo de leitura", "Reading example")} style={{ background: "#EFF9F1", border: "1px solid #B9D4C2", borderRadius: 24, padding: 20 }}>
+            <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3D674D" }}>{l("Exemplo do dia 1", "Day 1 example")}</p>
+            <p style={{ margin: "8px 0 0", fontSize: 16, lineHeight: 1.55, color: "#1D1B1A" }}>
+              {l("“Humor 7, energia 9, frequência 8: você dormiu bem e quer se sentir leve. É janela de criar — um passo de 20 minutos do seu objetivo cabe agora.”", "\u201cMood 7, energy 9, frequency 8: you slept well and want to feel light. This is a creating window — a 20-minute step of your goal fits now.\u201d")}
+            </p>
+            <p style={{ margin: "10px 0 0", fontSize: 13.5, lineHeight: 1.55, color: "#57423D" }}>
+              {l("14 dias grátis, R$ 0 hoje, sem cartão para começar. Depois, mensal R$ 29,90 ou anual R$ 199 (≈ R$ 16,58/mês), cobrado pela Cakto no Pix ou cartão, com aviso antes e cancelar em 2 toques.", "14 days free, $0 today, no card to start. Then monthly or annual, billed by Cakto via Pix or card, with a warning first and cancel in 2 taps.")}
+            </p>
+          </section>
         </main>
 
         <footer style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, paddingTop: 32 }}>
@@ -547,7 +556,7 @@ function PublicFirstScreen({
               transition: colorTransition,
             }}
           >
-            {l("Começar agora", "Start now")}
+            {l("Começar grátis e ver minha primeira leitura", "Start free and see my first reading")}
           </button>
           <button
             type="button"
@@ -1250,22 +1259,22 @@ export function SplashPage() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14, maxWidth: 448, width: "100%", margin: "0 auto" }}>
             <article style={{ padding: 24, borderRadius: 24, background: "#D8F0DF", border: "2px solid #3D674D", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: 22, color: "#1D1B1A" }}>{l("Plano Anual", "Annual Plan")}</h3>
-                <p style={{ margin: "6px 0 0", fontSize: 14, color: "#57423D" }}>{l("14 dias grátis, depois R$ 199/ano · Economize 44%", "14 days free, then R$ 199/year · Save 44%")}</p>
-              </div>
-              <strong style={{ fontSize: 26, color: "#1D1B1A", whiteSpace: "nowrap" }}>R$ 199</strong>
-            </article>
-            <article style={{ padding: 24, borderRadius: 24, background: "#FFFFFF", border: "1px solid #EDE7E5", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
-              <div>
                 <h3 style={{ margin: 0, fontSize: 22, color: "#1D1B1A" }}>{l("Plano Mensal", "Monthly Plan")}</h3>
                 <p style={{ margin: "6px 0 0", fontSize: 14, color: "#57423D" }}>{l("14 dias grátis, depois R$ 29,90/mês", "14 days free, then R$ 29.90/month")}</p>
               </div>
               <strong style={{ fontSize: 26, color: "#1D1B1A", whiteSpace: "nowrap" }}>R$ 29,90</strong>
             </article>
+            <article style={{ padding: 24, borderRadius: 24, background: "#FFFFFF", border: "1px solid #EDE7E5", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 22, color: "#1D1B1A" }}>{l("Plano Anual", "Annual Plan")}</h3>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "#57423D" }}>{l("14 dias grátis, depois R$ 199/ano · ≈ R$ 16,58/mês · Economize 44%", "14 days free, then R$ 199/year · Save 44%")}</p>
+              </div>
+              <strong style={{ fontSize: 26, color: "#1D1B1A", whiteSpace: "nowrap" }}>R$ 199</strong>
+            </article>
             <button type="button" onClick={() => navigate("/login?tab=criar")} style={{ minHeight: 52, border: "none", borderRadius: 999, background: "#3D674D", color: "#FFFFFF", fontSize: 15, fontWeight: 700, cursor: "pointer", padding: "14px 32px" }}>
-              {l("Começar 14 dias grátis", "Start 14 days free")}
+              {l("Começar grátis e ver minha primeira leitura", "Start free and see my first reading")}
             </button>
-            <p style={{ margin: 0, textAlign: "center", fontSize: 13, color: "#57423D" }}>{l("Sem cobrança hoje · Lembrete antes do fim do teste", "No charge today · Reminder before the trial ends")}</p>
+            <p style={{ margin: 0, textAlign: "center", fontSize: 13, color: "#57423D" }}>{l("R$ 0 hoje, sem cartão para começar · Quem cobra é a Cakto, no Pix ou cartão · Aviso 2 dias antes · Cancelar em 2 toques, sem tela de culpa", "$0 today, no card to start · Billed by Cakto via Pix or card · Warning 2 days before · Cancel in 2 taps")}</p>
           </div>
         </SplashSection>
 
@@ -1381,7 +1390,7 @@ export function SplashPage() {
                 maxWidth: 400,
               }}
             >
-              {l("Começar 14 dias grátis", "Start 14 days free")}
+              {l("Começar grátis e ver minha primeira leitura", "Start free and see my first reading")}
             </button>
             <button
               type="button"

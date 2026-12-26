@@ -145,20 +145,20 @@ const PHASE_THEME: Record<MoodPhase, MoodPhaseTheme> = {
   },
   mixed: {
     phase: "mixed",
-    background: "#FAF6F4",
-    backgroundSubtle: "#EDE3E0",
+    background: "#FDF2F0",
+    backgroundSubtle: "#F9DEDA",
     surface: "#FFFFFF",
-    surfaceSoft: "#FCF8F6",
-    border: "#DCCFC9",
-    accent: "#A8A08F",
-    accentInk: "#29241E",
-    accentSoft: "#EFE9DF",
+    surfaceSoft: "#FEF7F5",
+    border: "#EFC4BC",
+    accent: "#D98C7A",
+    accentInk: "#38231E",
+    accentSoft: "#F9DEDA",
     accentSolid: "#3D674D",
     accentSolidHover: "#2F513C",
-    accentText: "#5C5544",
-    ambientSecondary: "#D8F0DF",
+    accentText: "#8A4A3A",
+    ambientSecondary: "#FFD9DE",
     focusRing: "#46634F",
-    auraGlow: "rgba(168, 160, 143, 0.28)",
+    auraGlow: "rgba(217, 140, 122, 0.32)",
   },
   insufficient_data: {
     phase: "insufficient_data",
@@ -304,3 +304,24 @@ export function toMoodPhaseCssVars(theme: MoodPhaseTheme): Record<`--${string}`,
 }
 
 export const MOOD_PHASE_THEME = PHASE_THEME;
+
+/** Seis estados visuais do desenho global: humor+energia → frequência/combinação → cor do app inteiro, sempre com palavra. */
+export const SIX_VISUAL_STATES = [
+  { id: "frequencia-alta", label: "Frequência alta", phase: "elevated", color: "#5FA87C" },
+  { id: "fluindo", label: "Fluindo", phase: "flowing", color: "#7BA889" },
+  { id: "equilibrio", label: "Equilíbrio", phase: "stable", color: "#88B696" },
+  { id: "agitacao", label: "Agitação", phase: "mixed", color: "#D98C7A" },
+  { id: "calma-cansada", label: "Calma cansada", phase: "low", color: "#C48BA0" },
+  { id: "letargia", label: "Letargia", phase: "depleted", color: "#A89A94" },
+] as const;
+export type SixVisualState = (typeof SIX_VISUAL_STATES)[number];
+
+export function resolveSixVisualState(humor: number, energia: number): SixVisualState {
+  const frequency = (humor + energia) / 2;
+  if (humor <= 4.5 && energia >= 6.5) return SIX_VISUAL_STATES[3];
+  if (humor <= 3.5 && energia <= 3.5) return SIX_VISUAL_STATES[5];
+  if (frequency >= 8) return SIX_VISUAL_STATES[0];
+  if (frequency >= 7) return SIX_VISUAL_STATES[1];
+  if (frequency >= 5.5) return SIX_VISUAL_STATES[2];
+  return SIX_VISUAL_STATES[4];
+}

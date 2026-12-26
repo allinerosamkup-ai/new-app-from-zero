@@ -18,7 +18,7 @@ describe("SplashPage", () => {
     expect(html).toContain("Manifeste a partir de como você se sente.");
     expect(html).toContain("Humor × Energia");
     expect(html).toContain("Zona positiva (7+)");
-    expect(html).toContain("Começar agora");
+    expect(html).toContain("Começar grátis e ver minha primeira leitura");
     expect(html).toContain("Já tenho conta");
     expect(html.indexOf("Manifeste a partir de como você se sente.")).toBeLessThan(
       html.indexOf("padrão individual em 7 a 14 dias"),
@@ -27,7 +27,7 @@ describe("SplashPage", () => {
     expect(html).toContain("baseline individual de 7 a 14 dias");
     expect(html).toContain("Como funciona");
     expect(html).toContain("Veja o app em ação");
-    expect(html).toContain("Começar 14 dias grátis");
+    expect(html).toContain("Começar grátis e ver minha primeira leitura");
     expect(html).toContain("14 dias grátis");
     expect(html).toContain("R$ 29,90/mês ou R$ 199/ano");
   });
@@ -42,7 +42,7 @@ describe("SplashPage", () => {
 
     expect(html).toContain("14 days free");
     expect(html).toContain("See the app in action");
-    expect(html).toContain("Start 14 days free");
+    expect(html).toContain("Start free and see my first reading");
     expect(html).not.toContain("Veja o app em ação");
   });
 });

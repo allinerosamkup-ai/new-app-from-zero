@@ -47,7 +47,7 @@ describe("ampliação: guiado, centro com custo, linha do dia, padrões, relató
     expect(journal).toContain("lastJournalMemoryLine");
     expect(journal).toContain("Emoções que apareceram");
     expect(journal).toContain("Próximo passo gentil");
-    // Relatório de estado fica em Hoje/Padrões; Diário é conversa e resumos guardados.
+    // Relatório de estado fica só em Padrões; Diário é conversa e resumos guardados.
     expect(journal).not.toContain("StateReportCard");
   });
 
@@ -57,10 +57,10 @@ describe("ampliação: guiado, centro com custo, linha do dia, padrões, relató
     expect(sheet).toContain("Custo de energia do objetivo inteiro");
   });
 
-  it("home tem linha do dia adaptativa, replanejar sem culpa e relatório; padrões tem energia×humor e relatório", () => {
+  it("home tem linha do dia e só números; relatório cruzado só em padrões", () => {
     const home = read("./home-page.tsx");
     expect(home).toContain("AdaptiveDayLine");
-    expect(home).toContain("StateReportCard");
+    expect(home).not.toContain("StateReportCard");
     const dayLine = read("../components/airia/AdaptiveDayLine.tsx");
     expect(dayLine).toContain("Replanejar sem culpa");
     expect(dayLine).toContain("/objectives/preview-reschedule");

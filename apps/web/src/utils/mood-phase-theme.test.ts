@@ -49,9 +49,9 @@ describe("mood phase theme", () => {
     const vars = toMoodPhaseCssVars(MOOD_PHASE_THEME.mixed);
 
     expect(vars).toMatchObject({
-      "--phase-bg": "#FAF6F4",
-      "--phase-accent": "#A8A08F",
-      "--phase-accent-ink": "#29241E",
+      "--phase-bg": "#FDF2F0",
+      "--phase-accent": "#D98C7A",
+      "--phase-accent-ink": "#38231E",
       "--phase-accent-solid": "#3D674D",
       "--phase-focus-ring": "#46634F",
     });

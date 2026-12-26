@@ -37,11 +37,12 @@ const KIND_DOT: Record<string, string> = {
 export function AdaptiveDayLine({ journalSessions }: { journalSessions?: ReportJournalSession[] }) {
   const l = useLocalizedCopy();
   const navigate = useNavigate();
-  const { state, refreshData } = useAuraStore();
+  const { state, refreshData, toggleSubGoal } = useAuraStore();
   const { showError, showSuccess } = useToast();
   const sessions = useJournalSessions(journalSessions);
   const [busy, setBusy] = useState<"preview" | "apply" | null>(null);
   const [moves, setMoves] = useState<RescheduleMove[] | null>(null);
+  const [completing, setCompleting] = useState<string | null>(null);
 
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -147,6 +148,19 @@ export function AdaptiveDayLine({ journalSessions }: { journalSessions?: ReportJ
               </p>
               <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 800, lineHeight: 1.35, color: "#1d1b1a" }}>{moment.title}</p>
               <p style={{ margin: "2px 0 0", fontSize: 13.5, lineHeight: 1.5, color: "#57423d" }}>{moment.detail}</p>
+              {moment.kind === "passo" && moment.goalId !== undefined && moment.actionId !== undefined && (
+                <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+                  <button type="button" disabled={completing !== null}
+                    onClick={() => { tapHaptic(); setCompleting(String(moment.actionId)); void toggleSubGoal(moment.goalId!, moment.actionId!).catch(() => showError(l("Não consegui concluir agora.", "Could not complete it right now."))).finally(() => setCompleting(null)); }}
+                    style={{ minHeight: 44, padding: "8px 16px", borderRadius: 999, border: 0, background: "#3d674d", color: "#fff", fontSize: 13.5, fontWeight: 800, fontFamily: FONT, cursor: "pointer" }}>
+                    {completing === String(moment.actionId) ? l("Concluindo…", "Completing…") : l("Já fiz ✓", "Done ✓")}
+                  </button>
+                  <button type="button" onClick={() => { tapHaptic(); navigate("/goals"); }}
+                    style={{ minHeight: 44, padding: "8px 16px", borderRadius: 999, border: "1.5px solid #b9d4c2", background: "#fff", color: "#254f36", fontSize: 13.5, fontWeight: 800, fontFamily: FONT, cursor: "pointer" }}>
+                    {l("Abrir objetivo", "Open goal")}
+                  </button>
+                </div>
+              )}
             </div>
           </li>
         ))}

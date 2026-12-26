@@ -9,6 +9,7 @@ import { useToast } from "../components/Toast";
 import { CommandPlanCard } from "../components/aura/CommandPlanCard";
 import { AiriaMascot } from "../components/airia/AiriaMascot";
 import { JournalObjectiveCards } from "../components/airia/QuickCaptureCards";
+import { JornadaOptionalCard } from "../components/JornadaOptionalCard";
 import { shouldRenderCommandPlan } from "../features/aura/command-checkin-receipt";
 import type { AuraCommandPlan } from "../features/aura/command-types";
 import { isDuplicateObjectiveTitle, type DetectedObjectiveSuggestion } from "../lib/airia-interlink";
@@ -911,6 +912,8 @@ export function JournalPage() {
           </button>
 
           {sharedRiskSafety && <SafetyProtocolCard riskSafety={sharedRiskSafety} surface="journal" />}
+
+          <JornadaOptionalCard />
 
           {/* Lista de registros: sessões do diário (voz/texto) + registros de estado */}
           {sessions.filter((session) => session.summary?.trim()).map((session) => (

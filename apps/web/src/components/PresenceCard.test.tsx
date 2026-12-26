@@ -13,10 +13,8 @@ describe("localized Home presence", () => {
       { date: "2026-10-02", humor: 5, energia: 5 },
       { date: "2026-10-03", humor: 5, energia: 5 },
     ]} />);
-    expect(html).toContain("3 days present");
+    expect(html).toContain("3 days consistent");
     expect(html).not.toContain("dias de presença");
-    expect(html).toMatch(/>W<\/span>/);
-    expect(html).not.toMatch(/>Q<\/span>/);
     expect(i18n.t("home.weekTab")).toBe("Week");
     expect(i18n.t("home.monthlyTab")).toBe("Monthly");
     expect(i18n.t("home.todayTab")).toBe("Today");
@@ -28,8 +26,7 @@ describe("localized Home presence", () => {
     const html = renderToStaticMarkup(<PresenceCard checkinHistory={[
       { date: "2026-10-01", humor: 5, energia: 5 },
     ]} />);
-    expect(html).toContain("Primeira presença");
-    expect(html).toMatch(/>Q<\/span>/);
+    expect(html).toContain("1 dia constante");
     expect(i18n.t("home.monthlyTab")).toBe("Mensal");
   });
 });

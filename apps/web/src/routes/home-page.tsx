@@ -1,6 +1,5 @@
 // Home Page v5 — leitura diária, check-ins, objetivos e padrões
 import "../styles/stitch-hoje.css";
-import { DailyPrioritiesCards } from "../components/DailyPrioritiesCards";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePullToRefresh } from "../hooks/usePullToRefresh";
@@ -14,9 +13,8 @@ import { tryParseAiSuggestion } from "../lib/ai";
 import { AiriaLogoBg } from "../components/AuraIcon";
 import { AuraButtonV2 } from "../components/editorial/AuraButtonV2";
 import { PhaseLegendSheet } from "../components/PhaseLegendSheet";
-import { JornadaHomeCard } from "../components/JornadaHomeCard";
 import { ProgressStrip } from "../components/ProgressStrip";
-import { aggregateCheckinsByDay, computeDailyPhaseMap, computeMoodCycle, forecastEnergy7d, forecastMood7d, getPhaseColor, getStabilityLabel, phaseFromMoodValue, PHASE_CONFIG, type MoodPhase } from "../utils/mood-cycle-engine";
+import { aggregateCheckinsByDay, computeDailyPhaseMap, computeMoodCycle, forecastEnergy7d, forecastMood7d, getPhaseColor, phaseFromMoodValue, PHASE_CONFIG, type MoodPhase } from "../utils/mood-cycle-engine";
 import { Card, SectionTitle, Stat } from "../components/ui/card";
 import { computeDaysSinceLastCheckin, REENTRY_GAP_DAYS } from "./checkin-page.helpers";
 import {
@@ -44,18 +42,12 @@ import {
   rememberHomeAutonomyActionFeedback,
   homeChartEmptyCopy,
   homeDisplayName,
-  homeRhythmHistoryWindow,
-  homeRhythmWindowCopy,
-  homeCanonicalObservationIsToday,
   summarizeHomeChartValues,
 } from "./home-page.helpers";
 import { sendAiriaDecisionFeedback, useAiriaReading } from "../lib/airia-reading";
 import { SafetyProtocolCard } from "../components/aura/SafetyProtocolCard";
 import { motion } from "framer-motion";
 import {
-  MessageSquareText,
-  Activity,
-  Target,
   TrendingUp,
   Wind,
   Sparkles,
@@ -66,7 +58,6 @@ import { getActivationState } from "../features/aura/activation";
 import { NotificationPromptBanner } from "../components/NotificationPromptBanner";
 import { PresenceCard } from "../components/PresenceCard";
 import { AdaptiveDayLine } from "../components/airia/AdaptiveDayLine";
-import { StateReportCard } from "../components/airia/StateReportCard";
 import { PresenceAnchorSheet } from "../components/airia/PresenceAnchorSheet";
 import { FirstDayTour } from "../components/airia/FirstDayTour";
 import {
@@ -83,12 +74,6 @@ import { tapHaptic } from "../utils/haptics";
 import "../styles/aura.css";
 import "../styles/editorial.css";
 
-const STATE_CONFIG = {
-  stable:  { emoji: "💚", label: "Estável",   color: "var(--accent-sage)",    bg: "rgba(180,185,169,.10)" },
-  rising:  { emoji: "📈", label: "Subindo",   color: "var(--accent-sky)",    bg: "rgba(176,180,196,.10)"  },
-  falling: { emoji: "📉", label: "Caindo",    color: "var(--accent-peach)", bg: "rgba(197,165,147,.10)" },
-  alert:   { emoji: "⚠️", label: "Atenção",   color: "#A17D6C",          bg: "rgba(161,125,108,.08)"  },
-} as const;
 
 type ImportantAlert = {
   key: string;
@@ -290,9 +275,6 @@ function formatCheckinMomentLabel(
 
 // ── Helpers de tempo ──────────────────────────────────────
 
-function formatStabilityStatus(score: number) {
-  return `Estabilidade ${getStabilityLabel(score)} · ${score}/100`;
-}
 
 
 const moodMap: Record<string, { emoji: string; label: string; description: string; tip: string; chipLabel: string }> = {
@@ -368,20 +350,13 @@ export function HomePage() {
     setHasLocalJournalEntry(window.localStorage.getItem("airia.journal.hasEntry") === "true");
   }, []);
 
-  // Força re-render quando o relatório semanal é dispensado
-  const [weeklyReportDismissed, setWeeklyReportDismissed] = useState(false);
-  useEffect(() => {
-    const handler = () => setWeeklyReportDismissed(prev => !prev);
-    window.addEventListener("airia-weekly-dismissed", handler);
-    return () => window.removeEventListener("airia-weekly-dismissed", handler);
-  }, []);
 
   // Refresh on mount to pick up any check-ins done since the app loaded
   useEffect(() => { refreshData(); }, []);  
   const homeOpenedRef = useRef(false);
   const navigate = useNavigate();
   const [addedActionTitles, setAddedActionTitles] = useState<Set<string>>(new Set());
-  const [skippedActionTitles, setSkippedActionTitles] = useState<Set<string>>(new Set());
+  const [skippedActionTitles] = useState<Set<string>>(new Set());
   const [homeChartMode, setHomeChartMode] = useState<HomeChartMode>("week");
   const [dayDetailsOpen, setDayDetailsOpen] = useState(false);
   const [showMoreHome, setShowMoreHome] = useState(false);
@@ -472,66 +447,6 @@ export function HomePage() {
     }),
     [latestRecordedCheckin, recentFlowRating],
   );
-
-  // ── Relatório semanal (domingo) ──────────────────────────
-  const weeklyReport = useMemo(() => {
-    const today = new Date();
-    const weekday = today.getDay(); // 0 = domingo
-    // Mostrar domingo (0) e segunda (1) até meio-dia
-    const showOnMonday = weekday === 1 && today.getHours() < 13;
-    if (weekday !== 0 && !showOnMonday) return null;
-
-    const history = state.checkinHistory || [];
-    const sevenDaysAgo = Date.now() - 7 * 86_400_000;
-    const weekEntries = history.filter(h => {
-      const ts = h.recordedAt ? new Date(h.recordedAt).getTime() : new Date(`${h.date}T12:00`).getTime();
-      return ts >= sevenDaysAgo;
-    });
-    if (weekEntries.length < 3) return null;
-
-    // Gerar chave da semana para dismissal
-    const yr = today.getFullYear();
-    const weekNum = Math.ceil((Math.floor((today.getTime() - new Date(yr, 0, 1).getTime()) / 86_400_000) + new Date(yr, 0, 1).getDay() + 1) / 7);
-    const weekKey = `${yr}-W${weekNum}`;
-    const dismissed = localStorage.getItem(`airia_weekly_report_dismissed_${weekKey}`) === "1";
-    if (dismissed) return null;
-
-    const avgMood = weekEntries.reduce((s, h) => s + h.humor, 0) / weekEntries.length;
-    const avgEnergy = weekEntries.reduce((s, h) => s + h.energia, 0) / weekEntries.length;
-    const sleepEntries = weekEntries.filter((checkin) => (checkin.sleepHours ?? 0) > 0);
-    const avgSleep = sleepEntries.length > 0
-      ? sleepEntries.reduce((sum, checkin) => sum + (checkin.sleepHours ?? 0), 0) / sleepEntries.length
-      : null;
-
-    // Fase dominante
-    const phaseCounts: Record<string, number> = {};
-    weekEntries.forEach(h => {
-      const phase = h.cyclePhase;
-      if (phase) phaseCounts[phase] = (phaseCounts[phase] ?? 0) + 1;
-    });
-    const dominantPhase = Object.entries(phaseCounts).sort(([,a],[,b]) => b-a)[0]?.[0] ?? null;
-
-    // Fator mais frequente
-    const factorCounts: Record<string, number> = {};
-    weekEntries.forEach(h => {
-      (h.factors ?? []).forEach((factor) => {
-        factorCounts[factor] = (factorCounts[factor] ?? 0) + 1;
-      });
-    });
-    const topFactor = Object.entries(factorCounts).sort(([,a],[,b]) => b-a)[0]?.[0] ?? null;
-
-    // Tendência: comparar primeira metade vs segunda metade da semana
-    const half = Math.floor(weekEntries.length / 2);
-    const sorted = [...weekEntries].sort((a,b) => a.date.localeCompare(b.date));
-    const firstHalfAvg = sorted.slice(0, half).reduce((s,h) => s+h.humor, 0) / Math.max(half, 1);
-    const secondHalfAvg = sorted.slice(half).reduce((s,h) => s+h.humor, 0) / Math.max(sorted.length - half, 1);
-    const moodTrend: "up" | "down" | "stable" =
-      secondHalfAvg - firstHalfAvg > 0.5 ? "up" :
-      firstHalfAvg - secondHalfAvg > 0.5 ? "down" : "stable";
-
-    return { weekKey, avgMood, avgEnergy, avgSleep, dominantPhase, topFactor, moodTrend, count: weekEntries.length };
-   
-  }, [state.checkinHistory, weeklyReportDismissed]);
 
   // ── Motor de Ciclagem de Humor ────────────────────────────
   const cycleReport = useMemo(
@@ -781,7 +696,6 @@ export function HomePage() {
 
   const [homeAiMsg, setHomeAiMsg] = useState<HomeAiMsg | null>(null);
   const [homeAiLoading, setHomeAiLoading] = useState(true);
-  const [autonomyExpanded, setAutonomyExpanded] = useState(true);
   const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set());
   const [homeAutonomyFeedbackTick, setHomeAutonomyFeedbackTick] = useState(0);
   const previousHomeAiMsgRef = useRef<HomeAiMsg | null>(null);
@@ -813,7 +727,6 @@ export function HomePage() {
     [dayContext.localDate],
   );
   const hasCanonicalDecision = Boolean(canonicalReading?.decision);
-  const hasProactiveNudge = Boolean(state.proactiveNudge?.action);
   const visibleAutonomyActions = useMemo(
     () => (state.autonomousInsight?.actions ?? []).filter(
       (action) => !skippedActionTitles.has(action.title)
@@ -1103,87 +1016,6 @@ export function HomePage() {
     state.tasks,
   ]);
   const displayName = homeDisplayName(state.name);
-  const quickAccessSection = (
-    <section
-      aria-label={t("home.quickAccess")}
-      style={{
-        background: "#ffffff",
-        border: "1px solid #e7e1df",
-        borderRadius: 24,
-        padding: "20px 18px",
-        boxSizing: "border-box",
-        width: "100%",
-      }}
-    >
-      <p style={{ margin: "0 0 14px", fontSize: 12, lineHeight: 1.4, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
-        {t("home.quickAccess")}
-      </p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
-        {[
-          {
-            key: "journal",
-            icon: <MessageSquareText size={19} color="#3d674d" />,
-            iconBg: "#d8f0df",
-            label: t("nav.journal"),
-            sub: t("home.talkToAi"),
-            onClick: () => selectNextStep("journal", "quick_action", "/journal"),
-          },
-          {
-            key: "insights",
-            icon: <Activity size={19} color="#8a5a12" />,
-            iconBg: "#fdeec9",
-            label: t("nav.insights"),
-            sub: t("home.harmony"),
-            onClick: () => selectNextStep("patterns", "quick_action", "/insights"),
-          },
-          {
-            key: "goals",
-            icon: <Target size={19} color="#51212b" />,
-            iconBg: "#ffd9de",
-            label: t("home.objectives"),
-            sub: t("home.yourGoals"),
-            onClick: () => selectNextStep("goals", "quick_action", "/goals"),
-          },
-        ].map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={item.onClick}
-            style={{
-              appearance: "none",
-              WebkitAppearance: "none",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "flex-start",
-              gap: 7,
-              minWidth: 0,
-              minHeight: 112,
-              padding: "16px 8px 14px",
-              borderRadius: 20,
-              border: "1px solid #e7e1df",
-              background: "#fef8f6",
-              color: "#1d1b1a",
-              cursor: "pointer",
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
-              textAlign: "center",
-              boxSizing: "border-box",
-            }}
-          >
-            <span style={{ display: "grid", placeItems: "center", width: 42, height: 42, borderRadius: "50%", background: item.iconBg, flexShrink: 0 }}>
-              {item.icon}
-            </span>
-            <span style={{ display: "block", fontSize: 13, lineHeight: 1.3, fontWeight: 800, overflowWrap: "anywhere" }}>
-              {item.label}
-            </span>
-            <span style={{ display: "block", fontSize: 11, lineHeight: 1.4, fontWeight: 600, color: "#57423d", overflowWrap: "anywhere" }}>
-              {item.sub}
-            </span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
   // ── Hierarquia da Home: frase do estado → uma próxima ação → gráfico ──
   const homeStateSentence = latestTodayCheckin
     ? l(
@@ -1648,8 +1480,6 @@ export function HomePage() {
 
         {dayDetailsOpen && isFirstRecordedCheckin && (<p style={{fontSize:12,color:"var(--text-2)",textAlign:"center"}}>{l("Seu primeiro ponto já está no gráfico de hoje.", "Your first point is already on today's chart.")}</p>)}
         {firstActiveGoal !== null && firstCheckinPending && (<p style={{fontSize:13,fontWeight:700,textAlign:"center"}}>{firstActiveGoal.title}</p>)}
-
-        <JornadaHomeCard />
 
         {/* Ação principal do momento — 1 só, conforme hora do dia e estado real */}
         {showMomentPrimaryAction && primaryAction && (
@@ -2446,22 +2276,20 @@ export function HomePage() {
             </AuraButtonV2>
           </div>
 
-        <DailyPrioritiesCards
-          dailyIntention={dailyIntention}
-          currentMood={latestRecordedCheckin?.humor ?? null}
-          currentEnergy={latestRecordedCheckin?.energia ?? null}
-          cyclePhase={menstrualReport?.label ?? null}
-        />
-
         {/* ── Presença sem cobrança ── */}
         {(state.checkinHistory || []).length > 0 && (
           <PresenceCard checkinHistory={state.checkinHistory || []} />
         )}
 
         <AdaptiveDayLine />
-        <StateReportCard variant="compact" />
-
-        {quickAccessSection}
+        {latestRecordedCheckin && (
+          <button type="button" onClick={() => { tapHaptic(); navigate("/insights"); }} aria-label={l("Ver relatório completo em Padrões", "See the full report in Patterns")}
+            style={{ display: "flex", justifyContent: "center", gap: 14, width: "100%", minHeight: 48, padding: "10px 14px", borderRadius: 999, border: "1px solid #e7e1df", background: "#ffffff", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 800, color: "#32302f", fontVariantNumeric: "tabular-nums" }}>
+            <span>{l("Humor", "Mood")} {latestRecordedCheckin.humor}/10</span>
+            <span>{l("Energia", "Energy")} {latestRecordedCheckin.energia}/10</span>
+            <span>{l("Frequência", "Frequency")} {Math.round(((latestRecordedCheckin.humor + latestRecordedCheckin.energia) / 2) * 10) / 10}/10</span>
+          </button>
+        )}
 
         {/* ── Banner de notificação contextual ── */}
         <NotificationPromptBanner
@@ -2469,343 +2297,19 @@ export function HomePage() {
           checkinCount={(state.checkinHistory || []).length}
         />
 
-        {/* ── Card compacto: Ritmo + Autonomia ── */}
+        {/* Ritmo registrado: só presença + breve resultado cruzado. Relatório completo mora em Padrões. */}
         {(() => {
-          const ins = state.autonomousInsight;
-          const canonicalDecision = canonicalReading?.decision;
-          const usesCanonicalDecision = Boolean(canonicalDecision);
-          const currentCanonicalObservation = usesCanonicalDecision && homeCanonicalObservationIsToday(canonicalReading?.currentState.observedAt, dayContext.localDate);
-          const rhythmWindow = homeRhythmHistoryWindow(aggregatedCheckinHistory);
-          const hasInsight = Boolean(ins);
-          const cfg = hasInsight ? (STATE_CONFIG[ins!.state] ?? STATE_CONFIG.stable) : STATE_CONFIG.stable;
-          const score = hasInsight ? ins!.stabilityScore : cycleReport.stabilityScore;
-          const isUrgent = hasInsight && score < 40;
-          const visibleActions = !usesCanonicalDecision && !hasProactiveNudge && hasInsight
-            ? visibleAutonomyActions
-            : [];
-          const primaryAction = visibleActions[0] ?? null;
-          const hasCycleData = cycleReport.phase !== "insufficient_data";
-          const rhythmCopy = usesCanonicalDecision
-            ? canonicalDecision!.reason
-            : hasInsight
-            ? ins!.insight
-            : hasCycleData
-              ? t(`phases.${cycleReport.phase}.tip`, cycleReport.phaseTip)
-              : l("Faça um check-in para a Airia calibrar seu ritmo de hoje.", "Do a check-in so Airia can calibrate today's rhythm.");
-
+          const presenceDays = new Set((state.checkinHistory || []).map((c) => c.date)).size;
+          const brief = canonicalReading?.decision?.reason || state.autonomousInsight?.insight || cycleReport.phaseTip;
+          if (presenceDays === 0) return null;
           return (
-            <div style={{ position: "relative", overflow: "hidden", background: "#ffffff", border: `1px solid ${isUrgent ? cfg.color : phaseColor}33`, borderRadius: 24, padding: "20px 18px 20px 22px", marginBottom: 12, boxSizing: "border-box", width: "100%" }}>
-              <div aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 5, background: isUrgent ? cfg.color : phaseColor }} />
-              <div>
-                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "12px 14px", marginBottom: 10 }}>
-                  <div style={{ minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: 12, lineHeight: 1.4, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>{currentCanonicalObservation ? t("home.rhythmToday") : l("Seu ritmo registrado", "Your recorded rhythm")}</span>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, minWidth: 0 }}>
-                      <span aria-hidden="true" style={{ fontSize: 28, lineHeight: 1, flexShrink: 0 }}>{hasCycleData ? cycleReport.phaseEmoji : mood.emoji}</span>
-                      <div style={{ minWidth: 0 }}>
-                        <p style={{ margin: 0, fontSize: 20, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", overflowWrap: "anywhere" }}>
-                          {hasCycleData
-                            ? l(`${cycleReport.daysInPhase} dia${cycleReport.daysInPhase !== 1 ? "s" : ""} nesta fase`, `${cycleReport.daysInPhase} ${cycleReport.daysInPhase === 1 ? "day" : "days"} in this phase`)
-                            : l("Ainda calibrando", "Still calibrating")}
-                        </p>
-                        {/* Quando check-in de hoje difere da fase de ciclo, mostra contexto */}
-                        {hasCycleData && latestTodayCheckin && (
-                          <p style={{ fontSize: 10, color: "var(--text-3)", margin: "2px 0 0", lineHeight: 1.4 }}>
-                            {cycleReport.phase === "mixed"
-                              ? l(`Check-in hoje: ${mood.emoji} ${mood.label} · padrão reflete 14 dias`, `Today's check-in: ${mood.emoji} ${mood.label} · pattern reflects 14 days`)
-                              : l(`Check-in hoje: ${mood.emoji} ${mood.label}`, `Today's check-in: ${mood.emoji} ${mood.label}`)}
-                          </p>
-                        )}
-                        {!hasCycleData && (
-                          <p style={{ margin: "4px 0 0", fontSize: 12, lineHeight: 1.45, color: "#57423d" }}>
-                            {l("A Home fica mais precisa depois do primeiro check-in", "Home becomes more accurate after your first check-in")}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, minWidth: 0 }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", padding: "8px 13px", borderRadius: 999, background: "#eff9f1", border: "1px solid #d8f0df", color: "#254f36", fontSize: 12, lineHeight: 1.35, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
-                      {l(formatStabilityStatus(score), `Stability ${score >= 80 ? "very high" : score >= 60 ? "moderate" : score >= 40 ? "low" : score >= 20 ? "very low" : "critical"} · ${score}/100`)}
-                    </span>
-                    <button
-                      type="button"
-                      className="home-touch-button"
-                      onClick={() => setAutonomyExpanded(!autonomyExpanded)}
-                      aria-label={autonomyExpanded ? l("Recolher detalhes do ritmo", "Collapse rhythm details") : l("Ver detalhes do ritmo", "View rhythm details")}
-                      title={autonomyExpanded ? l("Recolher detalhes", "Collapse details") : l("Ver detalhes", "View details")}
-                      style={{
-                        appearance: "none",
-                        WebkitAppearance: "none",
-                        display: "grid",
-                        placeItems: "center",
-                        width: 44,
-                        height: 44,
-                        flexShrink: 0,
-                        borderRadius: "50%",
-                        border: "1px solid #e7e1df",
-                        background: "#fef8f6",
-                        cursor: "pointer",
-                        padding: 0,
-                      }}
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="var(--text-3)"
-                        strokeWidth="2"
-                        style={{ transform: autonomyExpanded ? "rotate(180deg)" : "rotate(0deg)", transition: "transform .18s ease" }}
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                <p style={{ margin: "12px 0 0", fontSize: 14, lineHeight: 1.6, color: "#32302f" }}>
-                  {rhythmCopy}
-                </p>
-                <p style={{ margin: "6px 0 0", fontSize: 11, color: "var(--text-3)", lineHeight: 1.5 }}>
-                  {l(...homeRhythmWindowCopy(rhythmWindow))}
-                </p>
-
-                {isUrgent && (
-                  <div className="home-cycle-warning">
-                    <p className="home-cycle-warning-text">
-                      {t("home.stabilityWarning")}
-                    </p>
-                  </div>
-                )}
-
-                {usesCanonicalDecision && canonicalDecision?.requiresConfirmation ? (
-                  <AuraButtonV2
-                    variant="primary"
-                    size="md"
-                    onClick={() => void acceptCanonicalDecision()}
-                    disabled={canonicalFeedbackPending}
-                    style={{ width: "100%", minHeight: 44, marginTop: 12 }}
-                  >
-                    {canonicalDecision.title}
-                  </AuraButtonV2>
-                ) : primaryAction ? (
-                  <AuraButtonV2
-                    variant="primary"
-                    size="md"
-                    onClick={() => void acceptHomeAction(primaryAction)}
-                    style={{ width: "100%", minHeight: 44, marginTop: 12 }}
-                  >
-                    {l("Colocar nas minhas próximas ações", "Add to my next actions")}
-                  </AuraButtonV2>
-                ) : (
-                  <AuraButtonV2
-                    variant="outline"
-                    size="md"
-                    onClick={() => navigate(hasCycleData ? "/insights" : "/checkin")}
-                    style={{ width: "100%", minHeight: 44, marginTop: 12 }}
-                  >
-                    {hasCycleData ? l("Ver padrões", "View patterns") : l("Fazer check-in", "Do a check-in")}
-                  </AuraButtonV2>
-                )}
-
-                {autonomyExpanded && (
-                  <div className="home-ai-card-body" style={{ padding: "12px 0 0" }}>
-                    {hasCycleData && (
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(104px, 1fr))", gap: 10, marginBottom: 14 }}>
-                        {[
-                          { label: l("Humor · registros", "Mood · entries"), val: cycleReport.avgMood7d, color: "var(--accent-sage)" },
-                          { label: l("Energia · registros", "Energy · entries"), val: cycleReport.avgEnergy7d, color: "var(--accent-sky)" },
-                          ...(cycleReport.avgSleep7d ? [{ label: l("Sono · registros", "Sleep · entries"), val: cycleReport.avgSleep7d, color: "var(--accent-peach)" }] : []),
-                        ].map(m => (
-                          <div key={m.label} style={{ minWidth: 0, padding: "14px 14px 12px", borderRadius: 18, background: "#fef8f6", border: "1px solid #e7e1df", boxSizing: "border-box" }}>
-                            <p style={{ margin: 0, fontSize: 11, lineHeight: 1.4, fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color: "#57423d", overflowWrap: "anywhere" }}>{m.label}</p>
-                            <p style={{ margin: "8px 0 0", display: "flex", alignItems: "baseline", gap: 5, whiteSpace: "nowrap" }}>
-                              <strong style={{ fontSize: 22, lineHeight: 1.15, fontWeight: 800, color: "#1d1b1a", fontVariantNumeric: "tabular-nums" }}>{m.val.toFixed(1)}</strong>
-                              <span style={{ fontSize: 12, lineHeight: 1.3, fontWeight: 700, color: "#57423d" }}>/ 10</span>
-                            </p>
-                            <div aria-hidden="true" style={{ height: 6, marginTop: 10, borderRadius: 999, background: "#e7e1df", overflow: "hidden" }}>
-                              <div style={{ height: "100%", borderRadius: 999, background: m.color, width: `${Math.min(100, Math.max(0, (m.val / 10) * 100))}%` }} />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {hasInsight && ins!.pattern && (
-                      <p style={{ fontSize: 11, color: "var(--text-3)", lineHeight: 1.5, margin: "0 0 10px" }}>
-                        {ins!.pattern}
-                      </p>
-                    )}
-
-                    {visibleActions.length > 0 && (
-                      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--text-3)", margin: 0 }}>
-                          {t("home.nextMoves")}
-                        </p>
-                        {visibleActions.slice(0, 2).map((action) => {
-                          const routeState = buildGoalSuggestionRouteState(`${action.title} ${action.why}`, state.goals || []);
-                          return (
-                            <div key={action.title} style={{
-                              display: "flex", alignItems: "center", gap: 8,
-                              padding: "8px 10px", borderRadius: 10,
-                              background: "rgba(255,255,255,.62)",
-                              border: `1px solid ${cfg.color}30`,
-                            }}>
-                              <div
-                                style={{ flex: 1, minWidth: 0, cursor: routeState ? "pointer" : "default" }}
-                                onClick={() => routeState && navigate("/goals", { state: routeState })}
-                              >
-                                <p style={{ fontSize: 12, fontWeight: 700, color: "var(--text-1)", margin: 0 }}>{polishHomeActionTitle(action.title)}</p>
-                                <p style={{ fontSize: 10, color: "var(--text-3)", margin: "1px 0 0" }}>{action.category} · {action.why}</p>
-                              </div>
-                              <button
-                                className="home-touch-button"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  void acceptHomeAction(action);
-                                }}
-              aria-label={t("home.addToNextActions")}
-              title={t("home.addToNextActions")}
-                              >
-                                +
-                              </button>
-                              <button
-                                className="home-touch-button"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  recordHomeAutonomyFeedback(action.title, "done");
-                                  setAddedActionTitles(prev => new Set([...prev, action.title]));
-                                }}
-                                aria-label="Marcar como cumprido"
-                                title="Marcar como cumprido"
-                              >
-                                ✓
-                              </button>
-                              <button
-                                className="home-touch-button"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  recordHomeAutonomyFeedback(action.title, "dismissed");
-                                  const remaining = ins!.actions.filter(
-                                    a => !skippedActionTitles.has(a.title) && !addedActionTitles.has(a.title) && !isHomeAutonomyActionBlocked(a.title) && a.title !== action.title
-                                  );
-                                  if (remaining.length === 0) {
-                                    setSkippedActionTitles(new Set());
-                                  } else {
-                                    setSkippedActionTitles(prev => new Set([...prev, action.title]));
-                                  }
-                                }}
-              aria-label={t("home.replaceSuggestion")}
-              title={t("home.replaceSuggestion")}
-                              >
-                                ↻
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* ── Relatório semanal (domingo / segunda cedo) ────────── */}
-        {weeklyReport && (() => {
-          const { weekKey, avgMood, avgEnergy, avgSleep, dominantPhase, topFactor, moodTrend, count } = weeklyReport;
-          const PHASE_LABEL: Record<string, string> = {
-            "voo-alto": "Voo Alto", "fluindo": "Fluindo", "estavel": "Estável",
-            "desacelerando": "Desacelerando", "recolhimento": "Recolhimento",
-            "pausa": "Pausa", "retomada": "Retomada", "turbulencia": "Turbulência",
-          };
-          const FACTOR_LABEL: Record<string, string> = {
-            exercicio: "Exercício", sono_bom: "Sono bom", meditacao: "Meditação",
-            alimentacao: "Alimentação", social: "Convívio social", trabalho_intenso: "Trabalho intenso",
-            conflito: "Conflito", ciclo: "Ciclo", cansaco: "Cansaço", ansiedade: "Ansiedade",
-          };
-          const trendIcon = moodTrend === "up" ? "📈" : moodTrend === "down" ? "📉" : "➡️";
-          const trendText = moodTrend === "up" ? "humor subiu" : moodTrend === "down" ? "humor caiu" : "humor estável";
-          return (
-            <div style={{
-              background: "linear-gradient(135deg, var(--phase-accent-soft) 0%, color-mix(in srgb, var(--phase-ambient-secondary) 16%, transparent) 100%)",
-              border: "1.5px solid var(--phase-border)",
-              borderLeft: "4px solid var(--phase-accent-solid)",
-              borderRadius: 16, padding: "14px 16px", marginBottom: 12,
-              boxShadow: "0 4px 16px color-mix(in srgb, var(--phase-accent) 14%, transparent)",
-            }}>
-              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 10 }}>
-                <div>
-                  <p style={{ fontWeight: 700, fontSize: 13, color: "var(--text-1)", margin: "0 0 2px" }}>
-                    {t("home.weeklySummary")}
-                  </p>
-                  <p style={{ fontSize: 11, color: "var(--text-3)", margin: 0 }}>
-                    {count} check-ins registrados
-                  </p>
-                </div>
-                <button
-                  onClick={() => {
-                    localStorage.setItem(`airia_weekly_report_dismissed_${weekKey}`, "1");
-                    // force re-render via state trick — navigate then back would work, but simpler:
-                    window.dispatchEvent(new Event("airia-weekly-dismissed"));
-                  }}
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-3)", padding: 2 }}
-                >✕</button>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 16px" }}>
-                <div>
-                  <p style={{ fontSize: 11, color: "var(--text-3)", margin: "0 0 2px" }}>{t("home.averageMood")}</p>
-                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--text-1)", margin: 0 }}>
-                    {avgMood.toFixed(1)}<span style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 400 }}>/10</span>
-                    {" "}{trendIcon}
-                  </p>
-                  <p style={{ fontSize: 10, color: "var(--text-3)", margin: "1px 0 0" }}>{trendText}</p>
-                </div>
-                <div>
-                    <p style={{ fontSize: 11, color: "var(--text-3)", margin: "0 0 2px" }}>{t("home.averageEnergy")}</p>
-                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--text-1)", margin: 0 }}>
-                    {avgEnergy.toFixed(1)}<span style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 400 }}>/10</span>
-                  </p>
-                </div>
-                {dominantPhase && (
-                  <div>
-                    <p style={{ fontSize: 11, color: "var(--text-3)", margin: "0 0 2px" }}>Fase dominante</p>
-                    <p style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", margin: 0 }}>
-                      {PHASE_LABEL[dominantPhase] ?? dominantPhase}
-                    </p>
-                  </div>
-                )}
-                {avgSleep !== null && (
-                  <div>
-                    <p style={{ fontSize: 11, color: "var(--text-3)", margin: "0 0 2px" }}>{t("home.averageSleep")}</p>
-                    <p style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", margin: 0 }}>
-                      {avgSleep.toFixed(1)}h
-                    </p>
-                  </div>
-                )}
-              </div>
-              {topFactor && (
-                <div style={{ marginTop: 10, padding: "8px 10px", background: "var(--accent-primary-a1)", borderRadius: 10 }}>
-                  <p style={{ fontSize: 11, color: "var(--text-3)", margin: "0 0 2px" }}>Fator mais presente</p>
-                  <p style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)", margin: 0 }}>
-                    {FACTOR_LABEL[topFactor] ?? topFactor}
-                  </p>
-                </div>
-              )}
-              <button
-                onClick={() => navigate("/insights")}
-                style={{
-                  marginTop: 12, display: "block", width: "100%", padding: "8px 0",
-                  background: "var(--phase-accent-soft)", border: "1px solid var(--phase-border)",
-                  borderRadius: 10, fontSize: 12, fontWeight: 700, color: "var(--phase-accent-text)",
-                  cursor: "pointer",
-                }}
-              >
-                {t("home.fullPatterns")}
-              </button>
-            </div>
+            <button type="button" onClick={() => { tapHaptic(); navigate("/insights"); }}
+              style={{ display: "block", width: "100%", textAlign: "left", padding: "14px 16px", marginBottom: 12, borderRadius: 20, border: "1px solid #e7e1df", background: "#ffffff", cursor: "pointer", fontFamily: "inherit" }}>
+              <span style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
+                {l("Seu ritmo registrado", "Your recorded rhythm")} · {presenceDays} {presenceDays === 1 ? l("dia constante", "day consistent") : l("dias constantes", "days consistent")}
+              </span>
+              {brief && <span style={{ display: "block", marginTop: 6, fontSize: 14, lineHeight: 1.5, color: "#32302f" }}>{brief}</span>}
+            </button>
           );
         })()}
 
