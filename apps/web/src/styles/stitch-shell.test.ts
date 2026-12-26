@@ -60,9 +60,15 @@ describe("Hoje idêntica ao Stitch", () => {
     expect(hoje).not.toContain("0 0 0 18px");
     expect(home).toContain('viewBox="0 0 220 200"');
   });
-  it("extras recolhidos atrás de Ver mais do seu dia", () => {
-    expect(home).toContain("home-more-toggle");
-    expect(hoje).toContain(".home-stitch.home-collapsed>");
+  it("página inteira visível, check-in primeiro, sem mostrar mais/menos", () => {
+    expect(home).toContain("home-checkin-first");
+    expect(home).not.toContain("home-more-toggle");
+    expect(home).not.toContain("Mostrar menos");
+    expect(hoje).not.toContain("home-collapsed");
+    expect(hoje).toContain(".home-stitch>.home-checkin-first{order:2}");
+    const strip = fs.readFileSync(path.join(import.meta.dirname, "../components/ProgressStrip.tsx"), "utf8");
+    expect(strip).toContain('padding: "8px 12px"');
+    expect(strip).not.toContain('padding: "18px 20px"');
   });
 });
 

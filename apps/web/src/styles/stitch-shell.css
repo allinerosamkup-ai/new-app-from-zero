@@ -200,7 +200,9 @@ input[type="range"] { accent-color: var(--sage-action); }
 .home-stitch > * { order: 3; }
 .home-stitch > :first-child { order: 0; }
 .home-stitch > .home-header { order: 1; padding-bottom: 0 !important; }
-.home-stitch > .mini-chart-area { order: 2; }
+.home-stitch > .home-checkin-first { order: 2; }
+.home-stitch > .mini-chart-area { order: 3; }
+.home-stitch > .stitch-hero { order: 4; }
 .home-stitch .mini-chart-area {
   margin: 0 !important;
   padding: 24px !important;
@@ -563,7 +565,6 @@ input[type="range"]::-moz-range-thumb {
   color: var(--phase-accent-text) !important;
   transition: background 520ms ease, color 520ms ease;
 }
-.aura-layout-root .home-more-toggle { color: var(--phase-accent-text) !important; }
 /* Halo de atmosfera atrás do mascote: brilho difuso da fase, sem anel,
    sem círculo, sem contorno — o blob continua idêntico ao Stitch. */
 .aura-layout-root .stitch-mascot::before {

@@ -38,10 +38,10 @@ export function useJournalSessions(provided?: ReportJournalSession[]) {
   return sessions;
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ icon, label, value }: { icon: string; label: string; value: string }) {
   return (
     <div style={{ flex: "1 1 0", minWidth: 0, background: "#f5efed", borderRadius: 16, padding: "10px 12px" }}>
-      <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#57423d", textTransform: "uppercase", letterSpacing: ".06em" }}>{label}</p>
+      <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#57423d", textTransform: "uppercase", letterSpacing: ".06em" }}><span aria-hidden="true">{icon}</span> {label}</p>
       <p style={{ margin: "3px 0 0", fontSize: 16, fontWeight: 800, color: "#1d1b1a", fontFamily: FONT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</p>
     </div>
   );
@@ -90,7 +90,8 @@ function FrequencyChart({ series }: { series: Array<{ date: string; frequency: n
           </circle>
         ))}
       </svg>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 6, fontSize: 12, fontWeight: 700, color: "#57423d" }}>
+      <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.5, color: "#1d1b1a" }}>{l(`Resumo do gráfico: frequência ${last.frequency} de 10, humor ${last.humor}, energia ${last.energia}.`, `Chart summary: frequency ${last.frequency} of 10, mood ${last.humor}, energy ${last.energia}.`)}</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 6, fontSize: 14, fontWeight: 700, color: "#57423d" }}>
         <span><span aria-hidden="true" style={{ color: "#3d674d" }}>━━</span> {l("Frequência (média)", "Frequency (average)")}</span>
         <span><span aria-hidden="true" style={{ color: "#1d1b1a" }}>━━</span> {l("Humor", "Mood")}</span>
         <span><span aria-hidden="true" style={{ color: "#8b716c" }}>┄┄</span> {l("Energia", "Energy")}</span>
@@ -130,7 +131,8 @@ export function StateReportCard({
       }),
     [state.checkinHistory, state.goals, sessions],
   );
-  const readings = variant === "compact" ? report.readings.slice(0, 2) : report.readings;
+  const readings = report.readings.slice(0, 2);
+  const [corrected, setCorrected] = useState(false);
 
   return (
     <section
@@ -150,24 +152,38 @@ export function StateReportCard({
       <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "#57423d" }}>{report.base}</p>
 
       <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-        <Stat
+        <Stat icon="☀️"
           label={l("Humor 7 dias", "Mood 7 days")}
           value={report.checkin.avgMood7 !== null ? `${report.checkin.avgMood7}/10` : "—"}
         />
-        <Stat
+        <Stat icon="☀️"
           label={l("Energia 7 dias", "Energy 7 days")}
           value={report.checkin.avgEnergy7 !== null ? `${report.checkin.avgEnergy7}/10` : "—"}
         />
-        <Stat label={l("Diário 7 dias", "Journal 7 days")} value={String(report.journal.last7)} />
-        <Stat
+        <Stat icon="📖" label={l("Diário 7 dias", "Journal 7 days")} value={String(report.journal.last7)} />
+        <Stat icon="☀️"
           label={l("Passos feitos", "Steps done")}
           value={`${report.goals.stepsDone}/${report.goals.stepsDone + report.goals.stepsPending}`}
         />
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 16, background: "#eff9f1", border: "1px solid #d8f0df", borderRadius: 20, padding: "14px 16px" }}>
+      {report.frequency.combination && (
+        <div aria-label={l("Combinação e tendência em destaque", "Combination and trend highlighted")} style={{ marginTop: 16, background: "#eff9f1", border: "2px solid #3d674d", borderRadius: 20, padding: "16px" }}>
+          <p style={{ margin: 0, fontSize: 22, lineHeight: 1.25, fontWeight: 800, color: "#1d1b1a" }}>{report.frequency.combination.label}</p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+            <TrendChip label={l("Humor", "Mood")} direction={report.frequency.moodDirection} delta={report.checkin.moodTrend} />
+            <TrendChip label={l("Energia", "Energy")} direction={report.frequency.energyDirection} delta={report.checkin.energyTrend} />
+          </div>
+          <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.55, color: "#32302f" }}>{report.frequency.combination.reading}</p>
+          <button type="button" disabled={corrected} onClick={() => { tapHaptic(); localStorage.setItem("airia.stateCorrection", JSON.stringify({ at: new Date().toISOString(), combination: report.frequency.combination?.label })); setCorrected(true); }} style={{ marginTop: 12, minHeight: 52, padding: "12px 20px", borderRadius: 999, border: "2px solid #3d674d", background: corrected ? "#d8f0df" : "#fff", color: "#254f36", fontSize: 15, fontWeight: 800, fontFamily: FONT, cursor: corrected ? "default" : "pointer" }}>
+            {corrected ? l("Anotado — vou ajustar a leitura ✓", "Noted — I will adjust the reading ✓") : l("Não é bem isso", "Not quite")}
+          </button>
+        </div>
+      )}
+      <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.5, color: "#32302f" }}>{l("Sua memória e sua voz são só suas — nada é vendido nem usado para anúncio.", "Your memory and voice are yours alone — never sold or used for ads.")}</p>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 16, background: "#fffdf9", border: "1px solid #d8f0df", borderRadius: 20, padding: "14px 16px" }}>
         <div style={{ flexShrink: 0, textAlign: "center" }}>
-          <p style={{ margin: 0, fontSize: 34, lineHeight: 1, fontWeight: 800, color: "#254f36" }}>
+          <p style={{ margin: 0, fontSize: 24, lineHeight: 1, fontWeight: 800, color: "#254f36" }}>
             {report.frequency.current !== null ? report.frequency.current : "—"}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: 11, fontWeight: 800, letterSpacing: ".07em", textTransform: "uppercase", color: "#3d674d" }}>
@@ -190,36 +206,19 @@ export function StateReportCard({
         </div>
       </div>
 
-      {report.frequency.combination && (
-        <div style={{ marginTop: 12, background: "#fffdf9", border: "1px solid #f2edeb", borderRadius: 20, padding: "14px 16px" }}>
-          <p style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "#1d1b1a" }}>
-            {report.frequency.combination.label}
-          </p>
-          <p style={{ margin: "6px 0 0", fontSize: 13.5, lineHeight: 1.55, color: "#32302f" }}>
-            {report.frequency.combination.reading}
-          </p>
-          <p style={{ margin: "8px 0 0", fontSize: 13.5, lineHeight: 1.55, color: "#254f36" }}>
-            <strong>{l("Ação agora:", "Action now:")}</strong> {report.frequency.combination.action}
-          </p>
-          <p style={{ margin: "4px 0 0", fontSize: 13, lineHeight: 1.55, color: "#57423d" }}>
-            {report.frequency.combination.avoid}
-          </p>
-        </div>
-      )}
-
       <FrequencyChart series={report.frequency.series} />
 
       {(report.frequency.factorsUp.length > 0 || report.frequency.factorsDown.length > 0) && (
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
           {report.frequency.factorsUp.length > 0 && (
             <p style={{ margin: 0, fontSize: 13, color: "#32302f" }}>
-              <strong style={{ color: "#254f36" }}>{l("Sobem sua frequência:", "Raise your frequency:")}</strong>{" "}
+              <strong style={{ color: "#254f36" }}>{l("↑ sobe", "↑ raises")}</strong>{" "}
               {report.frequency.factorsUp.map((e) => `${e.factor} (+${e.delta})`).join(" · ")}
             </p>
           )}
           {report.frequency.factorsDown.length > 0 && (
             <p style={{ margin: 0, fontSize: 13, color: "#32302f" }}>
-              <strong style={{ color: "#7d444f" }}>{l("Derrubam:", "Lower it:")}</strong>{" "}
+              <strong style={{ color: "#7d444f" }}>{l("↓ derruba", "↓ lowers")}</strong>{" "}
               {report.frequency.factorsDown.map((e) => `${e.factor} (${e.delta})`).join(" · ")}
             </p>
           )}

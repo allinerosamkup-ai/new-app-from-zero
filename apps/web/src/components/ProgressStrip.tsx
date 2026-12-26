@@ -65,15 +65,15 @@ export function ProgressStrip() {
       style={{
         background: "#ffffff",
         border: "1px solid #e7e1df",
-        borderRadius: 24,
-        padding: "18px 20px",
+        borderRadius: 999,
+        padding: "8px 12px",
         boxSizing: "border-box",
         width: "100%",
         fontFamily: "'Plus Jakarta Sans', sans-serif",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 12px" }}>
-        <span style={{ fontSize: 16, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", whiteSpace: "nowrap" }}>
+      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "6px 10px" }}>
+        <span style={{ fontSize: 13, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", whiteSpace: "nowrap" }}>
           {l(`Nível ${progress.level}`, `Level ${progress.level}`)}
         </span>
         <span
@@ -81,13 +81,13 @@ export function ProgressStrip() {
             display: "inline-flex",
             alignItems: "baseline",
             gap: 5,
-            padding: "6px 12px",
+            padding: "3px 8px",
             borderRadius: 999,
             background: "#eff9f1",
             border: "1px solid #d8f0df",
             color: "#254f36",
-            fontSize: 12,
-            lineHeight: 1.3,
+            fontSize: 11,
+            lineHeight: 1.2,
             fontWeight: 800,
             whiteSpace: "nowrap",
             fontVariantNumeric: "tabular-nums",
@@ -104,7 +104,7 @@ export function ProgressStrip() {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={l("Progresso do nível", "Level progress")}
-        style={{ height: 8, marginTop: 14, borderRadius: 999, background: "#e7e1df", overflow: "hidden" }}
+        style={{ height: 4, marginTop: 7, borderRadius: 999, background: "#e7e1df", overflow: "hidden" }}
       >
         <div style={{ width: `${percent}%`, height: "100%", borderRadius: 999, background: "#3d674d", transition: "width 420ms cubic-bezier(.16,1,.3,1)" }} />
       </div>
@@ -114,7 +114,7 @@ export function ProgressStrip() {
           e calar sobre o que não aconteceu. Cada número vive na própria
           pílula, com respiro — nada sobreposto nem colado no nível. */}
       {hasCounters && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 7 }}>
           {counters && counters.actionsCompleted > 0 && (
             <Counter value={counters.actionsCompleted} label={l("ações concluídas", "completed actions")} />
           )}
@@ -127,18 +127,18 @@ export function ProgressStrip() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 7,
-                padding: "8px 13px",
+                padding: "3px 8px",
                 borderRadius: 999,
                 background: "#fef8f6",
                 border: "1px solid #e7e1df",
                 whiteSpace: "nowrap",
               }}
             >
-              <span aria-hidden="true" style={{ fontSize: 15, lineHeight: 1, opacity: streak.isProtectedToday ? 0.6 : 1 }}>
+              <span aria-hidden="true" style={{ fontSize: 12, lineHeight: 1, opacity: streak.isProtectedToday ? 0.6 : 1 }}>
                 {streak.isProtectedToday ? "🌙" : "🔥"}
               </span>
-              <strong style={{ fontSize: 15, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontVariantNumeric: "tabular-nums" }}>{streak.current}</strong>
-              <span style={{ fontSize: 12, lineHeight: 1.3, fontWeight: 700, color: "#57423d" }}>
+              <strong style={{ fontSize: 12, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontVariantNumeric: "tabular-nums" }}>{streak.current}</strong>
+              <span style={{ fontSize: 11, lineHeight: 1.2, fontWeight: 700, color: "#57423d" }}>
                 {streak.isProtectedToday ? l("sequência guardada", "streak held") : l("dias de sequência", "day streak")}
               </span>
             </span>
@@ -155,17 +155,17 @@ function Counter({ value, label }: { value: number; label: string }) {
         display: "inline-flex",
         alignItems: "baseline",
         gap: 7,
-        padding: "8px 13px",
+        padding: "3px 8px",
         borderRadius: 999,
         background: "#fef8f6",
         border: "1px solid #e7e1df",
         whiteSpace: "nowrap",
       }}
     >
-      <strong style={{ fontSize: 15, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontVariantNumeric: "tabular-nums" }}>
+      <strong style={{ fontSize: 12, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontVariantNumeric: "tabular-nums" }}>
         {value}
       </strong>
-      <span style={{ fontSize: 12, lineHeight: 1.3, fontWeight: 700, color: "#57423d" }}>
+      <span style={{ fontSize: 11, lineHeight: 1.2, fontWeight: 700, color: "#57423d" }}>
         {label}
       </span>
     </span>

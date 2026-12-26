@@ -359,7 +359,6 @@ export function HomePage() {
   const [skippedActionTitles] = useState<Set<string>>(new Set());
   const [homeChartMode, setHomeChartMode] = useState<HomeChartMode>("week");
   const [dayDetailsOpen, setDayDetailsOpen] = useState(false);
-  const [showMoreHome, setShowMoreHome] = useState(false);
   // Gráfico tátil (design emocional P3): dedo/cursor sobre o gráfico acende o ponto.
   const [chartFocusIdx, setChartFocusIdx] = useState<number | null>(null);
   useEffect(() => { setChartFocusIdx(null); }, [homeChartMode]);
@@ -1130,7 +1129,7 @@ export function HomePage() {
           {isRefreshing ? t("home.updating") : isReady ? t("home.releaseRefresh") : t("home.pullRefresh")}
         </div>
       )}
-      <div className={`screen-content home-stitch${showMoreHome ? " home-expanded" : " home-collapsed"}`} style={{ position: "relative", zIndex: 1 }}>
+      <div className="screen-content home-stitch home-full" style={{ position: "relative", zIndex: 1 }}>
         <SafetyProtocolCard riskSafety={canonicalReading?.riskSafety} surface="home" />
         {/* A caixa "O que cabe hoje" mora só no resultado do check-in.
             Aqui ela errava o lugar: a Home responde "o que eu faço agora", e uma
@@ -1176,157 +1175,19 @@ export function HomePage() {
           </div>
         </div>
 
-          {/* Hero de fase — o centro da today view. Respira no ritmo da fase:
-              fases altas = respiração mais viva; fases baixas/turbulência =
-              respiração lenta (co-regulação, nunca excitação).
-
-              O mascote ocupa o lugar do emoji dentro do círculo. Um emoji e uma
-              criatura desenhada seriam dois indicadores da mesma fase empilhados
-              — e o nome dela já vem escrito logo abaixo, por isso o mascote
-              entra como decoração para leitor de tela. */}
-          <section className="stitch-hero" data-home-step="state" style={{ order: 2 }} aria-label={l("Seu estado agora", "Your state now")}>
-            {/* Mascote exatamente como no HTML do Stitch (tela Hoje):
-                blob creme sem anel/círculo/halo nem contorno, brilhos, bochechas rosas. */}
-        {checkinSyncUnavailable && (
-          <Card accent="sky" style={{ marginBottom: "calc(var(--a))", width: "100%", maxWidth: 420, textAlign: "left" }}>
-            <p role="status">{l("Não foi possível atualizar seus check-ins. Os últimos registros disponíveis podem estar desatualizados.", "Your check-ins could not be refreshed. The last available entries may be outdated.")}</p>
-            <AuraButtonV2 onClick={() => void refreshData()}>{l("Tentar novamente", "Try again")}</AuraButtonV2>
-          </Card>
-        )}
-
-            <div className="stitch-mascot" aria-hidden="true">
-              <svg viewBox="0 0 220 200" className="stitch-mascot-svg">
-                <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#88B696" />
-                <path d="M 176 42 L 179 35 L 182 42 L 189 45 L 182 48 L 179 55 L 176 48 L 169 45 Z" fill="#88B696" />
-                <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" />
-                <ellipse cx="68" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
-                <ellipse cx="152" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
-                <path d="M 78 92 Q 86 82 94 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
-                <path d="M 126 92 Q 134 82 142 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
-                <path d="M 98 108 Q 110 120 122 108" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
-              </svg>
+          <section className="home-checkin-first" data-home-step="checkin-first" data-tour="presence" aria-label={l("Check-in de agora", "Check in now")} style={{ order: 2 }}>
+            <div>
+              <p>{l("Check-in de agora", "Check in now")}</p>
+              <strong>{todayCheckinData.length ? l("Como você está agora?", "How do you feel now?") : l("Conte como você está agora", "Say how you feel now")}</strong>
+              <span>{l("Menos de 1 minuto. A Airia ajusta o dia ao seu estado.", "Under 1 minute. Airia adjusts the day to your state.")}</span>
+              {latestRecordedCheckin && (
+                <div aria-label={l("Humor, energia e frequência", "Mood, energy and frequency")} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+                  <span style={{ padding: "8px 12px", borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 14, fontWeight: 800 }}>☀️ {latestRecordedCheckin.humor}/10</span>
+                  <span style={{ padding: "8px 12px", borderRadius: 999, background: "#ffd9de", color: "#51212b", fontSize: 14, fontWeight: 800 }}>⚡ {latestRecordedCheckin.energia}/10</span>
+                  <span style={{ padding: "8px 12px", borderRadius: 999, background: "var(--phase-accent-soft)", color: "var(--phase-accent-text)", fontSize: 14, fontWeight: 800 }}>〰️ {((latestRecordedCheckin.humor + latestRecordedCheckin.energia) / 2).toFixed(1)}/10</span>
+                </div>
+              )}
             </div>
-            <h2 className="stitch-headline">
-              {currentPhaseLabel}
-            </h2>
-            <p className="stitch-hero-sub">
-              {homeStateSentence}
-            </p>
-            {menstrualReport && (
-              <div style={{
-                display: "inline-flex", alignItems: "center", gap: 5, marginTop: 12,
-                background: "rgba(247,230,230,.55)",
-                border: "1px solid rgba(184,109,124,.12)",
-                borderRadius: 999, padding: "4px 10px",
-                opacity: 0.88,
-              }}
-              title={`Ciclo menstrual: ${menstrualReport.label} · dia ${menstrualReport.dayOfCycle}/${menstrualReport.cycleLength}`}
-              >
-                <span style={{ fontSize: 11 }}>{menstrualReport.emoji}</span>
-                <span style={{ fontSize: 10, fontWeight: 600, color: "#8B5B68", letterSpacing: ".01em" }}>
-                  {menstrualReport.label} · d{menstrualReport.dayOfCycle}
-                </span>
-              </div>
-            )}
-            <div
-              data-home-step="next-action"
-              style={{
-                width: "100%",
-                maxWidth: 420,
-                display: "grid",
-                gap: 8,
-                textAlign: "left",
-                padding: "16px",
-                borderRadius: 24,
-                background: "#ffffff",
-                border: "1px solid #e7e1df",
-                boxSizing: "border-box",
-              }}
-            >
-              <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
-                {l("Próxima ação", "Next action")}
-              </p>
-              <p style={{ margin: 0, fontSize: 18, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", overflowWrap: "anywhere" }}>
-                {homeNextAction.title}
-              </p>
-              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#57423d" }}>
-                {homeNextAction.subtitle}
-              </p>
-              <button
-                type="button"
-                className="stitch-primary-cta"
-                disabled={homeNextAction.disabled}
-                onClick={homeNextAction.onClick}
-                style={{ marginTop: 4, opacity: homeNextAction.disabled ? 0.65 : 1 }}
-              >
-                {homeNextAction.cta}
-              </button>
-            </div>
-          </section>
-
-        <button type="button" className="home-more-toggle" style={{ order: 4 }} aria-expanded={showMoreHome} onClick={() => setShowMoreHome((v) => !v)}>
-          {showMoreHome ? l("Mostrar menos", "Show less") : l("Ver mais do seu dia", "See more of your day")}
-        </button>
-
-        {/* ── Momentum sem cobrança (design emocional P2): 14 dias, dias com
-            registro acendem na cor da fase; dias vazios ficam neutros —
-            ausência é dado, nunca dívida. ── */}
-        {(() => {
-          const registered = new Set(aggregatedCheckinHistory.map((entry) => entry.date));
-          const days = Array.from({ length: 14 }, (_, i) => shiftDateKey(todayDateKey, i - 13));
-          const count = days.filter((d) => registered.has(d)).length;
-          if (count === 0) return null;
-          return (
-            <div style={{ margin: "14px 2px 4px", textAlign: "center" }}>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                {days.map((d) => {
-                  const has = registered.has(d);
-                  const isToday = d === todayDateKey;
-                  return (
-                    <span
-                      key={d}
-                      title={d}
-                      style={{
-                        width: isToday ? 8 : 6,
-                        height: isToday ? 8 : 6,
-                        borderRadius: "50%",
-                        background: has ? phaseColor : "transparent",
-                        border: has ? "none" : "1.5px solid rgba(17,24,39,.12)",
-                        opacity: has ? 0.9 : 1,
-                        transition: "background .3s",
-                      }}
-                    />
-                  );
-                })}
-              </div>
-              <p style={{ margin: "6px 0 0", fontSize: 10.5, color: "var(--text-3)", fontWeight: 600, letterSpacing: ".02em" }}>
-                {l(
-                  `Seu ritmo se construindo — ${count} ${count === 1 ? "dia com registro" : "dias com registro"} nos últimos 14 dias`,
-                  `Your rhythm taking shape — ${count} ${count === 1 ? "day with an entry" : "days with entries"} in the last 14 days`,
-                )}
-              </p>
-            </div>
-          );
-        })()}
-
-        {/* Nível, XP e sequência. */}
-        <div style={{ margin: "0 0 12px" }}>
-          <ProgressStrip />
-        </div>
-
-        {/* ── Estado presente, Flow & Intenção do dia ── */}
-        <section
-          data-tour="presence"
-          style={{
-            marginBottom: 12,
-            borderRadius: 22,
-            padding: "13px 15px",
-            background: presenceFlowReading ? presenceFlowReading.surfaceBg : "rgba(255,255,255,.76)",
-            border: `1px solid ${presenceFlowReading ? `${presenceFlowReading.accent}2E` : "rgba(17,24,39,.07)"}`,
-            boxShadow: presenceFlowReading ? `0 8px 22px ${presenceFlowReading.glow}` : "0 8px 20px rgba(17,24,39,.04)",
-            transition: "background .35s ease, border-color .35s ease, box-shadow .35s ease",
-          }}
-        >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
               <motion.span
@@ -1466,7 +1327,7 @@ export function HomePage() {
               >
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: dailyIntention ? "var(--text-1)" : "var(--text-3)", fontWeight: dailyIntention ? 700 : 600, minWidth: 0 }}>
                   <Sparkles size={12} color="var(--phase-accent-text)" style={{ flexShrink: 0 }} />
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <span style={{ overflowWrap: "anywhere", whiteSpace: "normal" }}>
                     {dailyIntention
                       ? dailyIntention
                       : l("Definir intenção de hoje...", "Set today's intention...")}
@@ -1476,7 +1337,143 @@ export function HomePage() {
               </button>
             )}
           </div>
-        </section>
+            <button type="button" className="stitch-primary-cta" onClick={() => navigate("/checkin")}>{todayCheckinData.length ? l("Registrar de novo", "Log again") : l("Fazer check-in agora", "Check in now")}</button>
+          </section>
+
+          {/* Hero de fase — o centro da today view. Respira no ritmo da fase:
+              fases altas = respiração mais viva; fases baixas/turbulência =
+              respiração lenta (co-regulação, nunca excitação).
+
+              O mascote ocupa o lugar do emoji dentro do círculo. Um emoji e uma
+              criatura desenhada seriam dois indicadores da mesma fase empilhados
+              — e o nome dela já vem escrito logo abaixo, por isso o mascote
+              entra como decoração para leitor de tela. */}
+          <section className="stitch-hero" data-home-step="state" style={{ order: 2 }} aria-label={l("Seu estado agora", "Your state now")}>
+            {/* Mascote exatamente como no HTML do Stitch (tela Hoje):
+                blob creme sem anel/círculo/halo nem contorno, brilhos, bochechas rosas. */}
+        {checkinSyncUnavailable && (
+          <Card accent="sky" style={{ marginBottom: "calc(var(--a))", width: "100%", maxWidth: 420, textAlign: "left" }}>
+            <p role="status">{l("Não foi possível atualizar seus check-ins. Os últimos registros disponíveis podem estar desatualizados.", "Your check-ins could not be refreshed. The last available entries may be outdated.")}</p>
+            <AuraButtonV2 onClick={() => void refreshData()}>{l("Tentar novamente", "Try again")}</AuraButtonV2>
+          </Card>
+        )}
+
+            <div className="stitch-mascot" aria-hidden="true">
+              <svg viewBox="0 0 220 200" className="stitch-mascot-svg">
+                <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#88B696" />
+                <path d="M 176 42 L 179 35 L 182 42 L 189 45 L 182 48 L 179 55 L 176 48 L 169 45 Z" fill="#88B696" />
+                <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" />
+                <ellipse cx="68" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
+                <ellipse cx="152" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
+                <path d="M 78 92 Q 86 82 94 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M 126 92 Q 134 82 142 92" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M 98 108 Q 110 120 122 108" fill="none" stroke="#1D1B1A" strokeWidth="3.5" strokeLinecap="round" />
+              </svg>
+            </div>
+            <h2 className="stitch-headline">
+              {currentPhaseLabel}
+            </h2>
+            <p className="stitch-hero-sub">
+              {homeStateSentence}
+            </p>
+            {menstrualReport && (
+              <div style={{
+                display: "inline-flex", alignItems: "center", gap: 5, marginTop: 12,
+                background: "rgba(247,230,230,.55)",
+                border: "1px solid rgba(184,109,124,.12)",
+                borderRadius: 999, padding: "4px 10px",
+                opacity: 0.88,
+              }}
+              title={`Ciclo menstrual: ${menstrualReport.label} · dia ${menstrualReport.dayOfCycle}/${menstrualReport.cycleLength}`}
+              >
+                <span style={{ fontSize: 11 }}>{menstrualReport.emoji}</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: "#8B5B68", letterSpacing: ".01em" }}>
+                  {menstrualReport.label} · d{menstrualReport.dayOfCycle}
+                </span>
+              </div>
+            )}
+            {todayCheckinData.length > 0 && (<div
+              data-home-step="next-action"
+              style={{
+                width: "100%",
+                maxWidth: 420,
+                display: "grid",
+                gap: 8,
+                textAlign: "left",
+                padding: "16px",
+                borderRadius: 24,
+                background: "#ffffff",
+                border: "1px solid #e7e1df",
+                boxSizing: "border-box",
+              }}
+            >
+              <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
+                {l("Próxima ação", "Next action")}
+              </p>
+              <p style={{ margin: 0, fontSize: 18, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", overflowWrap: "anywhere" }}>
+                {homeNextAction.title}
+              </p>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#57423d" }}>
+                {homeNextAction.subtitle}
+              </p>
+              <button
+                type="button"
+                className="stitch-primary-cta"
+                disabled={homeNextAction.disabled}
+                onClick={homeNextAction.onClick}
+                style={{ marginTop: 4, opacity: homeNextAction.disabled ? 0.65 : 1 }}
+              >
+                {homeNextAction.cta}
+              </button>
+            </div>)}
+          </section>
+
+
+        {/* ── Momentum sem cobrança (design emocional P2): 14 dias, dias com
+            registro acendem na cor da fase; dias vazios ficam neutros —
+            ausência é dado, nunca dívida. ── */}
+        {(() => {
+          const registered = new Set(aggregatedCheckinHistory.map((entry) => entry.date));
+          const days = Array.from({ length: 14 }, (_, i) => shiftDateKey(todayDateKey, i - 13));
+          const count = days.filter((d) => registered.has(d)).length;
+          if (count === 0) return null;
+          return (
+            <div style={{ margin: "14px 2px 4px", textAlign: "center" }}>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                {days.map((d) => {
+                  const has = registered.has(d);
+                  const isToday = d === todayDateKey;
+                  return (
+                    <span
+                      key={d}
+                      title={d}
+                      style={{
+                        width: isToday ? 8 : 6,
+                        height: isToday ? 8 : 6,
+                        borderRadius: "50%",
+                        background: has ? phaseColor : "transparent",
+                        border: has ? "none" : "1.5px solid rgba(17,24,39,.12)",
+                        opacity: has ? 0.9 : 1,
+                        transition: "background .3s",
+                      }}
+                    />
+                  );
+                })}
+              </div>
+              <p style={{ margin: "6px 0 0", fontSize: 10.5, color: "var(--text-3)", fontWeight: 600, letterSpacing: ".02em" }}>
+                {l(
+                  `Seu ritmo se construindo — ${count} ${count === 1 ? "dia com registro" : "dias com registro"} nos últimos 14 dias`,
+                  `Your rhythm taking shape — ${count} ${count === 1 ? "day with an entry" : "days with entries"} in the last 14 days`,
+                )}
+              </p>
+            </div>
+          );
+        })()}
+
+        {/* Nível, XP e sequência. */}
+        <div style={{ margin: "0 0 12px" }}>
+          <ProgressStrip />
+        </div>
 
         {dayDetailsOpen && isFirstRecordedCheckin && (<p style={{fontSize:12,color:"var(--text-2)",textAlign:"center"}}>{l("Seu primeiro ponto já está no gráfico de hoje.", "Your first point is already on today's chart.")}</p>)}
         {firstActiveGoal !== null && firstCheckinPending && (<p style={{fontSize:13,fontWeight:700,textAlign:"center"}}>{firstActiveGoal.title}</p>)}
