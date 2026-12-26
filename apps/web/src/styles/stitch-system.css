@@ -1,20 +1,20 @@
 /* Fase 5 — sistema visual único Airia/Stitch. Importado por último:
    vence definições legadas conflitantes de botão/card/chip. */
-:root{--airia-action:#3d674d;--airia-mint:#d8f0df;--airia-cream:#fffdf9;--airia-ink:#1d1b1a;--airia-border:#dec0b9}
-button{font-family:"Plus Jakarta Sans",sans-serif}
+:root{--airia-action:#C98A9B;--airia-mint:#d8f0df;--airia-cream:#fffdf9;--airia-ink:#1d1b1a;--airia-border:#dec0b9}
+button{font-family:"Quicksand",sans-serif}
 button:not([class]){min-height:52px;padding:16px 32px;border:0;border-radius:999px;background:var(--airia-action);color:#fff;font-size:15px;line-height:20px;font-weight:700;cursor:pointer}
-.btn,.aura-button,.airia-button,.ow-btn,.qcc-btn,.ui-btn-gradient,.btn-gradient{border-radius:999px!important;font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;box-shadow:0 8px 20px rgba(61,103,77,.16)}
+.btn,.aura-button,.airia-button,.ow-btn,.qcc-btn,.ui-btn-gradient,.btn-gradient{border-radius:999px!important;font-family:"Quicksand",sans-serif;font-weight:700;box-shadow:0 8px 20px rgba(201,138,155,.16)}
 .btn-primary,.aura-button--primary,.airia-button--primary,.ow-btn--primary,.qcc-btn--primary,.ui-btn-gradient,.btn-gradient{background:var(--airia-action)!important;color:#fff!important;border:1px solid var(--airia-action)!important}
 .btn-secondary,.btn-ghost,.aura-button--secondary,.airia-button--secondary,.ow-btn--ghost,.qcc-btn--outline,.qcc-btn--ghost{background:#fff!important;color:var(--airia-ink)!important;border:1px solid var(--airia-border)!important;box-shadow:none}
 .airia-card{background:#fff;border:1px solid var(--airia-border);border-radius:24px;padding:24px;box-shadow:0 10px 28px rgba(87,66,61,.08)}
-.airia-chip,.airia-seal{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--airia-mint);color:#254f36;font-size:12px;line-height:16px;font-weight:700;white-space:normal}
+.airia-chip,.airia-seal{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--airia-mint);color:#7A4658;font-size:12px;line-height:16px;font-weight:700;white-space:normal}
 .airia-seal{background:#fff;border:1px solid var(--airia-border)}
 p,span,strong,small{overflow-wrap:break-word}
 .ow-root,.ow-stage{width:100%!important;max-width:448px!important;margin-inline:auto!important;box-sizing:border-box}
 .ow-stage{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
 
 /* Baixa visão: foco visível, alvo grande, contraste e movimento reduzido */
-:focus-visible{outline:3px solid #254f36!important;outline-offset:3px}
+:focus-visible{outline:3px solid #7A4658!important;outline-offset:3px}
 button,a,input,select,textarea{min-height:48px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media (prefers-contrast:more){body{color:#000}button{border:2px solid currentColor}}
@@ -28,16 +28,61 @@ button,a,input,select,textarea{min-height:48px}
 .airia-settings .config-row-label{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .airia-settings .config-row-text{display:block;font-size:14.5px!important;font-weight:700!important;line-height:1.4!important;color:#1d1b1a!important}
 .airia-settings .config-row-sub{display:block;font-size:12.5px!important;line-height:1.5!important;color:#6f625e!important;margin-top:3px!important}
-.airia-settings input,.airia-settings select,.airia-settings textarea{width:100%;min-height:52px;padding:13px 16px!important;border:1.5px solid #d8e6dc!important;border-radius:16px!important;background:#fffdf9!important;color:#1d1b1a!important;font:600 15px "Plus Jakarta Sans",sans-serif!important;box-sizing:border-box}
+.airia-settings input,.airia-settings select,.airia-settings textarea{width:100%;min-height:52px;padding:13px 16px!important;border:1.5px solid #d8e6dc!important;border-radius:16px!important;background:#fffdf9!important;color:#1d1b1a!important;font:600 15px "Quicksand",sans-serif!important;box-sizing:border-box}
 .airia-settings .aura-input,.airia-settings .aura-inline-field{background:transparent!important;border:0!important;padding:0!important}
 .airia-settings .aura-input-label{display:block;font-size:12px;font-weight:800;color:#57423d;margin:0 0 7px}
-.airia-settings button{border-radius:999px;font-family:"Plus Jakarta Sans",sans-serif;font-weight:800}
+.airia-settings button{border-radius:999px;font-family:"Quicksand",sans-serif;font-weight:800}
 .airia-settings .toggle{width:52px!important;height:32px!important;min-height:32px!important;border-radius:999px!important;background:#e7e1df!important;position:relative;flex-shrink:0}
-.airia-settings .toggle.on{background:#3d674d!important}
+.airia-settings .toggle.on{background:#C98A9B!important}
 .airia-settings .toggle-knob{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
 .airia-settings .toggle.on .toggle-knob{transform:translateX(20px)}
 
 /* Botões sensoriais: toque com escala e sombra, sem exagero */
 button,a[href],[role="button"]{transition:transform .14s ease,box-shadow .14s ease,background-color .14s ease;-webkit-tap-highlight-color:transparent}
-button:active:not(:disabled),a[href]:active,[role="button"]:active{transform:scale(.97);box-shadow:0 2px 8px rgba(61,103,77,.22)}
+button:active:not(:disabled),a[href]:active,[role="button"]:active{transform:scale(.97);box-shadow:0 2px 8px rgba(201,138,155,.22)}
 @media (prefers-reduced-motion:reduce){button:active,a[href]:active,[role="button"]:active{transform:none;box-shadow:none}}
+
+
+/* Casca Stitch aprovada 26/12: leve, pastel, metade do tamanho.
+   Sem verde forte: creme/rosa pastel/lavanda/menta claríssima.
+   Informações todas exibidas ao descer; só composição muda. */
+:root{--airia-action:#F3C6D3;--airia-action-ink:#5C3542;--airia-mint:#E4F3EC;--airia-lavender:#E9E2F7;--airia-cream:#FFF9F5;--airia-ink:#4A3A40;--airia-border:#F0DCE2;--cta-primary:#F3C6D3;--btn-primary-bg:#F3C6D3}
+html,body{background:#FFF9F5!important;color:#4A3A40!important;font-family:"Quicksand",sans-serif!important;font-size:14px!important;line-height:1.45!important}
+body *,button,input,select,textarea,a{font-family:"Quicksand",sans-serif!important}
+h1{font-size:22px!important;line-height:1.2!important;font-weight:600!important}
+h2{font-size:17px!important;line-height:1.3!important;font-weight:600!important}
+h3{font-size:15px!important;line-height:1.35!important;font-weight:600!important}
+p,li,label{font-size:14px!important;line-height:1.5!important}
+small{font-size:12px!important}
+button{min-height:44px!important;padding:10px 18px!important;border-radius:16px!important;font-size:14px!important;font-weight:600!important;box-shadow:none!important}
+button:not([class]),.btn-primary,.aura-button--primary,.airia-button--primary,.ow-btn--primary,.qcc-btn--primary,.ui-btn-gradient,.btn-gradient,.stitch-primary-cta,.btn-aura-primary{background:#F3C6D3!important;color:#5C3542!important;border:1px solid #EFB9C9!important}
+.btn,.aura-button,.airia-button,.ow-btn,.qcc-btn{border-radius:16px!important;box-shadow:none!important;font-weight:600!important}
+.airia-card,.aura-card,.config-section,[class*="card"]{border-radius:18px!important;box-shadow:0 2px 10px rgba(201,138,155,.08)!important}
+.airia-card{padding:14px!important}
+.airia-chip,.airia-seal{background:#E4F3EC!important;color:#5C3542!important;padding:4px 10px!important;font-size:12px!important;font-weight:600!important}
+:focus-visible{outline:3px solid #C98A9B!important;outline-offset:2px}
+/* Slider delicado: trilho fino lavanda, preenchimento rosa, bolinha branca */
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:24px!important;min-height:24px!important;background:transparent!important;cursor:pointer}
+input[type="range"]::-webkit-slider-runnable-track{height:3px;border-radius:999px;background:linear-gradient(to right,#F3C6D3 var(--fill,50%),#E9E2F7 var(--fill,50%))}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:#fff;border:1.5px solid #EFB9C9;box-shadow:0 1px 4px rgba(201,138,155,.25)}
+input[type="range"]::-moz-range-track{height:3px;border-radius:999px;background:#E9E2F7}
+input[type="range"]::-moz-range-progress{height:3px;border-radius:999px;background:#F3C6D3}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:1.5px solid #EFB9C9}
+.story-range{height:24px!important}
+.airia-settings .aura-card,.airia-settings .config-section{padding:14px!important;border-radius:18px!important;margin-bottom:12px!important}
+.airia-settings input,.airia-settings select,.airia-settings textarea{min-height:44px;padding:10px 14px!important;border-radius:14px!important;font:500 14px "Quicksand",sans-serif!important}
+.airia-settings .toggle.on{background:#F3C6D3!important}
+button:active:not(:disabled),a[href]:active,[role="button"]:active{box-shadow:0 1px 5px rgba(201,138,155,.25)!important}
+/* Hoje compacta: mascote no meio, metade, gráfico abaixo do card */
+.home-stitch{gap:12px!important;padding:16px 16px 110px!important}
+.stitch-display{font-size:22px!important;line-height:26px!important;font-weight:600!important}
+.stitch-hero{align-items:center!important;text-align:center!important;gap:8px!important}
+.stitch-mascot{width:88px!important;height:80px!important;margin-inline:auto!important}
+.stitch-headline{font-size:20px!important;line-height:24px!important;font-weight:600!important;text-align:center!important}
+.stitch-hero-sub{font-size:13px!important;line-height:19px!important;max-width:300px!important}
+.home-checkin-first{padding:14px!important;border-radius:18px!important;gap:8px!important}
+.home-checkin-first strong{font-size:16px!important}
+.home-checkin-first span{font-size:13px!important}
+.home-stitch .mini-chart-area{padding:14px!important;border-radius:18px!important}
+.home-stitch .chart-title{font-size:15px!important;font-weight:600!important}
+.stitch-primary-cta{width:auto!important;min-width:min(260px,100%)!important;margin-inline:auto!important;padding:11px 22px!important;border-radius:16px!important;background:#F3C6D3!important;color:#5C3542!important;font:600 14px "Quicksand",sans-serif!important;box-shadow:none!important}

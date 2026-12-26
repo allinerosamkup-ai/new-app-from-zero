@@ -42,7 +42,7 @@ function DefaultErrorFallback() {
     <div
       style={{
         minHeight: "100vh",
-        background: "var(--light-surface, #FEF8F6)", fontFamily: "'Plus Jakarta Sans', sans-serif",
+        background: "var(--light-surface, #FEF8F6)", fontFamily: "'Quicksand', sans-serif",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -59,12 +59,12 @@ function DefaultErrorFallback() {
         </p>
         <button
           className="btn-aura"
-          style={{ background: "var(--cta-primary, #3D674D)", color: "#fff", border: "none", width: "100%", minHeight: 52, borderRadius: 9999, fontWeight: 800, fontSize: 15, cursor: "pointer", padding: "14px 24px" }}
+          style={{ background: "var(--cta-primary, #C98A9B)", color: "#fff", border: "none", width: "100%", minHeight: 52, borderRadius: 9999, fontWeight: 800, fontSize: 15, cursor: "pointer", padding: "14px 24px" }}
           onClick={() => { try { sessionStorage.removeItem(CHUNK_RECOVERY_KEY); } catch { /* ignore */ } void recoverFromStaleChunk(); }}
         >
           {t("common.errorRefresh")}
         </button>
-        <button type="button" style={{ background: "transparent", color: "var(--cta-primary, #3D674D)", border: "none", width: "100%", minHeight: 44, borderRadius: 9999, fontWeight: 700, fontSize: 14, cursor: "pointer", marginTop: 8 }} onClick={() => window.location.assign("/home")}>
+        <button type="button" style={{ background: "transparent", color: "var(--cta-primary, #C98A9B)", border: "none", width: "100%", minHeight: 44, borderRadius: 9999, fontWeight: 700, fontSize: 14, cursor: "pointer", marginTop: 8 }} onClick={() => window.location.assign("/home")}>
           {t("common.errorHome")}
         </button>
       </div>

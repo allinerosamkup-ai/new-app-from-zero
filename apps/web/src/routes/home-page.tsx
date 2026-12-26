@@ -70,6 +70,7 @@ import {
   shouldShowFirstDayTour,
 } from "../features/aura/presence-flow";
 import { tapHaptic } from "../utils/haptics";
+import { humanizeCode } from "../lib/humanize";
 // import { ReferralCard } from "../components/ReferralCard"; // reserved for referral section
 import "../styles/aura.css";
 import "../styles/editorial.css";
@@ -1018,7 +1019,7 @@ export function HomePage() {
   // ── Hierarquia da Home: frase do estado → uma próxima ação → gráfico ──
   const homeStateSentence = latestTodayCheckin
     ? l(
-      `Hoje, humor ${latestTodayCheckin.humor}/10 e energia ${latestTodayCheckin.energia}/10${latestTodayCheckin.factors?.length?`, com ${latestTodayCheckin.factors.slice(0,3).join(", ")} no seu registro`:""}${firstActiveGoal?`, ligado a “${firstActiveGoal.title}”`:""}.`,
+      `Hoje, humor ${latestTodayCheckin.humor}/10 e energia ${latestTodayCheckin.energia}/10${latestTodayCheckin.factors?.length?`, com ${latestTodayCheckin.factors.slice(0,3).map((f)=>humanizeCode(f).toLowerCase()).join(", ")} no seu registro`:""}${firstActiveGoal?`, ligado a “${firstActiveGoal.title}”`:""}.`,
       `Today, your mood is ${latestTodayCheckin.humor} out of 10 and your energy is ${latestTodayCheckin.energia} out of 10.`,
     )
     : latestRecordedCheckin
@@ -1182,7 +1183,7 @@ export function HomePage() {
               <span>{l("Menos de 1 minuto. A Airia ajusta o dia ao seu estado.", "Under 1 minute. Airia adjusts the day to your state.")}</span>
               {latestRecordedCheckin && (
                 <div aria-label={l("Humor, energia e frequência", "Mood, energy and frequency")} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
-                  <span style={{ padding: "8px 12px", borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 14, fontWeight: 800 }}>☀️ {latestRecordedCheckin.humor}/10</span>
+                  <span style={{ padding: "8px 12px", borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 14, fontWeight: 800 }}>☀️ {latestRecordedCheckin.humor}/10</span>
                   <span style={{ padding: "8px 12px", borderRadius: 999, background: "#ffd9de", color: "#51212b", fontSize: 14, fontWeight: 800 }}>⚡ {latestRecordedCheckin.energia}/10</span>
                   <span style={{ padding: "8px 12px", borderRadius: 999, background: "var(--phase-accent-soft)", color: "var(--phase-accent-text)", fontSize: 14, fontWeight: 800 }}>〰️ {((latestRecordedCheckin.humor + latestRecordedCheckin.energia) / 2).toFixed(1)}/10</span>
                 </div>
@@ -1360,8 +1361,8 @@ export function HomePage() {
 
             <div className="stitch-mascot" aria-hidden="true">
               <svg viewBox="0 0 220 200" className="stitch-mascot-svg">
-                <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#88B696" />
-                <path d="M 176 42 L 179 35 L 182 42 L 189 45 L 182 48 L 179 55 L 176 48 L 169 45 Z" fill="#88B696" />
+                <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#D8B7C8" />
+                <path d="M 176 42 L 179 35 L 182 42 L 189 45 L 182 48 L 179 55 L 176 48 L 169 45 Z" fill="#D8B7C8" />
                 <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" />
                 <ellipse cx="68" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
                 <ellipse cx="152" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
@@ -1407,7 +1408,7 @@ export function HomePage() {
                 boxSizing: "border-box",
               }}
             >
-              <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
+              <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B" }}>
                 {l("Próxima ação", "Next action")}
               </p>
               <p style={{ margin: 0, fontSize: 18, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", overflowWrap: "anywhere" }}>
@@ -1602,9 +1603,9 @@ export function HomePage() {
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
             <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, minWidth: 0 }}>
-              <TrendingUp size={16} color="#3d674d" style={{ flexShrink: 0 }} />
+              <TrendingUp size={16} color="#C98A9B" style={{ flexShrink: 0 }} />
               <span style={{ fontSize: 18, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", overflowWrap: "anywhere" }}>{l("Seu humor e sua energia", "Your mood and energy")}</span>
-              <span style={{ display: "inline-flex", alignItems: "center", padding: "6px 12px", borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 12, lineHeight: 1.3, fontWeight: 800, whiteSpace: "nowrap" }}>{l("Zona boa: 7 ou mais", "Good zone: 7 or more")}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", padding: "6px 12px", borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 12, lineHeight: 1.3, fontWeight: 800, whiteSpace: "nowrap" }}>{l("Zona boa: 7 ou mais", "Good zone: 7 or more")}</span>
             </div>
             <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px 14px" }}>
               <span style={{ fontSize: 12, lineHeight: 1.45, color: "#57423d", fontWeight: 600 }}>
@@ -1612,11 +1613,11 @@ export function HomePage() {
               </span>
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "6px 16px" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12, lineHeight: 1.4, fontWeight: 700, color: "#32302f", whiteSpace: "nowrap" }}>
-                  <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: "50%", background: "#3d674d", display: "inline-block", flexShrink: 0 }} />
+                  <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: "50%", background: "#C98A9B", display: "inline-block", flexShrink: 0 }} />
                   <span>{l("Humor", "Mood")}</span>
                 </span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12, lineHeight: 1.4, fontWeight: 700, color: "#32302f", whiteSpace: "nowrap" }}>
-                  <span aria-hidden="true" style={{ width: 14, height: 3, borderRadius: 999, background: "#88b696", display: "inline-block", flexShrink: 0 }} />
+                  <span aria-hidden="true" style={{ width: 14, height: 3, borderRadius: 999, background: "#D8B7C8", display: "inline-block", flexShrink: 0 }} />
                   <span>{l("Energia", "Energy")}</span>
                 </span>
               </div>
@@ -1679,7 +1680,7 @@ export function HomePage() {
 
                   {/* Faixa da zona positiva 7+ (casca aprovada) */}
                   <rect x="20" y="8" width="238" height="21" rx="6" fill="var(--mint-zone, #d8f0df)" opacity="0.55" />
-                  <text x="252" y="18" textAnchor="end" fontSize="8.5" fontWeight="800" fill="var(--cta-primary, #3d674d)">{l("zona 7+", "zone 7+")}</text>
+                  <text x="252" y="18" textAnchor="end" fontSize="8.5" fontWeight="800" fill="var(--cta-primary, #C98A9B)">{l("zona 7+", "zone 7+")}</text>
                   {/* Eixo Y real e grade tracejada — sempre visíveis */}
                   <line x1="20" y1="8" x2="20" y2="66" stroke="rgba(17,24,39,.10)" strokeWidth="1" />
                   <line x1="20" y1="66" x2="268" y2="66" stroke="rgba(17,24,39,.12)" strokeWidth="1" />
@@ -1962,7 +1963,7 @@ export function HomePage() {
                       <g key={`key-${i}`}>
                         <text x={x} y={y + 6} textAnchor="middle" fontSize={15} style={{ userSelect: "none" }}>{emoji}</text>
                         <text x={x} y={y > MPY + mh / 2 ? y - 14 : y + 28} textAnchor="middle" fontSize={15} fill="var(--text-2)"
-                          fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">{e.humor.toFixed(1)}</text>
+                          fontWeight="800" fontFamily="Quicksand, sans-serif">{e.humor.toFixed(1)}</text>
                       </g>
                     );
                   })}
@@ -1976,9 +1977,9 @@ export function HomePage() {
                     return (
                       <g key={`tick-${i}`}>
                         <text x={x} y={MH - 42} textAnchor="middle" fontSize={15} fill="var(--text-2)"
-                          fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">{primaryLabel}</text>
+                          fontWeight="800" fontFamily="Quicksand, sans-serif">{primaryLabel}</text>
                         <text x={x} y={MH - 24} textAnchor="middle" fontSize={15} fill="var(--text-2)"
-                          fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">{secondaryLabel}</text>
+                          fontWeight="600" fontFamily="Quicksand, sans-serif">{secondaryLabel}</text>
                         <text x={x} y={MH - 1} textAnchor="middle" fontSize={10} style={{ userSelect: "none" }}>{PHASE_CONFIG[phase].emoji}</text>
                       </g>
                     );
@@ -1992,7 +1993,7 @@ export function HomePage() {
                     { label: l("Energia", "Energy"), value: formatRecordedScore(monthlySummary.energy) },
                   ].map((item) => (
                     <span key={item.label} style={{ display: "inline-flex", alignItems: "baseline", gap: 7, padding: "8px 13px", borderRadius: 999, background: "#eff9f1", border: "1px solid #d8f0df", whiteSpace: "nowrap" }}>
-                      <span style={{ fontSize: 12, lineHeight: 1.3, fontWeight: 700, color: "#254f36" }}>{item.label}</span>
+                      <span style={{ fontSize: 12, lineHeight: 1.3, fontWeight: 700, color: "#7A4658" }}>{item.label}</span>
                       <strong style={{ fontSize: 15, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontVariantNumeric: "tabular-nums" }}>{item.value}</strong>
                     </span>
                   ))}
@@ -2037,7 +2038,7 @@ export function HomePage() {
                             border: "1px solid #e7e1df",
                             padding: "8px 13px", borderRadius: 999,
                             cursor: "pointer",
-                            fontFamily: "'Plus Jakarta Sans', sans-serif",
+                            fontFamily: "'Quicksand', sans-serif",
                             whiteSpace: "nowrap",
                           }}
                         >
@@ -2055,10 +2056,10 @@ export function HomePage() {
                           display: "inline-flex", alignItems: "center", gap: 6,
                           minHeight: 38,
                           padding: "8px 16px", borderRadius: 999,
-                          border: 0, background: "#3d674d", color: "#ffffff",
+                          border: 0, background: "#C98A9B", color: "#ffffff",
                           fontSize: 12, lineHeight: 1.3, fontWeight: 800,
                           cursor: "pointer", whiteSpace: "nowrap",
-                          fontFamily: "'Plus Jakarta Sans', sans-serif",
+                          fontFamily: "'Quicksand', sans-serif",
                         }}
                       >
                         {t("phases.viewAllShort")} →
@@ -2174,11 +2175,11 @@ export function HomePage() {
                         <circle cx={x} cy={y} r={3} fill={scoreColor} opacity={0.8} />
                         <text x={x} y={emojiY} textAnchor="middle" fontSize={13} style={{ userSelect: "none" }}>{emoji}</text>
                         <text x={x} y={scoreY} textAnchor="middle" fontSize={8.5} fill={scoreColor}
-                          fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">{val.toFixed(1)}</text>
+                          fontWeight="800" fontFamily="Quicksand, sans-serif">{val.toFixed(1)}</text>
                         <text x={x} y={H - 23} textAnchor="middle" fontSize={8.5} fill="var(--text-2)"
-                          fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">{d.getDate()}</text>
+                          fontWeight="800" fontFamily="Quicksand, sans-serif">{d.getDate()}</text>
                         <text x={x} y={H - 13} textAnchor="middle" fontSize={7} fill="var(--text-3)"
-                          fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">{dayName}</text>
+                          fontWeight="600" fontFamily="Quicksand, sans-serif">{dayName}</text>
                         <text x={x} y={H - 1} textAnchor="middle" fontSize={10} style={{ userSelect: "none" }}>{PHASE_CONFIG[phase].emoji}</text>
                       </g>
                     );
@@ -2222,7 +2223,7 @@ export function HomePage() {
                             border: "1px solid #e7e1df",
                             padding: "8px 13px", borderRadius: 999,
                             cursor: "pointer",
-                            fontFamily: "'Plus Jakarta Sans', sans-serif",
+                            fontFamily: "'Quicksand', sans-serif",
                             whiteSpace: "nowrap",
                           }}
                         >
@@ -2240,10 +2241,10 @@ export function HomePage() {
                           display: "inline-flex", alignItems: "center", gap: 6,
                           minHeight: 38,
                           padding: "8px 16px", borderRadius: 999,
-                          border: 0, background: "#3d674d", color: "#ffffff",
+                          border: 0, background: "#C98A9B", color: "#ffffff",
                           fontSize: 12, lineHeight: 1.3, fontWeight: 800,
                           cursor: "pointer", whiteSpace: "nowrap",
-                          fontFamily: "'Plus Jakarta Sans', sans-serif",
+                          fontFamily: "'Quicksand', sans-serif",
                         }}
                       >
                         {t("phases.viewAllShort")} →
@@ -2302,7 +2303,7 @@ export function HomePage() {
           return (
             <button type="button" onClick={() => { tapHaptic(); navigate("/insights"); }}
               style={{ display: "block", width: "100%", textAlign: "left", padding: "14px 16px", marginBottom: 12, borderRadius: 20, border: "1px solid #e7e1df", background: "#ffffff", cursor: "pointer", fontFamily: "inherit" }}>
-              <span style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
+              <span style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B" }}>
                 {l("Seu ritmo registrado", "Your recorded rhythm")} · {presenceDays} {presenceDays === 1 ? l("dia constante", "day consistent") : l("dias constantes", "days consistent")}
               </span>
               {brief && <span style={{ display: "block", marginTop: 6, fontSize: 14, lineHeight: 1.5, color: "#32302f" }}>{brief}</span>}

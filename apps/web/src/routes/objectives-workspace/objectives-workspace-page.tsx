@@ -1904,10 +1904,10 @@ export function ObjectivesWorkspacePage() {
         style={{
           order: 2, width: "100%", minHeight: 56, border: 0, borderRadius: 999,
           cursor: busy !== null ? "default" : "pointer", opacity: busy !== null ? 0.6 : 1,
-          background: "#3d674d", color: "#ffffff", fontSize: 16, fontWeight: 800,
-          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          background: "#C98A9B", color: "#ffffff", fontSize: 16, fontWeight: 800,
+          fontFamily: "'Quicksand', sans-serif",
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-          boxShadow: "0 10px 24px rgba(61,103,77,.22)",
+          boxShadow: "0 10px 24px rgba(201,138,155,.22)",
         }}
       >
         <Plus size={18} strokeWidth={2.6} aria-hidden="true" />

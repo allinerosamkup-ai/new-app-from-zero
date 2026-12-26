@@ -5,7 +5,7 @@ import { buildEnergyMoodPatterns, type ReportCheckin } from "./state-report.help
 
 // Padrões energia × humor: quadrantes dos registros reais, relação entre as
 // duas séries e a faixa de energia em que o humor médio é maior.
-const FONT = "'Plus Jakarta Sans', sans-serif";
+const FONT = "'Quicksand', sans-serif";
 const QUADRANT_BG: Record<string, string> = {
   flow: "#d8f0df",
   cansada: "#f5efed",
@@ -26,7 +26,7 @@ export function EnergyMoodPatterns({ history }: { history: ReportCheckin[] }) {
         fontFamily: FONT,
       }}
     >
-      <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
+      <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B" }}>
         {l("Energia × humor", "Energy × mood")}
       </p>
       <h2 style={{ margin: "6px 0 0", fontSize: 20, fontWeight: 800, color: "#1d1b1a" }}>
@@ -68,7 +68,7 @@ export function EnergyMoodPatterns({ history }: { history: ReportCheckin[] }) {
               {quadrant.label}
             </p>
             <div aria-hidden="true" style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,.75)", marginTop: 8, overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${quadrant.pct}%`, background: "#3d674d", borderRadius: 999 }} />
+              <div style={{ height: "100%", width: `${quadrant.pct}%`, background: "#C98A9B", borderRadius: 999 }} />
             </div>
           </div>
         ))}

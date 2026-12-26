@@ -1057,7 +1057,7 @@ export function AuraChatPage() {
                 fontSize: 18,
                 fontWeight: 800,
                 color: "var(--text-1)",
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontFamily: "'Quicksand', sans-serif",
                 margin: 0,
               }}
             >
@@ -1115,7 +1115,7 @@ export function AuraChatPage() {
                     ? "0 10px 24px var(--phase-aura-glow)"
                     : "0 10px 24px color-mix(in srgb, var(--phase-accent) 10%, transparent)",
                 border: message.role === "user" ? "1px solid color-mix(in srgb, var(--phase-accent-solid) 72%, #FFFFFF)" : "1px solid var(--airia-border)",
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontFamily: "'Quicksand', sans-serif",
                 backdropFilter: "blur(18px)",
                 overflowWrap: "anywhere",
                 whiteSpace: "pre-wrap",
@@ -1151,7 +1151,7 @@ export function AuraChatPage() {
                 lineHeight: 1.55,
                 boxShadow: "0 10px 24px color-mix(in srgb, var(--phase-accent) 10%, transparent)",
                 border: "1px solid var(--airia-border)",
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontFamily: "'Quicksand', sans-serif",
                 backdropFilter: "blur(18px)",
                 fontStyle: "italic",
               }}
@@ -1216,7 +1216,7 @@ export function AuraChatPage() {
                 fontSize: 14,
                 fontWeight: 700,
                 color: "var(--text-1)",
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontFamily: "'Quicksand', sans-serif",
               }}
             >
               {actionCard.title}
@@ -1230,7 +1230,7 @@ export function AuraChatPage() {
                       margin: 0,
                       fontSize: 12.5,
                       color: "var(--text-2)",
-                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      fontFamily: "'Quicksand', sans-serif",
                     }}
                   >
                     {item}
@@ -1408,7 +1408,7 @@ export function AuraChatPage() {
                 fontSize: 14,
                 fontWeight: 700,
                 color: "var(--text-1)",
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontFamily: "'Quicksand', sans-serif",
               }}
             >
               {t("goals.reviewBeforeSave")}
@@ -1421,7 +1421,7 @@ export function AuraChatPage() {
                     margin: 0,
                     fontSize: 12.5,
                     color: "var(--text-2)",
-                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    fontFamily: "'Quicksand', sans-serif",
                   }}
                 >
                   {formatTimelineBlock(block, resolveIntlLocale(i18n.language))}
@@ -1501,7 +1501,7 @@ export function AuraChatPage() {
               border: "none",
               outline: "none",
               resize: "none",
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontFamily: "'Quicksand', sans-serif",
               fontSize: 13.5,
               color: "var(--text-1)",
               background: "transparent",

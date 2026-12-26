@@ -278,10 +278,10 @@ const C = {
   bg: "#FEF8F6",
   ink: "#1D1B1A",
   variant: "#57423D",
-  sage: "#3D674D",
-  sagePositive: "#88B696",
+  sage: "#C98A9B",
+  sagePositive: "#D8B7C8",
   mint: "#D8F0DF",
-  onMint: "#254F36",
+  onMint: "#7A4658",
   pinkSoft: "#FFD9DE",
   onPink: "#51212B",
   low: "#F8F2F0",
@@ -362,9 +362,9 @@ function BlobMascot({ width = 208, height = 192, happy = false }: { width?: numb
       <svg viewBox="0 0 220 200" style={{ width: "100%", height: "100%" }}>
         <circle cx="110" cy="100" r="88" fill="#D8F0DF" opacity="0.55" />
         <circle cx="110" cy="100" r="72" fill="#D8F0DF" opacity="0.85" />
-        <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#88B696" />
-        <path d="M 176 44 L 179 37 L 182 44 L 189 47 L 182 50 L 179 57 L 176 50 L 169 47 Z" fill="#88B696" />
-        <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" stroke="#88B696" strokeWidth="3" />
+        <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#D8B7C8" />
+        <path d="M 176 44 L 179 37 L 182 44 L 189 47 L 182 50 L 179 57 L 176 50 L 169 47 Z" fill="#D8B7C8" />
+        <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" stroke="#D8B7C8" strokeWidth="3" />
         <ellipse cx="68" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
         <ellipse cx="152" cy="110" rx="14" ry="8.5" fill="#FDB2BF" opacity="0.9" />
         {happy ? (
@@ -752,7 +752,7 @@ export default function StoryOnboardingPage() {
     width: "100%", minHeight: 52, display: "inline-flex", alignItems: "center", justifyContent: "center",
     background: C.sage, color: "#FFFFFF", border: "none", borderRadius: 999, padding: "14px 32px",
     fontFamily: "inherit", fontSize: 15, fontWeight: 700, lineHeight: "20px", letterSpacing: "0.1px",
-    cursor: "pointer", boxShadow: "0 8px 20px rgba(61,103,77,0.28)", transition: colorTransition,
+    cursor: "pointer", boxShadow: "0 8px 20px rgba(201,138,155,0.28)", transition: colorTransition,
   };
   const chipStyle = (selected: boolean, big = false): CSSProperties => ({
     display: "inline-flex", alignItems: "center", gap: 8,
@@ -813,7 +813,7 @@ export default function StoryOnboardingPage() {
     <div
       style={{
         minHeight: "100dvh", background: C.bg, color: C.ink,
-        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        fontFamily: "'Quicksand', sans-serif",
         display: "flex", justifyContent: "center",
       }}
     >
@@ -1268,20 +1268,20 @@ export default function StoryOnboardingPage() {
                     </div>
                     <svg viewBox="0 0 320 140" style={{ width: "100%", height: "auto", overflow: "visible" }} role="img" aria-label={l(`Gráfico inicial com humor ${humor} e energia ${energia} hoje`, `Initial chart with mood ${humor} and energy ${energia} today`)}>
                       <rect x="24" y="16" width="286" height="44" rx="10" fill="#D8F0DF" />
-                      <line x1="24" y1="60" x2="310" y2="60" stroke="#88B696" strokeWidth="1.5" strokeDasharray="4 4" />
+                      <line x1="24" y1="60" x2="310" y2="60" stroke="#D8B7C8" strokeWidth="1.5" strokeDasharray="4 4" />
                       <line x1="24" y1="92" x2="310" y2="92" stroke="#EDE7E5" strokeWidth="1" />
-                      <text x="14" y="24" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="600">10</text>
-                      <text x="14" y="63" textAnchor="end" fill="#3D674D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="700">7</text>
-                      <text x="14" y="95" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="500">4</text>
-                      <path d={`M 38 ${pointY} C 90 ${pointY}, 150 ${Math.max(24, pointY - 10)}, 298 ${Math.max(24, pointY - 14)}`} fill="none" stroke="#88B696" strokeWidth="2.5" strokeDasharray="5 4" strokeLinecap="round" />
-                      <circle cx="38" cy={pointY} r="6.5" fill="#3D674D" stroke="#FFFFFF" strokeWidth="2.5" />
-                      <text x="38" y={Math.max(12, pointY - 14)} textAnchor="middle" fill="#3D674D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="800">
+                      <text x="14" y="24" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="600">10</text>
+                      <text x="14" y="63" textAnchor="end" fill="#C98A9B" fontSize="10" fontFamily="Quicksand" fontWeight="700">7</text>
+                      <text x="14" y="95" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="500">4</text>
+                      <path d={`M 38 ${pointY} C 90 ${pointY}, 150 ${Math.max(24, pointY - 10)}, 298 ${Math.max(24, pointY - 14)}`} fill="none" stroke="#D8B7C8" strokeWidth="2.5" strokeDasharray="5 4" strokeLinecap="round" />
+                      <circle cx="38" cy={pointY} r="6.5" fill="#C98A9B" stroke="#FFFFFF" strokeWidth="2.5" />
+                      <text x="38" y={Math.max(12, pointY - 14)} textAnchor="middle" fill="#C98A9B" fontSize="10" fontFamily="Quicksand" fontWeight="800">
                         {l("Hoje · Seu 1º ponto", "Today · Your 1st point")}
                       </text>
-                      <text x="38" y="124" textAnchor="middle" fill="#3D674D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="800">{l("Hoje", "Today")}</text>
-                      <text x="130" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="600">{l("Amanhã", "Tomorrow")}</text>
-                      <text x="214" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="600">{l("Dia 3", "Day 3")}</text>
-                      <text x="298" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Plus Jakarta Sans" fontWeight="600">{l("Dia 7", "Day 7")}</text>
+                      <text x="38" y="124" textAnchor="middle" fill="#C98A9B" fontSize="10" fontFamily="Quicksand" fontWeight="800">{l("Hoje", "Today")}</text>
+                      <text x="130" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="600">{l("Amanhã", "Tomorrow")}</text>
+                      <text x="214" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="600">{l("Dia 3", "Day 3")}</text>
+                      <text x="298" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="600">{l("Dia 7", "Day 7")}</text>
                     </svg>
                     <p style={{ margin: 0, fontSize: 14, lineHeight: "21px", color: C.variant }}>
                       {l(

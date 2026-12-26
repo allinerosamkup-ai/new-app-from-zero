@@ -69,7 +69,7 @@ export function ProgressStrip() {
         padding: "8px 12px",
         boxSizing: "border-box",
         width: "100%",
-        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        fontFamily: "'Quicksand', sans-serif",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "6px 10px" }}>
@@ -85,7 +85,7 @@ export function ProgressStrip() {
             borderRadius: 999,
             background: "#eff9f1",
             border: "1px solid #d8f0df",
-            color: "#254f36",
+            color: "#7A4658",
             fontSize: 11,
             lineHeight: 1.2,
             fontWeight: 800,
@@ -106,7 +106,7 @@ export function ProgressStrip() {
         aria-label={l("Progresso do nível", "Level progress")}
         style={{ height: 4, marginTop: 7, borderRadius: 999, background: "#e7e1df", overflow: "hidden" }}
       >
-        <div style={{ width: `${percent}%`, height: "100%", borderRadius: 999, background: "#3d674d", transition: "width 420ms cubic-bezier(.16,1,.3,1)" }} />
+        <div style={{ width: `${percent}%`, height: "100%", borderRadius: 999, background: "#C98A9B", transition: "width 420ms cubic-bezier(.16,1,.3,1)" }} />
       </div>
 
       {/* Contadores só aparecem depois de existirem: zero na tela no primeiro

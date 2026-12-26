@@ -55,7 +55,7 @@ export function OnboardingSleepPage() {
         <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--accent-peach)", marginBottom: 4 }}>
           {t("onboarding.step", { current: STEP, total: TOTAL })}
         </p>
-        <h1 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", lineHeight: 1.25, marginBottom: 6 }}>
+        <h1 style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", lineHeight: 1.25, marginBottom: 6 }}>
           {t("onboarding.sleep.title")}
         </h1>
         <p style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.55, marginBottom: 24 }}>
@@ -71,7 +71,7 @@ export function OnboardingSleepPage() {
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--text-3)", margin: 0 }}>
               🌙 {t("onboarding.sleep.hours")}
             </p>
-            <span style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 15, fontWeight: 700, color: "var(--accent-sky)" }}>
+            <span style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 15, fontWeight: 700, color: "var(--accent-sky)" }}>
               {horas}h
             </span>
           </div>
@@ -129,7 +129,7 @@ export function OnboardingSleepPage() {
               style={{
                 width: "100%", height: 46, borderRadius: 12,
                 border: "1.5px solid var(--warm-border-2)", padding: "0 12px",
-                fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 15, color: "var(--text-1)",
+                fontFamily: "'Quicksand', sans-serif", fontSize: 15, color: "var(--text-1)",
                 background: "rgba(255,255,255,.72)", outline: "none", boxSizing: "border-box",
                 backdropFilter: "blur(16px)", boxShadow: "0 10px 24px rgba(169,210,187,.08)",
               }}
@@ -141,7 +141,7 @@ export function OnboardingSleepPage() {
               style={{
                 width: "100%", height: 46, borderRadius: 12,
                 border: "1.5px solid var(--warm-border-2)", padding: "0 12px",
-                fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 15, color: "var(--text-1)",
+                fontFamily: "'Quicksand', sans-serif", fontSize: 15, color: "var(--text-1)",
                 background: "rgba(255,255,255,.72)", outline: "none", boxSizing: "border-box",
                 backdropFilter: "blur(16px)", boxShadow: "0 10px 24px rgba(169,210,187,.08)",
               }}
@@ -156,7 +156,7 @@ export function OnboardingSleepPage() {
             width: "100%", height: 46,
             background: "linear-gradient(135deg, var(--accent-peach) 0%, var(--accent-peach-strong) 100%)",
             color: "#fff", border: "none", borderRadius: 16,
-            fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 14, fontWeight: 700,
+            fontFamily: "'Quicksand', sans-serif", fontSize: 14, fontWeight: 700,
             cursor: "pointer", boxShadow: "0 12px 24px rgba(169,210,187,.24)", marginBottom: 10,
           }}
         >
@@ -164,7 +164,7 @@ export function OnboardingSleepPage() {
         </button>
         <button
           onClick={() => persistAndGo("/onboarding/preferences")}
-          style={{ width: "100%", height: 40, background: "none", border: "none", fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 13, color: "var(--text-3)", cursor: "pointer" }}
+          style={{ width: "100%", height: 40, background: "none", border: "none", fontFamily: "'Quicksand', sans-serif", fontSize: 13, color: "var(--text-3)", cursor: "pointer" }}
         >
           {t("onboarding.skip")}
         </button>

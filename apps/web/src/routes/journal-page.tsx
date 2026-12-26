@@ -737,14 +737,14 @@ export function JournalPage() {
                 <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--text-3)" }}>{l("Temas guardados na memória", "Themes kept in memory")}</p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {finalizationResult.summary.themes.map((theme) => (
-                    <span key={theme} style={{ borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 12, fontWeight: 700, padding: "4px 10px", textTransform: "capitalize" }}>{theme}</span>
+                    <span key={theme} style={{ borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 12, fontWeight: 700, padding: "4px 10px", textTransform: "capitalize" }}>{theme}</span>
                   ))}
                 </div>
               </div>
             ) : null}
             {finalizationResult.summary?.suggestions?.[0] ? (
               <div style={{ background: "#fffdf9", border: "1px solid #f2edeb", borderRadius: 14, padding: "11px 12px" }}>
-                <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "#3d674d" }}>{l("Próximo passo gentil", "Gentle next step")}</p>
+                <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "#C98A9B" }}>{l("Próximo passo gentil", "Gentle next step")}</p>
                 <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: "var(--text-1)" }}>{finalizationResult.summary.suggestions[0]}</p>
               </div>
             ) : null}
@@ -891,7 +891,7 @@ export function JournalPage() {
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
             <div>
               <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#57423d" }}>{l("Sua história emocional", "Your emotional story")}</p>
-              <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Diário", "Journal")}</h1>
+              <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{l("Diário", "Journal")}</h1>
             </div>
             <AiriaMascot phase={cycleReport.phase} motion="listen" size={64} decorative />
           </div>
@@ -901,10 +901,10 @@ export function JournalPage() {
             onClick={() => { tapHaptic(); void openJournal(); }}
             style={{
               width: "100%", minHeight: 56, border: 0, borderRadius: 999, cursor: "pointer",
-              background: "#3d674d", color: "#ffffff", fontSize: 16, fontWeight: 800,
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              background: "#C98A9B", color: "#ffffff", fontSize: 16, fontWeight: 800,
+              fontFamily: "'Quicksand', sans-serif",
               display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-              boxShadow: "0 10px 24px rgba(61,103,77,.22)",
+              boxShadow: "0 10px 24px rgba(201,138,155,.22)",
             }}
           >
             <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1 }}>+</span>
@@ -923,12 +923,12 @@ export function JournalPage() {
             >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                 <span style={{ fontSize: 13.5, fontWeight: 600, color: "#57423d" }}>{journalEntryDayLabel(session.localDate, session.startedAt)}</span>
-                <span style={{ flexShrink: 0, borderRadius: 999, padding: "5px 11px", fontSize: 12.5, fontWeight: 700, background: "#d8f0df", color: "#254f36" }}>
+                <span style={{ flexShrink: 0, borderRadius: 999, padding: "5px 11px", fontSize: 12.5, fontWeight: 700, background: "#d8f0df", color: "#7A4658" }}>
                   {l("Diário com IA", "AI journal")}
                 </span>
               </div>
               {session.emotions?.length > 0 && (
-                <strong style={{ display: "block", marginTop: 10, fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif", textTransform: "capitalize" }}>
+                <strong style={{ display: "block", marginTop: 10, fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif", textTransform: "capitalize" }}>
                   {session.emotions.slice(0, 3).map(emotionLabel).join(" · ")}
                 </strong>
               )}
@@ -952,13 +952,13 @@ export function JournalPage() {
                   <span style={{
                     flexShrink: 0, borderRadius: 999, padding: "5px 11px", fontSize: 12.5, fontWeight: 700,
                     background: entry.humor >= 7 ? "#d8f0df" : "#f5efed",
-                    color: entry.humor >= 7 ? "#254f36" : "#57423d",
+                    color: entry.humor >= 7 ? "#7A4658" : "#57423d",
                   }}>
                     {l("Humor", "Mood")} {entry.humor} · {l("Energia", "Energy")} {entry.energia}
                   </span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 9, marginTop: 10 }}>
-                  <strong style={{ fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif", textTransform: "capitalize" }}>{emotionLabel(emotion)}</strong>
+                  <strong style={{ fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif", textTransform: "capitalize" }}>{emotionLabel(emotion)}</strong>
                   <span style={{
                     borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 700,
                     background: audio ? "#f5efed" : "#ffd9de",
@@ -980,8 +980,8 @@ export function JournalPage() {
             onClick={() => { tapHaptic(); void openJournal(); }}
             style={{
               width: "100%", minHeight: 52, borderRadius: 999, cursor: "pointer",
-              border: "1.5px solid #88b696", background: "#fffdf9", color: "#254f36",
-              fontSize: 15, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif",
+              border: "1.5px solid #D8B7C8", background: "#fffdf9", color: "#7A4658",
+              fontSize: 15, fontWeight: 800, fontFamily: "'Quicksand', sans-serif",
             }}
           >
             {sessionId || activePersistedSession
@@ -991,7 +991,7 @@ export function JournalPage() {
 
           {/* Extras abaixo, recolhidos: sessões, resumos e busca */}
           <details>
-            <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 800, color: "#3d674d", padding: "8px 2px", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+            <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 800, color: "#C98A9B", padding: "8px 2px", fontFamily: "'Quicksand', sans-serif" }}>
               {l("Sessões e resumos anteriores", "Past sessions and summaries")}
             </summary>
             <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 10 }}>
@@ -1159,7 +1159,7 @@ export function JournalPage() {
                       color: "var(--text-1)",
                       outline: "none",
                       boxSizing: "border-box",
-                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      fontFamily: "'Quicksand', sans-serif",
                       transition: "border-color 0.2s",
                     }}
                   />
@@ -1185,7 +1185,7 @@ export function JournalPage() {
                             fontWeight: 700,
                             cursor: "pointer",
                             transition: "all 0.15s",
-                            fontFamily: "'Plus Jakarta Sans', sans-serif",
+                            fontFamily: "'Quicksand', sans-serif",
                           }}
                         >
                           {em}
@@ -1420,10 +1420,10 @@ export function JournalPage() {
                   onClick={() => { tapHaptic(); setGuideMode(mode); }}
                   style={{
                     minHeight: 38, padding: "0 14px", borderRadius: 999, cursor: "pointer",
-                    border: "1.5px solid #88b696",
-                    background: guideMode === mode ? "#3d674d" : "#fffdf9",
-                    color: guideMode === mode ? "#ffffff" : "#254f36",
-                    fontSize: 13, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    border: "1.5px solid #D8B7C8",
+                    background: guideMode === mode ? "#C98A9B" : "#fffdf9",
+                    color: guideMode === mode ? "#ffffff" : "#7A4658",
+                    fontSize: 13, fontWeight: 800, fontFamily: "'Quicksand', sans-serif",
                   }}
                 >
                   {JOURNAL_GUIDES[mode].label}
@@ -1446,8 +1446,8 @@ export function JournalPage() {
                     minHeight: 32, padding: "0 12px", borderRadius: 999, cursor: "pointer",
                     border: "1px solid #e7e1df",
                     background: journalTone === tone ? "#d8f0df" : "#ffffff",
-                    color: "#254f36", fontSize: 12.5, fontWeight: 700,
-                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    color: "#7A4658", fontSize: 12.5, fontWeight: 700,
+                    fontFamily: "'Quicksand', sans-serif",
                   }}
                 >
                   {JOURNAL_TONES[tone].label}
@@ -1460,15 +1460,15 @@ export function JournalPage() {
                 onClick={() => { tapHaptic(); setInput(guidePrompt); }}
                 style={{
                   alignSelf: "flex-start", minHeight: 40, padding: "8px 16px", borderRadius: 999, cursor: "pointer",
-                  border: "1.5px dashed #88b696", background: "#fffdf9", color: "#254f36",
-                  fontSize: 13.5, fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif", textAlign: "left",
+                  border: "1.5px dashed #D8B7C8", background: "#fffdf9", color: "#7A4658",
+                  fontSize: 13.5, fontWeight: 700, fontFamily: "'Quicksand', sans-serif", textAlign: "left",
                 }}
               >
                 {guidePrompt}
               </button>
             )}
             {messages.length <= 1 && lastJournalMemoryLine(sessions) && (
-              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "#254f36", background: "#eff9f1", border: "1px solid #d8f0df", borderRadius: 16, padding: "10px 14px" }}>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "#7A4658", background: "#eff9f1", border: "1px solid #d8f0df", borderRadius: 16, padding: "10px 14px" }}>
                 {lastJournalMemoryLine(sessions)}
               </p>
             )}
@@ -1644,18 +1644,18 @@ export function JournalPage() {
                   height: "40px",
                   padding: "0 14px",
                   borderRadius: "999px",
-                  border: "1.5px solid #88b696",
-                  background: isRecording ? "#3d674d" : "#fffdf9",
+                  border: "1.5px solid #D8B7C8",
+                  background: isRecording ? "#C98A9B" : "#fffdf9",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   gap: "6px",
                   cursor: "pointer",
                   transition: "all 200ms",
-                  color: isRecording ? "#fff" : "#254f36",
+                  color: isRecording ? "#fff" : "#7A4658",
                   fontSize: "13px",
                   fontWeight: 800,
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontFamily: "'Quicksand', sans-serif",
                   animation: isRecording ? "voicePulse 1.4s ease-in-out infinite" : "none",
                 }}
               >

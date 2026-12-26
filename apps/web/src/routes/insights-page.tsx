@@ -132,9 +132,9 @@ function MoodLineChart({ data }: { data: Array<{ date: string; humor: number; en
       <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ overflow: "visible", display: "block" }} role="img" aria-label={l("Gráfico de humor e energia", "Mood and energy chart")}>
         {/* faixa 7+ positivo */}
         <rect x={PX} y={toY(10)} width={w} height={toY(7) - toY(10)} rx={6} fill="#d8f0df" opacity={0.75} />
-        <line x1={PX} x2={W - PX} y1={toY(7)} y2={toY(7)} stroke="#88b696" strokeWidth={1} strokeDasharray="4,3" />
+        <line x1={PX} x2={W - PX} y1={toY(7)} y2={toY(7)} stroke="#D8B7C8" strokeWidth={1} strokeDasharray="4,3" />
         {[10, 7, 5, 3].map((v) => (
-          <text key={v} x={PX - 5} y={toY(v) + 3} textAnchor="end" fontSize={8.5} fill="#57423d" fontFamily="Plus Jakarta Sans, sans-serif">{v}</text>
+          <text key={v} x={PX - 5} y={toY(v) + 3} textAnchor="end" fontSize={8.5} fill="#57423d" fontFamily="Quicksand, sans-serif">{v}</text>
         ))}
         {sorted.length >= 2 && (
           <>
@@ -143,12 +143,12 @@ function MoodLineChart({ data }: { data: Array<{ date: string; humor: number; en
           </>
         )}
         {active && (
-          <line x1={toX(activeIdx)} x2={toX(activeIdx)} y1={toY(Math.max(active.humor, active.energia))} y2={PY + h} stroke="#3d674d" strokeWidth={1} strokeDasharray="3,3" />
+          <line x1={toX(activeIdx)} x2={toX(activeIdx)} y1={toY(Math.max(active.humor, active.energia))} y2={PY + h} stroke="#C98A9B" strokeWidth={1} strokeDasharray="3,3" />
         )}
         {sorted.map((d, i) => (
           <g key={`${d.date}-${i}`}>
             <circle cx={toX(i)} cy={toY(d.energia)} r={2} fill="#8b716c" />
-            <circle cx={toX(i)} cy={toY(d.humor)} r={i === activeIdx ? 4.5 : 2.6} fill={i === activeIdx ? "#3d674d" : "#1d1b1a"} stroke="#fff" strokeWidth={i === activeIdx ? 1.6 : 0} />
+            <circle cx={toX(i)} cy={toY(d.humor)} r={i === activeIdx ? 4.5 : 2.6} fill={i === activeIdx ? "#C98A9B" : "#1d1b1a"} stroke="#fff" strokeWidth={i === activeIdx ? 1.6 : 0} />
             <circle
               cx={toX(i)} cy={toY(d.humor)} r={13} fill="transparent"
               style={{ cursor: "pointer" }}
@@ -160,12 +160,12 @@ function MoodLineChart({ data }: { data: Array<{ date: string; humor: number; en
         ))}
         {active && (
           <g pointerEvents="none">
-            <rect x={tooltipX} y={2} width={tooltipW} height={19} rx={9.5} fill="#254f36" />
-            <text x={tooltipX + tooltipW / 2} y={14.5} textAnchor="middle" fontSize={9} fontWeight={700} fill="#ffffff" fontFamily="Plus Jakarta Sans, sans-serif">{tooltipLabel}</text>
+            <rect x={tooltipX} y={2} width={tooltipW} height={19} rx={9.5} fill="#7A4658" />
+            <text x={tooltipX + tooltipW / 2} y={14.5} textAnchor="middle" fontSize={9} fontWeight={700} fill="#ffffff" fontFamily="Quicksand, sans-serif">{tooltipLabel}</text>
           </g>
         )}
         {xIdxs.map((i) => (
-          <text key={i} x={toX(i)} y={H - 3} textAnchor="middle" fontSize={8.5} fontWeight={i === sorted.length - 1 ? 800 : 500} fill="#57423d" fontFamily="Plus Jakarta Sans, sans-serif">
+          <text key={i} x={toX(i)} y={H - 3} textAnchor="middle" fontSize={8.5} fontWeight={i === sorted.length - 1 ? 800 : 500} fill="#57423d" fontFamily="Quicksand, sans-serif">
             {i === sorted.length - 1 ? l("Hoje", "Today") : shortDate.format(new Date(sorted[i].date + "T12:00:00"))}
           </text>
         ))}
@@ -384,11 +384,11 @@ export function InsightsPage() {
   // Paleta Stitch fixa (sálvia/menta/rosa): o radar NÃO herda a cor da fase,
   // que escurecia o hexágono até preto em fases de queda.
   const harmonyDimensions = [
-    { emoji: "😊", label: l("Humor", "Mood"), cor: "#88b696", ink: "#254f36", soft: "#d8f0df", valor: avgHarmonyMood ?? 0, noData: avgHarmonyMood === null },
+    { emoji: "😊", label: l("Humor", "Mood"), cor: "#D8B7C8", ink: "#7A4658", soft: "#d8f0df", valor: avgHarmonyMood ?? 0, noData: avgHarmonyMood === null },
     { emoji: "⚡", label: l("Energia", "Energy"), cor: "#fdb2bf", ink: "#7d444f", soft: "#ffd9de", valor: avgHarmonyEnergy ?? 0, noData: avgHarmonyEnergy === null },
-    { emoji: "🎯", label: l("Objetivos", "Goals"), cor: "#3d674d", ink: "#254f36", soft: "#d8f0df", valor: avgGoalPct ?? 0, noData: avgGoalPct === null },
+    { emoji: "🎯", label: l("Objetivos", "Goals"), cor: "#C98A9B", ink: "#7A4658", soft: "#d8f0df", valor: avgGoalPct ?? 0, noData: avgGoalPct === null },
     { emoji: "👥", label: l("Social", "Social"), cor: "#fdb2bf", ink: "#7d444f", soft: "#ffd9de", valor: avgHarmonySocial ?? 0, noData: avgHarmonySocial === null },
-    { emoji: "💪", label: l("Força", "Strength"), cor: "#88b696", ink: "#254f36", soft: "#d8f0df", valor: avgHarmonyFisico ?? 0, noData: avgHarmonyFisico === null },
+    { emoji: "💪", label: l("Força", "Strength"), cor: "#D8B7C8", ink: "#7A4658", soft: "#d8f0df", valor: avgHarmonyFisico ?? 0, noData: avgHarmonyFisico === null },
     { emoji: "🌙", label: l("Sono", "Sleep"), cor: "#7d444f", ink: "#7d444f", soft: "#ffd9de", valor: avgHarmonySono ?? 0, noData: avgHarmonySono === null },
   ];
 
@@ -617,7 +617,7 @@ export function InsightsPage() {
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
           <div>
             <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#57423d" }}>{l("Seus ciclos, em palavras simples", "Your cycles, in simple words")}</p>
-            <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Padrões", "Patterns")}</h1>
+            <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{l("Padrões", "Patterns")}</h1>
           </div>
           <div role="group" aria-label={l("Período", "Period")} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 999, background: "#f5efed", flexShrink: 0, marginTop: 6 }}>
             {(['30d', '90d'] as const).map((p) => {
@@ -630,9 +630,9 @@ export function InsightsPage() {
                   onClick={() => setPeriod(p)}
                   style={{
                     border: 0, cursor: "pointer", borderRadius: 999, padding: "7px 14px",
-                    fontSize: 13, fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    fontSize: 13, fontWeight: 700, fontFamily: "'Quicksand', sans-serif",
                     background: active ? "#d8f0df" : "transparent",
-                    color: active ? "#254f36" : "#57423d",
+                    color: active ? "#7A4658" : "#57423d",
                   }}
                 >
                   {p === '30d' ? l("30 dias", "30 days") : l("90 dias", "90 days")}
@@ -648,10 +648,10 @@ export function InsightsPage() {
         <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "24px 20px", marginBottom: 20, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Humor × Energia completo", "Full mood × energy")}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Humor × Energia completo", "Full mood × energy")}</h2>
+              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{l("Humor × Energia completo", "Full mood × energy")}</h2>
               <p style={{ margin: "4px 0 0", fontSize: 13.5, color: "#57423d" }}>{l("Toque em um ponto para inspecionar", "Tap a point to inspect it")}</p>
             </div>
-            <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 12.5, fontWeight: 800, padding: "6px 12px", textAlign: "center", lineHeight: 1.25 }}>
+            <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 12.5, fontWeight: 800, padding: "6px 12px", textAlign: "center", lineHeight: 1.25 }}>
               7+<br />{l("positivo", "positive")}
             </span>
           </div>
@@ -662,10 +662,10 @@ export function InsightsPage() {
 
         {history.length < 3 && (() => { const initial = buildInitialPattern(allHistory, goals); return (
           <section style={{ background:"#eff9f1",borderRadius:24,border:"1px solid #d8f0df",padding:"20px 18px",marginBottom:14 }} aria-label={l("Seu padrão inicial","Your initial pattern")}>
-            <p style={{margin:0,fontSize:12,fontWeight:800,letterSpacing:".08em",textTransform:"uppercase",color:"#3d674d"}}>{l("Padrão inicial do seu começo","Initial pattern from your start")}</p>
+            <p style={{margin:0,fontSize:12,fontWeight:800,letterSpacing:".08em",textTransform:"uppercase",color:"#C98A9B"}}>{l("Padrão inicial do seu começo","Initial pattern from your start")}</p>
             <h2 style={{margin:"6px 0 0",fontSize:20,fontWeight:800,color:"#1d1b1a"}}>{initial.title}</h2>
             <p style={{margin:"8px 0 0",fontSize:15,lineHeight:1.55,color:"#32302f"}}>{initial.body}</p>
-            <button type="button" onClick={()=>navigate("/checkin")} style={{marginTop:14,border:0,cursor:"pointer",borderRadius:999,padding:"12px 20px",background:"#3d674d",color:"#fff",fontWeight:800}}>{l("Registrar de novo","Log again")}</button>
+            <button type="button" onClick={()=>navigate("/checkin")} style={{marginTop:14,border:0,cursor:"pointer",borderRadius:999,padding:"12px 20px",background:"#C98A9B",color:"#fff",fontWeight:800}}>{l("Registrar de novo","Log again")}</button>
           </section>); })()}
 
 
@@ -674,9 +674,9 @@ export function InsightsPage() {
         {/* ── Melhores dias ── */}
         <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "24px 20px", marginBottom: 20, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Melhores dias", "Best days")}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Melhores dias", "Best days")}</h2>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{l("Melhores dias", "Best days")}</h2>
             {bestDaysAverage !== null && (
-              <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 12.5, fontWeight: 800, padding: "6px 12px" }}>
+              <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 12.5, fontWeight: 800, padding: "6px 12px" }}>
                 {l("Média", "Average")} {bestDaysAverage.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
               </span>
             )}
@@ -713,7 +713,7 @@ export function InsightsPage() {
         >
           <AiriaMascot phase={cycleReport.phase} motion="understand" size={72} decorative />
           <div style={{ minWidth: 0 }}>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{l("Janela de cuidado", "Care window")}</h2>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{l("Janela de cuidado", "Care window")}</h2>
             <p style={{ margin: "8px 0 0", fontSize: 15, fontWeight: 700, color: "#32302f" }}>{localizedEnergyForecast}</p>
             <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
               {l("Motivo", "Reason")}: {[
@@ -728,8 +728,8 @@ export function InsightsPage() {
         </section>
 
         {/* ── Extras abaixo, recolhidos ── */}
-        <details style={{ marginBottom: 14 }}>
-          <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 800, color: "#3d674d", padding: "10px 2px", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+        <details open style={{ marginBottom: 14 }}>
+          <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 800, color: "#C98A9B", padding: "10px 2px", fontFamily: "'Quicksand', sans-serif" }}>
             {l("Ver mais leituras, se quiser", "See more readings, if you like")}
           </summary>
           <div style={{ marginTop: 8 }}>
@@ -759,11 +759,11 @@ export function InsightsPage() {
                   aria-pressed={active}
                   style={{
                     minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13, fontWeight: 800,
-                    fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
-                    border: active ? "1.5px solid #3d674d" : "1.5px solid #dec0b9",
-                    background: active ? "#3d674d" : "#ffffff",
+                    fontFamily: "'Quicksand', sans-serif", cursor: "pointer",
+                    border: active ? "1.5px solid #C98A9B" : "1.5px solid #dec0b9",
+                    background: active ? "#C98A9B" : "#ffffff",
                     color: active ? "#ffffff" : "#57423d",
-                    boxShadow: active ? "0 6px 16px rgba(61,103,77,.25)" : "0 2px 8px rgba(87,66,61,.06)",
+                    boxShadow: active ? "0 6px 16px rgba(201,138,155,.25)" : "0 2px 8px rgba(87,66,61,.06)",
                     transition: "all 150ms",
                   }}
                 >{label}</button>
@@ -774,7 +774,7 @@ export function InsightsPage() {
               data-export-csv
               style={{
                 minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
-                fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
+                fontWeight: 800, fontFamily: "'Quicksand', sans-serif", cursor: "pointer",
                 border: "1.5px solid #dec0b9", background: "#ffffff",
                 color: "#57423d", boxShadow: "0 2px 8px rgba(87,66,61,.06)", transition: "all 150ms",
                 display: "inline-flex", alignItems: "center", gap: 6,
@@ -786,9 +786,9 @@ export function InsightsPage() {
               onClick={() => navigate("/contexto")}
               style={{
                 minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
-                fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
+                fontWeight: 800, fontFamily: "'Quicksand', sans-serif", cursor: "pointer",
                 border: "1.5px solid #b9dcc4", background: "#d8f0df",
-                color: "#254f36", transition: "all 150ms",
+                color: "#7A4658", transition: "all 150ms",
                 display: "inline-flex", alignItems: "center", gap: 6,
               }}
             >
@@ -799,7 +799,7 @@ export function InsightsPage() {
               onClick={() => navigate("/daily-summary")}
               style={{
                 minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
-                fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
+                fontWeight: 800, fontFamily: "'Quicksand', sans-serif", cursor: "pointer",
                 border: "1.5px solid #fdb2bf", background: "#ffd9de",
                 color: "#7d444f", transition: "all 150ms",
                 display: "inline-flex", alignItems: "center", gap: 6,
@@ -826,7 +826,7 @@ export function InsightsPage() {
             }}
           >
             <div style={{ minWidth: 0 }}>
-              <p style={{ margin: 0, fontSize: 13.5, fontWeight: 800, color: "#254f36" }}>
+              <p style={{ margin: 0, fontSize: 13.5, fontWeight: 800, color: "#7A4658" }}>
                 {reportEvidence.label}
                 {reportEvidence.sampleCount > 0
                   ? ` · ${reportEvidence.sampleCount} ${reportEvidence.sampleCount === 1 ? "check-in" : "check-ins"}`
@@ -847,10 +847,10 @@ export function InsightsPage() {
                 borderRadius: 999,
                 border: "1.5px solid #b9dcc4",
                 background: "#d8f0df",
-                color: "#254f36",
+                color: "#7A4658",
                 fontSize: 13,
                 fontWeight: 800,
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontFamily: "'Quicksand', sans-serif",
                 cursor: "pointer",
                 whiteSpace: "nowrap",
               }}
@@ -906,11 +906,11 @@ export function InsightsPage() {
                 onClick={() => setInsightTab(tab.id)}
                 style={{
                   flex: 1, minHeight: 48, borderRadius: 999, cursor: "pointer",
-                  fontSize: 14, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  border: active ? "1.5px solid #3d674d" : "1.5px solid transparent",
-                  background: active ? "#3d674d" : "transparent",
+                  fontSize: 14, fontWeight: 800, fontFamily: "'Quicksand', sans-serif",
+                  border: active ? "1.5px solid #C98A9B" : "1.5px solid transparent",
+                  background: active ? "#C98A9B" : "transparent",
                   color: active ? "#ffffff" : "#57423d",
-                  boxShadow: active ? "0 6px 16px rgba(61,103,77,.25)" : "none",
+                  boxShadow: active ? "0 6px 16px rgba(201,138,155,.25)" : "none",
                   transition: "all 150ms",
                 }}
               >
@@ -926,7 +926,7 @@ export function InsightsPage() {
             boxShadow: "0 8px 24px rgba(87,66,61,.05)",
             padding: "18px", marginBottom: 14,
           }}>
-            <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", margin: "0 0 8px" }}>
+            <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B", margin: "0 0 8px" }}>
               {l("De onde vem essa leitura", "Where this reading comes from")}
             </p>
             <p style={{ fontSize: 14, color: "#32302f", lineHeight: 1.65, margin: 0 }}>
@@ -1071,12 +1071,12 @@ export function InsightsPage() {
               marginBottom: 14,
               boxSizing: "border-box",
               width: "100%",
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontFamily: "'Quicksand', sans-serif",
             }}
           >
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "12px 14px" }}>
               <div style={{ minWidth: 0, flex: "1 1 180px" }}>
-                <p style={{ margin: 0, fontSize: 12, lineHeight: 1.4, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
+                <p style={{ margin: 0, fontSize: 12, lineHeight: 1.4, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B" }}>
                   {t("insights.phaseHistory.kicker")}
                 </p>
                 <h2 style={{ margin: "6px 0 0", fontSize: 20, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", overflowWrap: "anywhere" }}>
@@ -1096,7 +1096,7 @@ export function InsightsPage() {
                   padding: "9px 16px",
                   borderRadius: 999,
                   border: 0,
-                  background: "#3d674d",
+                  background: "#C98A9B",
                   color: "#ffffff",
                   fontSize: 13,
                   lineHeight: 1.3,
@@ -1104,7 +1104,7 @@ export function InsightsPage() {
                   cursor: "pointer",
                   whiteSpace: "nowrap",
                   flexShrink: 0,
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontFamily: "'Quicksand', sans-serif",
                 }}
               >
                 {t("phases.viewAllShort")} →
@@ -1185,7 +1185,7 @@ export function InsightsPage() {
                       fontSize: 12,
                       lineHeight: 1.4,
                       color: "#1d1b1a",
-                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      fontFamily: "'Quicksand', sans-serif",
                       boxSizing: "border-box",
                       maxWidth: "100%",
                     }}
@@ -1208,8 +1208,8 @@ export function InsightsPage() {
           aria-label={t("insights.harmonyTitle")}
           style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "20px 14px 18px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }}
         >
-          <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", textAlign: "center" }}>{t("insights.harmonyKicker")}</p>
-          <h2 style={{ margin: "6px 0 0", fontSize: 22, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif", textAlign: "center" }}>{t("insights.harmonyTitle")}</h2>
+          <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B", textAlign: "center" }}>{t("insights.harmonyKicker")}</p>
+          <h2 style={{ margin: "6px 0 0", fontSize: 22, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif", textAlign: "center" }}>{t("insights.harmonyTitle")}</h2>
           <p style={{ margin: "8px auto 0", maxWidth: 320, fontSize: 13.5, lineHeight: 1.6, color: "#57423d", textAlign: "center" }}>{t("insights.harmonySubtitle")}</p>
 
           <svg
@@ -1248,7 +1248,7 @@ export function InsightsPage() {
             <defs>
               <radialGradient id="radarGradient" cx="50%" cy="50%" r="55%">
                 <stop offset="0%" stopColor="#d8f0df" stopOpacity="0.95" />
-                <stop offset="65%" stopColor="#88b696" stopOpacity="0.45" />
+                <stop offset="65%" stopColor="#D8B7C8" stopOpacity="0.45" />
                 <stop offset="100%" stopColor="#ffd9de" stopOpacity="0.55" />
               </radialGradient>
             </defs>
@@ -1258,15 +1258,15 @@ export function InsightsPage() {
                 return path + (index === 0 ? `M ${point.x.toFixed(1)} ${point.y.toFixed(1)}` : ` L ${point.x.toFixed(1)} ${point.y.toFixed(1)}`) + (index === harmonyDimensions.length - 1 ? " Z" : "");
               }, "")}
               fill="url(#radarGradient)"
-              stroke="#3d674d"
+              stroke="#C98A9B"
               strokeWidth={2.5}
               strokeLinejoin="round"
               strokeLinecap="round"
             />
             {/* equilíbrio geral no centro, longe dos percentuais das pontas */}
             <circle cx={180} cy={150} r={28} fill="rgba(255,255,255,.94)" stroke="#d8f0df" strokeWidth={1.5} />
-            <text x={180} y={146} textAnchor="middle" fontSize={18} fontWeight={800} fill="#254f36" fontFamily="'Plus Jakarta Sans', sans-serif">{overallHarmonyPct}%</text>
-            <text x={180} y={161} textAnchor="middle" fontSize={7.5} fontWeight={700} letterSpacing=".04em" fill="#57423d" fontFamily="'Plus Jakarta Sans', sans-serif">{l("EQUILÍBRIO", "BALANCE")}</text>
+            <text x={180} y={146} textAnchor="middle" fontSize={18} fontWeight={800} fill="#7A4658" fontFamily="'Quicksand', sans-serif">{overallHarmonyPct}%</text>
+            <text x={180} y={161} textAnchor="middle" fontSize={7.5} fontWeight={700} letterSpacing=".04em" fill="#57423d" fontFamily="'Quicksand', sans-serif">{l("EQUILÍBRIO", "BALANCE")}</text>
             {harmonyDimensions.map((dimension, index) => {
               const point = toPoint(harmonyAngles[index], 82 * Math.max(dimension.valor, 0.04));
               return (
@@ -1281,7 +1281,7 @@ export function InsightsPage() {
               const anchor = cos > 0.35 ? "start" : cos < -0.35 ? "end" : "middle";
               const x = point.x + (anchor === "start" ? 4 : anchor === "end" ? -4 : 0);
               return (
-                <g key={`${dimension.label}-label`} fontFamily="'Plus Jakarta Sans', sans-serif">
+                <g key={`${dimension.label}-label`} fontFamily="'Quicksand', sans-serif">
                   <text x={x} y={point.y - 3} textAnchor={anchor} fontSize={13} fontWeight={700} fill="#1d1b1a">
                     {dimension.label}
                   </text>
@@ -1295,7 +1295,7 @@ export function InsightsPage() {
 
           <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "8px 20px", marginTop: 10 }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 700, color: "#57423d" }}>
-              <span aria-hidden="true" style={{ width: 18, borderTop: "2.5px solid #3d674d", borderRadius: 999 }} />
+              <span aria-hidden="true" style={{ width: 18, borderTop: "2.5px solid #C98A9B", borderRadius: 999 }} />
               {l("Atual", "Current")}
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 700, color: "#57423d" }}>
@@ -1304,7 +1304,7 @@ export function InsightsPage() {
             </span>
           </div>
           <p style={{ margin: "10px 0 0", fontSize: 12.5, lineHeight: 1.55, color: "#57423d", textAlign: "center" }}>
-            {t("insights.comparisonBase")} · {t("insights.overallBalance")}: <strong style={{ color: "#254f36" }}>{overallHarmonyPct}%</strong>
+            {t("insights.comparisonBase")} · {t("insights.overallBalance")}: <strong style={{ color: "#7A4658" }}>{overallHarmonyPct}%</strong>
           </p>
           <button
             type="button"
@@ -1312,15 +1312,15 @@ export function InsightsPage() {
             style={{
               display: "block", width: "100%", minHeight: 48, marginTop: 14,
               border: "1.5px solid #b9dcc4", borderRadius: 999, cursor: "pointer",
-              background: "#d8f0df", color: "#254f36",
-              fontSize: 14, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif",
+              background: "#d8f0df", color: "#7A4658",
+              fontSize: 14, fontWeight: 800, fontFamily: "'Quicksand', sans-serif",
             }}
           >
             {l("Ver detalhes das metas →", "See goal details →")}
           </button>
         </section>
 
-        <h2 style={{ margin: "20px 0 12px", fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{t("insights.correlatedDimensions")}</h2>
+        <h2 style={{ margin: "20px 0 12px", fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{t("insights.correlatedDimensions")}</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 14 }}>
           {harmonyDimensions.map((dimension) => (
             <div
@@ -1376,13 +1376,13 @@ export function InsightsPage() {
 
           return (
             <div style={{ borderRadius: 24, border: "1px solid #f2edeb", background: "#ffffff", boxShadow: "0 8px 24px rgba(87,66,61,.05)", padding: "24px 20px", marginBottom: 20 }}>
-              <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", margin: "0 0 16px" }}>
+              <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B", margin: "0 0 16px" }}>
                 {t("insights.periodCorrelations")}
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                 {corItems.map(item => {
                   const abs = Math.abs(item.cor);
-                  const barColor = item.cor >= 0 ? "#3d674d" : "#7d444f";
+                  const barColor = item.cor >= 0 ? "#C98A9B" : "#7d444f";
                   return (
                     <div key={item.label}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 8 }}>
@@ -1450,13 +1450,13 @@ export function InsightsPage() {
               background: "#ffffff", boxShadow: "0 8px 24px rgba(87,66,61,.05)",
               padding: "24px 20px", marginBottom: 20,
             }}>
-              <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", margin: "0 0 16px" }}>
+              <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B", margin: "0 0 16px" }}>
                 {t("insights.moodInfluences")}
               </p>
 
               {positive.length > 0 && (
                 <>
-                  <p style={{ fontSize: 11.5, fontWeight: 800, color: "#254f36", textTransform: "uppercase", letterSpacing: ".07em", margin: "0 0 12px", lineHeight: 1.5 }}>
+                  <p style={{ fontSize: 11.5, fontWeight: 800, color: "#7A4658", textTransform: "uppercase", letterSpacing: ".07em", margin: "0 0 12px", lineHeight: 1.5 }}>
                     {l("✨ Associações em registros de humor mais alto", "✨ Associations in higher-mood entries")}
                   </p>
                   <div style={{ display: "flex", flexDirection: "column", gap: 16, marginBottom: negative.length > 0 ? 20 : 0 }}>
@@ -1468,12 +1468,12 @@ export function InsightsPage() {
                             <span style={{ fontSize: 13.5, fontWeight: 700, color: "#1d1b1a", display: "flex", alignItems: "center", gap: 7 }}>
                               {meta.icon} {meta.label}
                             </span>
-                            <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", padding: "3px 10px", fontSize: 12.5, fontWeight: 800, color: "#254f36", whiteSpace: "nowrap" }}>
+                            <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", padding: "3px 10px", fontSize: 12.5, fontWeight: 800, color: "#7A4658", whiteSpace: "nowrap" }}>
                               +{item.delta.toFixed(1)} pts
                             </span>
                           </div>
                           <div style={{ height: 7, borderRadius: 999, background: "#f2edeb", overflow: "hidden" }}>
-                            <div style={{ width: `${Math.min(100, (item.delta / 10) * 100 * 3)}%`, height: "100%", borderRadius: 999, background: "#88b696", transition: "width .5s ease" }} />
+                            <div style={{ width: `${Math.min(100, (item.delta / 10) * 100 * 3)}%`, height: "100%", borderRadius: 999, background: "#D8B7C8", transition: "width .5s ease" }} />
                           </div>
                           <p style={{ fontSize: 12, color: "#57423d", margin: "7px 0 0", lineHeight: 1.55 }}>
                             {l(
@@ -2029,8 +2029,8 @@ export function InsightsPage() {
               style={{
                 minHeight: 44, padding: "10px 18px", cursor: "pointer",
                 border: "1.5px solid #b9dcc4", borderRadius: 999, background: "#d8f0df",
-                fontSize: 13, fontWeight: 800, color: "#254f36",
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontSize: 13, fontWeight: 800, color: "#7A4658",
+                fontFamily: "'Quicksand', sans-serif",
                 display: "inline-flex", alignItems: "center", gap: 6,
               }}
             >
@@ -2048,7 +2048,7 @@ export function InsightsPage() {
             marginBottom: 14,
             boxShadow: "0 8px 24px rgba(87,66,61,.05)",
           }}>
-            <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", margin: "0 0 12px" }}>
+            <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B", margin: "0 0 12px" }}>
               {l("📊 Como seu ritmo mudou", "📊 How your rhythm changed")}
             </p>
 
@@ -2175,8 +2175,8 @@ export function InsightsPage() {
                 style={{
                   minHeight: 44, padding: "10px 18px", cursor: "pointer",
                   border: "1.5px solid #b9dcc4", borderRadius: 999, background: "#d8f0df",
-                  fontSize: 13, color: "#254f36", fontWeight: 800,
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontSize: 13, color: "#7A4658", fontWeight: 800,
+                  fontFamily: "'Quicksand', sans-serif",
                 }}
               >
                 {l("Gerar novamente", "Generate again")}

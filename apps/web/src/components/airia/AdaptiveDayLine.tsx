@@ -16,7 +16,7 @@ import { useJournalSessions } from "./StateReportCard";
 // Linha do dia adaptativa: o dia em momentos, ajustado ao estado — energia
 // baixa encurta e alivia, energia alta sustenta mais. Replanejar é sem culpa:
 // espalha o que ficou, sem acumular e sem tratar atraso como falha.
-const FONT = "'Plus Jakarta Sans', sans-serif";
+const FONT = "'Quicksand', sans-serif";
 
 type RescheduleMove = {
   actionId: string;
@@ -27,11 +27,11 @@ type RescheduleMove = {
 };
 
 const KIND_DOT: Record<string, string> = {
-  estado: "#3d674d",
-  passo: "#88b696",
+  estado: "#C98A9B",
+  passo: "#D8B7C8",
   pausa: "#fdb2bf",
   diario: "#57423d",
-  objetivo: "#88b696",
+  objetivo: "#D8B7C8",
 };
 
 export function AdaptiveDayLine({ journalSessions }: { journalSessions?: ReportJournalSession[] }) {
@@ -115,14 +115,14 @@ export function AdaptiveDayLine({ journalSessions }: { journalSessions?: ReportJ
     >
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
         <div>
-          <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
+          <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B" }}>
             {l("Linha do dia", "Day line")}
           </p>
           <h2 style={{ margin: "6px 0 0", fontSize: 19, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a" }}>
             {line.modeLabel}
           </h2>
         </div>
-        <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 12, fontWeight: 800, padding: "6px 11px", textAlign: "center" }}>
+        <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 12, fontWeight: 800, padding: "6px 11px", textAlign: "center" }}>
           {line.plannedMinutes}/{line.capacityMinutes} min
         </span>
       </div>
@@ -135,8 +135,8 @@ export function AdaptiveDayLine({ journalSessions }: { journalSessions?: ReportJ
               aria-hidden="true"
               style={{
                 flexShrink: 0, width: 16, height: 16, borderRadius: 999, marginTop: 3, zIndex: 1,
-                background: moment.status === "feito" ? "#3d674d" : "#fffdf9",
-                border: `3px solid ${KIND_DOT[moment.kind] ?? "#88b696"}`,
+                background: moment.status === "feito" ? "#C98A9B" : "#fffdf9",
+                border: `3px solid ${KIND_DOT[moment.kind] ?? "#D8B7C8"}`,
                 boxSizing: "border-box",
               }}
             />
@@ -152,11 +152,11 @@ export function AdaptiveDayLine({ journalSessions }: { journalSessions?: ReportJ
                 <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
                   <button type="button" disabled={completing !== null}
                     onClick={() => { tapHaptic(); setCompleting(String(moment.actionId)); void toggleSubGoal(moment.goalId!, moment.actionId!).catch(() => showError(l("Não consegui concluir agora.", "Could not complete it right now."))).finally(() => setCompleting(null)); }}
-                    style={{ minHeight: 44, padding: "8px 16px", borderRadius: 999, border: 0, background: "#3d674d", color: "#fff", fontSize: 13.5, fontWeight: 800, fontFamily: FONT, cursor: "pointer" }}>
+                    style={{ minHeight: 44, padding: "8px 16px", borderRadius: 999, border: 0, background: "#C98A9B", color: "#fff", fontSize: 13.5, fontWeight: 800, fontFamily: FONT, cursor: "pointer" }}>
                     {completing === String(moment.actionId) ? l("Concluindo…", "Completing…") : l("Já fiz ✓", "Done ✓")}
                   </button>
                   <button type="button" onClick={() => { tapHaptic(); navigate("/goals"); }}
-                    style={{ minHeight: 44, padding: "8px 16px", borderRadius: 999, border: "1.5px solid #b9d4c2", background: "#fff", color: "#254f36", fontSize: 13.5, fontWeight: 800, fontFamily: FONT, cursor: "pointer" }}>
+                    style={{ minHeight: 44, padding: "8px 16px", borderRadius: 999, border: "1.5px solid #b9d4c2", background: "#fff", color: "#7A4658", fontSize: 13.5, fontWeight: 800, fontFamily: FONT, cursor: "pointer" }}>
                     {l("Abrir objetivo", "Open goal")}
                   </button>
                 </div>
@@ -173,7 +173,7 @@ export function AdaptiveDayLine({ journalSessions }: { journalSessions?: ReportJ
           onClick={() => { tapHaptic(); void previewReplan(); }}
           style={{
             marginTop: 14, width: "100%", minHeight: 50, borderRadius: 999, cursor: "pointer",
-            border: "1.5px solid #88b696", background: "#fffdf9", color: "#254f36",
+            border: "1.5px solid #D8B7C8", background: "#fffdf9", color: "#7A4658",
             fontSize: 15, fontWeight: 800, fontFamily: FONT, padding: "10px 16px",
           }}
         >
@@ -206,7 +206,7 @@ export function AdaptiveDayLine({ journalSessions }: { journalSessions?: ReportJ
                   type="button"
                   disabled={busy !== null}
                   onClick={() => void applyReplan()}
-                  style={{ flex: 1, minHeight: 46, border: 0, borderRadius: 999, cursor: "pointer", background: "#3d674d", color: "#fff", fontSize: 14, fontWeight: 800, fontFamily: FONT }}
+                  style={{ flex: 1, minHeight: 46, border: 0, borderRadius: 999, cursor: "pointer", background: "#C98A9B", color: "#fff", fontSize: 14, fontWeight: 800, fontFamily: FONT }}
                 >
                   {busy === "apply" ? l("Aplicando…", "Applying…") : l("Aplicar replanejamento", "Apply replan")}
                 </button>
@@ -226,7 +226,7 @@ export function AdaptiveDayLine({ journalSessions }: { journalSessions?: ReportJ
       <button
         type="button"
         onClick={() => { tapHaptic(); navigate("/journal"); }}
-        style={{ display: "block", margin: "12px auto 0", background: "none", border: 0, cursor: "pointer", fontSize: 13.5, fontWeight: 700, color: "#3d674d", fontFamily: FONT, padding: 6 }}
+        style={{ display: "block", margin: "12px auto 0", background: "none", border: 0, cursor: "pointer", fontSize: 13.5, fontWeight: 700, color: "#C98A9B", fontFamily: FONT, padding: 6 }}
       >
         {l("Contar como estou no Diário", "Tell the journal how I am")}
       </button>

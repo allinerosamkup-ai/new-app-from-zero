@@ -66,11 +66,11 @@ type ActiveModalTarget =
 
 // Stitch inline: resultado nunca depende de folha externa (print 26/12 botões crus).
 const pillBase={display:"inline-flex",alignItems:"center",justifyContent:"center",gap:8,minHeight:52,padding:"14px 26px",borderRadius:999,fontSize:15,lineHeight:"20px",fontWeight:800,fontFamily:"inherit",cursor:"pointer",boxSizing:"border-box"} as const;
-const pillPrimary={...pillBase,border:0,background:"#3D674D",color:"#FFFFFF",boxShadow:"0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)"} as const;
-const pillSoft={...pillBase,border:"1px solid transparent",background:"#D8F0DF",color:"#254F36"} as const;
+const pillPrimary={...pillBase,border:0,background:"#C98A9B",color:"#FFFFFF",boxShadow:"0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)"} as const;
+const pillSoft={...pillBase,border:"1px solid transparent",background:"#D8F0DF",color:"#7A4658"} as const;
 const pillOutline={...pillBase,border:"1.5px solid #B9D4C2",background:"#FFFFFF",color:"#1D1B1A"} as const;
 const pillSmall={...pillOutline,minHeight:44,padding:"10px 18px",fontSize:14} as const;
-const resultCard={background:"#FFFFFF",border:"1px solid #D8E6DC",borderRadius:24,padding:22,boxShadow:"0 8px 24px rgba(61,103,77,.08)",boxSizing:"border-box",width:"100%"} as const;
+const resultCard={background:"#FFFFFF",border:"1px solid #D8E6DC",borderRadius:24,padding:22,boxShadow:"0 8px 24px rgba(201,138,155,.08)",boxSizing:"border-box",width:"100%"} as const;
 export { humanizeInternalCodes } from "../lib/humanize";
 import { humanizeInternalCodes } from "../lib/humanize";
 
@@ -427,7 +427,7 @@ export function CheckinResultPage() {
               style={{
                 display: "inline-flex", alignItems: "center", gap: 6,
                 padding: "8px 16px", borderRadius: 999,
-                background: "#D8F0DF", color: "#254F36",
+                background: "#D8F0DF", color: "#7A4658",
                 fontSize: 14, fontWeight: 700,
               }}
             >
@@ -473,7 +473,7 @@ export function CheckinResultPage() {
           {(retention.reachedMilestone || retention.microDiscovery) && (
             <div style={{ margin: "0 0 18px", padding: "16px 18px", borderRadius: 20, background: "#EFF9F1", border: "1px solid #B9D4C2", boxSizing: "border-box" }}>
               {retention.reachedMilestone && (
-                <p style={{ margin: 0, fontSize: 16, fontWeight: 800, lineHeight: 1.45, color: "#254F36" }}>
+                <p style={{ margin: 0, fontSize: 16, fontWeight: 800, lineHeight: 1.45, color: "#7A4658" }}>
                   {milestoneCopy(retention.reachedMilestone, isEnglish)}
                 </p>
               )}
@@ -497,7 +497,7 @@ export function CheckinResultPage() {
             style={{
               background: "#FFFFFF", borderRadius: 24,
               padding: "22px 22px 24px",
-              boxShadow: "0 10px 30px rgba(61,103,77,.08)",
+              boxShadow: "0 10px 30px rgba(201,138,155,.08)",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
@@ -508,7 +508,7 @@ export function CheckinResultPage() {
                 <span
                   style={{
                     padding: "6px 13px", borderRadius: 999,
-                    background: "#D8F0DF", color: "#254F36",
+                    background: "#D8F0DF", color: "#7A4658",
                     fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums",
                   }}
                 >
@@ -548,30 +548,30 @@ export function CheckinResultPage() {
                 {(guidance?.proofSeals?.length ?? 0) > 0 && (
                   <div aria-label={l("Dados usados nesta leitura", "Data used in this reading")} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
                     {guidance!.proofSeals!.map((seal) => (
-                      <span key={seal} style={{ padding: "6px 12px", borderRadius: 999, background: "#D8F0DF", color: "#254F36", fontSize: 12.5, fontWeight: 700 }}>{humanizeInternalCodes(seal)}</span>
+                      <span key={seal} style={{ padding: "6px 12px", borderRadius: 999, background: "#D8F0DF", color: "#7A4658", fontSize: 12.5, fontWeight: 700 }}>{humanizeInternalCodes(seal)}</span>
                     ))}
                   </div>
                 )}
                 {guidance?.stateReport && (
-                  <div style={{ marginTop: 14, padding: 16, borderRadius: 18, border: "2px solid #3D674D", background: "#EFF9F1" }}>
+                  <div style={{ marginTop: 14, padding: 16, borderRadius: 18, border: "2px solid #C98A9B", background: "#EFF9F1" }}>
                     <p style={{ margin: 0, fontSize: 21, lineHeight: 1.3, fontWeight: 800, color: "#1D1B1A" }}>{guidance.stateReport.combinationLabel}{guidance.stateReport.trend ? ` · ${l("tendência", "trend")} ${guidance.stateReport.trend.frequency >= 0 ? "+" : ""}${String(guidance.stateReport.trend.frequency).replace(".", ",")}` : ""}</p>
                     <p style={{ margin: "6px 0 0", fontSize: 14, color: "#32302F" }}>{l("Frequência (média)", "Frequency (average)")} {String(guidance.stateReport.frequency).replace(".", ",")}/10 · {guidance.stateReport.label}</p>
-                    <button type="button" disabled={stateCorrected} onClick={() => { tapHaptic(); localStorage.setItem("airia.stateCorrection", JSON.stringify({ at: new Date().toISOString(), combination: guidance.stateReport?.combinationLabel })); setStateCorrected(true); }} style={{ marginTop: 12, minHeight: 52, padding: "12px 20px", borderRadius: 999, border: "2px solid #3D674D", background: stateCorrected ? "#D8F0DF" : "#FFF", color: "#254F36", fontSize: 15, fontWeight: 800, fontFamily: "inherit", cursor: stateCorrected ? "default" : "pointer" }}>{stateCorrected ? l("Anotado — vou ajustar a leitura ✓", "Noted — I will adjust the reading ✓") : l("Não é bem isso", "Not quite")}</button>
+                    <button type="button" disabled={stateCorrected} onClick={() => { tapHaptic(); localStorage.setItem("airia.stateCorrection", JSON.stringify({ at: new Date().toISOString(), combination: guidance.stateReport?.combinationLabel })); setStateCorrected(true); }} style={{ marginTop: 12, minHeight: 52, padding: "12px 20px", borderRadius: 999, border: "2px solid #C98A9B", background: stateCorrected ? "#D8F0DF" : "#FFF", color: "#7A4658", fontSize: 15, fontWeight: 800, fontFamily: "inherit", cursor: stateCorrected ? "default" : "pointer" }}>{stateCorrected ? l("Anotado — vou ajustar a leitura ✓", "Noted — I will adjust the reading ✓") : l("Não é bem isso", "Not quite")}</button>
                     <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.5, color: "#32302F" }}>{l("Sua memória e sua voz são só suas — nada é vendido nem usado para anúncio.", "Your memory and voice are yours alone — never sold or used for ads.")}</p>
                   </div>
                 )}
                 <p style={{ margin: "16px 0 0", fontSize: 15, lineHeight: 1.6, color: "#57423D" }}>
-                  <strong style={{ color: "#3D674D" }}>{l("Lembrete gentil: ", "Gentle reminder: ")}</strong>
+                  <strong style={{ color: "#C98A9B" }}>{l("Lembrete gentil: ", "Gentle reminder: ")}</strong>
                   {humanizeInternalCodes(gentleReminder)}
                 </p>
                 <div style={{ marginTop: 18, padding: "16px", borderRadius: 18, background: "#EFF9F1" }}>
-                  <p style={{ margin: "0 0 6px", fontSize: 13, fontWeight: 800, color: "#254F36" }}>{l("Uma coisinha agora", "One small thing now")}</p>
+                  <p style={{ margin: "0 0 6px", fontSize: 13, fontWeight: 800, color: "#7A4658" }}>{l("Uma coisinha agora", "One small thing now")}</p>
                   <p style={{ margin: "0 0 12px", fontSize: 15, lineHeight: 1.55, color: "#1D1B1A" }}>
                     {humanizeInternalCodes(guidance?.freshAction?.title) || ((moodScore ?? 0) >= 7 && (energyScore ?? 0) >= 7
                       ? l("Use 2 minutos desse estado bom para adiantar algo que você quer manifestar.", "Use 2 minutes of this good state to move forward something you want to manifest.")
                       : l("Respire devagar por 1 minuto e beba um copo de água.", "Breathe slowly for 1 minute and drink a glass of water."))}
                   </p>
-                  <button type="button" disabled={freshDone} onClick={() => { tapHaptic(); setFreshDone(true); }} style={{ minHeight: 48, padding: "0 22px", borderRadius: 999, border: 0, background: freshDone ? "#D8F0DF" : "#3D674D", color: freshDone ? "#254F36" : "#FFFFFF", fontSize: 15, fontWeight: 800, fontFamily: "inherit", cursor: freshDone ? "default" : "pointer" }}>
+                  <button type="button" disabled={freshDone} onClick={() => { tapHaptic(); setFreshDone(true); }} style={{ minHeight: 48, padding: "0 22px", borderRadius: 999, border: 0, background: freshDone ? "#D8F0DF" : "#C98A9B", color: freshDone ? "#7A4658" : "#FFFFFF", fontSize: 15, fontWeight: 800, fontFamily: "inherit", cursor: freshDone ? "default" : "pointer" }}>
                     {freshDone ? l("Feito ✓", "Done ✓") : l("Fazer agora", "Do it now")}
                   </button>
                 </div>
@@ -585,7 +585,7 @@ export function CheckinResultPage() {
               onClick={() => { tapHaptic(); navigate("/home", { replace: true }); }}
               style={{
                 width: "100%", minHeight: 60, borderRadius: 999, border: 0,
-                background: "#3D674D", color: "#FFFFFF",
+                background: "#C98A9B", color: "#FFFFFF",
                 fontSize: 17, fontWeight: 800, fontFamily: "inherit", cursor: "pointer",
               }}
             >
@@ -610,7 +610,7 @@ export function CheckinResultPage() {
         <SafetyProtocolCard riskSafety={effectiveRiskSafety} surface="checkin_result" />
 
         {/* Extras abaixo dos CTAs: período, métricas e próximos passos. */}
-        <div style={{marginTop:26,background:"#FFFDF9",border:"1px solid #D8E6DC",borderRadius:28,padding:22,boxShadow:"0 8px 24px rgba(61,103,77,.06)",boxSizing:"border-box"}}>
+        <div style={{marginTop:26,background:"#FFFDF9",border:"1px solid #D8E6DC",borderRadius:28,padding:22,boxShadow:"0 8px 24px rgba(201,138,155,.06)",boxSizing:"border-box"}}>
           <h2 style={{ margin: 0, fontSize: 22, lineHeight:1.25, fontWeight: 800, color: "#1D1B1A" }}>
             {l("Próximos passos", "Next steps")}
           </h2>
@@ -633,17 +633,17 @@ export function CheckinResultPage() {
                   initial={{ width: 0 }}
                   animate={{ width: `${meterPercent}%` }}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  style={{height:"100%",borderRadius:999,background:"#3D674D"}}
+                  style={{height:"100%",borderRadius:999,background:"#C98A9B"}}
                 />
                 <div
                   
-                  style={{position:"absolute",left:`${(POSITIVE_ZONE_TARGET/10)*100}%`,top:"50%",width:2,height:16,borderRadius:2,transform:"translate(-50%,-50%)",background:"#254F36"}}
+                  style={{position:"absolute",left:`${(POSITIVE_ZONE_TARGET/10)*100}%`,top:"50%",width:2,height:16,borderRadius:2,transform:"translate(-50%,-50%)",background:"#7A4658"}}
                   title={l("Referência zona positiva (7+)", "Positive zone target (7+)")}
                 />
               </div>
               <div style={{position:"relative",marginTop:8,minHeight:18,display:"flex",justifyContent:"space-between",fontSize:12,fontWeight:700,color:"#57423D"}}>
                 <span>1</span>
-                <span style={{position:"absolute",left:"70%",transform:"translateX(-50%)",whiteSpace:"nowrap",color:"#254F36"}}>{l("Zona 7+", "7+ zone")}</span>
+                <span style={{position:"absolute",left:"70%",transform:"translateX(-50%)",whiteSpace:"nowrap",color:"#7A4658"}}>{l("Zona 7+", "7+ zone")}</span>
                 <span>10</span>
               </div>
             </div>
@@ -661,7 +661,7 @@ export function CheckinResultPage() {
               style={resultCard}
             >
               <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:10}}>
-                <p style={{margin:0,display:"inline-flex",alignItems:"center",gap:7,fontSize:13,fontWeight:800,color:"#254F36"}}>
+                <p style={{margin:0,display:"inline-flex",alignItems:"center",gap:7,fontSize:13,fontWeight:800,color:"#7A4658"}}>
                   <Compass size={14} strokeWidth={2.2} aria-hidden="true" />
                   <span>{l("Passo dos seus objetivos", "Step from your objectives")}</span>
                 </p>
@@ -767,7 +767,7 @@ export function CheckinResultPage() {
                 style={resultCard}
               >
                 <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:10}}>
-                  <p style={{margin:0,display:"inline-flex",alignItems:"center",gap:7,fontSize:13,fontWeight:800,color:"#254F36"}}>
+                  <p style={{margin:0,display:"inline-flex",alignItems:"center",gap:7,fontSize:13,fontWeight:800,color:"#7A4658"}}>
                     <Sparkles
                       size={14}
                       strokeWidth={2.2}

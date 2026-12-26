@@ -20,9 +20,9 @@ describe("cartão Humor e energia da home", () => {
 
 describe("CTA sem terracota e acessibilidade da casca", () => {
   it("ação principal verde sálvia fechado pílula, estado preservado", () => {
-    expect(css).toContain("--cta-primary: #3d674d");
+    expect(css).toContain("--cta-primary: #C98A9B");
     expect(css).toMatch(/button\[style\*="--phase-accent-solid"\][\s\S]*?background: var\(--cta-primary\) !important/);
-    expect(css).not.toMatch(/--phase-accent:\s*#3d674d/);
+    expect(css).not.toMatch(/--phase-accent:\s*#C98A9B/);
     expect(css).toContain("--terracotta: var(--cta-primary)");
     expect(css).toContain("--olive: #46634f");
   });
@@ -40,7 +40,7 @@ describe("CTA Check-in da home", () => {
   it("btn-aura-primary verde mesmo com editorial.css carregado depois", () => {
     expect(css).toContain("button.btn-aura-primary");
     const editorial = fs.readFileSync(path.join(import.meta.dirname, "editorial.css"), "utf8");
-    expect(editorial).toMatch(/\.btn-aura-primary \{[^}]*background: #3d674d !important;/s);
+    expect(editorial).toMatch(/\.btn-aura-primary \{[^}]*background: #C98A9B !important;/s);
     expect(editorial).not.toMatch(/\.btn-aura-primary[^}]*phase-accent-solid/s);
   });
 });
@@ -56,7 +56,7 @@ describe("Hoje idêntica ao Stitch", () => {
   it("mascote blob sem anel/halo circular", () => {
     expect(home).not.toContain('r="88"');
     expect(home).not.toContain('r="74"');
-    expect(home).not.toContain('stroke="#88B696"');
+    expect(home).not.toContain('stroke="#D8B7C8"');
     expect(hoje).not.toContain("0 0 0 18px");
     expect(home).toContain('viewBox="0 0 220 200"');
   });
@@ -82,7 +82,7 @@ describe("cores originais e mudança de cor por fase", () => {
   it("paletas de fase na família original, sólido sempre verde fechado", () => {
     for (const phase of ["elevated","flowing","stable","falling","low","depleted","recovering","mixed","insufficient_data"]) {
       const block = globals.match(new RegExp(`\\[data-airia-phase="${phase}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? "";
-      expect(block, phase).toContain("--phase-accent-solid:#3D674D");
+      expect(block, phase).toContain("--phase-accent-solid:#C98A9B");
       expect(block, phase).not.toMatch(/#A8493A|#D98274|#8B5B1E/i);
     }
     expect(globals).toContain("--phase-bg:#EFF9F1"); // positiva brilha menta
@@ -96,8 +96,8 @@ describe("cores originais e mudança de cor por fase", () => {
 
 describe("botões e barra LITERAIS do Stitch (MCP Hoje)", () => {
   it("primário chapado sage-action, label-lg, px32 py16, shadow-md, scale-95", () => {
-    expect(css).toContain("--btn-primary-bg: #3d674d;");
-    expect(css).toMatch(/\.stitch-primary-cta,[\s\S]*?background: #3d674d !important/);
+    expect(css).toContain("--btn-primary-bg: #C98A9B;");
+    expect(css).toMatch(/\.stitch-primary-cta,[\s\S]*?background: #C98A9B !important/);
     expect(css).toContain("padding: 16px 32px !important; min-height: 52px;");
     expect(css).toContain("transform: scale(.95)");
     expect(css).toContain("opacity: .95; filter: none; transform: none;");
@@ -106,7 +106,7 @@ describe("botões e barra LITERAIS do Stitch (MCP Hoje)", () => {
     expect(css).toContain("border: 1px solid #d8e6dc !important");
     expect(css).toMatch(/\.chip, \.emotion-chip \{[\s\S]*?padding: 8px 16px/);
     expect(css).toMatch(/\.factor-chip \{[\s\S]*?padding: 16px;/);
-    expect(css).toMatch(/\.emotion-chip\[aria-pressed="true"\][\s\S]*?background: #d8f0df !important; border: 1px solid #3d674d !important/);
+    expect(css).toMatch(/\.emotion-chip\[aria-pressed="true"\][\s\S]*?background: #d8f0df !important; border: 1px solid #C98A9B !important/);
   });
   it("barra INLINE h-20 branca border-t, item gap4 ícone22 label12/16 w600, ativo só verde FILL, sem regra de barra em folha", () => {
     const layout = fs.readFileSync(path.join(import.meta.dirname, "../routes/aura-layout.tsx"), "utf8");
@@ -117,7 +117,7 @@ describe("botões e barra LITERAIS do Stitch (MCP Hoje)", () => {
     expect(layout).toContain("fontSize: 22, lineHeight:");
     expect(layout).toContain("fontSize: 12, lineHeight:");
     expect(layout).toContain("fontWeight: 600");
-    expect(layout).toContain('color: isActive ? "#3d674d" : "#5c665e"');
+    expect(layout).toContain('color: isActive ? "#C98A9B" : "#5c665e"');
     expect(layout).toContain(`fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0"`);
     for (const sheet of ["stitch-shell.css", "aura.css", "editorial.css"]) {
       const text = fs.readFileSync(path.join(import.meta.dirname, sheet), "utf8");
@@ -129,7 +129,7 @@ describe("botões e barra LITERAIS do Stitch (MCP Hoje)", () => {
     expect(layout).toContain("marginTop: -24");
     expect(layout).toContain('flex: "0 0 64px", width: 64');
     expect(layout).toContain('borderRadius: 9999, background: "#fffdf9"');
-    expect(layout).toContain('border: "2px solid #88b696"');
+    expect(layout).toContain('border: "2px solid #D8B7C8"');
     expect(layout).toContain("width: 48, height: 48");
     expect(layout).toContain('fill="#FFFDF9"');
     expect(layout).toContain('fill="#FDB2BF"');

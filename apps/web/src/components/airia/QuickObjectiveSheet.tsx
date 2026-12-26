@@ -27,9 +27,9 @@ import {
 
 // Acesso rápido do centro (mascote): falar ou escrever, a Airia monta o
 // objetivo e a pessoa confirma. Sem passar por check-in em nenhum passo.
-// Visual Stitch inline, igual ao Diário/Hoje: verde #3d674d, creme #fffdf9,
-// sage #88b696, Plus Jakarta Sans, raio 24/pílula.
-const FONT = "'Plus Jakarta Sans', sans-serif";
+// Visual Stitch inline, igual ao Diário/Hoje: verde #C98A9B, creme #fffdf9,
+// sage #D8B7C8, Quicksand, raio 24/pílula.
+const FONT = "'Quicksand', sans-serif";
 
 export function QuickObjectiveSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const l = useLocalizedCopy();
@@ -230,7 +230,7 @@ export function QuickObjectiveSheet({ open, onClose }: { open: boolean; onClose:
             width: "100%", boxSizing: "border-box", marginTop: 16, resize: "none",
             borderRadius: 24, border: "1.5px solid #e7e1df", background: "#ffffff",
             padding: "14px 16px", fontSize: 15, lineHeight: 1.5, color: "#1d1b1a",
-            fontFamily: FONT, outlineColor: "#88b696",
+            fontFamily: FONT, outlineColor: "#D8B7C8",
           }}
         />
         {isRecording && (
@@ -241,7 +241,7 @@ export function QuickObjectiveSheet({ open, onClose }: { open: boolean; onClose:
 
         {preview && (
           <div style={{ marginTop: 16, background: "#ffffff", border: "1px solid #f2edeb", borderRadius: 24, padding: "16px 18px", boxShadow: "0 8px 24px rgba(87,66,61,.05)" }}>
-            <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
+            <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B" }}>
               {l("Objetivo montado", "Goal built")}
             </p>
             <p style={{ margin: "6px 0 0", fontSize: 18, fontWeight: 800, color: "#1d1b1a", lineHeight: 1.3 }}>{previewTitle}</p>
@@ -254,7 +254,7 @@ export function QuickObjectiveSheet({ open, onClose }: { open: boolean; onClose:
                   <li key={`${step.title}-${index}`} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.45, color: "#1d1b1a" }}>
                     <span aria-hidden="true" style={{
                       flexShrink: 0, width: 22, height: 22, borderRadius: 999, marginTop: 1,
-                      background: "#d8f0df", color: "#254f36", fontSize: 12, fontWeight: 800,
+                      background: "#d8f0df", color: "#7A4658", fontSize: 12, fontWeight: 800,
                       display: "flex", alignItems: "center", justifyContent: "center",
                     }}>{index + 1}</span>
                     <span style={{ flex: 1 }}>{step.title}</span>
@@ -296,9 +296,9 @@ export function QuickObjectiveSheet({ open, onClose }: { open: boolean; onClose:
               aria-label={isRecording ? l("Parar de falar", "Stop speaking") : l("Falar meu objetivo", "Speak my goal")}
               style={{
                 flex: "0 0 auto", minHeight: 56, padding: "0 20px", borderRadius: 999, cursor: "pointer",
-                border: "1.5px solid #88b696",
-                background: isRecording ? "#3d674d" : "#ffffff",
-                color: isRecording ? "#ffffff" : "#254f36",
+                border: "1.5px solid #D8B7C8",
+                background: isRecording ? "#C98A9B" : "#ffffff",
+                color: isRecording ? "#ffffff" : "#7A4658",
                 fontSize: 15, fontWeight: 800, fontFamily: FONT,
                 display: "flex", alignItems: "center", gap: 8,
               }}
@@ -315,9 +315,9 @@ export function QuickObjectiveSheet({ open, onClose }: { open: boolean; onClose:
               style={{
                 flex: 1, minHeight: 56, border: 0, borderRadius: 999,
                 cursor: clean.length < 2 || busy ? "default" : "pointer",
-                background: "#3d674d", color: "#ffffff", fontSize: 16, fontWeight: 800, fontFamily: FONT,
+                background: "#C98A9B", color: "#ffffff", fontSize: 16, fontWeight: 800, fontFamily: FONT,
                 opacity: clean.length < 2 || busy ? 0.45 : 1,
-                boxShadow: "0 10px 24px rgba(61,103,77,.22)",
+                boxShadow: "0 10px 24px rgba(201,138,155,.22)",
               }}
             >
               {busy === "save" ? l("Criando…", "Creating…") : l("Criar objetivo", "Create goal")}
@@ -330,9 +330,9 @@ export function QuickObjectiveSheet({ open, onClose }: { open: boolean; onClose:
               style={{
                 flex: 1, minHeight: 56, border: 0, borderRadius: 999,
                 cursor: clean.length < 2 || busy ? "default" : "pointer",
-                background: "#3d674d", color: "#ffffff", fontSize: 16, fontWeight: 800, fontFamily: FONT,
+                background: "#C98A9B", color: "#ffffff", fontSize: 16, fontWeight: 800, fontFamily: FONT,
                 opacity: clean.length < 2 || busy ? 0.45 : 1,
-                boxShadow: "0 10px 24px rgba(61,103,77,.22)",
+                boxShadow: "0 10px 24px rgba(201,138,155,.22)",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
               }}
             >
@@ -347,7 +347,7 @@ export function QuickObjectiveSheet({ open, onClose }: { open: boolean; onClose:
           onClick={() => { tapHaptic(); onClose(); navigate("/goals"); }}
           style={{
             display: "block", margin: "14px auto 0", background: "none", border: 0, cursor: "pointer",
-            fontSize: 13.5, fontWeight: 700, color: "#3d674d", fontFamily: FONT, padding: 6,
+            fontSize: 13.5, fontWeight: 700, color: "#C98A9B", fontFamily: FONT, padding: 6,
           }}
         >
           {l("Ver meus objetivos", "See my goals")}

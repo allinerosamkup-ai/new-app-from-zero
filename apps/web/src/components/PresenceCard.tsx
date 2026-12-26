@@ -37,10 +37,10 @@ export function PresenceCard({ checkinHistory }: { checkinHistory: CheckinEntry[
       }}
     >
       <AiriaMascot motion={retention.checkedToday ? "action" : "listen"} size={30} decorative />
-      <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 700, color: "#254f36", lineHeight: 1.35 }}>
+      <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 700, color: "#7A4658", lineHeight: 1.35 }}>
         {label}<span style={{ fontWeight: 600, color: "#57423d" }}>{suffix}</span>
       </span>
-      <span aria-hidden="true" style={{ color: "#3d674d", fontWeight: 800 }}>›</span>
+      <span aria-hidden="true" style={{ color: "#C98A9B", fontWeight: 800 }}>›</span>
     </button>
   );
 }

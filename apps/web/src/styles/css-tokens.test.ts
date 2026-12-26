@@ -170,7 +170,7 @@ describe("tokens CSS", () => {
    * distante do verde), marrom de texto (claro demais para o corte) e as cores
    * de marca do Google.
    */
-  it("não há salmão nem rosa cravado fora do tema de fase aprovado", () => {
+  it("não há salmão cravado fora da rosa pastel aprovada", () => {
     const cravadas: string[] = [];
 
     for (const arquivo of cssCarregado()) {
@@ -181,6 +181,7 @@ describe("tokens CSS", () => {
         const isApprovedFlowPhaseGlow = relativo === "styles/globals.css"
           && linha.includes("--phase-aura-glow: rgba(217, 130, 116, 0.26)");
         if (isApprovedFlowPhaseGlow) return;
+        if (linha.includes("rgba(201,138,155") || linha.includes("rgba(201, 138, 155")) return; // rosa pastel aprovada 26/12
 
         for (const match of linha.matchAll(/rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/g)) {
           const [r, g, b] = [Number(match[1]), Number(match[2]), Number(match[3])];
@@ -196,7 +197,7 @@ describe("tokens CSS", () => {
     expect(cravadas).toEqual([]);
   }, 20_000);
 
-  it("os apelidos de compatibilidade continuam apontando para o verde, nunca para rosa", () => {
+  it("apelidos de compatibilidade apontam para a rosa pastel aprovada, sem verde forte", () => {
     const aura = fs.readFileSync(path.join(SRC, "styles/aura.css"), "utf8");
     // Os alias existem para não quebrar código antigo. Se algum voltar a receber
     // valor literal, é rosa reentrando pela porta de trás.

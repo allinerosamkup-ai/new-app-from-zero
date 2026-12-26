@@ -24,7 +24,7 @@ const C = {
   bg: "#FEF8F6",
   ink: "#1D1B1A",
   variant: "#57423D",
-  sage: "#3D674D",
+  sage: "#C98A9B",
   mint: "#D8F0DF",
   low: "#F8F2F0",
   outlineVariant: "#DEC0B9",
@@ -70,7 +70,7 @@ const primaryStyle: CSSProperties = {
   lineHeight: "20px",
   letterSpacing: "0.1px",
   cursor: "pointer",
-  boxShadow: "0 8px 20px rgba(61,103,77,0.28)",
+  boxShadow: "0 8px 20px rgba(201,138,155,0.28)",
   transition: colorTransition,
 };
 
@@ -252,7 +252,7 @@ export function LoginPage() {
         minHeight: "100dvh",
         background: C.bg,
         color: C.ink,
-        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        fontFamily: "'Quicksand', sans-serif",
         display: "flex",
         justifyContent: "center",
       }}

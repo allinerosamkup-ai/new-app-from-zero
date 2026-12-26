@@ -5,8 +5,8 @@
   gap: 10px;
   padding: 18px 12px;
   text-align: center;
-  color: #3d674d;
-  font-family: "Plus Jakarta Sans", sans-serif;
+  color: #C98A9B;
+  font-family: "Quicksand", sans-serif;
 }
 .ai-loading--compact {
   flex-direction: row;
@@ -34,7 +34,7 @@
   animation: ai-loading-dot 1.2s ease-in-out infinite;
 }
 .ai-loading__dots i:nth-child(2) { background: #f0a8b2; animation-delay: 0.18s; }
-.ai-loading__dots i:nth-child(3) { background: #3d674d; animation-delay: 0.36s; }
+.ai-loading__dots i:nth-child(3) { background: #C98A9B; animation-delay: 0.36s; }
 @keyframes ai-loading-breathe {
   0%, 100% { transform: scale(1); opacity: 0.92; }
   50% { transform: scale(1.07); opacity: 1; }

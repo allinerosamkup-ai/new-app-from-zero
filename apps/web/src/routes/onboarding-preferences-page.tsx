@@ -88,7 +88,7 @@ export function OnboardingPreferencesPage() {
         <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--accent-peach)", marginBottom: 4 }}>
           {t("onboarding.step", { current: STEP, total: TOTAL })}
         </p>
-        <h1 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", lineHeight: 1.25, marginBottom: 6 }}>
+        <h1 style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", lineHeight: 1.25, marginBottom: 6 }}>
           {t("onboarding.preferences.title")}
         </h1>
         <p style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.55, marginBottom: 6 }}>
@@ -162,7 +162,7 @@ export function OnboardingPreferencesPage() {
                     fontSize: 12,
                     fontWeight: active ? 800 : 600,
                     cursor: "pointer",
-                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    fontFamily: "'Quicksand', sans-serif",
                   }}
                 >
                   {opt.label}
@@ -197,7 +197,7 @@ export function OnboardingPreferencesPage() {
                         fontSize: 12,
                         fontWeight: active ? 800 : 600,
                         cursor: "pointer",
-                        fontFamily: "'Plus Jakarta Sans', sans-serif",
+                        fontFamily: "'Quicksand', sans-serif",
                       }}
                     >
                       {opt.label}
@@ -217,7 +217,7 @@ export function OnboardingPreferencesPage() {
             width: "100%", height: 46,
             background: selected.size > 0 ? "linear-gradient(135deg, var(--accent-peach) 0%, var(--accent-peach-strong) 100%)" : "rgba(134,183,154,.3)",
             color: "#fff", border: "none", borderRadius: 16,
-            fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 14, fontWeight: 700,
+            fontFamily: "'Quicksand', sans-serif", fontSize: 14, fontWeight: 700,
             cursor: selected.size === 0 ? "not-allowed" : "pointer",
             boxShadow: selected.size > 0 ? "0 12px 24px rgba(169,210,187,.24)" : "none",
             marginBottom: 10, transition: "all 200ms",
@@ -227,7 +227,7 @@ export function OnboardingPreferencesPage() {
         </button>
         <button
           onClick={() => persistAndGo("/onboarding/done")}
-          style={{ width: "100%", height: 40, background: "none", border: "none", fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 13, color: "var(--text-3)", cursor: "pointer" }}
+          style={{ width: "100%", height: 40, background: "none", border: "none", fontFamily: "'Quicksand', sans-serif", fontSize: 13, color: "var(--text-3)", cursor: "pointer" }}
         >
           {t("onboarding.skip")}
         </button>

@@ -27,7 +27,7 @@ function HrvBadge({ hrv }: { hrv: number }) {
       background: cfg.bg, backdropFilter: "blur(8px)",
       fontSize: 10, fontWeight: 700, color: cfg.color,
       border: "1px solid rgba(255,255,255,.3)",
-      fontFamily: "'Plus Jakarta Sans', sans-serif",
+      fontFamily: "'Quicksand', sans-serif",
     }}>
       {cfg.emoji} HRV {cfg.label}
     </span>
@@ -64,14 +64,14 @@ export function PhaseHeader({ phase, dayOfPhase, totalDays, energia, hrv, userNa
 
       {/* Linha 1: saudação + fase */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-        <p style={{ fontSize: 13, color: "rgba(255,255,255,.85)", fontFamily: "'Plus Jakarta Sans', sans-serif", margin: 0 }}>
+        <p style={{ fontSize: 13, color: "rgba(255,255,255,.85)", fontFamily: "'Quicksand', sans-serif", margin: 0 }}>
           {userName ? `${l("Oi", "Hi")}, ${userName.split(" ")[0]}` : l("Seu momento", "Your moment")}
         </p>
         <PhaseBadge phase={phase} size="sm" style={{ background: "rgba(255,255,255,.25)", border: "1px solid rgba(255,255,255,.4)", color: "#fff" }} />
       </div>
 
       {/* Linha 2: dia do ciclo */}
-      <p style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 20, fontWeight: 800, color: "#fff", margin: "0 0 12px", lineHeight: 1.2 }}>
+      <p style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 20, fontWeight: 800, color: "#fff", margin: "0 0 12px", lineHeight: 1.2 }}>
         {l("Dia", "Day")} {dayOfPhase} {l("de", "of")} {totalDays}
       </p>
 
@@ -80,10 +80,10 @@ export function PhaseHeader({ phase, dayOfPhase, totalDays, energia, hrv, userNa
         {/* Energia */}
         <div style={{ flex: 1 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
-            <span style={{ fontSize: 10, color: "rgba(255,255,255,.75)", fontWeight: 700, letterSpacing: ".08em", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+            <span style={{ fontSize: 10, color: "rgba(255,255,255,.75)", fontWeight: 700, letterSpacing: ".08em", fontFamily: "'Quicksand', sans-serif" }}>
               {l("ENERGIA BIOLÓGICA", "BIOLOGICAL ENERGY")}
             </span>
-            <span style={{ fontSize: 12, color: "#fff", fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+            <span style={{ fontSize: 12, color: "#fff", fontWeight: 700, fontFamily: "'Quicksand', sans-serif" }}>
               {energia}/10
             </span>
           </div>

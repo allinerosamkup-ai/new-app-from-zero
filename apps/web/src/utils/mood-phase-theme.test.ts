@@ -29,12 +29,12 @@ describe("mood phase theme", () => {
     const accents = realPhases.map((phase) => MOOD_PHASE_THEME[phase].accent);
 
     expect(new Set(accents).size).toBe(realPhases.length);
-    expect(MOOD_PHASE_THEME.stable.accent).toBe("#88B696");
+    expect(MOOD_PHASE_THEME.stable.accent).toBe("#D8B7C8");
     // Sem terracota/âmbar: flowing sálvia, falling creme/rosa suave.
-    expect(MOOD_PHASE_THEME.flowing.accent).toBe("#7BA889");
+    expect(MOOD_PHASE_THEME.flowing.accent).toBe("#C9B8E8");
     expect(MOOD_PHASE_THEME.falling.accent).toBe("#D9A08F");
     Object.values(MOOD_PHASE_THEME).forEach((theme) => {
-      expect(theme.accentSolid).toBe("#3D674D");
+      expect(theme.accentSolid).toBe("#A85D72");
       expect([theme.accent, theme.accentSolid]).not.toContain("#D98274");
       expect([theme.accent, theme.accentSolid]).not.toContain("#A8493A");
     });
@@ -52,8 +52,8 @@ describe("mood phase theme", () => {
       "--phase-bg": "#FDF2F0",
       "--phase-accent": "#D98C7A",
       "--phase-accent-ink": "#38231E",
-      "--phase-accent-solid": "#3D674D",
-      "--phase-focus-ring": "#46634F",
+      "--phase-accent-solid": "#A85D72",
+      "--phase-focus-ring": "#9D5269",
     });
   });
 

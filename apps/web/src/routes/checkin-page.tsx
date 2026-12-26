@@ -204,7 +204,7 @@ function ChoiceButton({ active, onClick, children, ariaLabel, variant = "pill" }
       style={{
         minHeight: variant === "card" ? 56 : 46,
         borderRadius: variant === "card" ? 18 : 999,
-        border: `1.5px solid ${active ? "#88B696" : "#DEC0B9"}`,
+        border: `1.5px solid ${active ? "#D8B7C8" : "#DEC0B9"}`,
         background: active ? "#D8F0DF" : "#FFFFFF",
         color: "#1D1B1A",
         padding: variant === "card" ? "12px 10px" : "9px 16px",
@@ -239,7 +239,7 @@ function CollapsedExtras({ label, open, onToggle, controlsId, children }: {
           display: "inline-flex", alignItems: "center", gap: 6,
           border: 0, background: "transparent", padding: "6px 0",
           fontSize: 13, fontWeight: 700, fontFamily: "inherit",
-          color: "#3D674D", cursor: "pointer", textDecoration: "underline",
+          color: "#C98A9B", cursor: "pointer", textDecoration: "underline",
         }}
       >
         {label}
@@ -384,7 +384,7 @@ function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", e
           height: 34,
           margin: 0,
           cursor: "pointer",
-          accentColor: "#3D674D",
+          accentColor: "#C98A9B",
           background: "transparent",
           opacity: 1,
           // Sem isso o Android não repassa o arrasto horizontal para o input,
@@ -887,7 +887,7 @@ export function CheckinPage() {
               style={{
                 display: "inline-flex", alignItems: "center", gap: 6,
                 margin: "0 0 16px", padding: "7px 13px", borderRadius: 999,
-                background: "#D8F0DF", color: "#254F36",
+                background: "#D8F0DF", color: "#7A4658",
                 fontSize: 13, fontWeight: 700,
               }}
             >
@@ -1085,7 +1085,7 @@ export function CheckinPage() {
           >
             {(["positive", "negative"] as const).map((category) => (
               <div key={category} style={{ marginBottom: 16 }}>
-                <p style={{ margin: "0 0 9px", fontSize: 12, fontWeight: 800, color: category === "positive" ? "#3D674D" : "#7D444F" }}>
+                <p style={{ margin: "0 0 9px", fontSize: 12, fontWeight: 800, color: category === "positive" ? "#C98A9B" : "#7D444F" }}>
                   {category === "positive" ? l("O que ajudou", "What helped") : l("O que pesou", "What weighed on you")}
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -1365,7 +1365,7 @@ export function CheckinPage() {
             ao passo pendente, dizendo o que falta. */}
         {expressMode && step === 1 && (
           <div style={{ display: "grid", gap: 12 }}>
-            <button type="button" onClick={() => handleSubmit("express")} disabled={isSaving} style={{ width: "100%", minHeight: 60, borderRadius: 999, border: 0, background: "#3D674D", color: "#FFFFFF", fontSize: 17, fontWeight: 800, fontFamily: "inherit", cursor: "pointer" }}>
+            <button type="button" onClick={() => handleSubmit("express")} disabled={isSaving} style={{ width: "100%", minHeight: 60, borderRadius: 999, border: 0, background: "#C98A9B", color: "#FFFFFF", fontSize: 17, fontWeight: 800, fontFamily: "inherit", cursor: "pointer" }}>
               {isSaving ? l("Registrando...", "Saving...") : l("Concluir registro rápido", "Finish quick check-in")}
             </button>
             <button type="button" onClick={() => { tapHaptic(); setExpressMode(false); setStep(2); }} style={{ width: "100%", minHeight: 56, borderRadius: 999, border: "1.5px solid #DEC0B9", background: "#FFFFFF", color: "#1D1B1A", fontSize: 16, fontWeight: 800, fontFamily: "inherit", cursor: "pointer" }}>
@@ -1380,7 +1380,7 @@ export function CheckinPage() {
             onClick={() => { tapHaptic(); setSubmitError(null); setStep(step + 1); }}
             style={{
               width: "100%", minHeight: 60, borderRadius: 999, border: 0,
-              background: "#3D674D", color: "#FFFFFF",
+              background: "#C98A9B", color: "#FFFFFF",
               fontSize: 17, fontWeight: 800, fontFamily: "inherit", cursor: "pointer",
             }}
           >

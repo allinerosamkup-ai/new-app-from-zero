@@ -26,7 +26,7 @@ export function TermsPage() {
         minHeight: "100vh", 
         background: BRAND.bgLight, 
         color: BRAND.textWarm,
-        fontFamily: "'Plus Jakarta Sans', sans-serif"
+        fontFamily: "'Quicksand', sans-serif"
       }}
     >
       <div style={{ maxWidth: 800, margin: "0 auto", padding: "60px 24px" }}>

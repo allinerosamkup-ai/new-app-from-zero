@@ -193,8 +193,8 @@ export function AuraLayout() {
           gap: 4, flex: "1 1 0", minWidth: 44, minHeight: 0,
           padding: 0, margin: 0, background: "transparent", border: "none",
           borderRadius: 0, boxShadow: "none", cursor: "pointer",
-          color: isActive ? "#3d674d" : "#5c665e",
-          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          color: isActive ? "#C98A9B" : "#5c665e",
+          fontFamily: "'Quicksand', sans-serif",
         }}
         onClick={() => { tapHaptic(); navigate(item.route); }}
       >
@@ -340,7 +340,7 @@ export function AuraLayout() {
                     dismissOnboardingPrompt(true);
                     navigate("/comecar");
                   }}
-                  style={{ flex: 1, height: 32, border: "none", borderRadius: 10, background: "var(--cta-primary, #3d674d)", color: "#fff", fontSize: 11, fontWeight: 800, cursor: "pointer" }}
+                  style={{ flex: 1, height: 32, border: "none", borderRadius: 10, background: "var(--cta-primary, #C98A9B)", color: "#fff", fontSize: 11, fontWeight: 800, cursor: "pointer" }}
                 >
                   {t("onboarding.prompt.doNow")}
                 </button>
@@ -432,7 +432,7 @@ export function AuraLayout() {
             <div style={{ display: "flex", gap: 8 }}>
               <button
                 onClick={() => resolveFollowUp("done")}
-                style={{ flex: 1, height: 34, borderRadius: 9, border: "none", background: "var(--cta-primary, #3d674d)", color: "white", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                style={{ flex: 1, height: 34, borderRadius: 9, border: "none", background: "var(--cta-primary, #C98A9B)", color: "white", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
               >
                 {t("alerts.doneButton")}
               </button>
@@ -498,7 +498,7 @@ export function AuraLayout() {
             marginTop: -24, padding: 0,
             display: "flex", alignItems: "center", justifyContent: "center",
             borderRadius: 9999, background: "#fffdf9",
-            border: "2px solid #88b696",
+            border: "2px solid #D8B7C8",
             boxShadow: "0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1)",
             cursor: "pointer",
           }}

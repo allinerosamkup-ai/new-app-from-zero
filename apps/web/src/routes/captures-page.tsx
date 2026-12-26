@@ -57,7 +57,7 @@ export function CapturesPage() {
         <p style={{ margin: "0 0 5px", color: "var(--accent-peach-ink)", fontSize: 10, fontWeight: 800, letterSpacing: ".13em", textTransform: "uppercase" }}>
           {t("captures.kicker", "Capturado pela Airia")}
         </p>
-        <h1 style={{ margin: 0, color: "var(--text-1)", fontSize: 24, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+        <h1 style={{ margin: 0, color: "var(--text-1)", fontSize: 24, fontFamily: "'Quicksand', sans-serif" }}>
           {t("captures.title", "Notas e checklists")}
         </h1>
         <p style={{ margin: "7px 0 0", color: "var(--text-2)", fontSize: 13, lineHeight: 1.5 }}>

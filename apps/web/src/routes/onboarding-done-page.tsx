@@ -106,7 +106,7 @@ export function OnboardingDonePage() {
         </div>
 
         <h1 style={{
-          fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 26, fontWeight: 800,
+          fontFamily: "'Quicksand', sans-serif", fontSize: 26, fontWeight: 800,
           color: "var(--text-1)", marginBottom: 10, lineHeight: 1.25,
           animation: "fade-up 0.6s ease 0.2s both",
         }}>
@@ -177,7 +177,7 @@ export function OnboardingDonePage() {
             width: "100%", height: 50,
             background: "linear-gradient(135deg, #5A7A64 0%, #4E6B57 100%)",
             color: "#fff", border: "none", borderRadius: 16,
-            fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 14, fontWeight: 700,
+            fontFamily: "'Quicksand', sans-serif", fontSize: 14, fontWeight: 700,
             cursor: submitting ? "wait" : "pointer", boxShadow: "0 14px 26px rgba(90,122,100,.18)",
             opacity: submitting ? 0.72 : 1,
             animation: "fade-up 0.6s ease 0.65s both",
