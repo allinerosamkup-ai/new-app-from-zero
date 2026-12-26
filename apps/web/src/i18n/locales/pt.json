@@ -626,7 +626,7 @@
   },
   "journal": {
     "title": "Diário",
-    "placeholder": "O que vamos organizar agora?",
+    "placeholder": "Fale ou escreva como você está…",
     "auraReady": "pronta",
     "noCommitment": "Sem compromisso sugerido para este fechamento.",
     "firstSession": "Começar primeira sessão",

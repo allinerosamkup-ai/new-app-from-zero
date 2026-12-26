@@ -65,6 +65,8 @@ import {
 import { getActivationState } from "../features/aura/activation";
 import { NotificationPromptBanner } from "../components/NotificationPromptBanner";
 import { PresenceCard } from "../components/PresenceCard";
+import { AdaptiveDayLine } from "../components/airia/AdaptiveDayLine";
+import { StateReportCard } from "../components/airia/StateReportCard";
 import { PresenceAnchorSheet } from "../components/airia/PresenceAnchorSheet";
 import { FirstDayTour } from "../components/airia/FirstDayTour";
 import {
@@ -1102,34 +1104,86 @@ export function HomePage() {
   ]);
   const displayName = homeDisplayName(state.name);
   const quickAccessSection = (
-    <>
-            <p className="aura-section-kicker">{t("home.quickAccess")}</p>
-      <div className="shortcut-grid">
-        <button className="shortcut-card" onClick={() => selectNextStep("journal", "quick_action", "/journal")}>
-          <div className="icon-badge shortcut-icon shortcut-icon-journal">
-            <MessageSquareText size={18} color="var(--cta-primary, #3d674d)" />
-          </div>
-          <span className="shortcut-label">{t("nav.journal")}</span>
-          <span className="shortcut-sub">{t("home.talkToAi")}</span>
-        </button>
-        <button className="shortcut-card" onClick={() => selectNextStep("patterns", "quick_action", "/insights")}>
-          <div className="icon-badge shortcut-icon shortcut-icon-insights">
-            <Activity size={18} color="var(--atomic-tangerine)" />
-          </div>
-                    <span className="shortcut-label">{t("nav.insights")}</span>
-          <span className="shortcut-sub">{t("home.harmony")}</span>
-        </button>
-        <button className="shortcut-card" onClick={() => selectNextStep("goals", "quick_action", "/goals")}>
-          <div className="icon-badge shortcut-icon shortcut-icon-goals">
-            <Target size={18} color="var(--sweet-mint)" />
-          </div>
-          <span className="shortcut-label">{t("home.objectives")}</span>
-                    <span className="shortcut-sub">{t("home.yourGoals")}</span>
-        </button>
+    <section
+      aria-label={t("home.quickAccess")}
+      style={{
+        background: "#ffffff",
+        border: "1px solid #e7e1df",
+        borderRadius: 24,
+        padding: "20px 18px",
+        boxSizing: "border-box",
+        width: "100%",
+      }}
+    >
+      <p style={{ margin: "0 0 14px", fontSize: 12, lineHeight: 1.4, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
+        {t("home.quickAccess")}
+      </p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
+        {[
+          {
+            key: "journal",
+            icon: <MessageSquareText size={19} color="#3d674d" />,
+            iconBg: "#d8f0df",
+            label: t("nav.journal"),
+            sub: t("home.talkToAi"),
+            onClick: () => selectNextStep("journal", "quick_action", "/journal"),
+          },
+          {
+            key: "insights",
+            icon: <Activity size={19} color="#8a5a12" />,
+            iconBg: "#fdeec9",
+            label: t("nav.insights"),
+            sub: t("home.harmony"),
+            onClick: () => selectNextStep("patterns", "quick_action", "/insights"),
+          },
+          {
+            key: "goals",
+            icon: <Target size={19} color="#51212b" />,
+            iconBg: "#ffd9de",
+            label: t("home.objectives"),
+            sub: t("home.yourGoals"),
+            onClick: () => selectNextStep("goals", "quick_action", "/goals"),
+          },
+        ].map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            onClick={item.onClick}
+            style={{
+              appearance: "none",
+              WebkitAppearance: "none",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "flex-start",
+              gap: 7,
+              minWidth: 0,
+              minHeight: 112,
+              padding: "16px 8px 14px",
+              borderRadius: 20,
+              border: "1px solid #e7e1df",
+              background: "#fef8f6",
+              color: "#1d1b1a",
+              cursor: "pointer",
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              textAlign: "center",
+              boxSizing: "border-box",
+            }}
+          >
+            <span style={{ display: "grid", placeItems: "center", width: 42, height: 42, borderRadius: "50%", background: item.iconBg, flexShrink: 0 }}>
+              {item.icon}
+            </span>
+            <span style={{ display: "block", fontSize: 13, lineHeight: 1.3, fontWeight: 800, overflowWrap: "anywhere" }}>
+              {item.label}
+            </span>
+            <span style={{ display: "block", fontSize: 11, lineHeight: 1.4, fontWeight: 600, color: "#57423d", overflowWrap: "anywhere" }}>
+              {item.sub}
+            </span>
+          </button>
+        ))}
       </div>
-    </>
+    </section>
   );
-
   // ── Hierarquia da Home: frase do estado → uma próxima ação → gráfico ──
   const homeStateSentence = latestTodayCheckin
     ? l(
@@ -1719,24 +1773,25 @@ export function HomePage() {
             boxShadow: "0 10px 24px color-mix(in srgb, var(--phase-accent) 12%, transparent)",
           }}
         >
-          <div className="chart-header" style={{ alignItems: "flex-start", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <TrendingUp size={14} color="var(--horizon)" />
-              <span className="chart-title">{l("Seu humor e sua energia", "Your mood and energy")}</span><span className="stitch-zone-chip">{l("Zona boa: 7 ou mais", "Good zone: 7 or more")}</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, minWidth: 0 }}>
+              <TrendingUp size={16} color="#3d674d" style={{ flexShrink: 0 }} />
+              <span style={{ fontSize: 18, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", overflowWrap: "anywhere" }}>{l("Seu humor e sua energia", "Your mood and energy")}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", padding: "6px 12px", borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 12, lineHeight: 1.3, fontWeight: 800, whiteSpace: "nowrap" }}>{l("Zona boa: 7 ou mais", "Good zone: 7 or more")}</span>
             </div>
-            <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>
+            <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px 14px" }}>
+              <span style={{ fontSize: 12, lineHeight: 1.45, color: "#57423d", fontWeight: 600 }}>
                 {homeChartSubtitle}
               </span>
-              <div className="chart-legend" style={{ gap: 18, display: "flex", alignItems: "center" }}>
-                <div className="legend-item" style={{ fontSize: 11 }}>
-                  <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--horizon)", display: "inline-block" }} />
-                  {l("Humor", "Mood")}
-                </div>
-                <div className="legend-item" style={{ fontSize: 11 }}>
-                  <span style={{ width: 10, height: 2, background: "var(--olive)", opacity: 0.7, display: "inline-block" }} />
-                  {l("Energia", "Energy")}
-                </div>
+              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "6px 16px" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12, lineHeight: 1.4, fontWeight: 700, color: "#32302f", whiteSpace: "nowrap" }}>
+                  <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: "50%", background: "#3d674d", display: "inline-block", flexShrink: 0 }} />
+                  <span>{l("Humor", "Mood")}</span>
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12, lineHeight: 1.4, fontWeight: 700, color: "#32302f", whiteSpace: "nowrap" }}>
+                  <span aria-hidden="true" style={{ width: 14, height: 3, borderRadius: 999, background: "#88b696", display: "inline-block", flexShrink: 0 }} />
+                  <span>{l("Energia", "Energy")}</span>
+                </span>
               </div>
             </div>
           </div>
@@ -2103,9 +2158,18 @@ export function HomePage() {
                   })}
                 </svg>
 
-                <p style={{ fontSize: 12, color: "var(--text-2)", textAlign: "center", margin: "10px 0 0", lineHeight: 1.5, fontWeight: 700 }}>
-                  {l(`Médias na janela: Humor ${formatRecordedScore(monthlySummary.mood)} · Energia ${formatRecordedScore(monthlySummary.energy)}`, `Window averages: Mood ${formatRecordedScore(monthlySummary.mood)} · Energy ${formatRecordedScore(monthlySummary.energy)}`)}
-                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 8, marginTop: 14 }}>
+                  <span style={{ fontSize: 12, lineHeight: 1.4, fontWeight: 700, color: "#57423d" }}>{l("Médias na janela", "Window averages")}</span>
+                  {[
+                    { label: l("Humor", "Mood"), value: formatRecordedScore(monthlySummary.mood) },
+                    { label: l("Energia", "Energy"), value: formatRecordedScore(monthlySummary.energy) },
+                  ].map((item) => (
+                    <span key={item.label} style={{ display: "inline-flex", alignItems: "baseline", gap: 7, padding: "8px 13px", borderRadius: 999, background: "#eff9f1", border: "1px solid #d8f0df", whiteSpace: "nowrap" }}>
+                      <span style={{ fontSize: 12, lineHeight: 1.3, fontWeight: 700, color: "#254f36" }}>{item.label}</span>
+                      <strong style={{ fontSize: 15, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontVariantNumeric: "tabular-nums" }}>{item.value}</strong>
+                    </span>
+                  ))}
+                </div>
 
                 {(() => {
                   // Conta fases visíveis no período mensal
@@ -2116,38 +2180,62 @@ export function HomePage() {
                   });
                   const topPhases = Array.from(phaseCounts.entries())
                     .sort((a, b) => b[1] - a[1])
-                    .slice(0, 6)
-                    .map(([p]) => p);
+                    .slice(0, 6);
                   return (
                     <div style={{
                       display: "flex",
-                      gap: 4,
-                      marginTop: 9,
+                      gap: 8,
+                      marginTop: 14,
                       justifyContent: "center",
+                      alignItems: "center",
                       flexWrap: "wrap",
-                      padding: "5px 6px",
-                      borderRadius: 14,
-                      background: "rgba(255,255,255,.62)",
-                      border: "1px solid rgba(74,59,55,.06)",
+                      padding: "14px 12px",
+                      borderRadius: 20,
+                      background: "#fef8f6",
+                      border: "1px solid #e7e1df",
+                      boxSizing: "border-box",
                     }}>
-                      {topPhases.map(p => (
+                      {topPhases.map(([p, count]) => (
                         <button
                           key={p}
                           type="button"
                           onClick={() => setPhaseLegendOpen(true)}
                           style={{
-                            display: "flex", alignItems: "center", gap: 4,
-                            fontSize: 12, color: "var(--text-2)", fontWeight: 800,
-                            background: "transparent",
-                            border: "none",
-                            padding: "2px 4px", borderRadius: 999,
+                            appearance: "none",
+                            WebkitAppearance: "none",
+                            display: "inline-flex", alignItems: "center", gap: 7,
+                            minHeight: 38,
+                            fontSize: 12, lineHeight: 1.3, color: "#32302f", fontWeight: 800,
+                            background: "#ffffff",
+                            border: "1px solid #e7e1df",
+                            padding: "8px 13px", borderRadius: 999,
                             cursor: "pointer",
-                            fontFamily: "var(--font-sans, sans-serif)",
+                            fontFamily: "'Plus Jakarta Sans', sans-serif",
+                            whiteSpace: "nowrap",
                           }}
                         >
-                          {PHASE_CONFIG[p].emoji} {t(`phases.${p}.label`, PHASE_CONFIG[p].label)}
+                          <span aria-hidden="true">{PHASE_CONFIG[p].emoji}</span>
+                          <span>{t(`phases.${p}.label`, PHASE_CONFIG[p].label)}</span>
+                          <span style={{ color: "#57423d", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{count} {count === 1 ? l("dia", "day") : l("dias", "days")}</span>
                         </button>
                       ))}
+                      <button
+                        type="button"
+                        onClick={() => setPhaseLegendOpen(true)}
+                        style={{
+                          appearance: "none",
+                          WebkitAppearance: "none",
+                          display: "inline-flex", alignItems: "center", gap: 6,
+                          minHeight: 38,
+                          padding: "8px 16px", borderRadius: 999,
+                          border: 0, background: "#3d674d", color: "#ffffff",
+                          fontSize: 12, lineHeight: 1.3, fontWeight: 800,
+                          cursor: "pointer", whiteSpace: "nowrap",
+                          fontFamily: "'Plus Jakarta Sans', sans-serif",
+                        }}
+                      >
+                        {t("phases.viewAllShort")} →
+                      </button>
                     </div>
                   );
                 })()}
@@ -2277,38 +2365,62 @@ export function HomePage() {
                   });
                   const topPhases = Array.from(phaseCounts.entries())
                     .sort((a, b) => b[1] - a[1])
-                    .slice(0, 4)
-                    .map(([p]) => p);
+                    .slice(0, 4);
                   return (
                     <div style={{
                       display: "flex",
-                      gap: 4,
-                      marginTop: 10,
+                      gap: 8,
+                      marginTop: 14,
                       justifyContent: "center",
+                      alignItems: "center",
                       flexWrap: "wrap",
-                      padding: "5px 6px",
-                      borderRadius: 14,
-                      background: "rgba(255,255,255,.62)",
-                      border: "1px solid rgba(74,59,55,.06)",
+                      padding: "14px 12px",
+                      borderRadius: 20,
+                      background: "#fef8f6",
+                      border: "1px solid #e7e1df",
+                      boxSizing: "border-box",
                     }}>
-                      {topPhases.map(p => (
+                      {topPhases.map(([p, count]) => (
                         <button
                           key={p}
                           type="button"
                           onClick={() => setPhaseLegendOpen(true)}
                           style={{
-                            display: "flex", alignItems: "center", gap: 4,
-                            fontSize: 9.5, color: PHASE_CONFIG[p].color, fontWeight: 800,
-                            background: "transparent",
-                            border: "none",
-                            padding: "2px 4px", borderRadius: 999,
+                            appearance: "none",
+                            WebkitAppearance: "none",
+                            display: "inline-flex", alignItems: "center", gap: 7,
+                            minHeight: 38,
+                            fontSize: 12, lineHeight: 1.3, color: "#32302f", fontWeight: 800,
+                            background: "#ffffff",
+                            border: "1px solid #e7e1df",
+                            padding: "8px 13px", borderRadius: 999,
                             cursor: "pointer",
-                            fontFamily: "var(--font-sans, sans-serif)",
+                            fontFamily: "'Plus Jakarta Sans', sans-serif",
+                            whiteSpace: "nowrap",
                           }}
                         >
-                          {PHASE_CONFIG[p].emoji} {t(`phases.${p}.label`, PHASE_CONFIG[p].label)}
+                          <span aria-hidden="true">{PHASE_CONFIG[p].emoji}</span>
+                          <span>{t(`phases.${p}.label`, PHASE_CONFIG[p].label)}</span>
+                          <span style={{ color: "#57423d", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{count} {count === 1 ? l("dia", "day") : l("dias", "days")}</span>
                         </button>
                       ))}
+                      <button
+                        type="button"
+                        onClick={() => setPhaseLegendOpen(true)}
+                        style={{
+                          appearance: "none",
+                          WebkitAppearance: "none",
+                          display: "inline-flex", alignItems: "center", gap: 6,
+                          minHeight: 38,
+                          padding: "8px 16px", borderRadius: 999,
+                          border: 0, background: "#3d674d", color: "#ffffff",
+                          fontSize: 12, lineHeight: 1.3, fontWeight: 800,
+                          cursor: "pointer", whiteSpace: "nowrap",
+                          fontFamily: "'Plus Jakarta Sans', sans-serif",
+                        }}
+                      >
+                        {t("phases.viewAllShort")} →
+                      </button>
                     </div>
                   );
                 })()}
@@ -2346,6 +2458,9 @@ export function HomePage() {
           <PresenceCard checkinHistory={state.checkinHistory || []} />
         )}
 
+        <AdaptiveDayLine />
+        <StateReportCard variant="compact" />
+
         {quickAccessSection}
 
         {/* ── Banner de notificação contextual ── */}
@@ -2379,16 +2494,16 @@ export function HomePage() {
               : l("Faça um check-in para a Airia calibrar seu ritmo de hoje.", "Do a check-in so Airia can calibrate today's rhythm.");
 
           return (
-            <div className="home-cycle-card" style={{ border: `1.5px solid ${isUrgent ? cfg.color : phaseColor}33`, marginBottom: "calc(var(--a) * 1.1)" }}>
-              <div className="home-cycle-rail" style={{ background: isUrgent ? cfg.color : phaseColor }} />
-              <div className="home-cycle-content">
-                <div className="home-cycle-header" style={{ alignItems: "flex-start" }}>
+            <div style={{ position: "relative", overflow: "hidden", background: "#ffffff", border: `1px solid ${isUrgent ? cfg.color : phaseColor}33`, borderRadius: 24, padding: "20px 18px 20px 22px", marginBottom: 12, boxSizing: "border-box", width: "100%" }}>
+              <div aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 5, background: isUrgent ? cfg.color : phaseColor }} />
+              <div>
+                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "12px 14px", marginBottom: 10 }}>
                   <div style={{ minWidth: 0 }}>
-                    <span className="home-cycle-kicker">{currentCanonicalObservation ? t("home.rhythmToday") : l("Seu ritmo registrado", "Your recorded rhythm")}</span>
-                    <div className="home-cycle-phase" style={{ marginTop: 8, marginBottom: 0 }}>
-                      <span className="home-cycle-emoji">{hasCycleData ? cycleReport.phaseEmoji : mood.emoji}</span>
+                    <span style={{ display: "block", fontSize: 12, lineHeight: 1.4, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>{currentCanonicalObservation ? t("home.rhythmToday") : l("Seu ritmo registrado", "Your recorded rhythm")}</span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, minWidth: 0 }}>
+                      <span aria-hidden="true" style={{ fontSize: 28, lineHeight: 1, flexShrink: 0 }}>{hasCycleData ? cycleReport.phaseEmoji : mood.emoji}</span>
                       <div style={{ minWidth: 0 }}>
-                        <p className="home-cycle-title" style={{ margin: 0 }}>
+                        <p style={{ margin: 0, fontSize: 20, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", overflowWrap: "anywhere" }}>
                           {hasCycleData
                             ? l(`${cycleReport.daysInPhase} dia${cycleReport.daysInPhase !== 1 ? "s" : ""} nesta fase`, `${cycleReport.daysInPhase} ${cycleReport.daysInPhase === 1 ? "day" : "days"} in this phase`)
                             : l("Ainda calibrando", "Still calibrating")}
@@ -2402,15 +2517,15 @@ export function HomePage() {
                           </p>
                         )}
                         {!hasCycleData && (
-                          <p className="home-cycle-subtitle">
+                          <p style={{ margin: "4px 0 0", fontSize: 12, lineHeight: 1.45, color: "#57423d" }}>
                             {l("A Home fica mais precisa depois do primeiro check-in", "Home becomes more accurate after your first check-in")}
                           </p>
                         )}
                       </div>
                     </div>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                    <span className="home-cycle-score" style={{ background: `${isUrgent ? cfg.color : phaseColor}18`, color: isUrgent ? cfg.color : phaseColor }}>
+                  <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, minWidth: 0 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", padding: "8px 13px", borderRadius: 999, background: "#eff9f1", border: "1px solid #d8f0df", color: "#254f36", fontSize: 12, lineHeight: 1.35, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
                       {l(formatStabilityStatus(score), `Stability ${score >= 80 ? "very high" : score >= 60 ? "moderate" : score >= 40 ? "low" : score >= 20 ? "very low" : "critical"} · ${score}/100`)}
                     </span>
                     <button
@@ -2420,11 +2535,18 @@ export function HomePage() {
                       aria-label={autonomyExpanded ? l("Recolher detalhes do ritmo", "Collapse rhythm details") : l("Ver detalhes do ritmo", "View rhythm details")}
                       title={autonomyExpanded ? l("Recolher detalhes", "Collapse details") : l("Ver detalhes", "View details")}
                       style={{
+                        appearance: "none",
+                        WebkitAppearance: "none",
+                        display: "grid",
+                        placeItems: "center",
                         width: 44,
                         height: 44,
-                        borderRadius: 14,
-                        border: `1px solid ${(isUrgent ? cfg.color : phaseColor)}33`,
-                        background: "rgba(255,255,255,.72)",
+                        flexShrink: 0,
+                        borderRadius: "50%",
+                        border: "1px solid #e7e1df",
+                        background: "#fef8f6",
+                        cursor: "pointer",
+                        padding: 0,
                       }}
                     >
                       <svg
@@ -2442,7 +2564,7 @@ export function HomePage() {
                   </div>
                 </div>
 
-                <p className="home-cycle-copy" style={{ marginTop: 10 }}>
+                <p style={{ margin: "12px 0 0", fontSize: 14, lineHeight: 1.6, color: "#32302f" }}>
                   {rhythmCopy}
                 </p>
                 <p style={{ margin: "6px 0 0", fontSize: 11, color: "var(--text-3)", lineHeight: 1.5 }}>
@@ -2490,18 +2612,21 @@ export function HomePage() {
                 {autonomyExpanded && (
                   <div className="home-ai-card-body" style={{ padding: "12px 0 0" }}>
                     {hasCycleData && (
-                      <div className="home-cycle-metrics" style={{ marginBottom: 10 }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(104px, 1fr))", gap: 10, marginBottom: 14 }}>
                         {[
                           { label: l("Humor · registros", "Mood · entries"), val: cycleReport.avgMood7d, color: "var(--accent-sage)" },
                           { label: l("Energia · registros", "Energy · entries"), val: cycleReport.avgEnergy7d, color: "var(--accent-sky)" },
                           ...(cycleReport.avgSleep7d ? [{ label: l("Sono · registros", "Sleep · entries"), val: cycleReport.avgSleep7d, color: "var(--accent-peach)" }] : []),
                         ].map(m => (
-                          <div key={m.label} className="home-cycle-metric">
-                            <p className="home-cycle-metric-label">{m.label}</p>
-                            <div className="home-cycle-metric-track">
-                              <div className="home-cycle-metric-fill" style={{ background: m.color, width: `${Math.min(100, (m.val / 10) * 100)}%` }} />
+                          <div key={m.label} style={{ minWidth: 0, padding: "14px 14px 12px", borderRadius: 18, background: "#fef8f6", border: "1px solid #e7e1df", boxSizing: "border-box" }}>
+                            <p style={{ margin: 0, fontSize: 11, lineHeight: 1.4, fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color: "#57423d", overflowWrap: "anywhere" }}>{m.label}</p>
+                            <p style={{ margin: "8px 0 0", display: "flex", alignItems: "baseline", gap: 5, whiteSpace: "nowrap" }}>
+                              <strong style={{ fontSize: 22, lineHeight: 1.15, fontWeight: 800, color: "#1d1b1a", fontVariantNumeric: "tabular-nums" }}>{m.val.toFixed(1)}</strong>
+                              <span style={{ fontSize: 12, lineHeight: 1.3, fontWeight: 700, color: "#57423d" }}>/ 10</span>
+                            </p>
+                            <div aria-hidden="true" style={{ height: 6, marginTop: 10, borderRadius: 999, background: "#e7e1df", overflow: "hidden" }}>
+                              <div style={{ height: "100%", borderRadius: 999, background: m.color, width: `${Math.min(100, Math.max(0, (m.val / 10) * 100))}%` }} />
                             </div>
-                            <p className="home-cycle-metric-value" style={{ color: m.color }}>{m.val.toFixed(1)}</p>
                           </div>
                         ))}
                       </div>

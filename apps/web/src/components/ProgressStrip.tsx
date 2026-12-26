@@ -54,73 +54,120 @@ export function ProgressStrip() {
   const percent = Math.min(100, Math.round((progress.xpIntoLevel / progress.xpForNextLevel) * 100));
   const { streak, counters } = progress;
 
+  const hasCounters = Boolean(
+    (counters && (counters.actionsCompleted > 0 || counters.goalsCompleted > 0))
+    || streak.current > 0
+    || streak.isProtectedToday,
+  );
+
   return (
     <div
       style={{
-        display: "flex", alignItems: "center", gap: 12,
-        padding: "12px 14px", borderRadius: 18,
-        background: "var(--airia-surface)",
-        border: "1px solid var(--phase-border)",
-        boxShadow: "0 10px 22px var(--phase-aura-glow)",
+        background: "#ffffff",
+        border: "1px solid #e7e1df",
+        borderRadius: 24,
+        padding: "18px 20px",
+        boxSizing: "border-box",
+        width: "100%",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
       }}
     >
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 6 }}>
-          <span style={{ fontSize: 13, fontWeight: 800, color: "var(--text-1)", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-            {l(`Nível ${progress.level}`, `Level ${progress.level}`)}
-          </span>
-          <span style={{ fontSize: 11, color: "var(--text-3)" }}>
-            {progress.xpIntoLevel}/{progress.xpForNextLevel}
-          </span>
-        </div>
-        <div
-          role="progressbar"
-          aria-valuenow={percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={l("Progresso do nível", "Level progress")}
-          style={{ height: 6, borderRadius: 999, background: "var(--phase-accent-soft)", overflow: "hidden" }}
+      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 12px" }}>
+        <span style={{ fontSize: 16, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", whiteSpace: "nowrap" }}>
+          {l(`Nível ${progress.level}`, `Level ${progress.level}`)}
+        </span>
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "baseline",
+            gap: 5,
+            padding: "6px 12px",
+            borderRadius: 999,
+            background: "#eff9f1",
+            border: "1px solid #d8f0df",
+            color: "#254f36",
+            fontSize: 12,
+            lineHeight: 1.3,
+            fontWeight: 800,
+            whiteSpace: "nowrap",
+            fontVariantNumeric: "tabular-nums",
+          }}
         >
-          <div style={{ width: `${percent}%`, height: "100%", borderRadius: 999, background: "var(--phase-accent-solid)", transition: "width 420ms cubic-bezier(.16,1,.3,1)" }} />
-        </div>
+          <span>{progress.xpIntoLevel} / {progress.xpForNextLevel}</span>
+          <span style={{ fontWeight: 700 }}>XP</span>
+        </span>
+      </div>
+
+      <div
+        role="progressbar"
+        aria-valuenow={percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={l("Progresso do nível", "Level progress")}
+        style={{ height: 8, marginTop: 14, borderRadius: 999, background: "#e7e1df", overflow: "hidden" }}
+      >
+        <div style={{ width: `${percent}%`, height: "100%", borderRadius: 999, background: "#3d674d", transition: "width 420ms cubic-bezier(.16,1,.3,1)" }} />
       </div>
 
       {/* Contadores só aparecem depois de existirem: zero na tela no primeiro
           dia leria como cobrança, e a regra da casa é celebrar o que aconteceu
-          e calar sobre o que não aconteceu. */}
-      {counters && counters.actionsCompleted > 0 && (
-        <Counter value={counters.actionsCompleted} label={l("ações concluídas", "completed actions")} />
-      )}
-      {counters && counters.goalsCompleted > 0 && (
-        <Counter value={counters.goalsCompleted} label={l("objetivos concluídos", "completed goals")} />
-      )}
-
-      {(streak.current > 0 || streak.isProtectedToday) && (
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-          <span aria-hidden="true" style={{ fontSize: 18, opacity: streak.isProtectedToday ? 0.6 : 1 }}>
-            {streak.isProtectedToday ? "🌙" : "🔥"}
-          </span>
-          <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-            <strong style={{ fontSize: 14, fontWeight: 800, color: "var(--text-1)" }}>{streak.current}</strong>
-            <span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: "var(--text-3)" }}>
-              {streak.isProtectedToday ? l("guardada", "held") : l("dias", "days")}
+          e calar sobre o que não aconteceu. Cada número vive na própria
+          pílula, com respiro — nada sobreposto nem colado no nível. */}
+      {hasCounters && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+          {counters && counters.actionsCompleted > 0 && (
+            <Counter value={counters.actionsCompleted} label={l("ações concluídas", "completed actions")} />
+          )}
+          {counters && counters.goalsCompleted > 0 && (
+            <Counter value={counters.goalsCompleted} label={l("objetivos concluídos", "completed goals")} />
+          )}
+          {(streak.current > 0 || streak.isProtectedToday) && (
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 7,
+                padding: "8px 13px",
+                borderRadius: 999,
+                background: "#fef8f6",
+                border: "1px solid #e7e1df",
+                whiteSpace: "nowrap",
+              }}
+            >
+              <span aria-hidden="true" style={{ fontSize: 15, lineHeight: 1, opacity: streak.isProtectedToday ? 0.6 : 1 }}>
+                {streak.isProtectedToday ? "🌙" : "🔥"}
+              </span>
+              <strong style={{ fontSize: 15, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontVariantNumeric: "tabular-nums" }}>{streak.current}</strong>
+              <span style={{ fontSize: 12, lineHeight: 1.3, fontWeight: 700, color: "#57423d" }}>
+                {streak.isProtectedToday ? l("sequência guardada", "streak held") : l("dias de sequência", "day streak")}
+              </span>
             </span>
-          </div>
+          )}
         </div>
       )}
     </div>
   );
 }
-
 function Counter({ value, label }: { value: number; label: string }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.15, flexShrink: 0, textAlign: "center" }}>
-      <strong style={{ fontSize: 14, fontWeight: 800, color: "var(--text-1)", fontVariantNumeric: "tabular-nums" }}>
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "baseline",
+        gap: 7,
+        padding: "8px 13px",
+        borderRadius: 999,
+        background: "#fef8f6",
+        border: "1px solid #e7e1df",
+        whiteSpace: "nowrap",
+      }}
+    >
+      <strong style={{ fontSize: 15, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontVariantNumeric: "tabular-nums" }}>
         {value}
       </strong>
-      <span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: "var(--text-3)" }}>
+      <span style={{ fontSize: 12, lineHeight: 1.3, fontWeight: 700, color: "#57423d" }}>
         {label}
       </span>
-    </div>
+    </span>
   );
 }

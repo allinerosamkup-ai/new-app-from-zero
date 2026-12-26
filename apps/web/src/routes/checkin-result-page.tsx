@@ -516,6 +516,21 @@ export function CheckinResultPage() {
                 {guidance?.diagnosis && (
                   <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "#1D1B1A" }}>{humanizeInternalCodes(guidance.diagnosis)}</p>
                 )}
+                {(guidance?.proofSeals?.length ?? 0) > 0 && (
+                  <div aria-label={l("Dados usados nesta leitura", "Data used in this reading")} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+                    {guidance!.proofSeals!.map((seal) => (
+                      <span key={seal} style={{ padding: "6px 12px", borderRadius: 999, background: "#D8F0DF", color: "#254F36", fontSize: 12.5, fontWeight: 700 }}>{humanizeInternalCodes(seal)}</span>
+                    ))}
+                  </div>
+                )}
+                {guidance?.stateReport && (
+                  <p style={{ margin: "12px 0 0", fontSize: 13.5, lineHeight: 1.55, color: "#57423D" }}>
+                    <strong style={{ color: "#3D674D" }}>{l("Frequência", "Frequency")} {String(guidance.stateReport.frequency).replace(".", ",")}/10</strong>
+                    {" · "}{guidance.stateReport.combinationLabel}
+                    {guidance.stateReport.trend ? ` · ${l("tendência", "trend")} ${guidance.stateReport.trend.frequency >= 0 ? "+" : ""}${String(guidance.stateReport.trend.frequency).replace(".", ",")}` : ""}
+                    {" · "}{guidance.stateReport.label}
+                  </p>
+                )}
                 <p style={{ margin: "16px 0 0", fontSize: 15, lineHeight: 1.6, color: "#57423D" }}>
                   <strong style={{ color: "#3D674D" }}>{l("Lembrete gentil: ", "Gentle reminder: ")}</strong>
                   {humanizeInternalCodes(gentleReminder)}

@@ -96,7 +96,9 @@ export type CheckinGuidanceResponse = {
     estimatedMinutes: number;
   }>;
   safetySuppressed?: boolean;
-  source?: "gemini" | "fallback";
+  source?: string;
+  proofSeals?: string[];
+  stateReport?: { frequency: number; combination: string; combinationLabel: string; trend: { mood: number; energy: number; frequency: number } | null; factorsUp: string[]; factorsDown: string[]; proofSeals: string[]; initialPattern: boolean; label: string };
 };
 
 function checkinTimestamp(entry: CheckinEntry): number {

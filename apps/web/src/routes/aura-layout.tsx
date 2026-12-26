@@ -18,6 +18,7 @@ import { resolveUnlockedNav, type NavKey } from "./nav-access.helpers";
 import { FEATURES } from "../config/features";
 import { useLocalizedCopy } from "../i18n";
 import { getMoodPhaseTheme, toMoodPhaseCssVars } from "../utils/mood-phase-theme";
+import { QuickObjectiveSheet } from "../components/airia/QuickObjectiveSheet";
 import "../styles/aura.css";
 import "../styles/editorial.css";
 import "../styles/stitch-shell.css";
@@ -31,7 +32,9 @@ type NavItem = {
   center?: boolean;
 };
 
-// Ordem Stitch: Hoje · Objetivos · mascote/check-in (centro) · Padrões · Diário.
+// Ordem Stitch: Hoje · Objetivos · mascote (centro) · Padrões · Diário.
+// Centro = acesso rápido a objetivos (falar/escrever, monta na hora);
+// não manda para check-in.
 // Config saiu da barra e virou o gear no header da Home.
 //
 // Planner segue declarado aqui de propósito, mesmo desligado: a filtragem por
@@ -60,11 +63,12 @@ const NAV_ITEMS: NavItem[] = [
     iconName: "calendar_month",
   },
   {
-    // Centro Stitch (mascote) abre o check-in, não o chat /aura.
+    // Centro Stitch (mascote) abre a folha de objetivo rápido — falar ou
+    // escrever e a Airia monta. Não é rota e não manda para check-in.
     key: "aura",
     center: true,
-    labelKey: "nav.checkin",
-    route: "/checkin",
+    labelKey: "nav.metas",
+    route: "/goals",
     iconName: "aura",
   },
   {
@@ -116,6 +120,7 @@ export function AuraLayout() {
   const [hasSession, setHasSession] = useState(false);
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [showOnboardingPrompt, setShowOnboardingPrompt] = useState(false);
+  const [quickObjectiveOpen, setQuickObjectiveOpen] = useState(false);
 
   useEffect(() => { window.scrollTo({ top: 0 }); }, [location.pathname]);
 
@@ -486,7 +491,7 @@ export function AuraLayout() {
           transition={{ type: "spring", stiffness: 420, damping: 24 }}
           className={`airia-nav-center${location.pathname === centerNavItem.route ? " active" : ""}`}
           data-tour="nav-center"
-          aria-label={t(centerNavItem.labelKey)}
+          aria-label={l("Novo objetivo rápido: falar ou escrever", "Quick new goal: speak or write")}
           style={{
             appearance: "none", WebkitAppearance: "none",
             flex: "0 0 64px", width: 64, minWidth: 64, height: 64, minHeight: 64,
@@ -497,7 +502,7 @@ export function AuraLayout() {
             boxShadow: "0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1)",
             cursor: "pointer",
           }}
-          onClick={() => { tapHaptic(); navigate(centerNavItem.route); }}
+          onClick={() => { tapHaptic(); setQuickObjectiveOpen(true); }}
         >
           <svg viewBox="0 0 64 64" className="airia-nav-center-mascot" aria-hidden="true" style={{ display: "block", width: 48, height: 48, flex: "none" }}>
             <path d="M 32 8 C 48 8, 56 20, 56 35 C 56 50, 46 56, 32 56 C 18 56, 8 50, 8 35 C 8 20, 16 8, 32 8 Z" fill="#FFFDF9" />
@@ -513,6 +518,7 @@ export function AuraLayout() {
         </div>
       </div>
       )}
+      <QuickObjectiveSheet open={quickObjectiveOpen} onClose={() => setQuickObjectiveOpen(false)} />
     </div>
   );
 }

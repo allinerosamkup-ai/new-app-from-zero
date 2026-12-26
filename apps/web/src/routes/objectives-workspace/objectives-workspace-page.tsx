@@ -1856,6 +1856,7 @@ export function ObjectivesWorkspacePage() {
               <strong>{topRankedGoal.goal.title}</strong>
               {" — "}
               {topRankedGoal.action.title}
+              <span className="ow-fit-bar__muted">{` · ~${formatDurationShort(topRankedGoal.estimatedMinutes)}`}</span>
               {waitGoalsCount > 0 ? (
                 <span className="ow-fit-bar__muted">
                   {" · "}
@@ -1905,7 +1906,7 @@ export function ObjectivesWorkspacePage() {
       {/* Compact horizontal goal selector strip */}
       {visibleGoals.length > 0 ? (
         <div className="ow-goal-strip-wrap">
-          <nav className="ow-goal-strip" aria-label={l("Seus objetivos", "Your goals")}>
+          <nav className="ow-goal-strip" style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box" }} aria-label={l("Seus objetivos", "Your goals")}>
             {visibleGoals.map((goal) => {
               const active = selected != null && String(goal.id) === String(selected.id);
               const stats = countGoalProgress(goal);
@@ -1922,6 +1923,7 @@ export function ObjectivesWorkspacePage() {
                   key={String(goal.id)}
                   type="button"
                   className="ow-goal-chip"
+                  style={{ width: "100%", maxWidth: "none", minWidth: 0, alignSelf: "stretch", boxSizing: "border-box" }}
                   aria-current={active ? "true" : undefined}
                   onClick={() => {
                     tapHaptic();
@@ -1940,12 +1942,27 @@ export function ObjectivesWorkspacePage() {
                   <span
                     className={`ow-goal-chip__meta ow-tabular${warn ? " ow-goal-chip__meta--warn" : rankedEntry?.fit === "ideal" ? " ow-goal-chip__meta--fit" : ""}`}
                   >
-                    {goal.description || goal.resultDefinition || goal.subtasks.find((step) => !step.done)?.title || (stats.total === 0 ? l("Sem passos ainda", "No steps yet") : l("Concluído", "Done"))}
+                    {goal.description ||
+                      goal.resultDefinition ||
+                      (() => {
+                        const next = goal.subtasks.find((step) => !step.done);
+                        return next
+                          ? `${l("Próximo", "Next")}: ${next.title}`
+                          : stats.total === 0
+                            ? l("Sem passos ainda", "No steps yet")
+                            : l("Concluído", "Done");
+                      })()}
                     {warn
-                      ? ` · ${l("ajustar", "refine")}`
+                      ? ` · ${l("ajustar os passos", "refine the steps")}`
                       : rankedEntry && stats.total > 0 && rem > 0
-                        ? ` · ${rankedEntry.fit === "ideal" ? l("cabe agora", "fits now") : rankedEntry.fit === "wait" ? l("depois", "later") : formatDurationShort(rem)}`
-                        : ""}
+                        ? rankedEntry.fit === "ideal"
+                          ? ` · ${l(`cabe agora: próximo passo ~${formatDurationShort(rankedEntry.estimatedMinutes)}`, `fits now: next step ~${formatDurationShort(rankedEntry.estimatedMinutes)}`)}`
+                          : rankedEntry.fit === "wait"
+                            ? ` · ${l(`melhor depois: próximo passo ~${formatDurationShort(rankedEntry.estimatedMinutes)}`, `better later: next step ~${formatDurationShort(rankedEntry.estimatedMinutes)}`)}`
+                            : ` · ${l(`faltam ~${formatDurationShort(rem)} no total`, `~${formatDurationShort(rem)} left in total`)}`
+                        : stats.total > 0 && rem > 0
+                          ? ` · ${l(`faltam ~${formatDurationShort(rem)}`, `~${formatDurationShort(rem)} left`)}`
+                          : ""}
                   </span>
                   <span className="ow-goal-chip__track" aria-hidden="true">
                     <span className="ow-goal-chip__fill" style={{ width: `${stats.pct}%` }} />

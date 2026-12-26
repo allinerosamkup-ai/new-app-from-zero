@@ -346,33 +346,44 @@ export function pickEnergyMatchedAction(
   const candidates = leaves.length > 0 ? leaves : pending;
 
   const hasEnergy = typeof energy === "number" && Number.isFinite(energy) && energy >= 1 && energy <= 10;
+  // Evidência específica, nunca genérica: o motivo cita a energia registrada,
+  // a duração estimada do passo escolhido e quantos passos seguem abertos.
+  const openCount = candidates.length;
+  const openPt = openCount === 1 ? "1 passo aberto" : `${openCount} passos abertos`;
+  const openEn = openCount === 1 ? "1 open step" : `${openCount} open steps`;
+  const dur = (item: SubGoal) => formatDurationShort(effortToMinutes(item.effortSize));
+
   if (!hasEnergy) {
     const fallback = pickNextAction(goal) ?? candidates[0];
     return {
       action: fallback,
       matchKind: "next",
-      reasonPt: "Próximo passo do caminho",
-      reasonEn: "Next step on your path",
+      reasonPt: `Sem energia registrada hoje · próximo de ${openPt}, ~${dur(fallback)}`,
+      reasonEn: `No energy logged today · next of ${openEn}, ~${dur(fallback)}`,
     };
   }
 
   if (energy <= 4) {
     const quickChoice = candidates.find((item) => isChoiceAction(item) && !item.chosenOption);
     if (quickChoice) {
+      const hasLarger = candidates.some(
+        (item) => effortToMinutes(item.effortSize) > effortToMinutes(quickChoice.effortSize),
+      );
       return {
         action: quickChoice,
         matchKind: "choice",
-        reasonPt: "Decisão rápida para energia baixa",
-        reasonEn: "Quick decision for low energy",
+        reasonPt: `Energia ${energy}/10 · decisão de ~${dur(quickChoice)}${hasLarger ? " antes dos passos maiores" : ""} (${openPt})`,
+        reasonEn: `Energy ${energy}/10 · a ~${dur(quickChoice)} decision${hasLarger ? " before the bigger steps" : ""} (${openEn})`,
       };
     }
     const lightStep = candidates.find((item) => (item.effortSize ?? "small") === "small");
     if (lightStep) {
+      const lightCount = candidates.filter((item) => (item.effortSize ?? "small") === "small").length;
       return {
         action: lightStep,
         matchKind: "light",
-        reasonPt: "Mais leve para sua energia de hoje",
-        reasonEn: "Lightest fit for today's energy",
+        reasonPt: `Energia ${energy}/10 · ${lightCount === 1 ? "o passo mais leve" : "um dos passos mais leves"} aberto, ~${dur(lightStep)} de ${openPt}`,
+        reasonEn: `Energy ${energy}/10 · ${lightCount === 1 ? "the lightest open step" : "one of the lightest open steps"}, ~${dur(lightStep)} of ${openEn}`,
       };
     }
   }
@@ -383,16 +394,16 @@ export function pickEnergyMatchedAction(
       return {
         action: deepStep,
         matchKind: "deep",
-        reasonPt: "Energia alta · bom momento para avançar",
-        reasonEn: "High energy · great moment to advance",
+        reasonPt: `Energia ${energy}/10 · dá para encarar este passo de ~${dur(deepStep)} agora (${openPt})`,
+        reasonEn: `Energy ${energy}/10 · you can take on this ~${dur(deepStep)} step now (${openEn})`,
       };
     }
     const first = pickNextAction(goal) ?? candidates[0];
     return {
       action: first,
       matchKind: "deep",
-      reasonPt: "Energia boa · pronto para entrar em flow",
-      reasonEn: "Good energy · ready for flow",
+      reasonPt: `Energia ${energy}/10 · só restam passos de ~${dur(first)}; este é o próximo de ${openPt}`,
+      reasonEn: `Energy ${energy}/10 · only ~${dur(first)} steps remain; this is next of ${openEn}`,
     };
   }
 
@@ -401,16 +412,21 @@ export function pickEnergyMatchedAction(
     return {
       action: balancedChoice,
       matchKind: "choice",
-      reasonPt: "Escolha rápida para destravar o resto",
-      reasonEn: "Quick choice to unlock the next steps",
+      reasonPt: `Energia ${energy}/10 · decidir isto (~${dur(balancedChoice)}) destrava ${openCount > 1 ? `os outros ${openCount - 1} passos` : "o caminho"}`,
+      reasonEn: `Energy ${energy}/10 · deciding this (~${dur(balancedChoice)}) unlocks ${openCount > 1 ? `the other ${openCount - 1} steps` : "the path"}`,
     };
   }
   const balanced = candidates.find((item) => item.effortSize !== "large") ?? pickNextAction(goal) ?? candidates[0];
+  const isLarge = balanced.effortSize === "large";
   return {
     action: balanced,
     matchKind: "balanced",
-    reasonPt: "Cabe bem no seu ritmo agora",
-    reasonEn: "Fits your current pace well",
+    reasonPt: isLarge
+      ? `Energia ${energy}/10 · mesmo sendo passo grande (~${dur(balanced)}), é o próximo de ${openPt}`
+      : `Energia ${energy}/10 · passo de ~${dur(balanced)}, abaixo do esforço grande (${openPt})`,
+    reasonEn: isLarge
+      ? `Energy ${energy}/10 · even as a large step (~${dur(balanced)}), it is next of ${openEn}`
+      : `Energy ${energy}/10 · a ~${dur(balanced)} step, below large effort (${openEn})`,
   };
 }
 

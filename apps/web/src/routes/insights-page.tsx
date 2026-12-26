@@ -36,6 +36,8 @@ import {
 } from "./mood-reporting";
 import { buildInitialPattern } from "./initial-pattern";
 import { WeeklyShareCard } from "../components/WeeklyShareCard";
+import { EnergyMoodPatterns } from "../components/airia/EnergyMoodPatterns";
+import { StateReportCard } from "../components/airia/StateReportCard";
 import { resolveIntlLocale, useLocalizedCopy } from "../i18n";
 import "../styles/aura.css";
 import "../styles/editorial.css";
@@ -68,7 +70,7 @@ const STAT_ACCENT: Record<string, string> = {
   "Check-ins": "var(--accent-peach)",
 };
 
-const toPoint = (angle: number, r: number, cx = 120, cy = 120) => ({
+const toPoint = (angle: number, r: number, cx = 180, cy = 150) => ({
   x: cx + r * Math.cos(angle),
   y: cy + r * Math.sin(angle),
 });
@@ -379,13 +381,15 @@ export function InsightsPage() {
   const avgHarmonySono = sonoVals.length > 0 ? avg(sonoVals) / 10 : null;
   const harmonyValues = [avgHarmonyMood, avgHarmonyEnergy, avgGoalPct, avgHarmonySocial, avgHarmonyFisico, avgHarmonySono].filter((value): value is number => value !== null);
   const overallHarmonyPct = harmonyValues.length > 0 ? Math.round((harmonyValues.reduce((sum, value) => sum + value, 0) / harmonyValues.length) * 100) : 0;
+  // Paleta Stitch fixa (sálvia/menta/rosa): o radar NÃO herda a cor da fase,
+  // que escurecia o hexágono até preto em fases de queda.
   const harmonyDimensions = [
-    { emoji: "😊", label: l("Humor", "Mood"), cor: "var(--sweet-mint)", valor: avgHarmonyMood ?? 0, noData: avgHarmonyMood === null },
-    { emoji: "⚡", label: l("Energia", "Energy"), cor: "var(--atomic-tangerine)", valor: avgHarmonyEnergy ?? 0, noData: avgHarmonyEnergy === null },
-    { emoji: "🎯", label: l("Objetivos", "Goals"), cor: "var(--accent-sky)", valor: avgGoalPct ?? 0, noData: avgGoalPct === null },
-    { emoji: "👥", label: l("Social", "Social"), cor: "var(--horizon)", valor: avgHarmonySocial ?? 0, noData: avgHarmonySocial === null },
-    { emoji: "💪", label: l("Força", "Strength"), cor: "var(--cta-primary, #3d674d)", valor: avgHarmonyFisico ?? 0, noData: avgHarmonyFisico === null },
-    { emoji: "🌙", label: l("Sono", "Sleep"), cor: "var(--aquamarine)", valor: avgHarmonySono ?? 0, noData: avgHarmonySono === null },
+    { emoji: "😊", label: l("Humor", "Mood"), cor: "#88b696", ink: "#254f36", soft: "#d8f0df", valor: avgHarmonyMood ?? 0, noData: avgHarmonyMood === null },
+    { emoji: "⚡", label: l("Energia", "Energy"), cor: "#fdb2bf", ink: "#7d444f", soft: "#ffd9de", valor: avgHarmonyEnergy ?? 0, noData: avgHarmonyEnergy === null },
+    { emoji: "🎯", label: l("Objetivos", "Goals"), cor: "#3d674d", ink: "#254f36", soft: "#d8f0df", valor: avgGoalPct ?? 0, noData: avgGoalPct === null },
+    { emoji: "👥", label: l("Social", "Social"), cor: "#fdb2bf", ink: "#7d444f", soft: "#ffd9de", valor: avgHarmonySocial ?? 0, noData: avgHarmonySocial === null },
+    { emoji: "💪", label: l("Força", "Strength"), cor: "#88b696", ink: "#254f36", soft: "#d8f0df", valor: avgHarmonyFisico ?? 0, noData: avgHarmonyFisico === null },
+    { emoji: "🌙", label: l("Sono", "Sleep"), cor: "#7d444f", ink: "#7d444f", soft: "#ffd9de", valor: avgHarmonySono ?? 0, noData: avgHarmonySono === null },
   ];
 
   // ── Comparativo semana a semana (7.3) ────────────────────────
@@ -663,6 +667,9 @@ export function InsightsPage() {
           </section>); })()}
 
 
+        <StateReportCard variant="full" />
+        <EnergyMoodPatterns history={history.map(h => ({ date: h.date, humor: h.humor, energia: h.energia }))} />
+
         {/* ── Melhores dias ── */}
         <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "20px 18px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Melhores dias", "Best days")}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
@@ -736,7 +743,7 @@ export function InsightsPage() {
 
         <div className="aura-page-header insights-header">
           {/* Seletor de período + Export */}
-          <div style={{ display: "flex", gap: "6px", marginTop: "10px", alignItems: "center", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 8, marginTop: 14, alignItems: "center", flexWrap: "wrap" }}>
             {(['7d', '30d', '90d', '180d', 'custom'] as const).map(p => {
               const label = p === '7d' ? l('Semana', 'Week')
                 : p === '30d' ? l('Mês', 'Month')
@@ -748,13 +755,14 @@ export function InsightsPage() {
                 <button
                   key={p}
                   onClick={() => setPeriod(p)}
+                  aria-pressed={active}
                   style={{
-                    padding: "5px 14px", borderRadius: "999px", fontSize: "12px", fontWeight: 700,
+                    minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13, fontWeight: 800,
                     fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
-                    border: active ? "1.5px solid var(--phase-accent-solid)" : "1.5px solid var(--phase-border)",
-                    background: active ? "var(--phase-accent-solid)" : "var(--airia-surface)",
-                    color: active ? "#fff" : "var(--text-2)",
-                    backdropFilter: "blur(14px)",
+                    border: active ? "1.5px solid #3d674d" : "1.5px solid #dec0b9",
+                    background: active ? "#3d674d" : "#ffffff",
+                    color: active ? "#ffffff" : "#57423d",
+                    boxShadow: active ? "0 6px 16px rgba(61,103,77,.25)" : "0 2px 8px rgba(87,66,61,.06)",
                     transition: "all 150ms",
                   }}
                 >{label}</button>
@@ -764,11 +772,11 @@ export function InsightsPage() {
               onClick={exportCSV}
               data-export-csv
               style={{
-                marginLeft: "auto", padding: "5px 12px", borderRadius: "999px", fontSize: "11px",
-                fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
-                border: "1.5px solid var(--warm-border-2)", background: "rgba(255,255,255,.62)",
-                color: "var(--text-3)", backdropFilter: "blur(14px)", transition: "all 150ms",
-                display: "flex", alignItems: "center", gap: 4,
+                minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
+                fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
+                border: "1.5px solid #dec0b9", background: "#ffffff",
+                color: "#57423d", boxShadow: "0 2px 8px rgba(87,66,61,.06)", transition: "all 150ms",
+                display: "inline-flex", alignItems: "center", gap: 6,
               }}
             >
               ↓ CSV
@@ -776,53 +784,54 @@ export function InsightsPage() {
             <button
               onClick={() => navigate("/contexto")}
               style={{
-                padding: "5px 12px", borderRadius: "999px", fontSize: "11px",
-                fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
-                border: "1.5px solid var(--phase-border)", background: "var(--phase-accent-soft)",
-                color: "var(--phase-accent-text)", backdropFilter: "blur(14px)", transition: "all 150ms",
-                display: "flex", alignItems: "center", gap: 4,
+                minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
+                fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
+                border: "1.5px solid #b9dcc4", background: "#d8f0df",
+                color: "#254f36", transition: "all 150ms",
+                display: "inline-flex", alignItems: "center", gap: 6,
               }}
             >
-              <Network size={13} strokeWidth={2.3} />
+              <Network size={15} strokeWidth={2.3} />
               {l("Contexto", "Context")}
             </button>
             <button
               onClick={() => navigate("/daily-summary")}
               style={{
-                padding: "5px 12px", borderRadius: "999px", fontSize: "11px",
-                fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
-                border: "1.5px solid rgba(176,180,196,.32)", background: "rgba(176,180,196,.12)",
-                color: "var(--accent-sky-ink)", backdropFilter: "blur(14px)", transition: "all 150ms",
-                display: "flex", alignItems: "center", gap: 4,
+                minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
+                fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", cursor: "pointer",
+                border: "1.5px solid #fdb2bf", background: "#ffd9de",
+                color: "#7d444f", transition: "all 150ms",
+                display: "inline-flex", alignItems: "center", gap: 6,
               }}
             >
-              <ClipboardCheck size={13} strokeWidth={2.4} />
+              <ClipboardCheck size={15} strokeWidth={2.4} />
               {t("insights.closeDay")}
             </button>
           </div>
 
           <div
             style={{
-              marginTop: 10,
-              padding: "10px 12px",
-              borderRadius: 12,
-              background: "var(--airia-surface)",
-              border: "1px solid var(--phase-border)",
+              marginTop: 14,
+              padding: "16px 18px",
+              borderRadius: 20,
+              background: "#ffffff",
+              border: "1px solid #f2edeb",
+              boxShadow: "0 8px 24px rgba(87,66,61,.05)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: 10,
+              gap: 14,
               flexWrap: "wrap",
             }}
           >
             <div style={{ minWidth: 0 }}>
-              <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "var(--phase-accent-text)" }}>
+              <p style={{ margin: 0, fontSize: 13.5, fontWeight: 800, color: "#254f36" }}>
                 {reportEvidence.label}
                 {reportEvidence.sampleCount > 0
                   ? ` · ${reportEvidence.sampleCount} ${reportEvidence.sampleCount === 1 ? "check-in" : "check-ins"}`
                   : ""}
               </p>
-              <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--text-3)", lineHeight: 1.35 }}>
+              <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "#57423d", lineHeight: 1.6, maxWidth: 420 }}>
                 {l(
                   "Índice composto: 60% humor + 40% energia. Mínimo de 3 check-ins em 2 dias distintos para sugerir ação. Associação não prova causa.",
                   "Composite score: 60% mood + 40% energy. Minimum 3 check-ins across 2 distinct days before suggesting action. Association does not prove causation.",
@@ -833,13 +842,14 @@ export function InsightsPage() {
               type="button"
               onClick={() => navigate("/contexto")}
               style={{
-                padding: "5px 10px",
-                borderRadius: 10,
-                border: "1px solid var(--phase-border)",
-                background: "var(--airia-surface-strong)",
-                color: "var(--phase-accent-text)",
-                fontSize: 11,
-                fontWeight: 700,
+                minHeight: 44, padding: "10px 16px",
+                borderRadius: 999,
+                border: "1.5px solid #b9dcc4",
+                background: "#d8f0df",
+                color: "#254f36",
+                fontSize: 13,
+                fontWeight: 800,
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
                 cursor: "pointer",
                 whiteSpace: "nowrap",
               }}
@@ -881,7 +891,7 @@ export function InsightsPage() {
 
 
         {/* ── Abas: Agora / Padrões ── */}
-        <div style={{ display: "flex", gap: 6, marginBottom: "calc(var(--a))" }}>
+        <div style={{ display: "flex", gap: 8, padding: 5, borderRadius: 999, background: "#f5efed", margin: "16px 0 14px" }}>
           {([
             { id: "agora", label: l("Agora", "Now") },
             { id: "padroes", label: l("Padrões", "Patterns") },
@@ -894,12 +904,13 @@ export function InsightsPage() {
                 aria-pressed={active}
                 onClick={() => setInsightTab(tab.id)}
                 style={{
-                  flex: 1, minHeight: 40, borderRadius: 999, cursor: "pointer",
-                  fontSize: 13, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  border: active ? "1.5px solid var(--cta-primary, #3d674d)" : "1.5px solid var(--warm-border-2)",
-                  background: active ? "var(--cta-primary, #3d674d)" : "rgba(255,255,255,.62)",
-                  color: active ? "#fff" : "var(--text-2)",
-                  backdropFilter: "blur(14px)", transition: "all 150ms",
+                  flex: 1, minHeight: 48, borderRadius: 999, cursor: "pointer",
+                  fontSize: 14, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  border: active ? "1.5px solid #3d674d" : "1.5px solid transparent",
+                  background: active ? "#3d674d" : "transparent",
+                  color: active ? "#ffffff" : "#57423d",
+                  boxShadow: active ? "0 6px 16px rgba(61,103,77,.25)" : "none",
+                  transition: "all 150ms",
                 }}
               >
                 {tab.label}
@@ -910,19 +921,20 @@ export function InsightsPage() {
 
         {insightTab === "padroes" && (
           <div style={{
-            borderRadius: 14, border: "1px solid var(--warm-border)", background: "rgba(255,255,255,.54)",
-            padding: "11px 12px", marginBottom: "calc(var(--a))",
+            borderRadius: 20, border: "1px solid #f2edeb", background: "#ffffff",
+            boxShadow: "0 8px 24px rgba(87,66,61,.05)",
+            padding: "18px", marginBottom: 14,
           }}>
-            <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--text-3)", margin: "0 0 5px" }}>
+            <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", margin: "0 0 8px" }}>
               {l("De onde vem essa leitura", "Where this reading comes from")}
             </p>
-            <p style={{ fontSize: 12, color: "var(--text-2)", lineHeight: 1.45, margin: 0 }}>
+            <p style={{ fontSize: 14, color: "#32302f", lineHeight: 1.65, margin: 0 }}>
               {l(
                 `Usei ${reportEvidence.observedDays} registros em uma janela de ${reportEvidence.windowDays} dias. ${reportEvidence.missingDays} dias ficaram sem registro — ${reportEvidence.confidence === "high" ? "há uma boa base para observar" : reportEvidence.confidence === "medium" ? "é uma base inicial para observar" : "ainda há poucos dados para afirmar"} algo com segurança.`,
                 `I used ${reportEvidence.observedDays} records in a ${reportEvidence.windowDays}-day window. ${reportEvidence.missingDays} days had no record — ${reportEvidence.confidence === "high" ? "there is a solid base to observe" : reportEvidence.confidence === "medium" ? "this is an early base to observe" : "there is not enough data to say much with confidence"}.`,
               )}
             </p>
-            <p style={{ fontSize: 11, color: "var(--text-3)", lineHeight: 1.45, margin: "5px 0 0" }}>
+            <p style={{ fontSize: 13, color: "#57423d", lineHeight: 1.6, margin: "8px 0 0" }}>
               {stabilityReading.description}
             </p>
           </div>
@@ -1019,7 +1031,7 @@ export function InsightsPage() {
             <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--text-3)", margin: "0 0 12px" }}>
               📅 {t("insights.weekVsLastWeek")}
             </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {([
                 { label: "Humor", twVal: weeklyCompare.thisWeek.humor, lwVal: weeklyCompare.lastWeek.humor, fmt: (v: number | null) => v ? v.toFixed(1) : "—", unit: "/10" },
                 { label: "Energia", twVal: weeklyCompare.thisWeek.energia, lwVal: weeklyCompare.lastWeek.energia, fmt: (v: number | null) => v ? v.toFixed(1) : "—", unit: "/10" },
@@ -1049,26 +1061,56 @@ export function InsightsPage() {
 
         {/* ── HISTÓRICO DE FASES (timeline 30 dias) ── */}
         {insightTab === "padroes" && phaseHistory.length > 0 && (
-          <section className="insights-phase-history">
-            <div className="insights-phase-history__header">
-              <div>
-                <p className="insights-phase-history__kicker">
+          <section
+            style={{
+              background: "#ffffff",
+              border: "1px solid #e7e1df",
+              borderRadius: 24,
+              padding: "20px 18px",
+              marginBottom: 14,
+              boxSizing: "border-box",
+              width: "100%",
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "12px 14px" }}>
+              <div style={{ minWidth: 0, flex: "1 1 180px" }}>
+                <p style={{ margin: 0, fontSize: 12, lineHeight: 1.4, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d" }}>
                   {t("insights.phaseHistory.kicker")}
                 </p>
-                <h2 className="insights-phase-history__title">
+                <h2 style={{ margin: "6px 0 0", fontSize: 20, lineHeight: 1.3, fontWeight: 800, color: "#1d1b1a", overflowWrap: "anywhere" }}>
                   {t("insights.phaseHistory.title")}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setPhaseLegendOpen(true)}
-                className="insights-phase-history__legend-button"
+                style={{
+                  appearance: "none",
+                  WebkitAppearance: "none",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  minHeight: 40,
+                  padding: "9px 16px",
+                  borderRadius: 999,
+                  border: 0,
+                  background: "#3d674d",
+                  color: "#ffffff",
+                  fontSize: 13,
+                  lineHeight: 1.3,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                }}
               >
-                {t("phases.viewAllShort")}
+                {t("phases.viewAllShort")} →
               </button>
             </div>
 
-            <p className="insights-phase-history__description">
+            <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.55, color: "#57423d" }}>
               {t("insights.phaseHistory.description")}
             </p>
 
@@ -1077,10 +1119,12 @@ export function InsightsPage() {
               style={{
                 display: "flex",
                 width: "100%",
-                height: 36,
-                borderRadius: 12,
+                height: 42,
+                marginTop: 16,
+                borderRadius: 16,
                 overflow: "hidden",
-                border: "1px solid var(--warm-border)",
+                border: "1px solid #e7e1df",
+                boxSizing: "border-box",
               }}
             >
               {phaseHistory.map((seg, idx) => {
@@ -1115,7 +1159,7 @@ export function InsightsPage() {
             {/* Legenda compacta */}
             <div
               style={{
-                marginTop: 12,
+                marginTop: 14,
                 display: "flex",
                 flexWrap: "wrap",
                 gap: 8,
@@ -1131,20 +1175,24 @@ export function InsightsPage() {
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
-                      gap: 5,
-                      padding: "5px 10px",
+                      flexWrap: "wrap",
+                      gap: "3px 7px",
+                      padding: "8px 13px",
                       borderRadius: 999,
-                      background: "var(--warm-surface)",
-                      border: "1px solid var(--warm-border)",
-                      fontSize: 11.5,
-                      color: "var(--text-1)",
-                      fontFamily: "var(--font-sans, sans-serif)",
+                      background: "#fef8f6",
+                      border: "1px solid #e7e1df",
+                      fontSize: 12,
+                      lineHeight: 1.4,
+                      color: "#1d1b1a",
+                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      boxSizing: "border-box",
+                      maxWidth: "100%",
                     }}
                   >
                     <span style={{ fontSize: 13 }}>{cfg.emoji}</span>
                     <span style={{ fontWeight: 700 }}>{label}</span>
-                    <span style={{ color: "var(--text-3)" }}>· {dateRange}</span>
-                    <span style={{ color: "var(--text-3)" }}>· {l(`${seg.daysCount} dia${seg.daysCount !== 1 ? "s" : ""}`, `${seg.daysCount} day${seg.daysCount !== 1 ? "s" : ""}`)}</span>
+                    <span style={{ color: "#57423d", whiteSpace: "nowrap" }}>{dateRange}</span>
+                    <span style={{ color: "#57423d", fontWeight: 700, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{l(`${seg.daysCount} dia${seg.daysCount !== 1 ? "s" : ""}`, `${seg.daysCount} day${seg.daysCount !== 1 ? "s" : ""}`)}</span>
                   </span>
                 );
               })}
@@ -1153,151 +1201,143 @@ export function InsightsPage() {
         )}
 
         {insightTab === "padroes" && (<>
-        <div className="aura-page-header" style={{ marginBottom: 12 }}>
-          <p className="aura-page-kicker">{t("insights.harmonyKicker")}</p>
-          <h2 className="aura-page-title" style={{ fontSize: "24px", marginBottom: 4 }}>{t("insights.harmonyTitle")}</h2>
-          <p className="aura-page-subtitle">{t("insights.harmonySubtitle")}</p>
-        </div>
+        {/* ── Radar de harmonia Stitch: sálvia/menta/rosa, nome + % fora do
+            hexágono em duas linhas (nada colado nem sobreposto no mobile) ── */}
+        <section
+          aria-label={t("insights.harmonyTitle")}
+          style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "20px 14px 18px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }}
+        >
+          <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", textAlign: "center" }}>{t("insights.harmonyKicker")}</p>
+          <h2 style={{ margin: "6px 0 0", fontSize: 22, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif", textAlign: "center" }}>{t("insights.harmonyTitle")}</h2>
+          <p style={{ margin: "8px auto 0", maxWidth: 320, fontSize: 13.5, lineHeight: 1.6, color: "#57423d", textAlign: "center" }}>{t("insights.harmonySubtitle")}</p>
 
-        <div className="harmony-radar-shell">
-          <div className="harmony-radar-container">
-            <svg width="240" height="240" viewBox="0 0 240 240">
-              {[22.5, 45, 67.5].map((radius) => (
-                <polygon
-                  key={radius}
-                  points={polygonPoints(radius)}
-                  fill="none"
-                  stroke="var(--harmony-radar-grid)"
-                  strokeWidth={1}
-                  className="harmony-radar-grid"
-                />
-              ))}
-
+          <svg
+            viewBox="0 0 360 292"
+            width="100%"
+            style={{ display: "block", maxWidth: 400, margin: "6px auto 0", overflow: "visible" }}
+            role="img"
+            aria-label={harmonyDimensions.map((d) => `${d.label} ${d.noData ? "—" : `${Math.round(d.valor * 100)}%`}`).join(", ")}
+          >
+            {/* anéis do hexágono: menta claro, sem preto */}
+            {[82, 61.5, 41, 20.5].map((radius, ring) => (
               <polygon
-                points={polygonPoints(45)}
-                fill="var(--harmony-radar-base-fill)"
-                stroke="var(--harmony-radar-base)"
-                strokeWidth={1}
-                strokeDasharray="4,2"
-                className="harmony-radar-base"
-              />
-
-              {harmonyAngles.map((angle, index) => {
-                const point = toPoint(angle, 90);
-                return (
-                  <line
-                    key={index}
-                    x1={120}
-                    y1={120}
-                    x2={point.x}
-                    y2={point.y}
-                    stroke="var(--harmony-radar-grid)"
-                    strokeWidth={1}
-                    className="harmony-radar-axis"
-                  />
-                );
-              })}
-
-              <defs>
-                <radialGradient id="radarGradient" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                  <stop offset="0%" stopColor="var(--sweet-mint)" stopOpacity="0.4" />
-                  <stop offset="70%" stopColor="var(--atomic-tangerine)" stopOpacity="0.15" />
-                  <stop offset="100%" stopColor="var(--atomic-tangerine)" stopOpacity="0.05" />
-                </radialGradient>
-              </defs>
-
-              <path
-                d={harmonyDimensions.reduce((path, dimension, index) => {
-                  const point = toPoint(harmonyAngles[index], 90 * dimension.valor);
-                  return path + (index === 0 ? `M ${point.x} ${point.y}` : ` L ${point.x} ${point.y}`) + (index === harmonyDimensions.length - 1 ? " Z" : "");
-                }, "")}
-                fill="url(#radarGradient)"
-                stroke="var(--atomic-tangerine)"
-                strokeWidth={2.5}
+                key={radius}
+                points={polygonPoints(radius)}
+                fill={ring === 0 ? "#eff9f1" : ring === 2 ? "rgba(255,217,222,.35)" : "none"}
+                stroke={ring === 0 ? "#b9dcc4" : "#d8f0df"}
+                strokeWidth={ring === 0 ? 1.5 : 1}
                 strokeLinejoin="round"
-                className="harmony-data-path"
               />
-
-              {harmonyDimensions.map((dimension, index) => {
-                const point = toPoint(harmonyAngles[index], 90 * dimension.valor);
-                return (
-                  <circle
-                    key={dimension.label}
-                    cx={point.x}
-                    cy={point.y}
-                    r={5}
-                    fill={dimension.cor}
-                    stroke="var(--harmony-radar-dot-stroke)"
-                    strokeWidth={2}
-                    className="harmony-dot"
-                  />
-                );
-              })}
-
-              {harmonyDimensions.map((dimension, index) => {
-                const point = toPoint(harmonyAngles[index], 112);
-                return (
-                  <text
-                    key={`${dimension.label}-emoji`}
-                    x={point.x}
-                    y={point.y}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    fontSize={15}
-                    className="harmony-emoji-label"
-                  >
-                    {dimension.emoji}
+            ))}
+            {/* base 50% em rosa tracejado */}
+            <polygon
+              points={polygonPoints(41)}
+              fill="none"
+              stroke="#fdb2bf"
+              strokeWidth={1.5}
+              strokeDasharray="5,4"
+              strokeLinejoin="round"
+            />
+            {harmonyAngles.map((angle, index) => {
+              const point = toPoint(angle, 82);
+              return (
+                <line key={index} x1={180} y1={150} x2={point.x} y2={point.y} stroke="#d8f0df" strokeWidth={1} />
+              );
+            })}
+            <defs>
+              <radialGradient id="radarGradient" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stopColor="#d8f0df" stopOpacity="0.95" />
+                <stop offset="65%" stopColor="#88b696" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#ffd9de" stopOpacity="0.55" />
+              </radialGradient>
+            </defs>
+            <path
+              d={harmonyDimensions.reduce((path, dimension, index) => {
+                const point = toPoint(harmonyAngles[index], 82 * Math.max(dimension.valor, 0.04));
+                return path + (index === 0 ? `M ${point.x.toFixed(1)} ${point.y.toFixed(1)}` : ` L ${point.x.toFixed(1)} ${point.y.toFixed(1)}`) + (index === harmonyDimensions.length - 1 ? " Z" : "");
+              }, "")}
+              fill="url(#radarGradient)"
+              stroke="#3d674d"
+              strokeWidth={2.5}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            {/* equilíbrio geral no centro, longe dos percentuais das pontas */}
+            <circle cx={180} cy={150} r={28} fill="rgba(255,255,255,.94)" stroke="#d8f0df" strokeWidth={1.5} />
+            <text x={180} y={146} textAnchor="middle" fontSize={18} fontWeight={800} fill="#254f36" fontFamily="'Plus Jakarta Sans', sans-serif">{overallHarmonyPct}%</text>
+            <text x={180} y={161} textAnchor="middle" fontSize={7.5} fontWeight={700} letterSpacing=".04em" fill="#57423d" fontFamily="'Plus Jakarta Sans', sans-serif">{l("EQUILÍBRIO", "BALANCE")}</text>
+            {harmonyDimensions.map((dimension, index) => {
+              const point = toPoint(harmonyAngles[index], 82 * Math.max(dimension.valor, 0.04));
+              return (
+                <circle key={dimension.label} cx={point.x} cy={point.y} r={5.5} fill={dimension.cor} stroke="#ffffff" strokeWidth={2} />
+              );
+            })}
+            {/* rótulos: nome numa linha, % na outra, ancorados para fora */}
+            {harmonyDimensions.map((dimension, index) => {
+              const angle = harmonyAngles[index];
+              const point = toPoint(angle, 106);
+              const cos = Math.cos(angle);
+              const anchor = cos > 0.35 ? "start" : cos < -0.35 ? "end" : "middle";
+              const x = point.x + (anchor === "start" ? 4 : anchor === "end" ? -4 : 0);
+              return (
+                <g key={`${dimension.label}-label`} fontFamily="'Plus Jakarta Sans', sans-serif">
+                  <text x={x} y={point.y - 3} textAnchor={anchor} fontSize={13} fontWeight={700} fill="#1d1b1a">
+                    {dimension.label}
                   </text>
-                );
-              })}
-            </svg>
-          </div>
-          <div className="harmony-radar-caption">{t("insights.comparisonBase")}</div>
-        </div>
+                  <text x={x} y={point.y + 14} textAnchor={anchor} fontSize={12.5} fontWeight={800} fill={dimension.ink}>
+                    {dimension.noData ? l("sem dados", "no data") : `${Math.round(dimension.valor * 100)}%`}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
 
-        <div className="harmony-summary">
-          <div className="harmony-summary-top">
-            <span className="harmony-percent">{overallHarmonyPct}%</span>
-              <span className="harmony-label">{t("insights.overallBalance")}</span>
-          </div>
-          <div className="harmony-legend">
-            <span className="harmony-legend-item">
-              <span className="harmony-legend-line" />
+          <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "8px 20px", marginTop: 10 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 700, color: "#57423d" }}>
+              <span aria-hidden="true" style={{ width: 18, borderTop: "2.5px solid #3d674d", borderRadius: 999 }} />
               {l("Atual", "Current")}
             </span>
-            <span className="harmony-legend-item">
-              <span className="harmony-legend-line dashed" />
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 700, color: "#57423d" }}>
+              <span aria-hidden="true" style={{ width: 18, borderTop: "2px dashed #fdb2bf" }} />
               {l("Base (50%)", "Baseline (50%)")}
             </span>
           </div>
+          <p style={{ margin: "10px 0 0", fontSize: 12.5, lineHeight: 1.55, color: "#57423d", textAlign: "center" }}>
+            {t("insights.comparisonBase")} · {t("insights.overallBalance")}: <strong style={{ color: "#254f36" }}>{overallHarmonyPct}%</strong>
+          </p>
           <button
             type="button"
             onClick={() => navigate("/goals")}
-            className="harmony-goals-link"
-            style={{ background: "none", border: "none", padding: "6px 0", width: "100%", fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            style={{
+              display: "block", width: "100%", minHeight: 48, marginTop: 14,
+              border: "1.5px solid #b9dcc4", borderRadius: 999, cursor: "pointer",
+              background: "#d8f0df", color: "#254f36",
+              fontSize: 14, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif",
+            }}
           >
             {l("Ver detalhes das metas →", "See goal details →")}
           </button>
-        </div>
+        </section>
 
-        <h2 className="harmony-section-title">{t("insights.correlatedDimensions")}</h2>
-        <div className="harmony-dim-grid">
+        <h2 style={{ margin: "20px 0 12px", fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{t("insights.correlatedDimensions")}</h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 14 }}>
           {harmonyDimensions.map((dimension) => (
-            <div key={dimension.label} className="harmony-dim-card">
-              <div className="harmony-dim-top">
-                <span className="harmony-dim-label">{dimension.label}</span>
-                <span className="harmony-dim-value">{Math.round(dimension.valor * 100)}%</span>
+            <div
+              key={dimension.label}
+              style={{ background: "#ffffff", border: "1px solid #f2edeb", borderRadius: 18, padding: "14px", boxShadow: "0 6px 18px rgba(87,66,61,.05)", minWidth: 0 }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                <span style={{ fontSize: 13.5, fontWeight: 700, color: "#1d1b1a", overflowWrap: "anywhere" }}>{dimension.emoji} {dimension.label}</span>
+                <span style={{ flexShrink: 0, borderRadius: 999, background: dimension.soft, color: dimension.ink, fontSize: 13, fontWeight: 800, padding: "4px 10px", fontVariantNumeric: "tabular-nums" }}>
+                  {dimension.noData ? "—" : `${Math.round(dimension.valor * 100)}%`}
+                </span>
               </div>
-              <div className="harmony-progress-track">
-                <div
-                  className="harmony-progress-fill"
-                  style={{
-                    width: `${dimension.valor * 100}%`,
-                    background: dimension.cor,
-                  }}
-                />
+              <div style={{ height: 7, borderRadius: 999, background: "#f2edeb", overflow: "hidden", marginTop: 12 }} aria-hidden="true">
+                <div style={{ width: `${Math.min(100, Math.max(0, dimension.valor * 100))}%`, height: "100%", borderRadius: 999, background: dimension.cor, transition: "width .5s ease" }} />
               </div>
-                    {dimension.noData && <span className="harmony-dim-note">{t("insights.moreCheckins")}</span>}
+              {dimension.noData && (
+                <span style={{ display: "block", marginTop: 8, fontSize: 11.5, lineHeight: 1.45, fontWeight: 600, color: "#57423d" }}>{t("insights.moreCheckins")}</span>
+              )}
             </div>
           ))}
         </div>
@@ -1334,28 +1374,28 @@ export function InsightsPage() {
           };
 
           return (
-            <div style={{ borderRadius: 18, border: "1.5px solid var(--warm-border)", background: "rgba(255,255,255,.62)", backdropFilter: "blur(16px)", padding: "14px", marginBottom: "calc(var(--a))" }}>
-              <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--text-3)", margin: "0 0 14px" }}>
+            <div style={{ borderRadius: 24, border: "1px solid #f2edeb", background: "#ffffff", boxShadow: "0 8px 24px rgba(87,66,61,.05)", padding: "20px 18px", marginBottom: 14 }}>
+              <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", margin: "0 0 16px" }}>
                 {t("insights.periodCorrelations")}
               </p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                 {corItems.map(item => {
                   const abs = Math.abs(item.cor);
-                  const barColor = item.cor >= 0 ? "var(--accent-sage)" : "var(--accent-peach)";
+                  const barColor = item.cor >= 0 ? "#3d674d" : "#7d444f";
                   return (
                     <div key={item.label}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-                        <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-1)", display: "flex", alignItems: "center", gap: 6 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                        <span style={{ fontSize: 13.5, fontWeight: 700, color: "#1d1b1a", display: "flex", alignItems: "center", gap: 7 }}>
                           {item.icon} {item.label}
                         </span>
-                        <span style={{ fontSize: 11, fontWeight: 700, color: barColor }}>
+                        <span style={{ flexShrink: 0, fontSize: 12.5, fontWeight: 800, color: barColor, whiteSpace: "nowrap" }}>
                           {label(item.cor)} ({item.cor >= 0 ? "+" : ""}{(item.cor * 100).toFixed(0)}%)
                         </span>
                       </div>
-                      <div style={{ height: 6, borderRadius: 999, background: "rgba(0,0,0,.06)", overflow: "hidden" }}>
+                      <div style={{ height: 7, borderRadius: 999, background: "#f2edeb", overflow: "hidden" }}>
                         <div style={{ width: `${abs * 100}%`, height: "100%", borderRadius: 999, background: barColor, transition: "width 0.5s ease" }} />
                       </div>
-                      <p style={{ fontSize: 10, color: "var(--text-3)", margin: "3px 0 0", fontStyle: "italic" }}>
+                      <p style={{ fontSize: 12, color: "#57423d", margin: "7px 0 0", lineHeight: 1.55 }}>
                         {l(`Associação em ${item.sampleCount} dias (${item.confidence === "high" ? "boa base" : "base inicial"}). Não prova causa.`, `Association across ${item.sampleCount} days (${item.confidence === "high" ? "good evidence" : "initial evidence"}). It does not prove cause.`)}
                       </p>
                     </div>
@@ -1405,36 +1445,36 @@ export function InsightsPage() {
 
           return (
             <div style={{
-              borderRadius: 18, border: "1.5px solid var(--warm-border)",
-              background: "rgba(255,255,255,.62)", backdropFilter: "blur(16px)",
-              padding: "14px", marginBottom: "calc(var(--a))",
+              borderRadius: 24, border: "1px solid #f2edeb",
+              background: "#ffffff", boxShadow: "0 8px 24px rgba(87,66,61,.05)",
+              padding: "20px 18px", marginBottom: 14,
             }}>
-              <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--text-3)", margin: "0 0 14px" }}>
+              <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", margin: "0 0 16px" }}>
                 {t("insights.moodInfluences")}
               </p>
 
               {positive.length > 0 && (
                 <>
-                  <p style={{ fontSize: 9, fontWeight: 800, color: "var(--accent-sage)", textTransform: "uppercase", letterSpacing: ".1em", margin: "0 0 10px" }}>
+                  <p style={{ fontSize: 11.5, fontWeight: 800, color: "#254f36", textTransform: "uppercase", letterSpacing: ".07em", margin: "0 0 12px", lineHeight: 1.5 }}>
                     {l("✨ Associações em registros de humor mais alto", "✨ Associations in higher-mood entries")}
                   </p>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: negative.length > 0 ? 16 : 0 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 16, marginBottom: negative.length > 0 ? 20 : 0 }}>
                     {positive.map(item => {
                       const meta = FACTOR_LABELS[item.fid] ?? { label: item.fid, icon: "•" };
                       return (
                         <div key={item.fid}>
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-1)", display: "flex", alignItems: "center", gap: 6 }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                            <span style={{ fontSize: 13.5, fontWeight: 700, color: "#1d1b1a", display: "flex", alignItems: "center", gap: 7 }}>
                               {meta.icon} {meta.label}
                             </span>
-                            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--accent-sage)", whiteSpace: "nowrap" }}>
+                            <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", padding: "3px 10px", fontSize: 12.5, fontWeight: 800, color: "#254f36", whiteSpace: "nowrap" }}>
                               +{item.delta.toFixed(1)} pts
                             </span>
                           </div>
-                          <div style={{ height: 5, borderRadius: 999, background: "rgba(0,0,0,.06)", overflow: "hidden" }}>
-                            <div style={{ width: `${Math.min(100, (item.delta / 10) * 100 * 3)}%`, height: "100%", borderRadius: 999, background: "var(--accent-sage)", transition: "width .5s ease" }} />
+                          <div style={{ height: 7, borderRadius: 999, background: "#f2edeb", overflow: "hidden" }}>
+                            <div style={{ width: `${Math.min(100, (item.delta / 10) * 100 * 3)}%`, height: "100%", borderRadius: 999, background: "#88b696", transition: "width .5s ease" }} />
                           </div>
-                          <p style={{ fontSize: 10, color: "var(--text-3)", margin: "3px 0 0", fontStyle: "italic" }}>
+                          <p style={{ fontSize: 12, color: "#57423d", margin: "7px 0 0", lineHeight: 1.55 }}>
                             {l(
                               `Com: ${item.avgWith.toFixed(1)}/10 · sem: ${item.avgWithout.toFixed(1)}/10 · ${item.sampleCount} dias (${item.confidence === "high" ? "boa base" : "base inicial"}). Associação não prova causa.`,
                               `With: ${item.avgWith.toFixed(1)}/10 · without: ${item.avgWithout.toFixed(1)}/10 · ${item.sampleCount} days (${item.confidence === "high" ? "solid base" : "early base"}). Association does not prove causation.`,
@@ -1449,26 +1489,26 @@ export function InsightsPage() {
 
               {negative.length > 0 && (
                 <>
-                  <p style={{ fontSize: 9, fontWeight: 800, color: "var(--accent-peach)", textTransform: "uppercase", letterSpacing: ".1em", margin: "0 0 10px" }}>
+                  <p style={{ fontSize: 11.5, fontWeight: 800, color: "#7d444f", textTransform: "uppercase", letterSpacing: ".07em", margin: "0 0 12px", lineHeight: 1.5 }}>
                     {l("😔 Associações em registros de humor mais baixo", "😔 Associations in lower-mood entries")}
                   </p>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                     {negative.map(item => {
                       const meta = FACTOR_LABELS[item.fid] ?? { label: item.fid, icon: "•" };
                       return (
                         <div key={item.fid}>
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-1)", display: "flex", alignItems: "center", gap: 6 }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                            <span style={{ fontSize: 13.5, fontWeight: 700, color: "#1d1b1a", display: "flex", alignItems: "center", gap: 7 }}>
                               {meta.icon} {meta.label}
                             </span>
-                            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--accent-peach)", whiteSpace: "nowrap" }}>
+                            <span style={{ flexShrink: 0, borderRadius: 999, background: "#ffd9de", padding: "3px 10px", fontSize: 12.5, fontWeight: 800, color: "#7d444f", whiteSpace: "nowrap" }}>
                               {item.delta.toFixed(1)} pts
                             </span>
                           </div>
-                          <div style={{ height: 5, borderRadius: 999, background: "rgba(0,0,0,.06)", overflow: "hidden" }}>
-                            <div style={{ width: `${Math.min(100, (Math.abs(item.delta) / 10) * 100 * 3)}%`, height: "100%", borderRadius: 999, background: "var(--accent-peach)", transition: "width .5s ease" }} />
+                          <div style={{ height: 7, borderRadius: 999, background: "#f2edeb", overflow: "hidden" }}>
+                            <div style={{ width: `${Math.min(100, (Math.abs(item.delta) / 10) * 100 * 3)}%`, height: "100%", borderRadius: 999, background: "#fdb2bf", transition: "width .5s ease" }} />
                           </div>
-                          <p style={{ fontSize: 10, color: "var(--text-3)", margin: "3px 0 0", fontStyle: "italic" }}>
+                          <p style={{ fontSize: 12, color: "#57423d", margin: "7px 0 0", lineHeight: 1.55 }}>
                             {l(
                               `Com: ${item.avgWith.toFixed(1)}/10 · sem: ${item.avgWithout.toFixed(1)}/10 · ${item.sampleCount} dias (${item.confidence === "high" ? "boa base" : "base inicial"}). Associação não prova causa.`,
                               `With: ${item.avgWith.toFixed(1)}/10 · without: ${item.avgWithout.toFixed(1)}/10 · ${item.sampleCount} days (${item.confidence === "high" ? "solid base" : "early base"}). Association does not prove causation.`,
@@ -1986,9 +2026,11 @@ export function InsightsPage() {
             <button
               onClick={() => window.location.href = "/journal"}
               style={{
-                background: "none", border: "none", padding: 0, cursor: "pointer",
-                fontSize: 12, fontWeight: 700, color: "var(--phase-accent-text)",
-                display: "flex", alignItems: "center", gap: 4,
+                minHeight: 44, padding: "10px 18px", cursor: "pointer",
+                border: "1.5px solid #b9dcc4", borderRadius: 999, background: "#d8f0df",
+                fontSize: 13, fontWeight: 800, color: "#254f36",
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                display: "inline-flex", alignItems: "center", gap: 6,
               }}
             >
               {t("insights.reflectJournal")}
@@ -1999,18 +2041,17 @@ export function InsightsPage() {
         {/* ── Ritmo pessoal entre registros ────────────────────── */}
         {insightTab === "padroes" && patterns && (
           <div style={{
-            backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-            background: "rgba(255,255,255,0.62)",
-            border: "1px solid rgba(255,255,255,0.80)",
-            borderRadius: 18, padding: "14px",
-            marginBottom: "calc(var(--a))",
-            boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
+            background: "#ffffff",
+            border: "1px solid #f2edeb",
+            borderRadius: 24, padding: "20px 18px",
+            marginBottom: 14,
+            boxShadow: "0 8px 24px rgba(87,66,61,.05)",
           }}>
-            <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--text-3)", margin: "0 0 12px" }}>
+            <p style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#3d674d", margin: "0 0 12px" }}>
               {l("📊 Como seu ritmo mudou", "📊 How your rhythm changed")}
             </p>
 
-            <p style={{ margin: "0 0 12px", fontSize: 12, lineHeight: 1.5, color: "var(--text-2)" }}>
+            <p style={{ margin: "0 0 14px", fontSize: 13.5, lineHeight: 1.65, color: "#32302f" }}>
               {temporalRhythm.confidence === "insufficient"
                 ? l(
                     `Com ${temporalRhythm.observedDays} registros, ainda é cedo para tirar conclusões sobre seu ritmo. A Airia não usa o dia da semana para prever como você vai estar.`,
@@ -2071,13 +2112,13 @@ export function InsightsPage() {
                 <div style={{ flex: patterns.lowDays, background: "var(--accent-peach)", borderRadius: "0 999px 999px 0" }} />
               )}
             </div>
-            <div style={{ display: "flex", gap: 10, fontSize: 10, color: "var(--text-3)" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", fontSize: 12, fontWeight: 600, color: "#57423d" }}>
               <span>🟢 {t("insights.high")}: {Math.round((patterns.highDays / patterns.total) * 100)}%</span>
               <span>🔵 {t("insights.stable")}: {Math.round((patterns.stableDays / patterns.total) * 100)}%</span>
               <span>🔴 {t("insights.low")}: {Math.round((patterns.lowDays / patterns.total) * 100)}%</span>
             </div>
 
-            <p style={{ margin: "10px 0 0", color: "var(--text-3)", fontSize: 10.5, lineHeight: 1.4 }}>
+            <p style={{ margin: "12px 0 0", color: "#57423d", fontSize: 12, lineHeight: 1.6 }}>
               {l("Isso descreve o que apareceu nos seus registros. Não determina como será um dia futuro.", "This describes what showed up in your records. It does not determine what a future day will be like.")}
             </p>
           </div>
@@ -2086,14 +2127,14 @@ export function InsightsPage() {
         {/* ── Relatório Mensal IA ─────────────────────────────── */}
         {insightTab === "padroes" && (
         <div style={{
-          borderRadius: 18, border: "1.5px solid var(--warm-border)",
-          background: "rgba(255,255,255,.62)", backdropFilter: "blur(16px)",
-          padding: "14px", marginBottom: "calc(var(--a))",
+          borderRadius: 24, border: "1px solid #f2edeb",
+          background: "#ffffff", boxShadow: "0 8px 24px rgba(87,66,61,.05)",
+          padding: "20px 18px", marginBottom: 14,
         }}>
           <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--text-3)", margin: "0 0 12px" }}>
             {t("insights.reportTitle")}
           </p>
-          <p style={{ fontSize: 11, color: "var(--text-3)", lineHeight: 1.45, margin: "0 0 12px" }}>
+          <p style={{ fontSize: 13, color: "#57423d", lineHeight: 1.65, margin: "0 0 16px" }}>
             {l(
               `Nesta leitura, encontrei ${reportEvidence.observedDays} registros em uma janela de ${reportEvidence.windowDays} dias. ${reportEvidence.confidence === "high" ? "Há uma boa base para observar" : reportEvidence.confidence === "medium" ? "Há uma base inicial para observar" : "Ainda há poucos dados para afirmar"} relações com segurança — isso não é diagnóstico nem previsão.`,
               `This reading uses ${reportEvidence.observedDays} records in a ${reportEvidence.windowDays}-day window. ${reportEvidence.confidence === "high" ? "There is a solid base to observe" : reportEvidence.confidence === "medium" ? "There is an early base to observe" : "There is not enough data to say much with confidence"} — this is not a diagnosis or a prediction.`,
@@ -2125,14 +2166,16 @@ export function InsightsPage() {
 
           {monthlyReportPhase === 'done' && monthlyReport && (
             <div>
-              <p style={{ fontSize: 13, color: "var(--text-1)", lineHeight: 1.7, margin: "0 0 12px", whiteSpace: "pre-wrap" }}>
+              <p style={{ fontSize: 14, color: "#32302f", lineHeight: 1.75, margin: "0 0 16px", whiteSpace: "pre-wrap" }}>
                 {monthlyReport}
               </p>
               <button
                 onClick={() => { setMonthlyReport(null); setMonthlyReportPhase('idle'); }}
                 style={{
-                  background: "none", border: "none", padding: 0, cursor: "pointer",
-                  fontSize: 11, color: "var(--text-3)", fontWeight: 600,
+                  minHeight: 44, padding: "10px 18px", cursor: "pointer",
+                  border: "1.5px solid #b9dcc4", borderRadius: 999, background: "#d8f0df",
+                  fontSize: 13, color: "#254f36", fontWeight: 800,
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
                 }}
               >
                 {l("Gerar novamente", "Generate again")}

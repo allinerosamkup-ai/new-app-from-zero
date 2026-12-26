@@ -254,6 +254,12 @@ describe("objectives workspace helpers", () => {
     expect(pickEnergyMatchedAction(withoutChoice, 8)?.matchKind).toBe("deep");
     expect(pickEnergyMatchedAction(withoutChoice, 5)?.action.id).toBe("light");
     expect(pickEnergyMatchedAction(withoutChoice, null)?.matchKind).toBe("next");
+    // Evidência específica: energia, duração do passo e passos abertos reais.
+    expect(pickEnergyMatchedAction(sample, 3)?.reasonPt).toContain("Energia 3/10");
+    expect(pickEnergyMatchedAction(sample, 3)?.reasonPt).toContain("~25 min");
+    expect(pickEnergyMatchedAction(withoutChoice, 8)?.reasonPt).toContain("Energia 8/10");
+    expect(pickEnergyMatchedAction(withoutChoice, 8)?.reasonPt).toContain("~2h");
+    expect(pickEnergyMatchedAction(withoutChoice, null)?.reasonPt).toContain("2 passos abertos");
   });
 
   it("splits completed leaves out of the active tree and hides fully finished milestones", () => {

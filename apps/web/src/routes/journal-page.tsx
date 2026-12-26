@@ -18,7 +18,18 @@ import { api, getClientTimeContext, getAdaptiveSnapshot } from "../lib/api";
 import { trackEvent, trackProductEvent } from "../lib/track";
 import { tapHaptic } from "../utils/haptics";
 import { supabase } from "../lib/supabase";
-import { buildJournalClosePrompt } from "./journal-page.helpers";
+import {
+  buildJournalClosePrompt,
+  buildJournalGuideContext,
+  buildJournalMemory,
+  JOURNAL_GUIDES,
+  JOURNAL_TONES,
+  nextGuidePrompt,
+  stripCheckinOperations,
+  type JournalGuideMode,
+  type JournalTone,
+} from "./journal-page.helpers";
+import { StateReportCard } from "../components/airia/StateReportCard";
 import { isSpeechRecognitionSupported, VOICE_MAX_DURATION_MS } from "./journal-voice.helpers";
 import {
   type BrowserRecognitionLike,
@@ -70,7 +81,7 @@ type JournalFinalizationResult = {
 };
 
 const INITIAL_ASSISTANT_MESSAGE =
-  "Este espaço é seu. Pode começar de onde estiver: pensamento solto, emoção embolada ou algo que você só quer deixar sair.";
+  "Oi, eu tô aqui com você. Pode falar ou escrever do seu jeito — pensamento solto, emoção embolada, o que pesou ou o que brilhou hoje. Eu escuto, registro e cruzo com o seu estado, sem formulário e sem pressa.";
 
 const DAY_KEYWORDS: Array<{ regex: RegExp; label: string }> = [
   { regex: /\b(hoje|agora|nesta noite|essa noite)\b/i, label: "Hoje" },
@@ -128,7 +139,9 @@ export function JournalPage() {
   const initialDraft = typeof routeState?.initialDraft === "string" ? routeState.initialDraft : "";
   const cycleReport = useMemo(() => computeMoodCycle(state.checkinHistory || []), [state.checkinHistory]);
 
-  const [view, setView] = useState<"overview" | "chat">(initialDraft ? "chat" : "overview");
+  // Diário abre direto na conversa acolhedora (tipo Justly): falar/escrever
+  // primeiro; a lista de registros fica atrás, no botão de voltar.
+  const [view, setView] = useState<"overview" | "chat">("chat");
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [input, setInput] = useState(initialDraft);
@@ -200,6 +213,19 @@ export function JournalPage() {
   const [showFinalizationModal, setShowFinalizationModal] = useState(false);
   const [finalizationResult, setFinalizationResult] = useState<JournalFinalizationResult | null>(null);
   const [addedToPlanner, setAddedToPlanner] = useState<Set<string>>(new Set());
+  const [guideMode, setGuideMode] = useState<JournalGuideMode>("livre");
+  const [journalTone, setJournalTone] = useState<JournalTone>(() => {
+    try {
+      const saved = window.localStorage.getItem("airia.journal.tone");
+      return saved === "direto-gentil" || saved === "celebrativo" ? saved : "acolhedor";
+    } catch {
+      return "acolhedor";
+    }
+  });
+  const guideContext = buildJournalGuideContext(guideMode, journalTone);
+  const journalMemory = useMemo(() => buildJournalMemory(sessions), [sessions]);
+  const userMessageCount = messages.filter((message) => message.role === "user").length;
+  const guidePrompt = nextGuidePrompt(guideMode, userMessageCount);
   const [liveReplyPending, setLiveReplyPending] = useState(false);
 
   const sharedRiskSafety = canonicalReading?.riskSafety ?? lastRiskSafety;
@@ -223,9 +249,10 @@ export function JournalPage() {
   }, [messages, isTyping, lastRiskSafety]);
 
   useEffect(() => {
-    // Diário abre na lista (Stitch). O chat só abre sozinho quando a pessoa
-    // chega com uma nota do check-in para continuar escrevendo.
-    if (hasAutoOpenedRef.current || !initialDraft) return;
+    // Abre a sessão sozinho: entrar no Diário já é estar na conversa.
+    // A sessão registra cada mensagem e a IA cruza com estado/objetivos
+    // pelo contexto existente — sem exigir check-in antes.
+    if (hasAutoOpenedRef.current) return;
     hasAutoOpenedRef.current = true;
     void openJournal();
   }, []);
@@ -285,7 +312,7 @@ export function JournalPage() {
   async function startSession() {
     try {
       const response = await api.post("/journal/start", {
-        moodCycleContext: cycleReport.aiContext,
+        moodCycleContext: [cycleReport.aiContext, guideContext].filter(Boolean).join(" "),
       }) as {
         sessionId: string;
         created?: boolean;
@@ -359,7 +386,7 @@ export function JournalPage() {
         body: JSON.stringify({
           sessionId,
           message: text,
-          moodCycleContext: cycleReport.aiContext,
+          moodCycleContext: [cycleReport.aiContext, guideContext].filter(Boolean).join(" "),
           ...getClientTimeContext(),
           ...getAdaptiveSnapshot(),
         }),
@@ -395,10 +422,11 @@ export function JournalPage() {
             });
           }
 
-          // O diário propõe check-in e objetivo a partir do que foi contado.
-          // Chega como cartão para confirmar em 1 toque — nunca gravado sozinho.
+          // Objetivo detectado chega como cartão para confirmar em 1 toque.
+          // Operação de check-in é descartada aqui: o Diário registra e
+          // cruza o estado sem virar check-in nem mandar para essa tela.
           if (data.plan) {
-            setCommandPlan(data.plan as AuraCommandPlan);
+            setCommandPlan(stripCheckinOperations(data.plan as AuraCommandPlan));
           }
 
           const incomingRisk = data.riskSafety as RiskSafety | undefined;
@@ -691,6 +719,37 @@ export function JournalPage() {
           </p>
         </div>
 
+        {(finalizationResult.summary?.emotions?.length || finalizationResult.summary?.themes?.length) ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {finalizationResult.summary?.emotions?.length ? (
+              <div>
+                <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--text-3)" }}>{l("Emoções que apareceram", "Emotions that showed up")}</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {finalizationResult.summary.emotions.map((emotion) => (
+                    <span key={emotion} style={{ borderRadius: 999, background: "#ffd9de", color: "#7d444f", fontSize: 12, fontWeight: 700, padding: "4px 10px", textTransform: "capitalize" }}>{emotionLabel(emotion)}</span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {finalizationResult.summary?.themes?.length ? (
+              <div>
+                <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--text-3)" }}>{l("Temas guardados na memória", "Themes kept in memory")}</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {finalizationResult.summary.themes.map((theme) => (
+                    <span key={theme} style={{ borderRadius: 999, background: "#d8f0df", color: "#254f36", fontSize: 12, fontWeight: 700, padding: "4px 10px", textTransform: "capitalize" }}>{theme}</span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {finalizationResult.summary?.suggestions?.[0] ? (
+              <div style={{ background: "#fffdf9", border: "1px solid #f2edeb", borderRadius: 14, padding: "11px 12px" }}>
+                <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "#3d674d" }}>{l("Próximo passo gentil", "Gentle next step")}</p>
+                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: "var(--text-1)" }}>{finalizationResult.summary.suggestions[0]}</p>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: "var(--text-3)" }}>{l("Base de contexto:", "Context base:")}</span>
           <span style={{ fontSize: 11, padding: "4px 8px", borderRadius: 999, background: "var(--phase-accent-soft)", color: "var(--phase-accent-text)", fontWeight: 700 }}>
@@ -838,7 +897,7 @@ export function JournalPage() {
 
           <button
             type="button"
-            onClick={() => { tapHaptic(); navigate("/checkin"); }}
+            onClick={() => { tapHaptic(); void openJournal(); }}
             style={{
               width: "100%", minHeight: 56, border: 0, borderRadius: 999, cursor: "pointer",
               background: "#3d674d", color: "#ffffff", fontSize: 16, fontWeight: 800,
@@ -853,10 +912,29 @@ export function JournalPage() {
 
           {sharedRiskSafety && <SafetyProtocolCard riskSafety={sharedRiskSafety} surface="journal" />}
 
-          {/* Lista de registros */}
-          {journalEntries.length === 0 ? (
+          {/* Lista de registros: sessões do diário (voz/texto) + registros de estado */}
+          {sessions.filter((session) => session.summary?.trim()).map((session) => (
+            <article
+              key={session.id}
+              style={{ background: "#ffffff", border: "1px solid #f2edeb", borderRadius: 24, padding: "18px", boxShadow: "0 8px 24px rgba(87,66,61,.05)" }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                <span style={{ fontSize: 13.5, fontWeight: 600, color: "#57423d" }}>{journalEntryDayLabel(session.localDate, session.startedAt)}</span>
+                <span style={{ flexShrink: 0, borderRadius: 999, padding: "5px 11px", fontSize: 12.5, fontWeight: 700, background: "#d8f0df", color: "#254f36" }}>
+                  {l("Diário com IA", "AI journal")}
+                </span>
+              </div>
+              {session.emotions?.length > 0 && (
+                <strong style={{ display: "block", marginTop: 10, fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Plus Jakarta Sans', sans-serif", textTransform: "capitalize" }}>
+                  {session.emotions.slice(0, 3).map(emotionLabel).join(" · ")}
+                </strong>
+              )}
+              <p style={{ margin: "9px 0 0", fontSize: 14.5, lineHeight: 1.55, color: "#57423d" }}>{session.summary}</p>
+            </article>
+          ))}
+          {journalEntries.length === 0 && !sessions.some((session) => session.summary?.trim()) ? (
             <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: "#57423d", background: "#ffffff", border: "1px solid #f2edeb", borderRadius: 24, padding: "20px 18px" }}>
-              {l("Seus registros aparecem aqui depois do primeiro check-in.", "Your entries will appear here after your first check-in.")}
+              {l("Nenhum registro ainda. Toque em Novo registro e fale ou escreva — eu escuto e guardo pra você.", "No entries yet. Tap New entry and speak or write — I'll listen and keep it for you.")}
             </p>
           ) : journalEntries.map((entry, index) => {
             const emotion = entry.emotion || entry.emotions?.[0] || entry.stateLabel || l("Registro", "Entry");
@@ -1327,6 +1405,76 @@ export function JournalPage() {
           </div>
         </div>
 
+        {!isTyping && (
+          <div style={{ marginBottom: 18, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }} role="tablist" aria-label={l("Modo da conversa", "Conversation mode")}>
+              {(Object.keys(JOURNAL_GUIDES) as JournalGuideMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  role="tab"
+                  aria-selected={guideMode === mode}
+                  onClick={() => { tapHaptic(); setGuideMode(mode); }}
+                  style={{
+                    minHeight: 38, padding: "0 14px", borderRadius: 999, cursor: "pointer",
+                    border: "1.5px solid #88b696",
+                    background: guideMode === mode ? "#3d674d" : "#fffdf9",
+                    color: guideMode === mode ? "#ffffff" : "#254f36",
+                    fontSize: 13, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  }}
+                >
+                  {JOURNAL_GUIDES[mode].label}
+                </button>
+              ))}
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }} aria-label={l("Tom da Airia", "Airia's tone")}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#57423d" }}>{l("Tom:", "Tone:")}</span>
+              {(Object.keys(JOURNAL_TONES) as JournalTone[]).map((tone) => (
+                <button
+                  key={tone}
+                  type="button"
+                  aria-pressed={journalTone === tone}
+                  onClick={() => {
+                    tapHaptic();
+                    setJournalTone(tone);
+                    try { window.localStorage.setItem("airia.journal.tone", tone); } catch { /* sem persistência */ }
+                  }}
+                  style={{
+                    minHeight: 32, padding: "0 12px", borderRadius: 999, cursor: "pointer",
+                    border: "1px solid #e7e1df",
+                    background: journalTone === tone ? "#d8f0df" : "#ffffff",
+                    color: "#254f36", fontSize: 12.5, fontWeight: 700,
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  }}
+                >
+                  {JOURNAL_TONES[tone].label}
+                </button>
+              ))}
+            </div>
+            {guidePrompt && (
+              <button
+                type="button"
+                onClick={() => { tapHaptic(); setInput(guidePrompt); }}
+                style={{
+                  alignSelf: "flex-start", minHeight: 40, padding: "8px 16px", borderRadius: 999, cursor: "pointer",
+                  border: "1.5px dashed #88b696", background: "#fffdf9", color: "#254f36",
+                  fontSize: 13.5, fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif", textAlign: "left",
+                }}
+              >
+                {guidePrompt}
+              </button>
+            )}
+            {(journalMemory.themes.length > 0 || journalMemory.emotions.length > 0) && (
+              <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: "#57423d" }}>
+                {l("Sua memória aqui: ", "Your memory here: ")}
+                {[...journalMemory.themes, ...journalMemory.emotions].slice(0, 5).map((item) => `${item.value} (${item.count}x)`).join(" · ")}
+                {l(" — eu cruzo isso com seu estado, objetivos e padrões.", " — I cross this with your state, goals and patterns.")}
+              </p>
+            )}
+            {messages.length <= 1 && <StateReportCard variant="compact" journalSessions={sessions} />}
+          </div>
+        )}
+
         <div className="chat-wrap" style={{ flex: 1, display: "flex", flexDirection: "column", gap: "16px" }}>
           {messages.map((message, index) =>
             message.role === "assistant" ? (
@@ -1482,17 +1630,22 @@ export function JournalPage() {
                 title={isRecording ? t("journal.stop") : t("journal.speak")}
                 aria-label={isRecording ? t("journal.stopRecording") : t("journal.dictate")}
                 style={{
-                  width: "36px",
-                  height: "36px",
-                  borderRadius: "50%",
-                  border: "none",
-                  background: isRecording ? "var(--accent-sage)" : "var(--warm-bg)",
+                  minWidth: "84px",
+                  height: "40px",
+                  padding: "0 14px",
+                  borderRadius: "999px",
+                  border: "1.5px solid #88b696",
+                  background: isRecording ? "#3d674d" : "#fffdf9",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  gap: "6px",
                   cursor: "pointer",
                   transition: "all 200ms",
-                  color: isRecording ? "#fff" : "var(--text-2)",
+                  color: isRecording ? "#fff" : "#254f36",
+                  fontSize: "13px",
+                  fontWeight: 800,
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
                   animation: isRecording ? "voicePulse 1.4s ease-in-out infinite" : "none",
                 }}
               >
@@ -1502,6 +1655,7 @@ export function JournalPage() {
                   <line x1="12" y1="19" x2="12" y2="23" />
                   <line x1="8" y1="23" x2="16" y2="23" />
                 </svg>
+                {isRecording ? l("Parar", "Stop") : l("Falar", "Speak")}
               </button>
               )}
               <button

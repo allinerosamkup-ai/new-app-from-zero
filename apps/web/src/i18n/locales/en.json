@@ -626,7 +626,7 @@
   },
   "journal": {
     "title": "Journal",
-    "placeholder": "What shall we organize now?",
+    "placeholder": "Speak or write how you are…",
     "auraReady": "ready",
     "noCommitment": "No commitment suggested for this closing.",
     "firstSession": "Start first session",

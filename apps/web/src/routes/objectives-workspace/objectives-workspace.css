@@ -1697,3 +1697,23 @@
 .ow-goal-chip__pct{flex:none}
 .ow-goal-chip__meta{font-size:15px;line-height:1.5}
 .ow-goal-chip__track{height:12px;margin-top:4px}
+
+/* Objetivos: cards em largura total da coluna central (mobile-first).
+   A regra antiga do chip horizontal (max-width:240px/min-width:148px) fazia
+   o card ficar estreito encostado à esquerda mesmo com width:100%. */
+.ow-root{width:100%;max-width:448px;margin-inline:auto;box-sizing:border-box}
+.ow-root>.ow-header,.ow-root>.ow-goal-strip-wrap,.ow-root>.ow-dump,.ow-root>.ow-fit-bar,.ow-root>.ow-stage{width:100%;max-width:100%;box-sizing:border-box}
+.ow-goal-strip{width:100%;align-items:stretch;box-sizing:border-box}
+.ow-goal-chip{width:100%;max-width:none;min-width:0;flex:1 1 auto;align-self:stretch;margin-inline:auto;box-sizing:border-box}
+.ow-goal-chip__top{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:12px}
+.ow-goal-chip__title{flex:1 1 auto;min-width:0}
+.ow-goal-chip__pct{flex:0 0 auto;margin-top:2px;white-space:nowrap}
+.ow-goal-chip__meta{display:block;width:100%}
+.ow-goal-chip__track{display:block;width:100%;position:static}
+.ow-stage,.ow-card,.ow-side-col,.ow-side-card{width:100%;max-width:100%;box-sizing:border-box}
+@media (max-width:480px){
+  .ow-root{padding:24px 20px 132px;gap:20px}
+  .ow-goal-strip{gap:16px}
+  .ow-goal-chip{padding:22px 20px;gap:10px}
+  .ow-goal-chip__title{font-size:19px}
+}

@@ -51,3 +51,13 @@ describe("título do objetivo inteiro no mobile", () => {
     expect(card).not.toContain('textOverflow: "ellipsis"');
   });
 });
+
+describe("cards de objetivo em largura total", () => {
+  it("chip não herda max-width do strip horizontal e ocupa a coluna central", () => {
+    expect(css).toContain(".ow-goal-chip{width:100%;max-width:none;min-width:0");
+    expect(css).toContain("margin-inline:auto");
+    const page = fs.readFileSync(path.resolve(import.meta.dirname, "objectives-workspace-page.tsx"), "utf8");
+    expect(page).toContain('maxWidth: "none"');
+    expect(page).toContain("cabe agora: próximo passo");
+  });
+});

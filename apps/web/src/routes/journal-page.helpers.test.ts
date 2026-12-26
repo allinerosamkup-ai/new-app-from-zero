@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 
-import { buildJournalClosePrompt, buildJournalPlannerSlot } from "./journal-page.helpers.ts";
+import { buildJournalClosePrompt, buildJournalPlannerSlot, stripCheckinOperations } from "./journal-page.helpers.ts";
 
 describe("journal page helpers", () => {
   it("never creates a zero-duration planner block at 20h", () => {
@@ -68,5 +68,18 @@ describe("journal page helpers", () => {
       buildJournalClosePrompt({ hasSummary: true, suggestedTaskCount: 1, commitmentCount: 2, l: en }).description,
       "Use the summary, 1 task, and 2 commitments to pick the next action.",
     );
+  });
+  it("diário nunca propõe check-in: só objetivo sobrevive no plano", () => {
+    const plan = {
+      id: "p1",
+      operations: [
+        { id: "o1", type: "record_checkin" },
+        { id: "o2", type: "create_goal" },
+        { id: "o3", type: "create_checkin" },
+      ],
+    };
+    assert.deepEqual(stripCheckinOperations(plan)?.operations.map((op) => op.id), ["o2"]);
+    assert.equal(stripCheckinOperations({ id: "p2", operations: [{ id: "o1", type: "record_checkin" }] }), null);
+    assert.equal(stripCheckinOperations(null), null);
   });
 });
