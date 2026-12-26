@@ -36,3 +36,8 @@ button,a,input,select,textarea{min-height:48px}
 .airia-settings .toggle.on{background:#3d674d!important}
 .airia-settings .toggle-knob{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
 .airia-settings .toggle.on .toggle-knob{transform:translateX(20px)}
+
+/* Botões sensoriais: toque com escala e sombra, sem exagero */
+button,a[href],[role="button"]{transition:transform .14s ease,box-shadow .14s ease,background-color .14s ease;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled),a[href]:active,[role="button"]:active{transform:scale(.97);box-shadow:0 2px 8px rgba(61,103,77,.22)}
+@media (prefers-reduced-motion:reduce){button:active,a[href]:active,[role="button"]:active{transform:none;box-shadow:none}}

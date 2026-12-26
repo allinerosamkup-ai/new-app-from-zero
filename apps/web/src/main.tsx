@@ -11,6 +11,8 @@ import "./styles/aura.css";
 import "./styles/stitch-shell.css";
 import "./styles/stitch-system.css";
 import "./i18n";
+import { installSensoryButtons } from "./lib/sensory";
+installSensoryButtons();
 
 // O roteador é criado UMA VEZ, fora da árvore React, com o histórico do
 // navegador como única autoridade de navegação. Componentes que re-montam
