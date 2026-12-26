@@ -39,14 +39,16 @@ describe("diário + centro sem check-in", () => {
 });
 
 describe("ampliação: guiado, centro com custo, linha do dia, padrões, relatório", () => {
-  it("diário tem conversa guiada, tom, memória, fecho estruturado e relatório", () => {
+  it("diário tem conversa guiada, tom, memória curta e fecho estruturado, sem relatório de estado duplicado", () => {
     const journal = read("./journal-page.tsx");
     expect(journal).toContain("JOURNAL_GUIDES");
     expect(journal).toContain("JOURNAL_TONES");
     expect(journal).toContain("buildJournalMemory");
+    expect(journal).toContain("lastJournalMemoryLine");
     expect(journal).toContain("Emoções que apareceram");
     expect(journal).toContain("Próximo passo gentil");
-    expect(journal).toContain("StateReportCard");
+    // Relatório de estado fica em Hoje/Padrões; Diário é conversa e resumos guardados.
+    expect(journal).not.toContain("StateReportCard");
   });
 
   it("centro mostra custo de energia por passo e total", () => {

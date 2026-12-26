@@ -30,7 +30,6 @@ import {
   type JournalGuideMode,
   type JournalTone,
 } from "./journal-page.helpers";
-import { StateReportCard } from "../components/airia/StateReportCard";
 import { isSpeechRecognitionSupported, VOICE_MAX_DURATION_MS } from "./journal-voice.helpers";
 import {
   type BrowserRecognitionLike,
@@ -1477,9 +1476,8 @@ export function JournalPage() {
                 {l(" — eu cruzo isso com seu estado, objetivos e padrões.", " — I cross this with your state, goals and patterns.")}
               </p>
             )}
-            {messages.length <= 1 && <StateReportCard variant="compact" journalSessions={sessions} />}
             <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: "#57423d" }}>
-              {l("Só você vê o seu diário. Exportar ou apagar fica em Configurações.", "Only you see your journal. Export or delete lives in Settings.")}
+              {l("Sua memória e sua voz são só suas — nada é vendido nem usado para anúncio. Exportar ou apagar fica em Configurações.", "Your memory and voice are yours alone — never sold or used for ads. Export or delete lives in Settings.")}
             </p>
           </div>
         )}
