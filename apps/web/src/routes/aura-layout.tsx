@@ -190,7 +190,7 @@ export function AuraLayout() {
         style={{
           appearance: "none", WebkitAppearance: "none",
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-          gap: 4, flex: "1 1 0", minWidth: 44, minHeight: 0,
+          gap: 2, flex: "1 1 0", minWidth: 56, minHeight: 56, touchAction: "manipulation", WebkitTapHighlightColor: "transparent",
           padding: 0, margin: 0, background: "transparent", border: "none",
           borderRadius: 0, boxShadow: "none", cursor: "pointer",
           color: isActive ? "#C98A9B" : "#5c665e",
@@ -203,7 +203,7 @@ export function AuraLayout() {
           aria-hidden="true"
           style={{
             display: "block", fontSize: 22, lineHeight: "28px", width: 22, height: 28,
-            overflow: "hidden", color: "inherit",
+            overflow: "hidden", color: "inherit", pointerEvents: "none",
             fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0",
           }}
         >
@@ -213,7 +213,7 @@ export function AuraLayout() {
           className="airia-nav-label"
           style={{
             display: "block", fontSize: 12, lineHeight: "16px", fontWeight: 600,
-            letterSpacing: ".2px", color: "inherit", whiteSpace: "nowrap",
+            letterSpacing: ".2px", color: "inherit", whiteSpace: "nowrap", pointerEvents: "none",
           }}
         >
           {t(item.labelKey)}
@@ -478,7 +478,7 @@ export function AuraLayout() {
           boxSizing: "border-box",
           display: "flex", alignItems: "center", justifyContent: "space-between",
           background: "#ffffff", border: "none", borderTop: "1px solid #e7e1df",
-          borderRadius: 0, boxShadow: "none", zIndex: 50,
+          borderRadius: 0, boxShadow: "none", zIndex: 999, pointerEvents: "auto", touchAction: "manipulation",
         }}
       >
         <div className="airia-nav-side" style={{ display: "flex", flex: "1 1 0", minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
