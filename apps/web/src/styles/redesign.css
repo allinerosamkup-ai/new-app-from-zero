@@ -188,3 +188,33 @@ body .stitch-primary-cta,body .btn-primary{min-height:44px!important;padding:10p
 .ow-goal-chip{font-size:12px!important;padding:6px 10px!important}
 .ow-empty{padding:16px 12px!important}
 .ow-stage{gap:10px!important}
+
+/* Objetivos: escala UNICA pagina inteira (27/12 prints Alinê).
+   Lista de cima escapava da camada compacta (titulo 20, padding 28)
+   e detalhe de baixo encolheu demais: iguala tudo no meio, mesma
+   escala do resto do app. Nada retirado, nada duplicado muda de lugar. */
+.ow-root{gap:12px!important;padding:14px 14px 104px!important;font-size:13px!important}
+.ow-eyebrow{font-size:11px!important;margin:0 0 2px!important}
+.ow-page-title{font-size:18px!important;line-height:23px!important}
+.ow-goal-strip{gap:10px!important}
+.ow-goal-chip{padding:14px!important;border-radius:16px!important;gap:7px!important;
+  background:var(--airia-glass)!important;border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 6px 22px rgba(196,158,181,.13)!important;font-size:13px!important}
+.ow-goal-chip__title{font-size:15.5px!important;line-height:20px!important;font-weight:800!important}
+.ow-goal-chip__meta{font-size:12.5px!important;line-height:1.45!important}
+.ow-goal-chip__pct{font-size:11.5px!important;padding:3px 9px!important}
+.ow-goal-chip__track{height:6px!important;margin-top:2px!important}
+.ow-hero,.ow-card,.ow-focus-card,.ow-side-card,.ow-detail,.ow-section,.ow-dump,.ow-preview-box{
+  padding:14px!important;border-radius:16px!important}
+.ow-hero h1,.ow-hero h2,.ow-hero__title{font-size:15.5px!important;line-height:20px!important}
+.ow-card h2,.ow-card h3,.ow-focus-card h2,.ow-focus-card h3,.ow-side-card h3,.ow-detail h2,.ow-detail h3{
+  font-size:15px!important;line-height:19px!important}
+.ow-root p,.ow-root li,.ow-root label{font-size:13px!important;line-height:1.5!important}
+.ow-step__title{font-size:13.5px!important;line-height:18px!important}
+.ow-step,.ow-step-row,.ow-note-row,.ow-preview-item{padding:10px!important;border-radius:12px!important}
+.ow-btn{min-height:40px!important;padding:8px 14px!important;font-size:13px!important}
+.ow-segmented{padding:3px!important;border-radius:999px!important}
+.ow-segmented__btn{height:38px!important;padding:0 14px!important;font-size:13px!important;border-radius:999px!important}
+.ow-dump{padding:6px 6px 6px 14px!important;border-radius:999px!important}
+.ow-dump__input{font-size:13px!important}
+.ow-stage{gap:12px!important}
