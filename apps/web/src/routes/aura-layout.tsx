@@ -190,7 +190,7 @@ export function AuraLayout() {
         style={{
           appearance: "none", WebkitAppearance: "none",
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-          gap: 2, flex: "1 1 0", minWidth: 56, minHeight: 56, touchAction: "manipulation", WebkitTapHighlightColor: "transparent",
+          gap: 4, flex: "1 1 0", minWidth: 56, minHeight: 56, touchAction: "manipulation", WebkitTapHighlightColor: "transparent",
           padding: 0, margin: 0, background: "transparent", border: "none",
           borderRadius: 0, boxShadow: "none", cursor: "pointer",
           color: isActive ? "#C98A9B" : "#5c665e",
@@ -202,7 +202,9 @@ export function AuraLayout() {
           className="material-symbols-outlined airia-nav-icon"
           aria-hidden="true"
           style={{
-            display: "block", fontSize: 22, lineHeight: "28px", width: 22, height: 28,
+            display: "block", fontSize: 22, lineHeight: "28px", width: 24, height: 28,
+            fontFamily: "'Material Symbols Outlined'", fontWeight: "normal", fontStyle: "normal",
+            letterSpacing: "normal", textTransform: "none", whiteSpace: "nowrap",
             overflow: "hidden", color: "inherit", pointerEvents: "none",
             fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0",
           }}

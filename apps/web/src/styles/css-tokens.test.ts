@@ -253,4 +253,19 @@ describe("tokens CSS", () => {
 
     expect(problemas).toEqual([]);
   }, 20_000);
+
+  it("ícone da barra não vira texto: fonte de ícone fora da Nunito global", () => {
+    const system = fs.readFileSync(path.join(SRC, "styles/stitch-system.css"), "utf8");
+    const redesign = fs.readFileSync(path.join(SRC, "styles/redesign.css"), "utf8");
+    // body * com Nunito !important matava Material Symbols (hc/au/ins/bc)
+    expect(system).toContain("body *:not(.material-symbols-outlined)");
+    expect(redesign).toContain(".material-symbols-outlined{");
+    expect(redesign).toContain("font-family:'Material Symbols Outlined'!important");
+    // barra inferior com toque próprio, sem padding de botão comum
+    expect(redesign).toContain(".airia-bottom-nav .airia-nav-item{");
+    expect(redesign).toContain("min-height:56px!important");
+    // cards padronizados e intenção fantasma sem sobrepor CTA
+    expect(redesign).toContain('[class*="-card"]{');
+    expect(redesign).toContain(".home-checkin-first button:not(.stitch-primary-cta){");
+  });
 });
