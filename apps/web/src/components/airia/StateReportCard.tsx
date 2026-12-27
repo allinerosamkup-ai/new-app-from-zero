@@ -41,8 +41,8 @@ export function useJournalSessions(provided?: ReportJournalSession[]) {
 
 function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div style={{ flex: "1 1 0", minWidth: 0, background: "#f5efed", borderRadius: 16, padding: "10px 12px" }}>
-      <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#57423d", textTransform: "uppercase", letterSpacing: ".06em" }}><Icon aria-hidden="true" size={13} strokeWidth={2.4} style={{ verticalAlign: "-2px" }} /> {label}</p>
+    <div style={{ minWidth: 0, background: "#f5efed", borderRadius: 16, padding: "10px 12px" }}>
+      <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#57423d", textTransform: "uppercase", letterSpacing: ".04em", lineHeight: 1.35, wordBreak: "normal", overflowWrap: "normal", hyphens: "none" }}><Icon aria-hidden="true" size={13} strokeWidth={2.4} style={{ verticalAlign: "-2px" }} /> {label}</p>
       <p style={{ margin: "3px 0 0", fontSize: 16, fontWeight: 800, color: "#1d1b1a", fontFamily: FONT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</p>
     </div>
   );
@@ -152,7 +152,7 @@ export function StateReportCard({
       </h2>
       <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "#57423d" }}>{report.base}</p>
 
-      <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 14 }}>
         <Stat icon={Smile}
           label={l("Humor 7 dias", "Mood 7 days")}
           value={report.checkin.avgMood7 !== null ? `${report.checkin.avgMood7}/10` : "—"}

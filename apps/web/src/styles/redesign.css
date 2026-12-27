@@ -172,3 +172,19 @@ button{font-family:'Nunito',sans-serif!important;font-size:13px!important;
   padding:0!important;border-radius:999px!important;background:rgba(255,255,255,.8)!important;
   border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 3px 10px rgba(196,158,181,.16)!important}
 body .stitch-primary-cta,body .btn-primary{min-height:44px!important;padding:10px 20px!important}
+
+/* Objetivos compacto: cards e fontes menores, mesma escala do resto */
+.ow-root{font-size:13px!important}
+.ow-page-title{font-size:18px!important;line-height:23px!important}
+.ow-hero,.ow-card,.ow-focus-card,.ow-side-card,.ow-detail,.ow-section,.ow-dump,.ow-preview-box{
+  border-radius:16px!important;padding:12px!important}
+.ow-hero h1,.ow-hero h2{font-size:16px!important;line-height:21px!important}
+.ow-card h2,.ow-card h3,.ow-focus-card h2,.ow-focus-card h3,.ow-side-card h3,.ow-detail h2,.ow-detail h3{
+  font-size:14.5px!important;line-height:19px!important}
+.ow-root p,.ow-root li,.ow-root label{font-size:12.5px!important;line-height:1.45!important}
+.ow-root small{font-size:11px!important}
+.ow-step,.ow-step-row,.ow-note-row,.ow-preview-item{padding:8px 10px!important;border-radius:12px!important}
+.ow-btn{min-height:40px!important;padding:8px 14px!important;font-size:12.5px!important;border-radius:999px!important}
+.ow-goal-chip{font-size:12px!important;padding:6px 10px!important}
+.ow-empty{padding:16px 12px!important}
+.ow-stage{gap:10px!important}
