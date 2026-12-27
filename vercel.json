@@ -1,6 +1,17 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "airia\\.pro"
+        }
+      ],
+      "destination": "https://www.airia.pro/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
