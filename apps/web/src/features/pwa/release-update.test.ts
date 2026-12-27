@@ -144,3 +144,50 @@ describe("getReleaseNavigationUrl", () => {
     expect(nginxSource.match(/immutable/g)).toHaveLength(1);
   });
 });
+
+describe("planForceUpdateAttempt", () => {
+  const now = 1_700_000_000_000;
+
+  it("tenta na primeira divergência e ignora release igual", async () => {
+    const { planForceUpdateAttempt } = await import("./release-update");
+    expect(planForceUpdateAttempt("r2", "r1", null, now)).toEqual({
+      release: "r2", at: now, count: 1,
+    });
+    expect(planForceUpdateAttempt("r1", "r1", null, now)).toBeNull();
+    expect(planForceUpdateAttempt("", "r1", null, now)).toBeNull();
+  });
+
+  it("não prende o aparelho: tenta de novo depois do cooldown", async () => {
+    const { planForceUpdateAttempt, FORCE_UPDATE_COOLDOWN_MS } =
+      await import("./release-update");
+    const first = { release: "r2", at: now, count: 1 };
+    expect(planForceUpdateAttempt("r2", "r1", first, now + 1_000)).toBeNull();
+    expect(
+      planForceUpdateAttempt("r2", "r1", first, now + FORCE_UPDATE_COOLDOWN_MS),
+    ).toEqual({ release: "r2", at: now + FORCE_UPDATE_COOLDOWN_MS, count: 2 });
+  });
+
+  it("para no teto, mas reseta horas depois e em release nova", async () => {
+    const { planForceUpdateAttempt, FORCE_UPDATE_MAX_ATTEMPTS, FORCE_UPDATE_RESET_MS } =
+      await import("./release-update");
+    const capped = { release: "r2", at: now, count: FORCE_UPDATE_MAX_ATTEMPTS };
+    expect(planForceUpdateAttempt("r2", "r1", capped, now + 120_000)).toBeNull();
+    expect(
+      planForceUpdateAttempt("r2", "r1", capped, now + FORCE_UPDATE_RESET_MS + 1),
+    ).toMatchObject({ count: 1 });
+    expect(planForceUpdateAttempt("r3", "r1", capped, now + 1_000)).toMatchObject({
+      release: "r3", count: 1,
+    });
+  });
+
+  it("main confere release ao retomar o app, sem trava de sessão", () => {
+    const mainSource = readFileSync(
+      resolve(process.cwd(), "src/main.tsx"),
+      "utf8",
+    );
+    expect(mainSource).toContain("planForceUpdateAttempt");
+    expect(mainSource).toContain("forceUpdateIfStale");
+    expect(mainSource).not.toContain("airia-force-update-${release}");
+    expect(mainSource).toContain("visibilitychange");
+  });
+});

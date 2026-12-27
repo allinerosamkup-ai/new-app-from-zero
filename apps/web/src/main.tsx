@@ -13,6 +13,10 @@ import "./styles/stitch-system.css";
 import "./styles/redesign.css";
 import "./i18n";
 import { installSensoryButtons } from "./lib/sensory";
+import {
+  parseForceUpdateAttempt,
+  planForceUpdateAttempt,
+} from "./features/pwa/release-update";
 installSensoryButtons();
 
 // O roteador é criado UMA VEZ, fora da árvore React, com o histórico do
@@ -42,41 +46,87 @@ const router = createBrowserRouter([
 // apenas registra e procura atualizações, evitando uma segunda navegação.
 if (import.meta.env.PROD && typeof window !== "undefined" && "serviceWorker" in navigator) {
   let reloadingForUpdate = false;
+  const reloadForUpdate = () => {
+    if (reloadingForUpdate) return;
+    reloadingForUpdate = true;
+    sessionStorage.setItem("airia-sw-reload-at", String(Date.now()));
+    window.location.reload();
+  };
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (reloadingForUpdate) return;
-    // Trava só contra loop imediato (10s), não uma vez por sessão:
-    // várias publicações no mesmo dia precisam trocar todas.
-    const key = "airia-sw-reload-at";
-    const last = Number(sessionStorage.getItem(key) || 0);
-    if (Date.now() - last < 10_000) return;
-    sessionStorage.setItem(key, String(Date.now()));
-    reloadingForUpdate = true;
-    window.location.reload();
+    // Trava só contra loop imediato (10s): se cair dentro da janela, agenda
+    // o reload em vez de descartar — descartar prendia o app na release velha.
+    const last = Number(sessionStorage.getItem("airia-sw-reload-at") || 0);
+    const wait = 10_000 - (Date.now() - last);
+    if (wait > 0) {
+      window.setTimeout(reloadForUpdate, wait);
+      return;
+    }
+    reloadForUpdate();
   });
+
   // Força atualização: cliente antigo compara a release servida (sem cache)
-  // com a embutida neste bundle. Divergiu = limpa caches e recarrega uma vez
-  // por release alvo, sem depender de focus/intervalo do SW.
-  void (async () => {
+  // com a embutida neste bundle. Roda na abertura E a cada retorno ao app
+  // (PWA retomado do fundo não recarrega a página). A trava é por tempo com
+  // teto de tentativas — nunca "uma vez por sessão", que prendia o aparelho.
+  let forceUpdateRunning = false;
+  const forceUpdateIfStale = async () => {
+    if (forceUpdateRunning || document.visibilityState !== "visible") return;
+    forceUpdateRunning = true;
     try {
       const res = await fetch(`/release.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       const { release } = await res.json() as { release?: string };
-      const current = import.meta.env.VITE_APP_RELEASE?.trim();
-      if (!release || !current || release === current) return;
-      const guard = `airia-force-update-${release}`;
-      if (sessionStorage.getItem(guard)) return;
-      sessionStorage.setItem(guard, "1");
-      if ("caches" in window) {
-        const names = await caches.keys();
-        await Promise.all(names.map((n) => caches.delete(n)));
-      }
+      const current = import.meta.env.VITE_APP_RELEASE?.trim() ?? "";
+      const storageKey = "airia-force-update-attempt";
+      const attempt = planForceUpdateAttempt(
+        release ?? "",
+        current,
+        parseForceUpdateAttempt(localStorage.getItem(storageKey)),
+        Date.now(),
+      );
+      if (!attempt || !release) return;
+      localStorage.setItem(storageKey, JSON.stringify(attempt));
+
       const reg = await navigator.serviceWorker.getRegistration("/");
       await reg?.update().catch(() => {});
+      // Espera o SW novo ATIVAR antes de navegar: navegar no meio da troca
+      // era servido pelo SW velho com o precache já apagado e caía de volta
+      // no bundle antigo.
+      const incoming = reg?.installing ?? reg?.waiting;
+      if (incoming && incoming.state !== "activated") {
+        await new Promise<void>((resolve) => {
+          const timeout = window.setTimeout(resolve, 8_000);
+          incoming.addEventListener("statechange", () => {
+            if (incoming.state === "activated" || incoming.state === "redundant") {
+              window.clearTimeout(timeout);
+              resolve();
+            }
+          });
+        });
+      }
+      // Da segunda tentativa em diante, o caminho normal já falhou neste
+      // aparelho: limpa caches e desregistra o SW para a próxima navegação
+      // vir direto da rede. O registro é refeito na abertura seguinte.
+      if (attempt.count >= 2) {
+        if ("caches" in window) {
+          const names = await caches.keys();
+          await Promise.all(names.map((n) => caches.delete(n)));
+        }
+        await reg?.unregister().catch(() => {});
+      }
       const url = new URL(window.location.href);
       url.searchParams.set("__airia_release", release);
       window.location.replace(url.href);
-    } catch { /* offline: segue com o que tem */ }
-  })();
+    } catch { /* offline: segue com o que tem */ } finally {
+      forceUpdateRunning = false;
+    }
+  };
+  void forceUpdateIfStale();
+  window.addEventListener("focus", () => void forceUpdateIfStale());
+  document.addEventListener("visibilitychange", () => void forceUpdateIfStale());
+  window.setInterval(() => void forceUpdateIfStale(), 15 * 60 * 1000);
+
   void navigator.serviceWorker
     .register("/sw.js", { scope: "/", updateViaCache: "none" })
     .then((registration) => {

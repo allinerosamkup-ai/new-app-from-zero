@@ -32,3 +32,62 @@ export async function navigateClientsToRelease(
     }),
   );
 }
+
+/**
+ * Tentativas de forçar a atualização no aparelho.
+ *
+ * A trava antiga era "uma vez por sessão" (sessionStorage): se a primeira
+ * tentativa caísse de volta no bundle antigo, o PWA instalado nunca mais
+ * tentava enquanto a sessão vivesse — e sessão de PWA no Android pode viver
+ * dias. Agora a trava é por tempo: tenta de novo após o cooldown, com teto
+ * de tentativas por release e reset depois de horas, para nunca prender o
+ * aparelho numa release velha nem entrar em loop de reload.
+ */
+export const FORCE_UPDATE_COOLDOWN_MS = 60_000;
+export const FORCE_UPDATE_MAX_ATTEMPTS = 5;
+export const FORCE_UPDATE_RESET_MS = 6 * 60 * 60 * 1000;
+
+export interface ForceUpdateAttempt {
+  release: string;
+  at: number;
+  count: number;
+}
+
+export function parseForceUpdateAttempt(raw: string | null): ForceUpdateAttempt | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<ForceUpdateAttempt>;
+    if (
+      typeof parsed.release !== "string" ||
+      typeof parsed.at !== "number" ||
+      typeof parsed.count !== "number"
+    ) {
+      return null;
+    }
+    return { release: parsed.release, at: parsed.at, count: parsed.count };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Decide se vale tentar forçar a troca para `servedRelease` agora.
+ * Retorna o registro da tentativa a gravar, ou null para não tentar.
+ */
+export function planForceUpdateAttempt(
+  servedRelease: string,
+  currentRelease: string,
+  previous: ForceUpdateAttempt | null,
+  now: number,
+): ForceUpdateAttempt | null {
+  const served = servedRelease.trim();
+  const current = currentRelease.trim();
+  if (!served || !current || served === current) return null;
+
+  if (!previous || previous.release !== served || now - previous.at > FORCE_UPDATE_RESET_MS) {
+    return { release: served, at: now, count: 1 };
+  }
+  if (now - previous.at < FORCE_UPDATE_COOLDOWN_MS) return null;
+  if (previous.count >= FORCE_UPDATE_MAX_ATTEMPTS) return null;
+  return { release: served, at: now, count: previous.count + 1 };
+}
