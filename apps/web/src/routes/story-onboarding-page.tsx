@@ -882,7 +882,7 @@ export default function StoryOnboardingPage() {
                       <h1 style={titleStyle}>{l("Vamos te conhecer", "Let's get to know you")}</h1>
                       <p style={{ ...subtitleStyle, fontSize: 16, lineHeight: "24px" }}>
                         {l(
-                          "Em poucos passos leves, suas respostas já montam o primeiro retrato do seu estado emocional — para o Airia começar vivo com você desde o primeiro minuto.",
+                          "Em poucos passos leves, suas respostas já montam o primeiro retrato do seu estado. O que faz manifestar melhor é o estado de alegria: o Airia busca, todos os dias, a sua frequência da alegria.",
                           "In a few light steps, your answers already build the first portrait of your emotional state — so Airia starts alive with you from the first minute.",
                         )}
                       </p>
