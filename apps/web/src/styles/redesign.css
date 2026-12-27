@@ -56,3 +56,27 @@ input[type=range]{accent-color:#B9A3E3;min-height:36px}
   border-radius:999px;background:var(--airia-glass-strong);color:#5B4F73;font-weight:900;
   text-decoration:none;border:1px solid #fff;box-shadow:0 6px 20px rgba(185,163,227,.3)}
 .vendas-preco{font-size:26px;font-weight:900;color:var(--airia-ink)}
+
+/* Escala metade real (27/12, prints da Alinê): títulos 32→16, card 24→12 */
+.stitch-display{font-size:16px!important;line-height:20px!important}
+.stitch-headline{font-size:15px!important;line-height:19px!important}
+.stitch-eyebrow{font-size:10px!important}
+.stitch-hero-sub{font-size:12px!important;line-height:16px!important}
+.stitch-mascot{width:72px!important;height:64px!important;margin-inline:auto!important}
+.home-stitch{gap:10px!important;padding:12px 12px 96px!important}
+.home-stitch section,.home-stitch .aura-card,.home-stitch .mini-chart-area{
+  padding:12px!important;border-radius:14px!important}
+.home-stitch .mini-chart-area>svg{height:104px!important}
+.home-checkin-first{gap:6px!important;padding:12px!important}
+.home-checkin-first strong{font-size:14px!important}
+.home-checkin-first span{font-size:12px!important}
+.home-checkin-first p{font-size:10px!important}
+.chart-title{font-size:14px!important}
+.stitch-primary-cta{min-height:40px!important;padding:8px 16px!important;font-size:12.5px!important}
+.home-info-faixa{font-size:11px!important;padding:6px 8px!important;margin-top:6px!important}
+.home-checkin-pequeno{min-height:36px!important;font-size:12px!important;padding:6px 14px!important}
+body{font-size:13px}
+h1{font-size:18px!important;line-height:22px!important}
+h2{font-size:15px!important;line-height:19px!important}
+h3{font-size:13.5px!important;line-height:17px!important}
+button{font-size:12.5px}
