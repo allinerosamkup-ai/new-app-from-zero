@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useLanguage, useLocalizedCopy } from "../i18n";
 import { applySeoMetadata } from "../lib/seo";
 // Telas em base64 (~190KB) fora do chunk inicial: carregam depois da primeira pintura.
-let TELA_HOJE = ""; let TELA_CHECKIN = ""; let TELA_PADROES = ""; let TELA_PLANOS = "";
+let TELA_HOJE = ""; let TELA_CHECKIN = ""; let TELA_PADROES = "";
 
 import "../styles/aura.css";
 import "../styles/editorial.css";
@@ -34,15 +34,15 @@ type ScreenshotCard = {
 };
 
 const BRAND = {
-  nectarine: "#8FC0A4",
-  nectarineLight: "#E4F0E9",
-  menthe: "#B8D9C8",
-  lagune: "#8FB8C4",
-  pecheSoft: "#EAF4EE",
+  nectarine: "#C98A9B",
+  nectarineLight: "#FFF1F4",
+  menthe: "#EFC3CE",
+  lagune: "#D8B7C8",
+  pecheSoft: "#FFF7F8",
   lavender: "#D4C4E0",
-  rosa: "#C4E0D2",
-  textWarm: "#4A5A50",
-  textSoft: "#77877E",
+  rosa: "#F3E8F7",
+  textWarm: "#4A3A40",
+  textSoft: "#7A6A70",
   bgLight: "#FDF9F5",
   bgDark: "#141211",
 } as const;
@@ -126,24 +126,19 @@ const features: FeatureCard[] = [
 
 const getScreenshots = (): ScreenshotCard[] => [
   {
-    title: "Home com leitura do dia",
-    description: "Abertura com seu estado atual: flow ou queda energética, e o direcionamento do dia.",
+    title: "Sua tela inicial: estado e próximo passo",
+    description: "Você abre e já vê como está, sua frequência e a próxima ação do tamanho do seu dia.",
     src: TELA_HOJE,
   },
   {
-    title: "Check-in rápido e tátil",
-    description: "Fluxo simples para registrar humor e energia sem fricção desnecessária.",
+    title: "Check-in em menos de 1 minuto",
+    description: "Humor e energia nos sliders delicados, emoção presente e pronto: o app lê o seu momento.",
     src: TELA_CHECKIN,
   },
   {
-    title: "Insights e padrões",
-    description: "Visualizações para perceber flow, quedas e o seu padrão individual.",
+    title: "Padrões e gráficos da sua frequência",
+    description: "Humor e energia juntos no gráfico, suas notas da semana e a frequência subindo rumo à alegria.",
     src: TELA_PADROES,
-  },
-  {
-    title: "Planos, sem letra miúda",
-    description: "14 dias grátis, depois R$ 29,90 por mês ou R$ 199 por ano. Sem vitalício.",
-    src: TELA_PLANOS,
   },
 ];
 
@@ -157,8 +152,8 @@ const faqs = [
     answer: "Combina porque manifestação é estado: frequência, vibração, campo. Seu humor e sua energia são a frequência que você apresenta pro mundo. A tecnologia não manifesta por você — ela mede e traduz esse estado, como um termômetro mostra a febre sem curar.",
   },
   {
-    question: "Quanto custa?",
-    answer: "14 dias grátis, o tempo de o app aprender o seu padrão individual. Depois, R$ 29,90 por mês ou R$ 199 por ano, sem hardware: usa o celular e o relógio que você já tem.",
+    question: "Como funciona o teste grátis?",
+    answer: "São 14 dias grátis, o tempo de o app aprender o seu padrão individual. Sem cobrança hoje e sem cartão para começar: você é avisada antes de o teste acabar e decide se continua.",
   },
 ];
 
@@ -190,16 +185,15 @@ const featuresEn: Array<Omit<FeatureCard, "icon">> = [
 ];
 
 const screenshotsEn: Array<Omit<ScreenshotCard, "src" | "imageTransform">> = [
-  { title: "Home with your state today", description: "Open to your current state: flow or energy drop, and direction for the day." },
-  { title: "A fast, tactile check-in", description: "A simple flow for recording mood and energy without unnecessary friction." },
-  { title: "Insights and patterns", description: "Visualizations for noticing flow, drops, and your personal pattern." },
-  { title: "Plans, no fine print", description: "14 days free, then R$ 29.90 per month or R$ 199 per year. No lifetime plan." },
+  { title: "Your home screen: state and next step", description: "Open the app and see how you are, your frequency, and the next action sized to your day." },
+  { title: "Check-in in under a minute", description: "Mood and energy on delicate sliders, the emotion present, done: the app reads your moment." },
+  { title: "Patterns and charts of your frequency", description: "Mood and energy together in the chart, your weekly notes, and your frequency rising toward joy." },
 ];
 
 const faqsEn = [
   { question: "Is my data secure?", answer: "Your records are private and used to read your state and direct your day. We do not sell your data or use it to train public models." },
   { question: "Manifestation with an algorithm? Does that fit?", answer: "It fits because manifestation is state: frequency, vibration, field. Your mood and energy are the frequency you present to the world. Technology does not manifest for you — it measures and translates that state, like a thermometer shows a fever without curing it." },
-  { question: "How much does it cost?", answer: "14 days free, the time the app needs to learn your personal pattern. Then R$ 29.90 per month or R$ 199 per year, with no hardware: it uses the phone and watch you already have." },
+  { question: "How does the free trial work?", answer: "14 days free, the time the app needs to learn your personal pattern. No charge today and no card to start: you get a warning before the trial ends and decide whether to continue." },
 ];
 
 const heroHighlightsEn = [
@@ -223,8 +217,8 @@ const sectionTitleStyle = {
 function StitchMascot({ size = 96 }: { size?: number }) {
   return (
     <svg viewBox="0 0 220 200" width={size} height={size * 0.91} aria-hidden="true" style={{ display: "block" }}>
-      <circle cx="110" cy="100" r="88" fill="#D8F0DF" opacity="0.55" />
-      <circle cx="110" cy="100" r="72" fill="#D8F0DF" opacity="0.85" />
+      <circle cx="110" cy="100" r="88" fill="#F3E8F7" opacity="0.55" />
+      <circle cx="110" cy="100" r="72" fill="#F3E8F7" opacity="0.85" />
       <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#D8B7C8" />
       <path d="M 176 44 L 179 37 L 182 44 L 189 47 L 182 50 L 179 57 L 176 50 L 169 47 Z" fill="#D8B7C8" />
       <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" stroke="#D8B7C8" strokeWidth="3" />
@@ -297,6 +291,29 @@ function ScreenshotPhone({ shot }: { shot: ScreenshotCard }) {
         boxShadow: "0 22px 60px rgba(17,24,39,.08)",
       }}
     >
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <h3
+          style={{
+            margin: 0,
+            fontSize: 18,
+            lineHeight: 1.2,
+            fontWeight: 700,
+            color: "var(--text-1)",
+          }}
+        >
+          {shot.title}
+        </h3>
+        <p
+          style={{
+            margin: 0,
+            fontSize: 13,
+            lineHeight: 1.7,
+            color: "var(--text-2)",
+          }}
+        >
+          {shot.description}
+        </p>
+      </div>
       <div
         style={{
           borderRadius: 32,
@@ -340,29 +357,6 @@ function ScreenshotPhone({ shot }: { shot: ScreenshotCard }) {
             }}
           />
         </div>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <h3
-          style={{
-            margin: 0,
-            fontSize: 18,
-            lineHeight: 1.2,
-            fontWeight: 700,
-            color: "var(--text-1)",
-          }}
-        >
-          {shot.title}
-        </h3>
-        <p
-          style={{
-            margin: 0,
-            fontSize: 13,
-            lineHeight: 1.7,
-            color: "var(--text-2)",
-          }}
-        >
-          {shot.description}
-        </p>
       </div>
     </div>
   );
@@ -430,8 +424,8 @@ function PublicFirstScreen({
           <section style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 16 }}>
             <div style={{ width: 176, height: 160, display: "flex", alignItems: "center", justifyContent: "center" }} aria-hidden="true">
               <svg viewBox="0 0 220 200" style={{ width: "100%", height: "100%" }}>
-                <circle cx="110" cy="100" r="88" fill="#D8F0DF" opacity="0.55" />
-                <circle cx="110" cy="100" r="72" fill="#D8F0DF" opacity="0.85" />
+                <circle cx="110" cy="100" r="88" fill="#F3E8F7" opacity="0.55" />
+                <circle cx="110" cy="100" r="72" fill="#F3E8F7" opacity="0.85" />
                 <path d="M 38 56 L 42 46 L 46 56 L 56 60 L 46 64 L 42 74 L 38 64 L 28 60 Z" fill="#D8B7C8" />
                 <path d="M 176 44 L 179 37 L 182 44 L 189 47 L 182 50 L 179 57 L 176 50 L 169 47 Z" fill="#D8B7C8" />
                 <path d="M 110 28 C 152 28, 182 60, 182 104 C 182 146, 154 162, 110 162 C 66 162, 38 146, 38 104 C 38 60, 68 28, 110 28 Z" fill="#FFFDF9" stroke="#D8B7C8" strokeWidth="3" />
@@ -457,8 +451,8 @@ function PublicFirstScreen({
               </h1>
               <p style={{ margin: 0, fontSize: 16, lineHeight: "24px", color: "#57423D", textWrap: "pretty" }}>
                 {l(
-                  "Você conta como está em menos de 1 minuto. O Airia cruza humor, energia, sono, diário e objetivos e devolve sua frequência e o próximo passo do tamanho do seu dia.",
-                  "Tell how you feel in under a minute. Airia crosses mood, energy, sleep, journal and goals and returns your frequency and a next step sized to your day.",
+                  "Você conta como está em menos de 1 minuto. O Airia cruza humor, energia, sono, diário e objetivos e devolve sua frequência, rumo à alegria, com o próximo passo do tamanho do seu dia.",
+                  "Tell how you feel in under a minute. Airia crosses mood, energy, sleep, journal and goals and returns your frequency, toward joy, with a next step sized to your day.",
                 )}
               </p>
             </div>
@@ -484,7 +478,7 @@ function PublicFirstScreen({
                 style={{
                   padding: "4px 8px",
                   borderRadius: 999,
-                  background: "#D8F0DF",
+                  background: "#F3E8F7",
                   color: "#7A4658",
                   fontSize: 12,
                   fontWeight: 600,
@@ -501,11 +495,11 @@ function PublicFirstScreen({
               style={{ width: "100%", height: "auto", overflow: "visible" }}
               role="img"
               aria-label={l(
-                "Prévia do gráfico de humor e energia com faixa verde-menta na zona positiva",
-                "Mood and energy chart preview with a mint band in the positive zone",
+                "Prévia do gráfico de humor e energia com faixa lavanda na zona positiva",
+                "Mood and energy chart preview with a lavender band in the positive zone",
               )}
             >
-              <rect x="24" y="16" width="286" height="44" rx="10" fill="#D8F0DF" />
+              <rect x="24" y="16" width="286" height="44" rx="10" fill="#F3E8F7" />
               <line x1="24" y1="60" x2="310" y2="60" stroke="#D8B7C8" strokeWidth="1.5" strokeDasharray="4 4" />
               <line x1="24" y1="92" x2="310" y2="92" stroke="#EDE7E5" strokeWidth="1" />
               <text x="14" y="24" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="600">10</text>
@@ -520,13 +514,13 @@ function PublicFirstScreen({
               <text x="298" y="124" textAnchor="middle" fill="#C98A9B" fontSize="10" fontFamily="Nunito" fontWeight="800">{l("Hoje", "Today")}</text>
             </svg>
           </section>
-          <section aria-label={l("Exemplo de leitura", "Reading example")} style={{ background: "#EFF9F1", border: "1px solid #B9D4C2", borderRadius: 24, padding: 20 }}>
+          <section aria-label={l("Exemplo de leitura", "Reading example")} style={{ background: "#FFF1F4", border: "1px solid #EFC3CE", borderRadius: 24, padding: 20 }}>
             <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B" }}>{l("Exemplo do dia 1", "Day 1 example")}</p>
             <p style={{ margin: "8px 0 0", fontSize: 16, lineHeight: 1.55, color: "#1D1B1A" }}>
               {l("“Humor 7, energia 9, frequência 8: você dormiu bem e quer se sentir leve. É janela de criar — um passo de 20 minutos do seu objetivo cabe agora.”", "\u201cMood 7, energy 9, frequency 8: you slept well and want to feel light. This is a creating window — a 20-minute step of your goal fits now.\u201d")}
             </p>
             <p style={{ margin: "10px 0 0", fontSize: 13.5, lineHeight: 1.55, color: "#57423D" }}>
-              {l("14 dias grátis, R$ 0 hoje, sem cartão para começar. Depois, mensal R$ 29,90 ou anual R$ 199 (≈ R$ 16,58/mês), cobrado pela Cakto no Pix ou cartão, com aviso antes e cancelar em 2 toques.", "14 days free, $0 today, no card to start. Then monthly or annual, billed by Cakto via Pix or card, with a warning first and cancel in 2 taps.")}
+              {l("14 dias grátis, R$ 0 hoje, sem cartão para começar. Você recebe a primeira leitura hoje e sente o app trabalhando pelo seu estado.", "14 days free, $0 today, no card to start. Get your first reading today and feel the app working for your state.")}
             </p>
           </section>
         </main>
@@ -558,6 +552,9 @@ function PublicFirstScreen({
           >
             {l("Começar grátis e ver minha primeira leitura", "Start free and see my first reading")}
           </button>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#7A4658", textAlign: "center" }}>
+            {l("14 dias grátis · sem cartão para começar", "14 days free · no card to start")}
+          </p>
           <button
             type="button"
             onClick={() => navigate("/login")}
@@ -592,7 +589,7 @@ export function SplashPage() {
     let active = true;
     void import("./splash-screens").then((m) => {
       TELA_HOJE = m.TELA_HOJE; TELA_CHECKIN = m.TELA_CHECKIN;
-      TELA_PADROES = m.TELA_PADROES; TELA_PLANOS = m.TELA_PLANOS;
+      TELA_PADROES = m.TELA_PADROES;
       if (active) setScreensLoaded(true);
     }).catch(() => {});
     return () => { active = false; };
@@ -627,7 +624,7 @@ export function SplashPage() {
         position: "relative",
         overflowX: "hidden",
         background:
-          "radial-gradient(circle at top left, rgba(143,192,164,.22), transparent 28%), radial-gradient(circle at 82% 18%, rgba(184,217,200,.24), transparent 24%), radial-gradient(circle at 16% 82%, rgba(212,196,224,.18), transparent 24%), linear-gradient(180deg, #FDF9F5 0%, #FFFDFC 100%)",
+          "radial-gradient(circle at top left, rgba(201,138,155,.22), transparent 28%), radial-gradient(circle at 82% 18%, rgba(239,195,206,.24), transparent 24%), radial-gradient(circle at 16% 82%, rgba(212,196,224,.18), transparent 24%), linear-gradient(180deg, #FDF9F5 0%, #FFFDFC 100%)",
       }}
     >
       <div
@@ -696,7 +693,7 @@ export function SplashPage() {
                 boxShadow: "0 14px 28px rgba(17,24,39,.06)",
               }}
             >
-              <Sparkles size={14} color="#4F8A6B" />
+              <Sparkles size={14} color="#A85D72" />
               {l("MANIFESTAÇÃO · ESTADO · FLOW", "MANIFESTATION · STATE · FLOW")}
             </div>
 
@@ -734,7 +731,7 @@ export function SplashPage() {
                     color: "var(--text-3)",
                   }}
                 >
-                  {l("14 dias grátis • Depois R$ 29,90/mês ou R$ 199/ano • Seus dados são privados.", "14 days free • Then R$ 29.90/month or R$ 199/year • Your data stays private.")}
+                  {l("14 dias grátis • Sem cartão para começar • Seus dados são privados.", "14 days free • No card to start • Your data stays private.")}
                 </p>
               </div>
             </div>
@@ -746,13 +743,13 @@ export function SplashPage() {
                 style={{
                   border: "none",
                   background: BRAND.nectarine,
-                  color: "#2C5340",
+                  color: "#FFFFFF",
                   borderRadius: 22,
                   padding: "20px 40px",
                   fontSize: 18,
                   fontWeight: 800,
                   cursor: "pointer",
-                  boxShadow: "0 24px 48px rgba(169,210,187,.32)",
+                  boxShadow: "0 24px 48px rgba(201,138,155,.32)",
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -790,14 +787,14 @@ export function SplashPage() {
                 width: "fit-content",
                 padding: "9px 12px",
                 borderRadius: 999,
-                background: "rgba(184,217,200,.26)",
+                background: "rgba(239,195,206,.26)",
                 border: "1px solid rgba(80,112,91,.14)",
-                color: "#50705B",
+                color: "#A85D72",
                 fontSize: 12,
                 fontWeight: 800,
               }}
             >
-              <Sparkles size={14} color="#50705B" />
+              <Sparkles size={14} color="#A85D72" />
               {l("14 dias grátis para aprender seu padrão", "14 days free to learn your pattern")}
             </div>
 
@@ -837,7 +834,7 @@ export function SplashPage() {
                 width: 180,
                 height: 180,
                 borderRadius: "50%",
-                background: "rgba(184,217,200,.46)",
+                background: "rgba(239,195,206,.46)",
                 filter: "blur(24px)",
               }}
             />
@@ -892,8 +889,8 @@ export function SplashPage() {
                   style={{
                     padding: "8px 10px",
                     borderRadius: 999,
-                    background: "rgba(143,192,164,.16)",
-                    color: "#47795E",
+                    background: "rgba(201,138,155,.16)",
+                    color: "#A85D72",
                     fontSize: 11,
                     fontWeight: 800,
                   }}
@@ -957,14 +954,14 @@ export function SplashPage() {
                     width: 30,
                     height: 30,
                     borderRadius: 10,
-                    background: "rgba(143,192,164,.22)",
+                    background: "rgba(201,138,155,.22)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     flexShrink: 0,
                   }}
                 >
-                  <Waves size={14} color="#4F8A6B" />
+                  <Waves size={14} color="#A85D72" />
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                   <span style={{ fontSize: 10, fontWeight: 800, color: "var(--text-3)", letterSpacing: ".08em", textTransform: "uppercase" }}>
@@ -995,13 +992,13 @@ export function SplashPage() {
                     width: 34,
                     height: 34,
                     borderRadius: 14,
-                    background: "rgba(184,217,200,.30)",
+                    background: "rgba(239,195,206,.30)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <Sparkles size={16} color="#5A7A64" />
+                  <Sparkles size={16} color="#A85D72" />
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                   <span style={{ fontSize: 11, color: "var(--text-3)" }}>{l("Objetivos em passos", "Goals in steps")}</span>
@@ -1045,13 +1042,13 @@ export function SplashPage() {
                     width: 44,
                     height: 44,
                     borderRadius: 18,
-                    background: "linear-gradient(135deg, rgba(143,192,164,.22) 0%, rgba(212,196,224,.22) 100%)",
+                    background: "linear-gradient(135deg, rgba(201,138,155,.22) 0%, rgba(212,196,224,.22) 100%)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <Sparkles size={18} color="#4F8A6B" />
+                  <Sparkles size={18} color="#A85D72" />
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <h3 style={{ margin: 0, fontSize: 22, lineHeight: 1.12, color: BRAND.textWarm }}>{card.title}</h3>
@@ -1098,7 +1095,7 @@ export function SplashPage() {
                   borderRadius: 999,
                   background: "rgba(239,68,68,.06)",
                   border: "1px solid rgba(239,68,68,.12)",
-                  color: "#46785C",
+                  color: "#A85D72",
                   fontSize: 13,
                   fontWeight: 600,
                   textDecoration: "line-through",
@@ -1116,11 +1113,11 @@ export function SplashPage() {
               gap: 14,
               padding: "18px 24px",
               borderRadius: 20,
-              background: "rgba(184,217,200,.12)",
-              border: "1px solid rgba(184,217,200,.28)",
+              background: "rgba(239,195,206,.12)",
+              border: "1px solid rgba(239,195,206,.28)",
             }}
           >
-            <Sparkles size={20} color="#5A7A64" style={{ flexShrink: 0, marginTop: 2 }} />
+            <Sparkles size={20} color="#A85D72" style={{ flexShrink: 0, marginTop: 2 }} />
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <p style={{ margin: 0, fontSize: "clamp(17px, 2.2vw, 22px)", fontWeight: 700, color: BRAND.textWarm, lineHeight: 1.3 }}>
                 {l("Tudo é energia. A Airia lê a sua.", "Everything is energy. Airia reads yours.")}
@@ -1163,8 +1160,8 @@ export function SplashPage() {
                     width: "fit-content",
                     padding: "8px 12px",
                     borderRadius: 999,
-                    background: "rgba(143,192,164,.16)",
-                    color: "#43765C",
+                    background: "rgba(201,138,155,.16)",
+                    color: "#A85D72",
                     fontSize: 11,
                     fontWeight: 800,
                     letterSpacing: ".12em",
@@ -1214,7 +1211,7 @@ export function SplashPage() {
                     width: 46,
                     height: 46,
                     borderRadius: 18,
-                    background: "linear-gradient(135deg, rgba(143,192,164,.18), rgba(184,217,200,.18))",
+                    background: "linear-gradient(135deg, rgba(201,138,155,.18), rgba(239,195,206,.18))",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -1234,47 +1231,20 @@ export function SplashPage() {
 
         <SplashSection
           kicker={l("A cor muda com o seu estado", "Color follows your state")}
-          title={l("Positiva brilha menta. Queda acolhe rosa. Botão sempre verde.", "Positive glows mint. A drop is held in soft pink. The button stays green.")}
+          title={l("Positiva brilha lavanda. Queda acolhe rosa. Botão sempre rosa.", "Positive glows lavender. A drop is held in soft pink. The button stays pink.")}
           subtitle={l("As cores originais do Airia acompanham humor e energia: no alto, flow para criar e manifestar; na queda, acolhimento para aliviar — nunca cobrança.", "Airia's original colors follow mood and energy: high means flow to create and manifest; a drop means care to ease off — never pressure.")}
         >
           <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14 }}>
             {[
-              { bg: "#D8F0DF", fg: "#7A4658", t: l("Zona positiva (7+)", "Positive zone (7+)"), d: l("Humor e energia altos: janela de flow — criar, decidir, manifestar.", "High mood and energy: a flow window — create, decide, manifest.") },
+              { bg: "#F3E8F7", fg: "#7A4658", t: l("Zona positiva (7+)", "Positive zone (7+)"), d: l("Humor e energia altos: janela de flow — criar, decidir, manifestar.", "High mood and energy: a flow window — create, decide, manifest.") },
               { bg: "#FFD9DE", fg: "#51212B", t: l("Queda energética", "Energy drop"), d: l("Rosa suave acolhe: aliviar, adiar o pesado, recuperar sem se forçar.", "Soft pink holds you: ease off, postpone the heavy, recover without forcing.") },
-              { bg: "#C98A9B", fg: "#FFFFFF", t: l("Próximo passo", "Next step"), d: l("O botão verde é sempre a ação do seu estado de agora, do tamanho do seu dia.", "The green button is always the action for your state right now, sized to your day.") },
+              { bg: "#C98A9B", fg: "#FFFFFF", t: l("Próximo passo", "Next step"), d: l("O botão rosa é sempre a ação do seu estado de agora, do tamanho do seu dia.", "The pink button is always the action for your state right now, sized to your day.") },
             ].map((c) => (
               <article key={c.t} style={{ padding: 22, borderRadius: 24, background: c.bg, color: c.fg }}>
                 <h3 style={{ margin: 0, fontSize: 20 }}>{c.t}</h3>
                 <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.7 }}>{c.d}</p>
               </article>
             ))}
-          </div>
-        </SplashSection>
-
-        <SplashSection
-          kicker={l("Planos", "Plans")}
-          title={l("Manifeste a partir de quem você é", "Manifest from who you are")}
-          subtitle={l("14 dias grátis para o app aprender seu padrão individual. Sem cobrança hoje, lembrete antes do fim do teste, cancele quando quiser. Sem vitalício.", "14 days free for the app to learn your personal pattern. No charge today, a reminder before the trial ends, cancel anytime. No lifetime plan.")}
-        >
-          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14, maxWidth: 448, width: "100%", margin: "0 auto" }}>
-            <article style={{ padding: 24, borderRadius: 24, background: "#D8F0DF", border: "2px solid #C98A9B", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
-              <div>
-                <h3 style={{ margin: 0, fontSize: 22, color: "#1D1B1A" }}>{l("Plano Mensal", "Monthly Plan")}</h3>
-                <p style={{ margin: "6px 0 0", fontSize: 14, color: "#57423D" }}>{l("14 dias grátis, depois R$ 29,90/mês", "14 days free, then R$ 29.90/month")}</p>
-              </div>
-              <strong style={{ fontSize: 26, color: "#1D1B1A", whiteSpace: "nowrap" }}>R$ 29,90</strong>
-            </article>
-            <article style={{ padding: 24, borderRadius: 24, background: "#FFFFFF", border: "1px solid #EDE7E5", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
-              <div>
-                <h3 style={{ margin: 0, fontSize: 22, color: "#1D1B1A" }}>{l("Plano Anual", "Annual Plan")}</h3>
-                <p style={{ margin: "6px 0 0", fontSize: 14, color: "#57423D" }}>{l("14 dias grátis, depois R$ 199/ano · ≈ R$ 16,58/mês · Economize 44%", "14 days free, then R$ 199/year · Save 44%")}</p>
-              </div>
-              <strong style={{ fontSize: 26, color: "#1D1B1A", whiteSpace: "nowrap" }}>R$ 199</strong>
-            </article>
-            <button type="button" onClick={() => navigate("/login?tab=criar")} style={{ minHeight: 52, border: "none", borderRadius: 999, background: "#C98A9B", color: "#FFFFFF", fontSize: 15, fontWeight: 700, cursor: "pointer", padding: "14px 32px" }}>
-              {l("Começar grátis e ver minha primeira leitura", "Start free and see my first reading")}
-            </button>
-            <p style={{ margin: 0, textAlign: "center", fontSize: 13, color: "#57423D" }}>{l("R$ 0 hoje, sem cartão para começar · Quem cobra é a Cakto, no Pix ou cartão · Aviso 2 dias antes · Cancelar em 2 toques, sem tela de culpa", "$0 today, no card to start · Billed by Cakto via Pix or card · Warning 2 days before · Cancel in 2 taps")}</p>
           </div>
         </SplashSection>
 
@@ -1310,30 +1280,12 @@ export function SplashPage() {
           </div>
         </SplashSection>
 
-        <SplashSection
-          kicker={l("Veja o app em ação", "See the app in action")}
-          title={l("Seu estado na tela, seu dia direcionado", "Your state on screen, your day directed")}
-          subtitle={l("Cada tela mostra onde você está — flow ou queda energética — e o que fazer com isso na prática.", "Every screen shows where you are — flow or energy drop — and what to do with it in practice.")}
-        >
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr",
-              gap: 22,
-            }}
-          >
-            {localizedScreenshots.map((shot) => (
-              <ScreenshotPhone key={shot.title} shot={shot} />
-            ))}
-          </div>
-        </SplashSection>
-
         <section
           style={{
             padding: "36px clamp(22px, 5vw, 44px)",
             borderRadius: 34,
             background:
-              "linear-gradient(135deg, rgba(255,255,255,.9) 0%, rgba(234,244,238,.98) 52%, rgba(196,224,210,.44) 100%)",
+              "linear-gradient(135deg, rgba(255,255,255,.9) 0%, rgba(255,241,244,.98) 52%, rgba(243,232,247,.44) 100%)",
             border: "1px solid rgba(17,24,39,.06)",
             boxShadow: "0 24px 56px rgba(107,91,87,.08)",
             display: "grid",
@@ -1368,7 +1320,7 @@ export function SplashPage() {
               {l("Pare de manifestar contra o próprio estado.", "Stop manifesting against your own state.")}
             </h2>
             <p style={{ margin: 0, fontSize: 16, lineHeight: 1.8, color: BRAND.textSoft, maxWidth: 620 }}>
-              {l("14 dias grátis para o app aprender seu padrão. Depois, R$ 29,90 por mês ou R$ 199 por ano. Tudo é energia — comece a ler a sua.", "14 days free for the app to learn your pattern. Then R$ 29.90 per month or R$ 199 per year. Everything is energy — start reading yours.")}
+              {l("14 dias grátis para o app aprender seu padrão e te guiar rumo à frequência da alegria. Tudo é energia — comece a ler a sua.", "14 days free for the app to learn your pattern and guide you toward the frequency of joy. Everything is energy — start reading yours.")}
             </p>
           </div>
 
@@ -1379,13 +1331,13 @@ export function SplashPage() {
               style={{
                 border: "none",
                 background: BRAND.nectarine,
-                color: "#2C5340",
+                color: "#FFFFFF",
                 borderRadius: 22,
                 padding: "20px 40px",
                 fontSize: 18,
                 fontWeight: 800,
                 cursor: "pointer",
-                boxShadow: "0 22px 44px rgba(169,210,187,.28)",
+                boxShadow: "0 22px 44px rgba(201,138,155,.28)",
                 width: "100%",
                 maxWidth: 400,
               }}
@@ -1410,6 +1362,51 @@ export function SplashPage() {
             </button>
           </div>
         </section>
+
+        <SplashSection
+          kicker={l("Veja o app em ação", "See the app in action")}
+          title={l("Seu estado na tela, seu dia direcionado", "Your state on screen, your day directed")}
+          subtitle={l("Cada tela mostra onde você está — flow ou queda energética — e o que fazer com isso na prática.", "Every screen shows where you are — flow or energy drop — and what to do with it in practice.")}
+        >
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr",
+              gap: 22,
+            }}
+          >
+            {localizedScreenshots.map((shot) => (
+              <ScreenshotPhone key={shot.title} shot={shot} />
+            ))}
+          </div>
+        </SplashSection>
+
+        <SplashSection
+          kicker={l("Planos", "Plans")}
+          title={l("Manifeste a partir de quem você é", "Manifest from who you are")}
+          subtitle={l("14 dias grátis para o app aprender seu padrão individual. Depois, R$ 29,90/mês ou R$ 199/ano. Sem cobrança hoje, lembrete antes do fim do teste, cancele quando quiser.", "14 days free for the app to learn your personal pattern. Then R$ 29.90/month or R$ 199/year. No charge today, a reminder before the trial ends, cancel anytime.")}
+        >
+          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14, maxWidth: 448, width: "100%", margin: "0 auto" }}>
+            <article style={{ padding: 24, borderRadius: 24, background: "#F3E8F7", border: "2px solid #C98A9B", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 22, color: "#1D1B1A" }}>{l("Plano Mensal", "Monthly Plan")}</h3>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "#57423D" }}>{l("14 dias grátis, depois R$ 29,90/mês", "14 days free, then R$ 29.90/month")}</p>
+              </div>
+              <strong style={{ fontSize: 26, color: "#1D1B1A", whiteSpace: "nowrap" }}>R$ 29,90</strong>
+            </article>
+            <article style={{ padding: 24, borderRadius: 24, background: "#FFFFFF", border: "1px solid #EDE7E5", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 22, color: "#1D1B1A" }}>{l("Plano Anual", "Annual Plan")}</h3>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "#57423D" }}>{l("14 dias grátis, depois R$ 199/ano · ≈ R$ 16,58/mês · Economize 44%", "14 days free, then R$ 199/year · Save 44%")}</p>
+              </div>
+              <strong style={{ fontSize: 26, color: "#1D1B1A", whiteSpace: "nowrap" }}>R$ 199</strong>
+            </article>
+            <button type="button" onClick={() => navigate("/login?tab=criar")} style={{ minHeight: 52, border: "none", borderRadius: 999, background: "#C98A9B", color: "#FFFFFF", fontSize: 15, fontWeight: 700, cursor: "pointer", padding: "14px 32px" }}>
+              {l("Começar grátis e ver minha primeira leitura", "Start free and see my first reading")}
+            </button>
+            <p style={{ margin: 0, textAlign: "center", fontSize: 13, color: "#57423D" }}>{l("R$ 0 hoje, sem cartão para começar · Quem cobra é a Cakto, no Pix ou cartão · Aviso 2 dias antes · Cancelar em 2 toques, sem tela de culpa", "$0 today, no card to start · Billed by Cakto via Pix or card · Warning 2 days before · Cancel in 2 taps")}</p>
+          </div>
+        </SplashSection>
 
         <footer
           style={{

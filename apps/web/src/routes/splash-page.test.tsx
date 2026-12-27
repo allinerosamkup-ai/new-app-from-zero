@@ -30,6 +30,14 @@ describe("SplashPage", () => {
     expect(html).toContain("Começar grátis e ver minha primeira leitura");
     expect(html).toContain("14 dias grátis");
     expect(html).toContain("R$ 29,90/mês ou R$ 199/ano");
+    // Vender o produto primeiro: valor só no bloco final, depois das telas juntas.
+    expect(html.indexOf("R$ 29,90")).toBeGreaterThan(html.indexOf("Veja o app em ação"));
+    expect(html.indexOf("Sua tela inicial: estado e próximo passo")).toBeGreaterThan(
+      html.indexOf("Dúvidas frequentes"),
+    );
+    expect(html).toContain("Check-in em menos de 1 minuto");
+    expect(html).toContain("Padrões e gráficos da sua frequência");
+    expect(html).not.toContain("Planos, sem letra miúda");
   });
 
   it("renders the complete sales landing in English", async () => {
