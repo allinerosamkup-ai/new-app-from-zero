@@ -207,4 +207,50 @@ describe("tokens CSS", () => {
       expect(declaracao![1]).toMatch(/var\(--accent-primary/);
     }
   });
+
+  /**
+   * Caractere de controle no lugar de `}` mata o CSS inteiro em silêncio.
+   *
+   * Em 27/12/2026 os nove blocos `[data-airia-phase="..."]` de globals.css
+   * terminavam com U+0002 em vez de `}`: 124 "{" contra 115 "}". Como
+   * globals.css é importado antes das outras folhas, tudo que vinha depois
+   * virava regra aninhada dentro dos blocos de fase e nunca casava — build
+   * verde, release nova servida, e cards/letras gigantes no aparelho.
+   * Nenhum teste pegava porque nenhum olhava a estrutura do arquivo.
+   */
+  it("nenhum CSS carregado tem caractere de controle nem chaves desbalanceadas", () => {
+    const problemas: string[] = [];
+
+    for (const arquivo of cssCarregado()) {
+      const relativo = path.relative(SRC, arquivo).replaceAll("\\", "/");
+      const conteudo = fs.readFileSync(arquivo, "utf8");
+
+      // Controle fora tab/newline/CR não tem lugar legítimo em CSS.
+      conteudo.split("\n").forEach((linha, indice) => {
+        for (const match of linha.matchAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g)) {
+          const codigo = match[0].codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0");
+          problemas.push(`${relativo}:${indice + 1} — caractere de controle U+${codigo}`);
+        }
+      });
+
+      // Chaves fora de comentário e de string precisam fechar na ordem.
+      const semRuido = conteudo
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, "");
+      let profundidade = 0;
+      let fechouDemais = false;
+      for (const caractere of semRuido) {
+        if (caractere === "{") profundidade += 1;
+        else if (caractere === "}") {
+          profundidade -= 1;
+          if (profundidade < 0) fechouDemais = true;
+        }
+      }
+      if (fechouDemais || profundidade !== 0) {
+        problemas.push(`${relativo} — chaves desbalanceadas (profundidade final ${profundidade})`);
+      }
+    }
+
+    expect(problemas).toEqual([]);
+  }, 20_000);
 });
