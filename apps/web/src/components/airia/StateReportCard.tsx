@@ -116,7 +116,7 @@ export function StateReportCard({
   variant = "full",
   journalSessions,
 }: {
-  variant?: "compact" | "full";
+  variant?: "compact" | "full" | "visual" | "written";
   journalSessions?: ReportJournalSession[];
 }) {
   const l = useLocalizedCopy();
@@ -133,6 +133,11 @@ export function StateReportCard({
     [state.checkinHistory, state.goals, sessions],
   );
   const readings = report.readings.slice(0, 2);
+  // Padrões (ordem da Alinê, 27/12/2026): visual/notas/gráficos em cima,
+  // relatório escrito lá no final. "visual" = selos + frequência + gráfico;
+  // "written" = texto do relatório. full/compact seguem como antes.
+  const showVisual = variant !== "written";
+  const showWritten = variant !== "visual";
   const [corrected, setCorrected] = useState(false);
 
   return (
@@ -144,6 +149,7 @@ export function StateReportCard({
         fontFamily: FONT,
       }}
     >
+      {showWritten && (<>
       <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B" }}>
         {l("Relatório do seu estado · tudo cruzado", "Your state report · everything crossed")}
       </p>
@@ -151,7 +157,14 @@ export function StateReportCard({
         {report.headline}
       </h2>
       <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "#57423d" }}>{report.base}</p>
+      </>)}
+      {variant === "visual" && (
+        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B" }}>
+          {l("Suas notas · últimos 7 dias", "Your scores · last 7 days")}
+        </p>
+      )}
 
+      {showVisual && (
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 14 }}>
         <Stat icon={Smile}
           label={l("Humor 7 dias", "Mood 7 days")}
@@ -167,8 +180,9 @@ export function StateReportCard({
           value={`${report.goals.stepsDone}/${report.goals.stepsDone + report.goals.stepsPending}`}
         />
       </div>
+      )}
 
-      {report.frequency.combination && (
+      {showWritten && report.frequency.combination && (
         <div aria-label={l("Combinação e tendência em destaque", "Combination and trend highlighted")} style={{ marginTop: 16, background: "#eff9f1", border: "2px solid #C98A9B", borderRadius: 20, padding: "16px" }}>
           <p style={{ margin: 0, fontSize: 22, lineHeight: 1.25, fontWeight: 800, color: "#1d1b1a" }}>{report.frequency.combination.label}</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
@@ -181,7 +195,10 @@ export function StateReportCard({
           </button>
         </div>
       )}
+      {showWritten && (
       <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.5, color: "#32302f" }}>{l("Sua memória e sua voz são só suas — nada é vendido nem usado para anúncio.", "Your memory and voice are yours alone — never sold or used for ads.")}</p>
+      )}
+      {showVisual && (<>
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 16, background: "#fffdf9", border: "1px solid #d8f0df", borderRadius: 20, padding: "14px 16px" }}>
         <div style={{ flexShrink: 0, textAlign: "center" }}>
           <p style={{ margin: 0, fontSize: 24, lineHeight: 1, fontWeight: 800, color: "#7A4658" }}>
@@ -226,6 +243,8 @@ export function StateReportCard({
         </div>
       )}
 
+      </>)}
+      {showWritten && (
       <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 14 }}>
         {readings.map((reading) => (
           <p key={reading} style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: "#32302f" }}>
@@ -233,8 +252,9 @@ export function StateReportCard({
           </p>
         ))}
       </div>
+      )}
 
-      {variant === "full" && report.journal.lastSummary && (
+      {(variant === "full" || variant === "written") && report.journal.lastSummary && (
         <div style={{ marginTop: 14, background: "#fffdf9", border: "1px solid #f2edeb", borderRadius: 18, padding: "12px 14px" }}>
           <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: ".07em", textTransform: "uppercase", color: "#57423d" }}>
             {l("Memória do Diário", "Journal memory")}
@@ -252,7 +272,7 @@ export function StateReportCard({
         </div>
       )}
 
-      {report.goals.nextStep && (
+      {showWritten && report.goals.nextStep && (
         <button
           type="button"
           onClick={() => { tapHaptic(); navigate("/goals"); }}

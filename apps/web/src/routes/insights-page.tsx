@@ -642,7 +642,8 @@ export function InsightsPage() {
           </div>
         </div>
 
-        <StateReportCard variant="full" />
+        {/* Visual primeiro (ordem da Alinê, 27/12/2026): notas/selos, frequência e gráficos em cima; relatório escrito lá no final da página. */}
+        <StateReportCard variant="visual" />
 
         {/* ── Gráfico completo ── */}
         <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "24px 20px", marginBottom: 20, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Humor × Energia completo", "Full mood × energy")}>
@@ -660,72 +661,7 @@ export function InsightsPage() {
           </div>
         </section>
 
-        {history.length < 3 && (() => { const initial = buildInitialPattern(allHistory, goals); return (
-          <section style={{ background:"#eff9f1",borderRadius:24,border:"1px solid #d8f0df",padding:"20px 18px",marginBottom:14 }} aria-label={l("Seu padrão inicial","Your initial pattern")}>
-            <p style={{margin:0,fontSize:12,fontWeight:800,letterSpacing:".08em",textTransform:"uppercase",color:"#C98A9B"}}>{l("Padrão inicial do seu começo","Initial pattern from your start")}</p>
-            <h2 style={{margin:"6px 0 0",fontSize:20,fontWeight:800,color:"#1d1b1a"}}>{initial.title}</h2>
-            <p style={{margin:"8px 0 0",fontSize:15,lineHeight:1.55,color:"#32302f"}}>{initial.body}</p>
-            <button type="button" onClick={()=>navigate("/checkin")} style={{marginTop:14,border:0,cursor:"pointer",borderRadius:999,padding:"12px 20px",background:"#C98A9B",color:"#fff",fontWeight:800}}>{l("Registrar de novo","Log again")}</button>
-          </section>); })()}
-
-
-        <EnergyMoodPatterns history={history.map(h => ({ date: h.date, humor: h.humor, energia: h.energia }))} />
-
-        {/* ── Melhores dias ── */}
-        <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "24px 20px", marginBottom: 20, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Melhores dias", "Best days")}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Melhores dias", "Best days")}</h2>
-            {bestDaysAverage !== null && (
-              <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 12.5, fontWeight: 800, padding: "6px 12px" }}>
-                {l("Média", "Average")} {bestDaysAverage.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
-              </span>
-            )}
-          </div>
-          {bestWeekdays.length > 0 && history.length >= 3 ? (
-            <>
-              <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.55, color: "#32302f" }}>
-                {l(
-                  `${bestDaysLabel} concentram seus picos de humor e clareza.`,
-                  `${bestDaysLabel} hold your peaks of mood and clarity.`,
-                )}
-              </p>
-              {positiveFactor && (
-                <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
-                  {l(
-                    `Nos dias com ${positiveFactor.factor}, seu humor médio foi ${positiveFactor.averageWith.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} contra ${positiveFactor.averageWithout.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sem — associação dos seus registros, não certeza.`,
-                    `On days with ${positiveFactor.factor}, your average mood was ${positiveFactor.averageWith.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} versus ${positiveFactor.averageWithout.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} without — an association from your records, not a certainty.`,
-                  )}
-                </p>
-              )}
-            </>
-          ) : (
-            <p style={{ margin: "10px 0 0", fontSize: 14.5, lineHeight: 1.55, color: "#57423d" }}>
-              {buildInitialPattern(allHistory, goals).body}
-            </p>
-          )}
-        </section>
-
-        {/* ── Previsão de queda ── */}
-        <section
-          role={dipForecastActive ? "status" : undefined}
-          style={{ background: "#fff8f6", borderRadius: 24, border: "1px solid #f3ddd4", padding: "24px 20px", marginBottom: 20, display: "flex", gap: 14, alignItems: "flex-start" }}
-          aria-label={l("Janela de cuidado", "Care window")}
-        >
-          <AiriaMascot phase={cycleReport.phase} motion="understand" size={72} decorative />
-          <div style={{ minWidth: 0 }}>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Janela de cuidado", "Care window")}</h2>
-            <p style={{ margin: "8px 0 0", fontSize: 15, fontWeight: 700, color: "#32302f" }}>{localizedEnergyForecast}</p>
-            <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
-              {l("Motivo", "Reason")}: {[
-                ...cycleReport.warningFlags.map(localizeWarningFlag),
-                ...negativeFactors.map((f) => f.factor),
-              ].join(" + ") || l("sem sinais de queda nos registros recentes", "no dip signs in recent records")}
-            </p>
-            <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
-              {l("Cuidado gentil", "Gentle care")}: {localizedPhaseTip}
-            </p>
-          </div>
-        </section>
+                <EnergyMoodPatterns history={history.map(h => ({ date: h.date, humor: h.humor, energia: h.energia }))} />
 
         {/* ── Extras abaixo, recolhidos ── */}
         <details open style={{ marginBottom: 14 }}>
@@ -2188,6 +2124,75 @@ export function InsightsPage() {
 
           </div>
         </details>
+
+        {/* ── Parte escrita, lá no final: padrão inicial, melhores dias,
+            janela de cuidado e o relatório escrito por último ── */}
+{history.length < 3 && (() => { const initial = buildInitialPattern(allHistory, goals); return (
+          <section style={{ background:"#eff9f1",borderRadius:24,border:"1px solid #d8f0df",padding:"20px 18px",marginBottom:14 }} aria-label={l("Seu padrão inicial","Your initial pattern")}>
+            <p style={{margin:0,fontSize:12,fontWeight:800,letterSpacing:".08em",textTransform:"uppercase",color:"#C98A9B"}}>{l("Padrão inicial do seu começo","Initial pattern from your start")}</p>
+            <h2 style={{margin:"6px 0 0",fontSize:20,fontWeight:800,color:"#1d1b1a"}}>{initial.title}</h2>
+            <p style={{margin:"8px 0 0",fontSize:15,lineHeight:1.55,color:"#32302f"}}>{initial.body}</p>
+            <button type="button" onClick={()=>navigate("/checkin")} style={{marginTop:14,border:0,cursor:"pointer",borderRadius:999,padding:"12px 20px",background:"#C98A9B",color:"#fff",fontWeight:800}}>{l("Registrar de novo","Log again")}</button>
+          </section>); })()}
+
+
+        {/* ── Melhores dias ── */}
+        <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "24px 20px", marginBottom: 20, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Melhores dias", "Best days")}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Melhores dias", "Best days")}</h2>
+            {bestDaysAverage !== null && (
+              <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 12.5, fontWeight: 800, padding: "6px 12px" }}>
+                {l("Média", "Average")} {bestDaysAverage.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+              </span>
+            )}
+          </div>
+          {bestWeekdays.length > 0 && history.length >= 3 ? (
+            <>
+              <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.55, color: "#32302f" }}>
+                {l(
+                  `${bestDaysLabel} concentram seus picos de humor e clareza.`,
+                  `${bestDaysLabel} hold your peaks of mood and clarity.`,
+                )}
+              </p>
+              {positiveFactor && (
+                <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
+                  {l(
+                    `Nos dias com ${positiveFactor.factor}, seu humor médio foi ${positiveFactor.averageWith.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} contra ${positiveFactor.averageWithout.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sem — associação dos seus registros, não certeza.`,
+                    `On days with ${positiveFactor.factor}, your average mood was ${positiveFactor.averageWith.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} versus ${positiveFactor.averageWithout.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} without — an association from your records, not a certainty.`,
+                  )}
+                </p>
+              )}
+            </>
+          ) : (
+            <p style={{ margin: "10px 0 0", fontSize: 14.5, lineHeight: 1.55, color: "#57423d" }}>
+              {buildInitialPattern(allHistory, goals).body}
+            </p>
+          )}
+        </section>
+
+        {/* ── Previsão de queda ── */}
+        <section
+          role={dipForecastActive ? "status" : undefined}
+          style={{ background: "#fff8f6", borderRadius: 24, border: "1px solid #f3ddd4", padding: "24px 20px", marginBottom: 20, display: "flex", gap: 14, alignItems: "flex-start" }}
+          aria-label={l("Janela de cuidado", "Care window")}
+        >
+          <AiriaMascot phase={cycleReport.phase} motion="understand" size={72} decorative />
+          <div style={{ minWidth: 0 }}>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Janela de cuidado", "Care window")}</h2>
+            <p style={{ margin: "8px 0 0", fontSize: 15, fontWeight: 700, color: "#32302f" }}>{localizedEnergyForecast}</p>
+            <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
+              {l("Motivo", "Reason")}: {[
+                ...cycleReport.warningFlags.map(localizeWarningFlag),
+                ...negativeFactors.map((f) => f.factor),
+              ].join(" + ") || l("sem sinais de queda nos registros recentes", "no dip signs in recent records")}
+            </p>
+            <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
+              {l("Cuidado gentil", "Gentle care")}: {localizedPhaseTip}
+            </p>
+          </div>
+        </section>
+
+        <StateReportCard variant="written" />
 
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
 
