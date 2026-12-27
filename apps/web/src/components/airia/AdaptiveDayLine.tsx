@@ -16,7 +16,7 @@ import { useJournalSessions } from "./StateReportCard";
 // Linha do dia adaptativa: o dia em momentos, ajustado ao estado — energia
 // baixa encurta e alivia, energia alta sustenta mais. Replanejar é sem culpa:
 // espalha o que ficou, sem acumular e sem tratar atraso como falha.
-const FONT = "'Quicksand', sans-serif";
+const FONT = "'Nunito', sans-serif";
 
 type RescheduleMove = {
   actionId: string;

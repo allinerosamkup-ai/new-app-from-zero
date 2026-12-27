@@ -10,6 +10,7 @@ import "./styles/globals.css";
 import "./styles/aura.css";
 import "./styles/stitch-shell.css";
 import "./styles/stitch-system.css";
+import "./styles/redesign.css";
 import "./i18n";
 import { installSensoryButtons } from "./lib/sensory";
 installSensoryButtons();

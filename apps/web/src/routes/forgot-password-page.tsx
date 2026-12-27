@@ -69,7 +69,7 @@ export function ForgotPasswordPage() {
         🔑
       </div>
 
-      <h1 style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", marginBottom: 8 }}>
+      <h1 style={{ fontFamily: "'Nunito', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", marginBottom: 8 }}>
         {t("auth.recovery.forgotTitle")}
       </h1>
       <p style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.6, marginBottom: 32 }}>
@@ -109,7 +109,7 @@ export function ForgotPasswordPage() {
               width: "100%", height: 46,
               background: "linear-gradient(135deg, #5A7A64 0%, #4E6B57 100%)",
               color: "#fff", border: "none", borderRadius: 16,
-              fontFamily: "'Quicksand', sans-serif", fontSize: 14, fontWeight: 700,
+              fontFamily: "'Nunito', sans-serif", fontSize: 14, fontWeight: 700,
               cursor: loading || !email.trim() ? "not-allowed" : "pointer",
               opacity: loading || !email.trim() ? 0.6 : 1,
               boxShadow: "0 14px 24px rgba(90,122,100,.18)",
@@ -129,7 +129,7 @@ export function ForgotPasswordPage() {
           boxShadow: "0 18px 32px rgba(17,24,39,.06)",
         }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}>📬</div>
-          <p style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 16, fontWeight: 700, color: "var(--text-1)", marginBottom: 8 }}>
+          <p style={{ fontFamily: "'Nunito', sans-serif", fontSize: 16, fontWeight: 700, color: "var(--text-1)", marginBottom: 8 }}>
             {t("auth.recovery.sent")}
           </p>
           <p style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.6, marginBottom: 20 }}>
@@ -141,7 +141,7 @@ export function ForgotPasswordPage() {
             disabled={timer > 0}
             style={{
               background: "none", border: "none", cursor: timer > 0 ? "default" : "pointer",
-              fontFamily: "'Quicksand', sans-serif", fontSize: 13, fontWeight: 600,
+              fontFamily: "'Nunito', sans-serif", fontSize: 13, fontWeight: 600,
               color: timer > 0 ? "var(--text-3)" : "var(--accent-peach-ink)",
             }}
           >
@@ -154,7 +154,7 @@ export function ForgotPasswordPage() {
         onClick={() => navigate("/login")}
         style={{
           background: "none", border: "none", cursor: "pointer",
-          fontFamily: "'Quicksand', sans-serif", fontSize: 13, color: "var(--text-3)",
+          fontFamily: "'Nunito', sans-serif", fontSize: 13, color: "var(--text-3)",
           marginTop: 24, textAlign: "center",
         }}
       >

@@ -113,7 +113,7 @@ export function NotificationPromptBanner({ userId, checkinCount }: Props) {
           fontSize: 13,
           fontWeight: 800,
           color: "var(--text-1)",
-          fontFamily: "'Quicksand', sans-serif",
+          fontFamily: "'Nunito', sans-serif",
         }}>
           {t("notificationsPrompt.title")}
         </p>
@@ -144,7 +144,7 @@ export function NotificationPromptBanner({ userId, checkinCount }: Props) {
               fontWeight: 800,
               cursor: loading ? "default" : "pointer",
               opacity: loading ? 0.7 : 1,
-              fontFamily: "'Quicksand', sans-serif",
+              fontFamily: "'Nunito', sans-serif",
             }}
           >
             <Zap size={13} />
@@ -163,7 +163,7 @@ export function NotificationPromptBanner({ userId, checkinCount }: Props) {
               fontSize: 12,
               fontWeight: 600,
               cursor: "pointer",
-              fontFamily: "'Quicksand', sans-serif",
+              fontFamily: "'Nunito', sans-serif",
             }}
           >
             {t("notificationsPrompt.notNow")}

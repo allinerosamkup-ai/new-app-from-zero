@@ -42,7 +42,7 @@ function DefaultErrorFallback() {
     <div
       style={{
         minHeight: "100vh",
-        background: "var(--light-surface, #FEF8F6)", fontFamily: "'Quicksand', sans-serif",
+        background: "var(--light-surface, #FEF8F6)", fontFamily: "'Nunito', sans-serif",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",

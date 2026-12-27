@@ -252,7 +252,7 @@ export function LoginPage() {
         minHeight: "100dvh",
         background: C.bg,
         color: C.ink,
-        fontFamily: "'Quicksand', sans-serif",
+        fontFamily: "'Nunito', sans-serif",
         display: "flex",
         justifyContent: "center",
       }}

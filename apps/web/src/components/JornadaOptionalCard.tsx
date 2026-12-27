@@ -64,7 +64,7 @@ export function JornadaOptionalCard({ onCreated }: { onCreated?: () => void | Pr
           <p style={{ margin: 0, fontSize: 11, fontWeight: 900, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B" }}>
             {l("Opcional", "Optional")} · {doneCount}/13
           </p>
-          <h2 style={{ margin: "3px 0 0", fontSize: 18, lineHeight: 1.25, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>
+          <h2 style={{ margin: "3px 0 0", fontSize: 18, lineHeight: 1.25, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>
             {l("Jornada Consigo Mesmo", "Journey With Yourself")}
           </h2>
           <p style={{ margin: "6px 0 0", fontSize: 14, lineHeight: 1.5, color: "#57423d" }}>
@@ -73,7 +73,7 @@ export function JornadaOptionalCard({ onCreated }: { onCreated?: () => void | Pr
         </div>
       </div>
       <button type="button" onClick={() => void createObjective()} disabled={busy || done}
-        style={{ width: "100%", minHeight: 52, marginTop: 14, border: 0, borderRadius: 999, cursor: busy || done ? "default" : "pointer", background: "#C98A9B", color: "#fff", fontSize: 15, fontWeight: 800, fontFamily: "'Quicksand', sans-serif", opacity: busy ? .65 : 1 }}>
+        style={{ width: "100%", minHeight: 52, marginTop: 14, border: 0, borderRadius: 999, cursor: busy || done ? "default" : "pointer", background: "#C98A9B", color: "#fff", fontSize: 15, fontWeight: 800, fontFamily: "'Nunito', sans-serif", opacity: busy ? .65 : 1 }}>
         {done ? l("Objetivo criado ✓", "Goal created ✓") : busy ? l("Criando objetivo…", "Creating goal…") : l("Criar objetivo deste passo", "Create this step's goal")}
       </button>
       {error && <p role="alert" style={{ margin: "10px 0 0", fontSize: 13, color: "#a24b43" }}>{l("Não consegui criar agora. Tente de novo em instantes.", "I couldn't create it right now. Try again in a moment.")}</p>}

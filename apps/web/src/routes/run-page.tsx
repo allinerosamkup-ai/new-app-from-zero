@@ -220,7 +220,7 @@ export function RunPage() {
 
         {/* O passo atual ocupa a tela. É a única coisa que precisa existir agora. */}
         <div style={{ background: "var(--airia-surface)", border: "1px solid var(--phase-border)", borderRadius: 22, padding: "22px 20px", boxShadow: "0 14px 30px var(--phase-aura-glow)" }}>
-          <h1 style={{ margin: "0 0 10px", fontSize: 24, fontWeight: 800, lineHeight: 1.2, color: "var(--text-1)", fontFamily: "'Quicksand', sans-serif" }}>
+          <h1 style={{ margin: "0 0 10px", fontSize: 24, fontWeight: 800, lineHeight: 1.2, color: "var(--text-1)", fontFamily: "'Nunito', sans-serif" }}>
             {step?.title}
           </h1>
           {step?.starter && (

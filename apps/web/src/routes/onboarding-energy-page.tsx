@@ -64,7 +64,7 @@ export function OnboardingEnergyPage() {
         <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--accent-peach)", marginBottom: 4 }}>
           {t("onboarding.step", { current: STEP, total: TOTAL })}
         </p>
-        <h1 style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", lineHeight: 1.25, marginBottom: 6 }}>
+        <h1 style={{ fontFamily: "'Nunito', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", lineHeight: 1.25, marginBottom: 6 }}>
           {t("onboarding.energy.title")}
         </h1>
         <p style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.55, marginBottom: 24 }}>
@@ -90,7 +90,7 @@ export function OnboardingEnergyPage() {
                   background: active ? "var(--accent-peach-a3)" : "rgba(255,255,255,.7)",
                   color: active ? "var(--accent-peach-ink)" : "var(--text-2)",
                   fontSize: 12.5, fontWeight: active ? 700 : 500,
-                  cursor: "pointer", fontFamily: "'Quicksand', sans-serif",
+                  cursor: "pointer", fontFamily: "'Nunito', sans-serif",
                   transition: "all 150ms",
                 }}
               >
@@ -117,7 +117,7 @@ export function OnboardingEnergyPage() {
                   background: active ? "rgba(150,199,179,.13)" : "rgba(255,255,255,.7)",
                   color: active ? "var(--accent-sage-ink)" : "var(--text-2)",
                   fontSize: 12.5, fontWeight: active ? 700 : 500,
-                  cursor: "pointer", fontFamily: "'Quicksand', sans-serif",
+                  cursor: "pointer", fontFamily: "'Nunito', sans-serif",
                   transition: "all 150ms",
                 }}
               >
@@ -134,7 +134,7 @@ export function OnboardingEnergyPage() {
         <div style={{ marginBottom: 28 }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
             <span style={{ fontSize: 12, color: "var(--text-3)" }}>{t("onboarding.energy.little")}</span>
-            <span style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 16, fontWeight: 700, color: "var(--accent-sky)" }}>{foco}/10</span>
+            <span style={{ fontFamily: "'Nunito', sans-serif", fontSize: 16, fontWeight: 700, color: "var(--accent-sky)" }}>{foco}/10</span>
             <span style={{ fontSize: 12, color: "var(--text-3)" }}>{t("onboarding.energy.full")}</span>
           </div>
           <div style={{ position: "relative" }}>
@@ -154,7 +154,7 @@ export function OnboardingEnergyPage() {
             width: "100%", height: 46,
             background: "linear-gradient(135deg, var(--accent-peach) 0%, var(--accent-peach-strong) 100%)",
             color: "#fff", border: "none", borderRadius: 16,
-            fontFamily: "'Quicksand', sans-serif", fontSize: 14, fontWeight: 700,
+            fontFamily: "'Nunito', sans-serif", fontSize: 14, fontWeight: 700,
             cursor: "pointer", boxShadow: "0 12px 24px rgba(169,210,187,.24)",
             marginBottom: 10,
           }}
@@ -165,7 +165,7 @@ export function OnboardingEnergyPage() {
           onClick={() => persistAndGo("/onboarding/cycle")}
           style={{
             width: "100%", height: 40, background: "none", border: "none",
-            fontFamily: "'Quicksand', sans-serif", fontSize: 13, color: "var(--text-3)", cursor: "pointer",
+            fontFamily: "'Nunito', sans-serif", fontSize: 13, color: "var(--text-3)", cursor: "pointer",
           }}
         >
           {t("onboarding.skip")}

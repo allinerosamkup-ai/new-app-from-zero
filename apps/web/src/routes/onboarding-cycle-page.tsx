@@ -65,7 +65,7 @@ export function OnboardingCyclePage() {
         <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--accent-peach)", marginBottom: 4 }}>
           {t("onboarding.step", { current: STEP, total: TOTAL })}
         </p>
-        <h1 style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", lineHeight: 1.25, marginBottom: 6 }}>
+        <h1 style={{ fontFamily: "'Nunito', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", lineHeight: 1.25, marginBottom: 6 }}>
           {t("onboarding.cycle.title")}
         </h1>
         <p style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.55, marginBottom: 24 }}>
@@ -95,7 +95,7 @@ export function OnboardingCyclePage() {
                     border: `1.5px solid ${active ? "var(--accent-peach-strong)" : "var(--warm-border-2)"}`,
                     background: active ? "var(--accent-peach-a3)" : "rgba(255,255,255,.72)",
                     color: active ? "var(--accent-peach-ink)" : "var(--text-2)",
-                    fontFamily: "'Quicksand', sans-serif",
+                    fontFamily: "'Nunito', sans-serif",
                     fontSize: 14,
                     fontWeight: active ? 800 : 600,
                     cursor: "pointer",
@@ -139,7 +139,7 @@ export function OnboardingCyclePage() {
               width: "100%", height: 50, borderRadius: 12,
               border: "1.5px solid var(--warm-border-2)",
               padding: "0 16px",
-              fontFamily: "'Quicksand', sans-serif", fontSize: 14, color: "var(--text-1)",
+              fontFamily: "'Nunito', sans-serif", fontSize: 14, color: "var(--text-1)",
               background: "rgba(255,255,255,.72)", outline: "none",
               boxSizing: "border-box",
               backdropFilter: "blur(18px)",
@@ -154,7 +154,7 @@ export function OnboardingCyclePage() {
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--text-3)", margin: 0 }}>
               🔄 {t("onboarding.cycle.duration")}
             </p>
-            <span style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 15, fontWeight: 700, color: "var(--accent-peach)" }}>
+            <span style={{ fontFamily: "'Nunito', sans-serif", fontSize: 15, fontWeight: 700, color: "var(--accent-peach)" }}>
               {t("onboarding.cycle.days", { count: cycleDuration })}
             </span>
           </div>
@@ -178,7 +178,7 @@ export function OnboardingCyclePage() {
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--text-3)", margin: 0 }}>
               🌊 {t("onboarding.cycle.luteal")}
             </p>
-            <span style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 15, fontWeight: 700, color: "var(--accent-sky)" }}>
+            <span style={{ fontFamily: "'Nunito', sans-serif", fontSize: 15, fontWeight: 700, color: "var(--accent-sky)" }}>
               {t("onboarding.cycle.days", { count: lutealDuration })}
             </span>
           </div>
@@ -230,7 +230,7 @@ export function OnboardingCyclePage() {
             width: "100%", height: 46,
             background: "linear-gradient(135deg, var(--accent-peach) 0%, var(--accent-peach-strong) 100%)",
             color: "#fff", border: "none", borderRadius: 16,
-            fontFamily: "'Quicksand', sans-serif", fontSize: 14, fontWeight: 700,
+            fontFamily: "'Nunito', sans-serif", fontSize: 14, fontWeight: 700,
             cursor: "pointer", boxShadow: "0 12px 24px rgba(169,210,187,.24)",
             marginBottom: 10,
           }}
@@ -239,7 +239,7 @@ export function OnboardingCyclePage() {
         </button>
         <button
           onClick={() => persistAndGo("/onboarding/sleep")}
-          style={{ width: "100%", height: 40, background: "none", border: "none", fontFamily: "'Quicksand', sans-serif", fontSize: 13, color: "var(--text-3)", cursor: "pointer" }}
+          style={{ width: "100%", height: 40, background: "none", border: "none", fontFamily: "'Nunito', sans-serif", fontSize: 13, color: "var(--text-3)", cursor: "pointer" }}
         >
           {t("onboarding.skip")}
         </button>

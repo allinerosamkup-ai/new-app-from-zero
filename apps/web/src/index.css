@@ -53,8 +53,8 @@
   --shadow-lg: 0 18px 40px rgba(17, 24, 39, 0.08);
   --shadow-glow: 0 0 30px rgba(191, 220, 203, 0.28);
 
-  --font-heading: 'Quicksand', sans-serif;
-  --font-body: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: 'Nunito', sans-serif;
+  --font-body: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* ── Accent peach ── */
   --accent-9:        #BFDCCB;

@@ -1176,7 +1176,7 @@ export function HomePage() {
           </div>
         </div>
 
-          <section className="home-checkin-first" data-home-step="checkin-first" data-tour="presence" aria-label={l("Check-in de agora", "Check in now")} style={{ order: 2 }}>
+          <section className="home-checkin-first" data-home-step="checkin-first" data-tour="presence" aria-label={l("Check-in de agora", "Check in now")} style={{ order: 3 }}>
             <div>
               <p>{l("Check-in de agora", "Check in now")}</p>
               <strong>{todayCheckinData.length ? l("Como você está agora?", "How do you feel now?") : l("Conte como você está agora", "Say how you feel now")}</strong>
@@ -1377,6 +1377,8 @@ export function HomePage() {
             <p className="stitch-hero-sub">
               {homeStateSentence}
             </p>
+            <p className="home-info-faixa">{l("Seu humor e sua energia · Zona boa: 7 ou mais · Integra check-in, diário, voz e ações da IA", "Your mood and energy · Good zone: 7 or more · Integrates check-in, journal, voice and AI actions")}</p>
+            <button type="button" className="home-checkin-pequeno" onClick={() => navigate("/checkin")}>{todayCheckinData.length ? l("Registrar de novo", "Log again") : l("Fazer check-in", "Check in")}</button>
             {menstrualReport && (
               <div style={{
                 display: "inline-flex", alignItems: "center", gap: 5, marginTop: 12,
@@ -1591,7 +1593,7 @@ export function HomePage() {
           data-tour="chart"
           data-home-step="chart"
           style={{
-            order: 3,
+            order: 4,
             marginTop: 4,
             marginBottom: 12,
             borderRadius: 22,
@@ -1963,7 +1965,7 @@ export function HomePage() {
                       <g key={`key-${i}`}>
                         <text x={x} y={y + 6} textAnchor="middle" fontSize={15} style={{ userSelect: "none" }}>{emoji}</text>
                         <text x={x} y={y > MPY + mh / 2 ? y - 14 : y + 28} textAnchor="middle" fontSize={15} fill="var(--text-2)"
-                          fontWeight="800" fontFamily="Quicksand, sans-serif">{e.humor.toFixed(1)}</text>
+                          fontWeight="800" fontFamily="Nunito, sans-serif">{e.humor.toFixed(1)}</text>
                       </g>
                     );
                   })}
@@ -1977,9 +1979,9 @@ export function HomePage() {
                     return (
                       <g key={`tick-${i}`}>
                         <text x={x} y={MH - 42} textAnchor="middle" fontSize={15} fill="var(--text-2)"
-                          fontWeight="800" fontFamily="Quicksand, sans-serif">{primaryLabel}</text>
+                          fontWeight="800" fontFamily="Nunito, sans-serif">{primaryLabel}</text>
                         <text x={x} y={MH - 24} textAnchor="middle" fontSize={15} fill="var(--text-2)"
-                          fontWeight="600" fontFamily="Quicksand, sans-serif">{secondaryLabel}</text>
+                          fontWeight="600" fontFamily="Nunito, sans-serif">{secondaryLabel}</text>
                         <text x={x} y={MH - 1} textAnchor="middle" fontSize={10} style={{ userSelect: "none" }}>{PHASE_CONFIG[phase].emoji}</text>
                       </g>
                     );
@@ -2038,7 +2040,7 @@ export function HomePage() {
                             border: "1px solid #e7e1df",
                             padding: "8px 13px", borderRadius: 999,
                             cursor: "pointer",
-                            fontFamily: "'Quicksand', sans-serif",
+                            fontFamily: "'Nunito', sans-serif",
                             whiteSpace: "nowrap",
                           }}
                         >
@@ -2059,7 +2061,7 @@ export function HomePage() {
                           border: 0, background: "#C98A9B", color: "#ffffff",
                           fontSize: 12, lineHeight: 1.3, fontWeight: 800,
                           cursor: "pointer", whiteSpace: "nowrap",
-                          fontFamily: "'Quicksand', sans-serif",
+                          fontFamily: "'Nunito', sans-serif",
                         }}
                       >
                         {t("phases.viewAllShort")} →
@@ -2175,11 +2177,11 @@ export function HomePage() {
                         <circle cx={x} cy={y} r={3} fill={scoreColor} opacity={0.8} />
                         <text x={x} y={emojiY} textAnchor="middle" fontSize={13} style={{ userSelect: "none" }}>{emoji}</text>
                         <text x={x} y={scoreY} textAnchor="middle" fontSize={8.5} fill={scoreColor}
-                          fontWeight="800" fontFamily="Quicksand, sans-serif">{val.toFixed(1)}</text>
+                          fontWeight="800" fontFamily="Nunito, sans-serif">{val.toFixed(1)}</text>
                         <text x={x} y={H - 23} textAnchor="middle" fontSize={8.5} fill="var(--text-2)"
-                          fontWeight="800" fontFamily="Quicksand, sans-serif">{d.getDate()}</text>
+                          fontWeight="800" fontFamily="Nunito, sans-serif">{d.getDate()}</text>
                         <text x={x} y={H - 13} textAnchor="middle" fontSize={7} fill="var(--text-3)"
-                          fontWeight="600" fontFamily="Quicksand, sans-serif">{dayName}</text>
+                          fontWeight="600" fontFamily="Nunito, sans-serif">{dayName}</text>
                         <text x={x} y={H - 1} textAnchor="middle" fontSize={10} style={{ userSelect: "none" }}>{PHASE_CONFIG[phase].emoji}</text>
                       </g>
                     );
@@ -2223,7 +2225,7 @@ export function HomePage() {
                             border: "1px solid #e7e1df",
                             padding: "8px 13px", borderRadius: 999,
                             cursor: "pointer",
-                            fontFamily: "'Quicksand', sans-serif",
+                            fontFamily: "'Nunito', sans-serif",
                             whiteSpace: "nowrap",
                           }}
                         >
@@ -2244,7 +2246,7 @@ export function HomePage() {
                           border: 0, background: "#C98A9B", color: "#ffffff",
                           fontSize: 12, lineHeight: 1.3, fontWeight: 800,
                           cursor: "pointer", whiteSpace: "nowrap",
-                          fontFamily: "'Quicksand', sans-serif",
+                          fontFamily: "'Nunito', sans-serif",
                         }}
                       >
                         {t("phases.viewAllShort")} →

@@ -5,7 +5,7 @@ import { buildEnergyMoodPatterns, type ReportCheckin } from "./state-report.help
 
 // Padrões energia × humor: quadrantes dos registros reais, relação entre as
 // duas séries e a faixa de energia em que o humor médio é maior.
-const FONT = "'Quicksand', sans-serif";
+const FONT = "'Nunito', sans-serif";
 const QUADRANT_BG: Record<string, string> = {
   flow: "#d8f0df",
   cansada: "#f5efed",

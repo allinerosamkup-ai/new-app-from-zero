@@ -813,7 +813,7 @@ export default function StoryOnboardingPage() {
     <div
       style={{
         minHeight: "100dvh", background: C.bg, color: C.ink,
-        fontFamily: "'Quicksand', sans-serif",
+        fontFamily: "'Nunito', sans-serif",
         display: "flex", justifyContent: "center",
       }}
     >
@@ -1270,18 +1270,18 @@ export default function StoryOnboardingPage() {
                       <rect x="24" y="16" width="286" height="44" rx="10" fill="#D8F0DF" />
                       <line x1="24" y1="60" x2="310" y2="60" stroke="#D8B7C8" strokeWidth="1.5" strokeDasharray="4 4" />
                       <line x1="24" y1="92" x2="310" y2="92" stroke="#EDE7E5" strokeWidth="1" />
-                      <text x="14" y="24" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="600">10</text>
-                      <text x="14" y="63" textAnchor="end" fill="#C98A9B" fontSize="10" fontFamily="Quicksand" fontWeight="700">7</text>
-                      <text x="14" y="95" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="500">4</text>
+                      <text x="14" y="24" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="600">10</text>
+                      <text x="14" y="63" textAnchor="end" fill="#C98A9B" fontSize="10" fontFamily="Nunito" fontWeight="700">7</text>
+                      <text x="14" y="95" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="500">4</text>
                       <path d={`M 38 ${pointY} C 90 ${pointY}, 150 ${Math.max(24, pointY - 10)}, 298 ${Math.max(24, pointY - 14)}`} fill="none" stroke="#D8B7C8" strokeWidth="2.5" strokeDasharray="5 4" strokeLinecap="round" />
                       <circle cx="38" cy={pointY} r="6.5" fill="#C98A9B" stroke="#FFFFFF" strokeWidth="2.5" />
-                      <text x="38" y={Math.max(12, pointY - 14)} textAnchor="middle" fill="#C98A9B" fontSize="10" fontFamily="Quicksand" fontWeight="800">
+                      <text x="38" y={Math.max(12, pointY - 14)} textAnchor="middle" fill="#C98A9B" fontSize="10" fontFamily="Nunito" fontWeight="800">
                         {l("Hoje · Seu 1º ponto", "Today · Your 1st point")}
                       </text>
-                      <text x="38" y="124" textAnchor="middle" fill="#C98A9B" fontSize="10" fontFamily="Quicksand" fontWeight="800">{l("Hoje", "Today")}</text>
-                      <text x="130" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="600">{l("Amanhã", "Tomorrow")}</text>
-                      <text x="214" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="600">{l("Dia 3", "Day 3")}</text>
-                      <text x="298" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="600">{l("Dia 7", "Day 7")}</text>
+                      <text x="38" y="124" textAnchor="middle" fill="#C98A9B" fontSize="10" fontFamily="Nunito" fontWeight="800">{l("Hoje", "Today")}</text>
+                      <text x="130" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="600">{l("Amanhã", "Tomorrow")}</text>
+                      <text x="214" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="600">{l("Dia 3", "Day 3")}</text>
+                      <text x="298" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="600">{l("Dia 7", "Day 7")}</text>
                     </svg>
                     <p style={{ margin: 0, fontSize: 14, lineHeight: "21px", color: C.variant }}>
                       {l(

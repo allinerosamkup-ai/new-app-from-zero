@@ -134,7 +134,7 @@ function MoodLineChart({ data }: { data: Array<{ date: string; humor: number; en
         <rect x={PX} y={toY(10)} width={w} height={toY(7) - toY(10)} rx={6} fill="#d8f0df" opacity={0.75} />
         <line x1={PX} x2={W - PX} y1={toY(7)} y2={toY(7)} stroke="#D8B7C8" strokeWidth={1} strokeDasharray="4,3" />
         {[10, 7, 5, 3].map((v) => (
-          <text key={v} x={PX - 5} y={toY(v) + 3} textAnchor="end" fontSize={8.5} fill="#57423d" fontFamily="Quicksand, sans-serif">{v}</text>
+          <text key={v} x={PX - 5} y={toY(v) + 3} textAnchor="end" fontSize={8.5} fill="#57423d" fontFamily="Nunito, sans-serif">{v}</text>
         ))}
         {sorted.length >= 2 && (
           <>
@@ -161,11 +161,11 @@ function MoodLineChart({ data }: { data: Array<{ date: string; humor: number; en
         {active && (
           <g pointerEvents="none">
             <rect x={tooltipX} y={2} width={tooltipW} height={19} rx={9.5} fill="#7A4658" />
-            <text x={tooltipX + tooltipW / 2} y={14.5} textAnchor="middle" fontSize={9} fontWeight={700} fill="#ffffff" fontFamily="Quicksand, sans-serif">{tooltipLabel}</text>
+            <text x={tooltipX + tooltipW / 2} y={14.5} textAnchor="middle" fontSize={9} fontWeight={700} fill="#ffffff" fontFamily="Nunito, sans-serif">{tooltipLabel}</text>
           </g>
         )}
         {xIdxs.map((i) => (
-          <text key={i} x={toX(i)} y={H - 3} textAnchor="middle" fontSize={8.5} fontWeight={i === sorted.length - 1 ? 800 : 500} fill="#57423d" fontFamily="Quicksand, sans-serif">
+          <text key={i} x={toX(i)} y={H - 3} textAnchor="middle" fontSize={8.5} fontWeight={i === sorted.length - 1 ? 800 : 500} fill="#57423d" fontFamily="Nunito, sans-serif">
             {i === sorted.length - 1 ? l("Hoje", "Today") : shortDate.format(new Date(sorted[i].date + "T12:00:00"))}
           </text>
         ))}
@@ -617,7 +617,7 @@ export function InsightsPage() {
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
           <div>
             <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#57423d" }}>{l("Seus ciclos, em palavras simples", "Your cycles, in simple words")}</p>
-            <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{l("Padrões", "Patterns")}</h1>
+            <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Padrões", "Patterns")}</h1>
           </div>
           <div role="group" aria-label={l("Período", "Period")} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 999, background: "#f5efed", flexShrink: 0, marginTop: 6 }}>
             {(['30d', '90d'] as const).map((p) => {
@@ -630,7 +630,7 @@ export function InsightsPage() {
                   onClick={() => setPeriod(p)}
                   style={{
                     border: 0, cursor: "pointer", borderRadius: 999, padding: "7px 14px",
-                    fontSize: 13, fontWeight: 700, fontFamily: "'Quicksand', sans-serif",
+                    fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif",
                     background: active ? "#d8f0df" : "transparent",
                     color: active ? "#7A4658" : "#57423d",
                   }}
@@ -648,7 +648,7 @@ export function InsightsPage() {
         <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "24px 20px", marginBottom: 20, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Humor × Energia completo", "Full mood × energy")}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{l("Humor × Energia completo", "Full mood × energy")}</h2>
+              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Humor × Energia completo", "Full mood × energy")}</h2>
               <p style={{ margin: "4px 0 0", fontSize: 13.5, color: "#57423d" }}>{l("Toque em um ponto para inspecionar", "Tap a point to inspect it")}</p>
             </div>
             <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 12.5, fontWeight: 800, padding: "6px 12px", textAlign: "center", lineHeight: 1.25 }}>
@@ -674,7 +674,7 @@ export function InsightsPage() {
         {/* ── Melhores dias ── */}
         <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "24px 20px", marginBottom: 20, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Melhores dias", "Best days")}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{l("Melhores dias", "Best days")}</h2>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Melhores dias", "Best days")}</h2>
             {bestDaysAverage !== null && (
               <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 12.5, fontWeight: 800, padding: "6px 12px" }}>
                 {l("Média", "Average")} {bestDaysAverage.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
@@ -713,7 +713,7 @@ export function InsightsPage() {
         >
           <AiriaMascot phase={cycleReport.phase} motion="understand" size={72} decorative />
           <div style={{ minWidth: 0 }}>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{l("Janela de cuidado", "Care window")}</h2>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Janela de cuidado", "Care window")}</h2>
             <p style={{ margin: "8px 0 0", fontSize: 15, fontWeight: 700, color: "#32302f" }}>{localizedEnergyForecast}</p>
             <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.55, color: "#57423d" }}>
               {l("Motivo", "Reason")}: {[
@@ -729,7 +729,7 @@ export function InsightsPage() {
 
         {/* ── Extras abaixo, recolhidos ── */}
         <details open style={{ marginBottom: 14 }}>
-          <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 800, color: "#C98A9B", padding: "10px 2px", fontFamily: "'Quicksand', sans-serif" }}>
+          <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 800, color: "#C98A9B", padding: "10px 2px", fontFamily: "'Nunito', sans-serif" }}>
             {l("Ver mais leituras, se quiser", "See more readings, if you like")}
           </summary>
           <div style={{ marginTop: 8 }}>
@@ -759,7 +759,7 @@ export function InsightsPage() {
                   aria-pressed={active}
                   style={{
                     minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13, fontWeight: 800,
-                    fontFamily: "'Quicksand', sans-serif", cursor: "pointer",
+                    fontFamily: "'Nunito', sans-serif", cursor: "pointer",
                     border: active ? "1.5px solid #C98A9B" : "1.5px solid #dec0b9",
                     background: active ? "#C98A9B" : "#ffffff",
                     color: active ? "#ffffff" : "#57423d",
@@ -774,7 +774,7 @@ export function InsightsPage() {
               data-export-csv
               style={{
                 minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
-                fontWeight: 800, fontFamily: "'Quicksand', sans-serif", cursor: "pointer",
+                fontWeight: 800, fontFamily: "'Nunito', sans-serif", cursor: "pointer",
                 border: "1.5px solid #dec0b9", background: "#ffffff",
                 color: "#57423d", boxShadow: "0 2px 8px rgba(87,66,61,.06)", transition: "all 150ms",
                 display: "inline-flex", alignItems: "center", gap: 6,
@@ -786,7 +786,7 @@ export function InsightsPage() {
               onClick={() => navigate("/contexto")}
               style={{
                 minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
-                fontWeight: 800, fontFamily: "'Quicksand', sans-serif", cursor: "pointer",
+                fontWeight: 800, fontFamily: "'Nunito', sans-serif", cursor: "pointer",
                 border: "1.5px solid #b9dcc4", background: "#d8f0df",
                 color: "#7A4658", transition: "all 150ms",
                 display: "inline-flex", alignItems: "center", gap: 6,
@@ -799,7 +799,7 @@ export function InsightsPage() {
               onClick={() => navigate("/daily-summary")}
               style={{
                 minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
-                fontWeight: 800, fontFamily: "'Quicksand', sans-serif", cursor: "pointer",
+                fontWeight: 800, fontFamily: "'Nunito', sans-serif", cursor: "pointer",
                 border: "1.5px solid #fdb2bf", background: "#ffd9de",
                 color: "#7d444f", transition: "all 150ms",
                 display: "inline-flex", alignItems: "center", gap: 6,
@@ -850,7 +850,7 @@ export function InsightsPage() {
                 color: "#7A4658",
                 fontSize: 13,
                 fontWeight: 800,
-                fontFamily: "'Quicksand', sans-serif",
+                fontFamily: "'Nunito', sans-serif",
                 cursor: "pointer",
                 whiteSpace: "nowrap",
               }}
@@ -906,7 +906,7 @@ export function InsightsPage() {
                 onClick={() => setInsightTab(tab.id)}
                 style={{
                   flex: 1, minHeight: 48, borderRadius: 999, cursor: "pointer",
-                  fontSize: 14, fontWeight: 800, fontFamily: "'Quicksand', sans-serif",
+                  fontSize: 14, fontWeight: 800, fontFamily: "'Nunito', sans-serif",
                   border: active ? "1.5px solid #C98A9B" : "1.5px solid transparent",
                   background: active ? "#C98A9B" : "transparent",
                   color: active ? "#ffffff" : "#57423d",
@@ -1071,7 +1071,7 @@ export function InsightsPage() {
               marginBottom: 14,
               boxSizing: "border-box",
               width: "100%",
-              fontFamily: "'Quicksand', sans-serif",
+              fontFamily: "'Nunito', sans-serif",
             }}
           >
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "12px 14px" }}>
@@ -1104,7 +1104,7 @@ export function InsightsPage() {
                   cursor: "pointer",
                   whiteSpace: "nowrap",
                   flexShrink: 0,
-                  fontFamily: "'Quicksand', sans-serif",
+                  fontFamily: "'Nunito', sans-serif",
                 }}
               >
                 {t("phases.viewAllShort")} →
@@ -1185,7 +1185,7 @@ export function InsightsPage() {
                       fontSize: 12,
                       lineHeight: 1.4,
                       color: "#1d1b1a",
-                      fontFamily: "'Quicksand', sans-serif",
+                      fontFamily: "'Nunito', sans-serif",
                       boxSizing: "border-box",
                       maxWidth: "100%",
                     }}
@@ -1209,7 +1209,7 @@ export function InsightsPage() {
           style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "20px 14px 18px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }}
         >
           <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B", textAlign: "center" }}>{t("insights.harmonyKicker")}</p>
-          <h2 style={{ margin: "6px 0 0", fontSize: 22, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif", textAlign: "center" }}>{t("insights.harmonyTitle")}</h2>
+          <h2 style={{ margin: "6px 0 0", fontSize: 22, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif", textAlign: "center" }}>{t("insights.harmonyTitle")}</h2>
           <p style={{ margin: "8px auto 0", maxWidth: 320, fontSize: 13.5, lineHeight: 1.6, color: "#57423d", textAlign: "center" }}>{t("insights.harmonySubtitle")}</p>
 
           <svg
@@ -1265,8 +1265,8 @@ export function InsightsPage() {
             />
             {/* equilíbrio geral no centro, longe dos percentuais das pontas */}
             <circle cx={180} cy={150} r={28} fill="rgba(255,255,255,.94)" stroke="#d8f0df" strokeWidth={1.5} />
-            <text x={180} y={146} textAnchor="middle" fontSize={18} fontWeight={800} fill="#7A4658" fontFamily="'Quicksand', sans-serif">{overallHarmonyPct}%</text>
-            <text x={180} y={161} textAnchor="middle" fontSize={7.5} fontWeight={700} letterSpacing=".04em" fill="#57423d" fontFamily="'Quicksand', sans-serif">{l("EQUILÍBRIO", "BALANCE")}</text>
+            <text x={180} y={146} textAnchor="middle" fontSize={18} fontWeight={800} fill="#7A4658" fontFamily="'Nunito', sans-serif">{overallHarmonyPct}%</text>
+            <text x={180} y={161} textAnchor="middle" fontSize={7.5} fontWeight={700} letterSpacing=".04em" fill="#57423d" fontFamily="'Nunito', sans-serif">{l("EQUILÍBRIO", "BALANCE")}</text>
             {harmonyDimensions.map((dimension, index) => {
               const point = toPoint(harmonyAngles[index], 82 * Math.max(dimension.valor, 0.04));
               return (
@@ -1281,7 +1281,7 @@ export function InsightsPage() {
               const anchor = cos > 0.35 ? "start" : cos < -0.35 ? "end" : "middle";
               const x = point.x + (anchor === "start" ? 4 : anchor === "end" ? -4 : 0);
               return (
-                <g key={`${dimension.label}-label`} fontFamily="'Quicksand', sans-serif">
+                <g key={`${dimension.label}-label`} fontFamily="'Nunito', sans-serif">
                   <text x={x} y={point.y - 3} textAnchor={anchor} fontSize={13} fontWeight={700} fill="#1d1b1a">
                     {dimension.label}
                   </text>
@@ -1313,14 +1313,14 @@ export function InsightsPage() {
               display: "block", width: "100%", minHeight: 48, marginTop: 14,
               border: "1.5px solid #b9dcc4", borderRadius: 999, cursor: "pointer",
               background: "#d8f0df", color: "#7A4658",
-              fontSize: 14, fontWeight: 800, fontFamily: "'Quicksand', sans-serif",
+              fontSize: 14, fontWeight: 800, fontFamily: "'Nunito', sans-serif",
             }}
           >
             {l("Ver detalhes das metas →", "See goal details →")}
           </button>
         </section>
 
-        <h2 style={{ margin: "20px 0 12px", fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{t("insights.correlatedDimensions")}</h2>
+        <h2 style={{ margin: "20px 0 12px", fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{t("insights.correlatedDimensions")}</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 14 }}>
           {harmonyDimensions.map((dimension) => (
             <div
@@ -2030,7 +2030,7 @@ export function InsightsPage() {
                 minHeight: 44, padding: "10px 18px", cursor: "pointer",
                 border: "1.5px solid #b9dcc4", borderRadius: 999, background: "#d8f0df",
                 fontSize: 13, fontWeight: 800, color: "#7A4658",
-                fontFamily: "'Quicksand', sans-serif",
+                fontFamily: "'Nunito', sans-serif",
                 display: "inline-flex", alignItems: "center", gap: 6,
               }}
             >
@@ -2176,7 +2176,7 @@ export function InsightsPage() {
                   minHeight: 44, padding: "10px 18px", cursor: "pointer",
                   border: "1.5px solid #b9dcc4", borderRadius: 999, background: "#d8f0df",
                   fontSize: 13, color: "#7A4658", fontWeight: 800,
-                  fontFamily: "'Quicksand', sans-serif",
+                  fontFamily: "'Nunito', sans-serif",
                 }}
               >
                 {l("Gerar novamente", "Generate again")}

@@ -215,7 +215,7 @@ const sectionTitleStyle = {
   letterSpacing: "-0.04em",
   color: BRAND.textWarm,
   fontWeight: 800,
-  fontFamily: "'Quicksand', sans-serif",
+  fontFamily: "'Nunito', sans-serif",
 } satisfies CSSProperties;
 
 
@@ -389,7 +389,7 @@ function PublicFirstScreen({
         minHeight: "100dvh",
         background: "#FEF8F6",
         color: "#1D1B1A",
-        fontFamily: "'Quicksand', sans-serif",
+        fontFamily: "'Nunito', sans-serif",
         display: "flex",
         justifyContent: "center",
       }}
@@ -508,16 +508,16 @@ function PublicFirstScreen({
               <rect x="24" y="16" width="286" height="44" rx="10" fill="#D8F0DF" />
               <line x1="24" y1="60" x2="310" y2="60" stroke="#D8B7C8" strokeWidth="1.5" strokeDasharray="4 4" />
               <line x1="24" y1="92" x2="310" y2="92" stroke="#EDE7E5" strokeWidth="1" />
-              <text x="14" y="24" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="600">10</text>
-              <text x="14" y="63" textAnchor="end" fill="#C98A9B" fontSize="10" fontFamily="Quicksand" fontWeight="700">7</text>
-              <text x="14" y="95" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="500">4</text>
+              <text x="14" y="24" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="600">10</text>
+              <text x="14" y="63" textAnchor="end" fill="#C98A9B" fontSize="10" fontFamily="Nunito" fontWeight="700">7</text>
+              <text x="14" y="95" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="500">4</text>
               <path d="M 38 92 C 68 88, 92 72, 118 68 C 148 64, 174 52, 206 46 C 238 40, 268 38, 298 34" fill="none" stroke="#8B716C" strokeWidth="2.5" strokeDasharray="5 4" strokeLinecap="round" />
               <path d="M 38 82 C 68 78, 92 58, 118 54 C 148 50, 174 38, 206 34 C 238 30, 268 28, 298 24" fill="none" stroke="#1D1B1A" strokeWidth="3" strokeLinecap="round" />
               <circle cx="206" cy="34" r="5" fill="#1D1B1A" />
               <circle cx="298" cy="24" r="6.5" fill="#C98A9B" stroke="#FFFFFF" strokeWidth="2.5" />
-              <text x="38" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="600">{l("Dia 1", "Day 1")}</text>
-              <text x="168" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Quicksand" fontWeight="600">{l("Dia 4", "Day 4")}</text>
-              <text x="298" y="124" textAnchor="middle" fill="#C98A9B" fontSize="10" fontFamily="Quicksand" fontWeight="800">{l("Hoje", "Today")}</text>
+              <text x="38" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="600">{l("Dia 1", "Day 1")}</text>
+              <text x="168" y="124" textAnchor="middle" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="600">{l("Dia 4", "Day 4")}</text>
+              <text x="298" y="124" textAnchor="middle" fill="#C98A9B" fontSize="10" fontFamily="Nunito" fontWeight="800">{l("Hoje", "Today")}</text>
             </svg>
           </section>
           <section aria-label={l("Exemplo de leitura", "Reading example")} style={{ background: "#EFF9F1", border: "1px solid #B9D4C2", borderRadius: 24, padding: 20 }}>
@@ -709,7 +709,7 @@ export function SplashPage() {
                   letterSpacing: "-0.05em",
                   color: BRAND.textWarm,
                   fontWeight: 700,
-                  fontFamily: "'Quicksand', sans-serif",
+                  fontFamily: "'Nunito', sans-serif",
                   maxWidth: "100%",
                 }}
               >

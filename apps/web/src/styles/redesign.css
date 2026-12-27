@@ -1,0 +1,58 @@
+/* Redesign Airia (27/12/2026) — visual novo sobre TODAS as páginas.
+   Regra da Alinê: manter todos os cards, gráficos e relações anteriores;
+   nada é retirado sem ela pedir. Esta camada só muda a parte visual:
+   Nunito, sem verde forte, 6 cores suaves de estado, cards/letras
+   compactos, botões translúcidos clean, tudo exibido sem recolher. */
+:root{
+  --estado-alta:#F2B6C9; --estado-fluindo:#B9A3E3; --estado-estavel:#8EB3D9;
+  --estado-agitada:#F0BA96; --estado-baixa:#C49EB5; --estado-pausa:#B7B2C2;
+  --airia-ink:#3D3548; --airia-muted:#7A718C;
+  --airia-glass:rgba(255,255,255,.62); --airia-glass-strong:rgba(255,255,255,.85);
+  --font-heading:'Nunito',sans-serif;
+  --font-body:'Nunito',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+body{font-family:var(--font-body);color:var(--airia-ink);
+  background:linear-gradient(160deg,#FDF6F8,#F3EEFB 55%,#EEF4FB)}
+h1,h2,h3,button,input,textarea,select{font-family:var(--font-body)}
+/* títulos e cards compactos (metade da escala antiga), sem esconder nada */
+.stitch-display{font-size:21px!important;line-height:26px!important}
+.stitch-headline{font-size:18px!important;line-height:23px!important}
+.home-stitch{gap:14px!important;padding:20px 16px 120px!important}
+.home-stitch section,.home-stitch .aura-card,.home-stitch .mini-chart-area{
+  border-radius:20px!important;background:var(--airia-glass)!important;
+  backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 8px 28px rgba(196,158,181,.14)!important}
+/* ordem da Home: Olá → Fluindo/mascote → check-in → gráfico → resto */
+.home-stitch>.home-header{order:1}
+.home-stitch>.stitch-hero{order:2}
+.home-stitch>.home-checkin-first{order:3}
+.home-stitch>.mini-chart-area{order:4}
+/* botão principal translúcido clean (não rosa sólido, não verde) */
+.stitch-primary-cta,.aura-layout-root .stitch-primary-cta{
+  width:auto!important;min-height:44px;padding:10px 22px!important;
+  background:var(--airia-glass)!important;color:#5B4F73!important;
+  border:1px solid rgba(255,255,255,.95)!important;backdrop-filter:blur(10px);
+  font:800 14px 'Nunito',sans-serif!important;
+  box-shadow:0 4px 16px rgba(185,163,227,.28)!important}
+.home-checkin-first .stitch-primary-cta{align-self:flex-start}
+/* faixa de informações recolocadas dentro do card Fluindo */
+.home-info-faixa{margin-top:10px;padding:10px 12px;border-radius:14px;
+  background:rgba(247,241,250,.85);font-size:12.5px;line-height:1.5;color:#5B4F73;text-align:center}
+.home-checkin-pequeno{margin-top:10px;min-height:44px;padding:8px 18px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.95);background:var(--airia-glass);
+  backdrop-filter:blur(10px);font:800 13.5px 'Nunito',sans-serif;color:#5B4F73;cursor:pointer;
+  box-shadow:0 4px 14px rgba(185,163,227,.25)}
+/* slider delicado, área de toque confortável */
+input[type=range]{accent-color:#B9A3E3;min-height:36px}
+/* página de vendas */
+.vendas-page{max-width:480px;margin:0 auto;padding:28px 18px 64px;color:var(--airia-ink)}
+.vendas-page h1{font-size:27px;line-height:1.2;font-weight:900;margin:10px 0}
+.vendas-page h2{font-size:18px;font-weight:900;margin:26px 0 8px}
+.vendas-page p,.vendas-page li{font-size:14.5px;line-height:1.6;color:#574F6B}
+.vendas-card{background:var(--airia-glass);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.9);border-radius:20px;padding:16px;margin:12px 0;
+  box-shadow:0 8px 28px rgba(196,158,181,.14)}
+.vendas-cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 24px;
+  border-radius:999px;background:var(--airia-glass-strong);color:#5B4F73;font-weight:900;
+  text-decoration:none;border:1px solid #fff;box-shadow:0 6px 20px rgba(185,163,227,.3)}
+.vendas-preco{font-size:26px;font-weight:900;color:var(--airia-ink)}

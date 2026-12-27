@@ -100,7 +100,7 @@ export function GoalNudgeCard({ goals, tasks, onAddTask }: GoalNudgeCardProps) {
             color: added ? "var(--phase-accent-text)" : "#fff",
             fontSize: 12, fontWeight: 800, cursor: added ? "default" : "pointer",
             display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
-            fontFamily: "'Quicksand', sans-serif",
+            fontFamily: "'Nunito', sans-serif",
             transition: "all .2s",
           }}
         >
@@ -123,7 +123,7 @@ export function GoalNudgeCard({ goals, tasks, onAddTask }: GoalNudgeCardProps) {
             border: "1px solid var(--phase-border)",
             background: "transparent", color: "var(--text-3)",
             fontSize: 12, fontWeight: 700, cursor: "pointer",
-            fontFamily: "'Quicksand', sans-serif",
+            fontFamily: "'Nunito', sans-serif",
           }}
         >
           {l("Agora não", "Not now")}

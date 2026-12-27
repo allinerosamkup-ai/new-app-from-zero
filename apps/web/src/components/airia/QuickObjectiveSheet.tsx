@@ -28,8 +28,8 @@ import {
 // Acesso rápido do centro (mascote): falar ou escrever, a Airia monta o
 // objetivo e a pessoa confirma. Sem passar por check-in em nenhum passo.
 // Visual Stitch inline, igual ao Diário/Hoje: verde #C98A9B, creme #fffdf9,
-// sage #D8B7C8, Quicksand, raio 24/pílula.
-const FONT = "'Quicksand', sans-serif";
+// sage #D8B7C8, Nunito, raio 24/pílula.
+const FONT = "'Nunito', sans-serif";
 
 export function QuickObjectiveSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const l = useLocalizedCopy();

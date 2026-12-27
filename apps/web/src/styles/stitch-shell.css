@@ -42,7 +42,7 @@
 body {
   background: var(--light-surface);
   color: var(--light-on-surface);
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -50,7 +50,7 @@ body {
 .aura-page-title,
 .insights-title,
 .story-title {
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   font-size: 32px;
   line-height: 38px;
   letter-spacing: -0.5px;
@@ -88,7 +88,7 @@ button.btn-aura-primary,
   border: 0 !important;
   border-radius: 9999px !important;
   padding: 16px 32px;
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   font-size: 15px;
   line-height: 20px;
   letter-spacing: 0.1px;
@@ -155,7 +155,7 @@ textarea {
   background: var(--light-surface-container-lowest);
   border: 1px solid var(--light-outline-variant);
   border-radius: 14px;
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   color: var(--light-on-surface);
 }
 input:focus, textarea:focus {
@@ -194,7 +194,7 @@ input[type="range"] { accent-color: var(--sage-action); }
   gap: 32px;
   padding: 32px 24px 112px;
   background: var(--light-surface);
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   color: var(--light-on-surface);
 }
 .home-stitch > * { order: 3; }
@@ -272,7 +272,7 @@ input[type="range"] { accent-color: var(--sage-action); }
 .stitch-onboarding .screen-content,
 .stitch-login .screen-content {
   background: var(--light-surface);
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   color: var(--light-on-surface);
   padding-left: 24px;
   padding-right: 24px;
@@ -291,7 +291,7 @@ input[type="range"] { accent-color: var(--sage-action); }
 /* ══ Tela 7 — Resultado do check-in ══ */
 .result-shell {
   background: var(--light-surface);
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   color: var(--light-on-surface);
   padding: 24px 24px 40px;
 }
@@ -311,7 +311,7 @@ input[type="range"] { accent-color: var(--sage-action); }
 /* ══ Tela 8 — Padrões ══ */
 .insights-page {
   background: var(--light-surface);
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   color: var(--light-on-surface);
 }
 .insights-page .screen-content { padding-left: 24px; padding-right: 24px; }
@@ -319,14 +319,14 @@ input[type="range"] { accent-color: var(--sage-action); }
 /* ══ Tela 9 — Planos / página de vendas ══ */
 .stitch-billing {
   background: var(--light-surface) !important;
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   color: var(--light-on-surface);
 }
 
 /* ══ Tela 10 — Diário ══ */
 .journal-stitch {
   background: var(--light-surface);
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   color: var(--light-on-surface);
 }
 .journal-stitch .bubble-ai {
@@ -360,7 +360,7 @@ input[type="range"] { accent-color: var(--sage-action); }
   --ow-surface-soft: rgba(216, 240, 223, 0.55);
   --ow-surface-hover: rgba(216, 240, 223, 0.85);
   background: var(--light-surface);
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   color: var(--light-on-surface);
 }
 .ow-root .ow-detail,
@@ -374,7 +374,7 @@ input[type="range"] { accent-color: var(--sage-action); }
 
 /* ══ Telas 12–13 — Pública e login ══ */
 .stitch-login,
-.auth-hero { font-family: "Quicksand", sans-serif; }
+.auth-hero { font-family: "Nunito", sans-serif; }
 .stitch-login .aura-tabs [aria-selected="true"],
 .stitch-login .aura-tabs .active {
   background: var(--mint-zone);
@@ -386,7 +386,7 @@ input[type="range"] { accent-color: var(--sage-action); }
 /* ══ Telas 14–23 — Onboarding ══ */
 .stitch-onboarding {
   background: var(--light-surface);
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   color: var(--light-on-surface);
 }
 .story-seal {
@@ -602,7 +602,7 @@ button[style*="--phase-accent-solid"], a[style*="--phase-accent-solid"] {
   color: #ffffff !important;
   border: 0 !important;
   border-radius: 9999px !important;
-  font-family: "Quicksand", sans-serif !important;
+  font-family: "Nunito", sans-serif !important;
   font-weight: 700 !important;
   letter-spacing: 0.1px;
   box-shadow: var(--btn-primary-shadow) !important;
@@ -620,7 +620,7 @@ button[style*="--phase-accent-solid"], a[style*="--phase-accent-solid"] {
 .cr-btn--lg { min-height: 56px; height: auto; padding: 16px 28px; font-size: 15px; border-radius: 9999px; }
 .cr-btn, .qcc-btn, .ow-root .ow-btn {
   border-radius: 9999px !important;
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   font-weight: 700;
   transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
   -webkit-tap-highlight-color: transparent;
@@ -636,7 +636,7 @@ button[style*="--phase-accent-solid"], a[style*="--phase-accent-solid"] {
   border: 1.5px solid var(--btn-border-sage) !important;
   border-radius: 9999px !important;
   color: #2f513c !important;
-  font-family: "Quicksand", sans-serif;
+  font-family: "Nunito", sans-serif;
   font-weight: 700;
   box-shadow: 0 4px 14px rgba(201, 138, 155, 0.10);
   cursor: pointer;
@@ -699,7 +699,7 @@ button[style*="--phase-accent-solid"], a[style*="--phase-accent-solid"] {
   border-radius: 9999px !important; padding: 4px !important;
 }
 .aura-tabs button, .ow-segmented__btn {
-  border-radius: 9999px !important; font-family: "Quicksand", sans-serif;
+  border-radius: 9999px !important; font-family: "Nunito", sans-serif;
   font-weight: 700; color: #46634f; min-height: 40px;
   transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
@@ -792,6 +792,6 @@ button[style*="--phase-accent-solid"], a[style*="--phase-accent-solid"] {
 
 
 /* Prova navegador: campos Configurações e largura Objetivos */
-.aura-inline-input,.aura-input input,.aura-input select,.aura-input textarea{width:100%!important;box-sizing:border-box!important;background:#fff!important;border:1px solid #d8e6dc!important;border-radius:16px!important;padding:14px 16px!important;font:600 15px 'Quicksand',sans-serif!important;color:#1d1b1a!important;outline:none!important}
+.aura-inline-input,.aura-input input,.aura-input select,.aura-input textarea{width:100%!important;box-sizing:border-box!important;background:#fff!important;border:1px solid #d8e6dc!important;border-radius:16px!important;padding:14px 16px!important;font:600 15px 'Nunito',sans-serif!important;color:#1d1b1a!important;outline:none!important}
 .aura-inline-input:focus{border-color:#C98A9B!important;box-shadow:0 0 0 3px #d8f0df!important}
 .ow-root,.ow-page,.objectives-workspace{max-width:448px!important;margin-left:auto!important;margin-right:auto!important;width:100%!important;box-sizing:border-box!important}

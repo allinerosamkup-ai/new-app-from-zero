@@ -69,7 +69,7 @@ export function ProgressStrip() {
         padding: "8px 12px",
         boxSizing: "border-box",
         width: "100%",
-        fontFamily: "'Quicksand', sans-serif",
+        fontFamily: "'Nunito', sans-serif",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "6px 10px" }}>

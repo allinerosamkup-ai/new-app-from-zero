@@ -1,9 +1,9 @@
 /* Fase 5 — sistema visual único Airia/Stitch. Importado por último:
    vence definições legadas conflitantes de botão/card/chip. */
 :root{--airia-action:#C98A9B;--airia-mint:#d8f0df;--airia-cream:#fffdf9;--airia-ink:#1d1b1a;--airia-border:#dec0b9}
-button{font-family:"Quicksand",sans-serif}
+button{font-family:"Nunito",sans-serif}
 button:not([class]){min-height:52px;padding:16px 32px;border:0;border-radius:999px;background:var(--airia-action);color:#fff;font-size:15px;line-height:20px;font-weight:700;cursor:pointer}
-.btn,.aura-button,.airia-button,.ow-btn,.qcc-btn,.ui-btn-gradient,.btn-gradient{border-radius:999px!important;font-family:"Quicksand",sans-serif;font-weight:700;box-shadow:0 8px 20px rgba(201,138,155,.16)}
+.btn,.aura-button,.airia-button,.ow-btn,.qcc-btn,.ui-btn-gradient,.btn-gradient{border-radius:999px!important;font-family:"Nunito",sans-serif;font-weight:700;box-shadow:0 8px 20px rgba(201,138,155,.16)}
 .btn-primary,.aura-button--primary,.airia-button--primary,.ow-btn--primary,.qcc-btn--primary,.ui-btn-gradient,.btn-gradient{background:var(--airia-action)!important;color:#fff!important;border:1px solid var(--airia-action)!important}
 .btn-secondary,.btn-ghost,.aura-button--secondary,.airia-button--secondary,.ow-btn--ghost,.qcc-btn--outline,.qcc-btn--ghost{background:#fff!important;color:var(--airia-ink)!important;border:1px solid var(--airia-border)!important;box-shadow:none}
 .airia-card{background:#fff;border:1px solid var(--airia-border);border-radius:24px;padding:24px;box-shadow:0 10px 28px rgba(87,66,61,.08)}
@@ -28,10 +28,10 @@ button,a,input,select,textarea{min-height:48px}
 .airia-settings .config-row-label{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .airia-settings .config-row-text{display:block;font-size:14.5px!important;font-weight:700!important;line-height:1.4!important;color:#1d1b1a!important}
 .airia-settings .config-row-sub{display:block;font-size:12.5px!important;line-height:1.5!important;color:#6f625e!important;margin-top:3px!important}
-.airia-settings input,.airia-settings select,.airia-settings textarea{width:100%;min-height:52px;padding:13px 16px!important;border:1.5px solid #d8e6dc!important;border-radius:16px!important;background:#fffdf9!important;color:#1d1b1a!important;font:600 15px "Quicksand",sans-serif!important;box-sizing:border-box}
+.airia-settings input,.airia-settings select,.airia-settings textarea{width:100%;min-height:52px;padding:13px 16px!important;border:1.5px solid #d8e6dc!important;border-radius:16px!important;background:#fffdf9!important;color:#1d1b1a!important;font:600 15px "Nunito",sans-serif!important;box-sizing:border-box}
 .airia-settings .aura-input,.airia-settings .aura-inline-field{background:transparent!important;border:0!important;padding:0!important}
 .airia-settings .aura-input-label{display:block;font-size:12px;font-weight:800;color:#57423d;margin:0 0 7px}
-.airia-settings button{border-radius:999px;font-family:"Quicksand",sans-serif;font-weight:800}
+.airia-settings button{border-radius:999px;font-family:"Nunito",sans-serif;font-weight:800}
 .airia-settings .toggle{width:52px!important;height:32px!important;min-height:32px!important;border-radius:999px!important;background:#e7e1df!important;position:relative;flex-shrink:0}
 .airia-settings .toggle.on{background:#C98A9B!important}
 .airia-settings .toggle-knob{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
@@ -47,8 +47,8 @@ button:active:not(:disabled),a[href]:active,[role="button"]:active{transform:sca
    Sem verde forte: creme/rosa pastel/lavanda/menta claríssima.
    Informações todas exibidas ao descer; só composição muda. */
 :root{--airia-action:#F3C6D3;--airia-action-ink:#5C3542;--airia-mint:#E4F3EC;--airia-lavender:#E9E2F7;--airia-cream:#FFF9F5;--airia-ink:#4A3A40;--airia-border:#F0DCE2;--cta-primary:#F3C6D3;--btn-primary-bg:#F3C6D3}
-html,body{background:#FFF9F5!important;color:#4A3A40!important;font-family:"Quicksand",sans-serif!important;font-size:14px!important;line-height:1.45!important}
-body *,button,input,select,textarea,a{font-family:"Quicksand",sans-serif!important}
+html,body{background:#FFF9F5!important;color:#4A3A40!important;font-family:"Nunito",sans-serif!important;font-size:14px!important;line-height:1.45!important}
+body *,button,input,select,textarea,a{font-family:"Nunito",sans-serif!important}
 h1{font-size:22px!important;line-height:1.2!important;font-weight:600!important}
 h2{font-size:17px!important;line-height:1.3!important;font-weight:600!important}
 h3{font-size:15px!important;line-height:1.35!important;font-weight:600!important}
@@ -70,7 +70,7 @@ input[type="range"]::-moz-range-progress{height:3px;border-radius:999px;backgrou
 input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:1.5px solid #EFB9C9}
 .story-range{height:24px!important}
 .airia-settings .aura-card,.airia-settings .config-section{padding:14px!important;border-radius:18px!important;margin-bottom:12px!important}
-.airia-settings input,.airia-settings select,.airia-settings textarea{min-height:44px;padding:10px 14px!important;border-radius:14px!important;font:500 14px "Quicksand",sans-serif!important}
+.airia-settings input,.airia-settings select,.airia-settings textarea{min-height:44px;padding:10px 14px!important;border-radius:14px!important;font:500 14px "Nunito",sans-serif!important}
 .airia-settings .toggle.on{background:#F3C6D3!important}
 button:active:not(:disabled),a[href]:active,[role="button"]:active{box-shadow:0 1px 5px rgba(201,138,155,.25)!important}
 /* Hoje compacta: mascote no meio, metade, gráfico abaixo do card */
@@ -85,4 +85,4 @@ button:active:not(:disabled),a[href]:active,[role="button"]:active{box-shadow:0 
 .home-checkin-first span{font-size:13px!important}
 .home-stitch .mini-chart-area{padding:14px!important;border-radius:18px!important}
 .home-stitch .chart-title{font-size:15px!important;font-weight:600!important}
-.stitch-primary-cta{width:auto!important;min-width:min(260px,100%)!important;margin-inline:auto!important;padding:11px 22px!important;border-radius:16px!important;background:#F3C6D3!important;color:#5C3542!important;font:600 14px "Quicksand",sans-serif!important;box-shadow:none!important}
+.stitch-primary-cta{width:auto!important;min-width:min(260px,100%)!important;margin-inline:auto!important;padding:11px 22px!important;border-radius:16px!important;background:#F3C6D3!important;color:#5C3542!important;font:600 14px "Nunito",sans-serif!important;box-shadow:none!important}

@@ -74,7 +74,7 @@ body,
   width: 100%;
   background: #F4EEE6; /* Desktop background */
   color: var(--text-1);
-  font-family: 'Quicksand', ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
   overflow-y: auto;

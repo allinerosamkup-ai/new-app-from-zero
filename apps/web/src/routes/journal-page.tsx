@@ -891,7 +891,7 @@ export function JournalPage() {
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
             <div>
               <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#57423d" }}>{l("Sua história emocional", "Your emotional story")}</p>
-              <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>{l("Diário", "Journal")}</h1>
+              <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Diário", "Journal")}</h1>
             </div>
             <AiriaMascot phase={cycleReport.phase} motion="listen" size={64} decorative />
           </div>
@@ -902,7 +902,7 @@ export function JournalPage() {
             style={{
               width: "100%", minHeight: 56, border: 0, borderRadius: 999, cursor: "pointer",
               background: "#C98A9B", color: "#ffffff", fontSize: 16, fontWeight: 800,
-              fontFamily: "'Quicksand', sans-serif",
+              fontFamily: "'Nunito', sans-serif",
               display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
               boxShadow: "0 10px 24px rgba(201,138,155,.22)",
             }}
@@ -928,7 +928,7 @@ export function JournalPage() {
                 </span>
               </div>
               {session.emotions?.length > 0 && (
-                <strong style={{ display: "block", marginTop: 10, fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif", textTransform: "capitalize" }}>
+                <strong style={{ display: "block", marginTop: 10, fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif", textTransform: "capitalize" }}>
                   {session.emotions.slice(0, 3).map(emotionLabel).join(" · ")}
                 </strong>
               )}
@@ -958,7 +958,7 @@ export function JournalPage() {
                   </span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 9, marginTop: 10 }}>
-                  <strong style={{ fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif", textTransform: "capitalize" }}>{emotionLabel(emotion)}</strong>
+                  <strong style={{ fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif", textTransform: "capitalize" }}>{emotionLabel(emotion)}</strong>
                   <span style={{
                     borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 700,
                     background: audio ? "#f5efed" : "#ffd9de",
@@ -981,7 +981,7 @@ export function JournalPage() {
             style={{
               width: "100%", minHeight: 52, borderRadius: 999, cursor: "pointer",
               border: "1.5px solid #D8B7C8", background: "#fffdf9", color: "#7A4658",
-              fontSize: 15, fontWeight: 800, fontFamily: "'Quicksand', sans-serif",
+              fontSize: 15, fontWeight: 800, fontFamily: "'Nunito', sans-serif",
             }}
           >
             {sessionId || activePersistedSession
@@ -991,7 +991,7 @@ export function JournalPage() {
 
           {/* Extras abaixo, recolhidos: sessões, resumos e busca */}
           <details>
-            <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 800, color: "#C98A9B", padding: "8px 2px", fontFamily: "'Quicksand', sans-serif" }}>
+            <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 800, color: "#C98A9B", padding: "8px 2px", fontFamily: "'Nunito', sans-serif" }}>
               {l("Sessões e resumos anteriores", "Past sessions and summaries")}
             </summary>
             <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 10 }}>
@@ -1159,7 +1159,7 @@ export function JournalPage() {
                       color: "var(--text-1)",
                       outline: "none",
                       boxSizing: "border-box",
-                      fontFamily: "'Quicksand', sans-serif",
+                      fontFamily: "'Nunito', sans-serif",
                       transition: "border-color 0.2s",
                     }}
                   />
@@ -1185,7 +1185,7 @@ export function JournalPage() {
                             fontWeight: 700,
                             cursor: "pointer",
                             transition: "all 0.15s",
-                            fontFamily: "'Quicksand', sans-serif",
+                            fontFamily: "'Nunito', sans-serif",
                           }}
                         >
                           {em}
@@ -1423,7 +1423,7 @@ export function JournalPage() {
                     border: "1.5px solid #D8B7C8",
                     background: guideMode === mode ? "#C98A9B" : "#fffdf9",
                     color: guideMode === mode ? "#ffffff" : "#7A4658",
-                    fontSize: 13, fontWeight: 800, fontFamily: "'Quicksand', sans-serif",
+                    fontSize: 13, fontWeight: 800, fontFamily: "'Nunito', sans-serif",
                   }}
                 >
                   {JOURNAL_GUIDES[mode].label}
@@ -1447,7 +1447,7 @@ export function JournalPage() {
                     border: "1px solid #e7e1df",
                     background: journalTone === tone ? "#d8f0df" : "#ffffff",
                     color: "#7A4658", fontSize: 12.5, fontWeight: 700,
-                    fontFamily: "'Quicksand', sans-serif",
+                    fontFamily: "'Nunito', sans-serif",
                   }}
                 >
                   {JOURNAL_TONES[tone].label}
@@ -1461,7 +1461,7 @@ export function JournalPage() {
                 style={{
                   alignSelf: "flex-start", minHeight: 40, padding: "8px 16px", borderRadius: 999, cursor: "pointer",
                   border: "1.5px dashed #D8B7C8", background: "#fffdf9", color: "#7A4658",
-                  fontSize: 13.5, fontWeight: 700, fontFamily: "'Quicksand', sans-serif", textAlign: "left",
+                  fontSize: 13.5, fontWeight: 700, fontFamily: "'Nunito', sans-serif", textAlign: "left",
                 }}
               >
                 {guidePrompt}
@@ -1655,7 +1655,7 @@ export function JournalPage() {
                   color: isRecording ? "#fff" : "#7A4658",
                   fontSize: "13px",
                   fontWeight: 800,
-                  fontFamily: "'Quicksand', sans-serif",
+                  fontFamily: "'Nunito', sans-serif",
                   animation: isRecording ? "voicePulse 1.4s ease-in-out infinite" : "none",
                 }}
               >

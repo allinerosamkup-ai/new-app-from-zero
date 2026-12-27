@@ -194,7 +194,7 @@ export function AuraLayout() {
           padding: 0, margin: 0, background: "transparent", border: "none",
           borderRadius: 0, boxShadow: "none", cursor: "pointer",
           color: isActive ? "#C98A9B" : "#5c665e",
-          fontFamily: "'Quicksand', sans-serif",
+          fontFamily: "'Nunito', sans-serif",
         }}
         onClick={() => { tapHaptic(); navigate(item.route); }}
       >

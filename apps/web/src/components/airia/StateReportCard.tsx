@@ -14,7 +14,7 @@ import {
 // Relatório de estado integrado — o mesmo cruzamento (check-in + diário +
 // objetivos/passos + padrões + plano do dia) aparece em Home, Diário e
 // Padrões, para a pessoa ver que a IA sabe o que ela faz no app inteiro.
-const FONT = "'Quicksand', sans-serif";
+const FONT = "'Nunito', sans-serif";
 
 export function useJournalSessions(provided?: ReportJournalSession[]) {
   const [sessions, setSessions] = useState<ReportJournalSession[]>(provided ?? []);

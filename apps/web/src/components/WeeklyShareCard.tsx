@@ -109,7 +109,7 @@ export function WeeklyShareCard({
             color: shared ? "var(--phase-accent-text)" : "#fff",
             fontSize: 13, fontWeight: 800, cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
-            fontFamily: "'Quicksand', sans-serif",
+            fontFamily: "'Nunito', sans-serif",
             transition: "all .2s",
           }}
         >

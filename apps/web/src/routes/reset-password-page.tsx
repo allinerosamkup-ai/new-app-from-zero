@@ -67,7 +67,7 @@ export function ResetPasswordPage() {
           fontSize: 36, marginBottom: 20,
           boxShadow: "0 18px 32px rgba(17,24,39,.08)",
         }}>✅</div>
-        <h1 style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", marginBottom: 10 }}>
+        <h1 style={{ fontFamily: "'Nunito', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", marginBottom: 10 }}>
           {t("auth.recovery.resetDone")}
         </h1>
         <p style={{ fontSize: 14, color: "var(--text-2)" }}>
@@ -93,7 +93,7 @@ export function ResetPasswordPage() {
         boxShadow: "0 18px 32px rgba(17,24,39,.08)",
       }}>🔐</div>
 
-      <h1 style={{ fontFamily: "'Quicksand', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", marginBottom: 6, textAlign: "center" }}>
+      <h1 style={{ fontFamily: "'Nunito', sans-serif", fontSize: 22, fontWeight: 800, color: "var(--text-1)", marginBottom: 6, textAlign: "center" }}>
         {t("auth.recovery.resetTitle")}
       </h1>
       <p style={{ fontSize: 13, color: "var(--text-2)", marginBottom: 28, textAlign: "center", maxWidth: 280, lineHeight: 1.6 }}>
@@ -129,7 +129,7 @@ export function ResetPasswordPage() {
                 width: "100%", height: 50, borderRadius: 16,
                 border: "1px solid var(--warm-border)",
                 padding: "0 44px 0 16px",
-                fontFamily: "'Quicksand', sans-serif", fontSize: 14, color: "var(--text-1)",
+                fontFamily: "'Nunito', sans-serif", fontSize: 14, color: "var(--text-1)",
                 background: "rgba(255,255,255,.98)", outline: "none",
                 boxSizing: "border-box",
                 backdropFilter: "blur(18px)",
@@ -162,7 +162,7 @@ export function ResetPasswordPage() {
                 width: "100%", height: 50, borderRadius: 16,
                 border: `1px solid ${confirm && confirm !== password ? "#c0392b" : "var(--warm-border)"}`,
                 padding: "0 44px 0 16px",
-                fontFamily: "'Quicksand', sans-serif", fontSize: 14, color: "var(--text-1)",
+                fontFamily: "'Nunito', sans-serif", fontSize: 14, color: "var(--text-1)",
                 background: "rgba(255,255,255,.98)", outline: "none",
                 boxSizing: "border-box",
                 backdropFilter: "blur(18px)",
@@ -201,7 +201,7 @@ export function ResetPasswordPage() {
               ? "rgba(90,122,100,.24)"
               : "linear-gradient(135deg, #5A7A64 0%, #4E6B57 100%)",
             color: "#fff", border: "none", borderRadius: 16,
-            fontFamily: "'Quicksand', sans-serif", fontSize: 14, fontWeight: 700,
+            fontFamily: "'Nunito', sans-serif", fontSize: 14, fontWeight: 700,
             cursor: loading || !sessionReady ? "not-allowed" : "pointer",
             boxShadow: loading || !sessionReady ? "none" : "0 14px 26px rgba(90,122,100,.18)",
             transition: "all 200ms",
@@ -213,7 +213,7 @@ export function ResetPasswordPage() {
 
       <button
         onClick={() => navigate("/login")}
-        style={{ marginTop: 20, background: "none", border: "none", fontSize: 13, color: "var(--text-3)", cursor: "pointer", fontFamily: "'Quicksand', sans-serif" }}
+        style={{ marginTop: 20, background: "none", border: "none", fontSize: 13, color: "var(--text-3)", cursor: "pointer", fontFamily: "'Nunito', sans-serif" }}
       >
         ← {t("auth.recovery.backToLogin")}
       </button>

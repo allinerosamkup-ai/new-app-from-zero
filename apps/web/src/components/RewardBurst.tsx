@@ -108,7 +108,7 @@ export function RewardBurst({ reward, onDone }: { reward: Reward | null; onDone?
         .reward-burst--big .reward-burst__xp { font-size: 13px; padding: 4px 11px; }
         .reward-burst__text strong {
           font-size: 14px; font-weight: 800; color: var(--text-1, #2b2320);
-          font-family: 'Quicksand', sans-serif;
+          font-family: 'Nunito', sans-serif;
         }
         .reward-burst__text em {
           font-style: normal; font-size: 11.5px; font-weight: 650;

@@ -34,6 +34,7 @@ const loadContextoPage = () => import("./routes/contexto-page");
 const loadStoryOnboardingPage = () => import("./routes/story-onboarding-page");
 const loadRunPage = () => import("./routes/run-page");
 const loadCapturesPage = () => import("./routes/captures-page");
+const loadVendasPage = () => import("./routes/vendas-page");
 
 const AuraLayout = lazy(() => loadAuraLayout().then((module) => ({ default: module.AuraLayout })));
 const LoginPage = lazy(() => loadLoginPage().then((module) => ({ default: module.LoginPage })));
@@ -62,6 +63,7 @@ const ContextoPage = lazy(() => loadContextoPage().then((module) => ({ default: 
 const StoryOnboardingPage = lazy(() => loadStoryOnboardingPage().then((module) => ({ default: module.default })));
 const RunPage = lazy(() => loadRunPage().then((module) => ({ default: module.RunPage })));
 const CapturesPage = lazy(() => loadCapturesPage().then((module) => ({ default: module.CapturesPage })));
+const VendasPage = lazy(() => loadVendasPage().then((module) => ({ default: module.VendasPage })));
 
 const preloadByPath: Record<string, Array<() => Promise<unknown>>> = {
   "/": [loadSplashPage, loadLoginPage],
@@ -291,6 +293,7 @@ export default function App() {
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/billing" element={<BillingPage />} />
+        <Route path="/vendas" element={<VendasPage />} />
         <Route path="/livro" element={<Navigate to="/" replace />} />
 
         {import.meta.env.DEV && (

@@ -110,7 +110,7 @@ export function OnboardingPage() {
               style={{
                 margin: "0 0 8px",
                 color: "var(--text-1)",
-                fontFamily: "'Quicksand', sans-serif",
+                fontFamily: "'Nunito', sans-serif",
                 fontSize: 22,
                 lineHeight: 1.2,
               }}

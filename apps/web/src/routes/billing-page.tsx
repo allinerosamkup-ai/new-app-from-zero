@@ -247,7 +247,7 @@ export default function BillingPage() {
       <div style={{ maxWidth: 520, margin: "0 auto", padding: "20px 20px 0", display: "grid", gap: 16 }}>
         {/* Topo Stitch: pill 14 dias grátis + X para /home */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ borderRadius: 999, background: "#ffd9de", color: "#7d444f", fontSize: 13, fontWeight: 800, padding: "7px 14px", fontFamily: "'Quicksand', sans-serif" }}>
+          <span style={{ borderRadius: 999, background: "#ffd9de", color: "#7d444f", fontSize: 13, fontWeight: 800, padding: "7px 14px", fontFamily: "'Nunito', sans-serif" }}>
             {l("14 dias grátis", "14 days free")}
           </span>
           <button
@@ -264,7 +264,7 @@ export default function BillingPage() {
           <>
             <div style={{ textAlign: "center", display: "grid", justifyItems: "center", gap: 10 }}>
               <AiriaMascot motion="action" size={118} decorative />
-              <h1 style={{ margin: 0, fontSize: 32, lineHeight: 1.18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif", maxWidth: 380 }}>
+              <h1 style={{ margin: 0, fontSize: 32, lineHeight: 1.18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif", maxWidth: 380 }}>
                 {l("Manifeste a partir de quem você é", "Manifest from who you are")}
               </h1>
               <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.5, color: "#57423d", maxWidth: 400 }}>
@@ -300,7 +300,7 @@ export default function BillingPage() {
                       padding: "18px", borderRadius: 20, textAlign: "left", cursor: "pointer",
                       background: selected ? "#d8f0df" : "#ffffff",
                       border: selected ? "2px solid #C98A9B" : "1px solid #e7e1df",
-                      fontFamily: "'Quicksand', sans-serif",
+                      fontFamily: "'Nunito', sans-serif",
                     }}
                   >
                     <span style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
@@ -339,7 +339,7 @@ export default function BillingPage() {
               aria-label={l("Datas do teste e da primeira cobrança", "Trial and first-charge dates")}
               style={{ padding: 18, borderRadius: 20, background: "#ffffff", border: "1px solid #e7e1df", display: "grid", gap: 12 }}
             >
-              <strong style={{ fontSize: 16, color: "#1d1b1a", fontFamily: "'Quicksand', sans-serif" }}>
+              <strong style={{ fontSize: 16, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>
                 {l("Como funciona, com as datas", "How it works, with the dates")}
               </strong>
               {[
@@ -388,14 +388,14 @@ export default function BillingPage() {
                 type="button"
                 onClick={handleCheckout}
                 disabled={checkoutLoading}
-                style={{ width: "100%", minHeight: 58, borderRadius: 999, border: 0, background: "#C98A9B", color: "#fff", fontSize: 16.5, fontWeight: 800, cursor: "pointer", fontFamily: "'Quicksand', sans-serif", boxShadow: "0 10px 24px rgba(201,138,155,.22)" }}
+                style={{ width: "100%", minHeight: 58, borderRadius: 999, border: 0, background: "#C98A9B", color: "#fff", fontSize: 16.5, fontWeight: 800, cursor: "pointer", fontFamily: "'Nunito', sans-serif", boxShadow: "0 10px 24px rgba(201,138,155,.22)" }}
               >
                 {checkoutLoading ? l("Abrindo pagamento...", "Opening checkout...") : l("Começar 14 dias grátis", "Start 14 days free")}
               </button>
             ) : (
               <a
                 href={selectedPlan === "monthly" ? CAKTO_MONTHLY_URL : CAKTO_ANNUAL_URL}
-                style={{ width: "100%", minHeight: 58, borderRadius: 999, background: "#C98A9B", color: "#fff", fontSize: 16.5, fontWeight: 800, fontFamily: "'Quicksand', sans-serif", boxShadow: "0 10px 24px rgba(201,138,155,.22)", display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", boxSizing: "border-box" }}
+                style={{ width: "100%", minHeight: 58, borderRadius: 999, background: "#C98A9B", color: "#fff", fontSize: 16.5, fontWeight: 800, fontFamily: "'Nunito', sans-serif", boxShadow: "0 10px 24px rgba(201,138,155,.22)", display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", boxSizing: "border-box" }}
               >
                 {l("Começar 14 dias grátis", "Start 14 days free")}
               </a>

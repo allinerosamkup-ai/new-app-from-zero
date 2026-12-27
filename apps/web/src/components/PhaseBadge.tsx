@@ -34,7 +34,7 @@ export function PhaseBadge({ phase, showLabel = true, size = "md", style }: Phas
       color: cfg.color,
       fontSize: isSmall ? 10 : 11,
       fontWeight: 700,
-      fontFamily: "'Quicksand', sans-serif",
+      fontFamily: "'Nunito', sans-serif",
       letterSpacing: "0.02em",
       whiteSpace: "nowrap",
       ...style,
