@@ -409,3 +409,19 @@
     transition: none !important;
   }
 }
+
+/* Passo 9 — primeiro retrato vivo: mascote respirando, linha do gráfico
+   se desenhando, ponto pulsando, texto entrando em cascata. */
+.story-result-reveal{animation:story-result-in .7s cubic-bezier(.22,1,.36,1) both}
+.story-result-mascot{animation:story-mascot-float 3.2s ease-in-out infinite}
+.story-result-line{stroke-dasharray:5 4;animation:story-line-draw 1.6s ease-out both,story-line-march 1.2s linear 1.6s infinite}
+.story-result-point{transform-box:fill-box;transform-origin:center;animation:story-point-pop .6s cubic-bezier(.34,1.56,.64,1) .25s both,story-point-pulse 2s ease-in-out 1s infinite}
+@keyframes story-result-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes story-mascot-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.03)}}
+@keyframes story-line-draw{from{stroke-dashoffset:280;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+@keyframes story-line-march{to{stroke-dashoffset:-18}}
+@keyframes story-point-pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes story-point-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion: reduce){
+  .story-result-reveal,.story-result-mascot,.story-result-line,.story-result-point{animation:none!important}
+}

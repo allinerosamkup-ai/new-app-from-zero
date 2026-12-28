@@ -235,3 +235,14 @@ body .stitch-primary-cta,body .btn-primary{min-height:44px!important;padding:10p
 .airia-extras-toggle,.airia-clear-btn{background:transparent!important;box-shadow:none!important;
   border:0!important;pointer-events:auto!important}
 .airia-plain-btn{box-shadow:none!important;pointer-events:auto!important;touch-action:manipulation}
+
+/* Onboarding: seleção evidente (mesma doença do check-in: button sem classe
+   era pintado de rosa !important e o selecionado sumia — prints 28/12).
+   Chip/card de escolha: branco livre, rosa forte + ✓ selecionado. */
+.airia-choice-card{pointer-events:auto!important;touch-action:manipulation;
+  background:#fff!important;border:2px solid #DEC0B9!important;color:#1D1B1A!important;
+  box-shadow:none!important}
+.airia-choice-card[aria-pressed="true"]{background:#E8A9BE!important;
+  border-color:#C98A9B!important;color:#4A2432!important;
+  box-shadow:0 4px 14px rgba(201,138,155,.35)!important}
+.airia-onb-choice[aria-pressed="true"]::after{content:" \2713";font-weight:800}

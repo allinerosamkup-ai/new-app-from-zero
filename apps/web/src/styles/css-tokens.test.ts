@@ -268,4 +268,21 @@ describe("tokens CSS", () => {
     expect(redesign).toContain('[class*="-card"]{');
     expect(redesign).toContain(".home-checkin-first button:not(.stitch-primary-cta){");
   });
+
+  it("onboarding: seleção evidente e passo 10 sem travar (28/12)", () => {
+    const redesign = fs.readFileSync(path.join(SRC, "styles/redesign.css"), "utf8");
+    const story = fs.readFileSync(path.join(SRC, "routes/story-onboarding-page.tsx"), "utf8");
+    const api = fs.readFileSync(path.join(SRC, "lib/api.ts"), "utf8");
+    const storyCss = fs.readFileSync(path.join(SRC, "features/story-onboarding/story.css"), "utf8");
+    // chip/card de escolha do onboarding fora da regra rosa global
+    expect(redesign).toContain(".airia-choice-card[aria-pressed=\"true\"]");
+    expect(redesign).toContain(".airia-onb-choice[aria-pressed=\"true\"]::after");
+    expect(story).toContain("airia-choice-chip airia-onb-choice");
+    expect(story).toContain("airia-choice-card");
+    // escrita sem timeout travava o passo 10 para sempre
+    expect(api.match(/AbortSignal\.timeout\(30000\)/g)?.length).toBe(4);
+    // passo 9 animado
+    expect(storyCss).toContain("@keyframes story-mascot-float");
+    expect(story).toContain("story-result-mascot");
+  });
 });

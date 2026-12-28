@@ -363,6 +363,7 @@ export const api = {
       method: 'POST',
       headers,
       body: JSON.stringify(enrichedBody),
+      signal: AbortSignal.timeout(30000),
     }));
   },
 
@@ -372,6 +373,7 @@ export const api = {
       method: 'PATCH',
       headers,
       body: JSON.stringify(enrichedBody),
+      signal: AbortSignal.timeout(30000),
     }));
   },
 
@@ -381,6 +383,7 @@ export const api = {
       method: 'PUT',
       headers,
       body: JSON.stringify(enrichedBody),
+      signal: AbortSignal.timeout(30000),
     }));
   },
 
@@ -388,6 +391,7 @@ export const api = {
     return requestWithAuth((headers) => fetch(buildApiUrl(endpoint), {
       method: 'DELETE',
       headers,
+      signal: AbortSignal.timeout(30000),
     }));
   },
 
@@ -400,6 +404,7 @@ export const api = {
         method: 'POST',
         headers,
         body: file,
+        signal: AbortSignal.timeout(60000),
       });
     });
   },

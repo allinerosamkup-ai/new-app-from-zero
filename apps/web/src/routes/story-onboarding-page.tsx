@@ -609,7 +609,11 @@ export default function StoryOnboardingPage() {
       plan: chosenPlan, savedAt: new Date().toISOString(),
     });
     if (trimmedName) setStoreName(trimmedName);
-    const { data: { session } } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+    const sessionResult = await withTimeout(
+      supabase.auth.getSession().catch(() => ({ data: { session: null } })),
+      8000,
+    );
+    const session = sessionResult?.data.session ?? null;
     if (!session) {
       setSaving(false);
       navigate("/login?tab=criar&from=onboarding");
@@ -617,8 +621,8 @@ export default function StoryOnboardingPage() {
     }
 
     try {
-      setSavingLabel(l("Salvando seu perfil...", "Saving your profile..."));
-      await persistStoryProfile({
+      setSavingLabel(l("Salvando seu perfil e seu ponto inicial...", "Saving your profile and your first point..."));
+      const profilePromise = persistStoryProfile({
         post: api.post,
         operational: {
           // O que mais pesa vira os bloqueadores reais do perfil operacional.
@@ -643,8 +647,8 @@ export default function StoryOnboardingPage() {
       });
 
       // 1º check-in real: primeiro ponto do gráfico Humor × Energia.
+      let checkinPromise: Promise<unknown> = Promise.resolve();
       if (!checkinSavedRef.current) {
-        setSavingLabel(l("Registrando seu ponto inicial no gráfico...", "Plotting your first check-in..."));
         const checkinPayload: Record<string, unknown> = {
           localDate: todayIso,
           checkinSlot: resolveCurrentSlot(),
@@ -659,27 +663,31 @@ export default function StoryOnboardingPage() {
           checkinPayload.cycleDay = liveCyclePreview.cycleDay;
           checkinPayload.menstrualPhase = liveCyclePreview.phase.key;
         }
-        await api.post("/checkins", checkinPayload);
-        checkinSavedRef.current = true;
+        checkinPromise = api.post("/checkins", checkinPayload).then(() => {
+          checkinSavedRef.current = true;
+        });
       }
 
       if (trimmedIntention) saveDailyIntentionLocal(todayIso, trimmedIntention);
 
       // Objetivo real a partir do card escolhido, desdobrado pelo motor de IA.
-      setSavingLabel(l("Desdobrando seu objetivo em passos reais...", "Breaking your goal into real steps..."));
+      setSavingLabel(l("Guardando tudo e desdobrando seu objetivo...", "Saving everything and breaking your goal into steps..."));
       const preview = await withTimeout(
         api.post("/objectives/preview-breakdown", {
           title: objective.goalTitle,
           mode: "create",
           description: contextParts.join(" · "),
           userContext: { mood: humor, energy: energia },
-        }),
+        }).catch(() => null),
         8500,
       ) as {
         steps?: Array<{ title?: string; stepKind?: "action" | "choice"; options?: string[] }>;
         subgoals?: Array<{ title?: string; stepKind?: "action" | "choice"; options?: string[] }>;
         summary?: string | null;
       } | null;
+      const settled = await Promise.allSettled([profilePromise, checkinPromise]);
+      const failed = settled.find((r): r is PromiseRejectedResult => r.status === "rejected");
+      if (failed) throw failed.reason;
       const mapped = (preview?.steps ?? preview?.subgoals ?? [])
         .filter((item) => typeof item?.title === "string" && item.title.trim().length > 0)
         .slice(0, 5)
@@ -913,7 +921,7 @@ export default function StoryOnboardingPage() {
                           {SEX_CHOICES.map((choice) => (
                             <button
                               key={choice.id} type="button" aria-pressed={sex === choice.id}
-                              style={chipStyle(sex === choice.id)}
+                              className="airia-choice-chip airia-onb-choice" style={chipStyle(sex === choice.id)}
                               onClick={() => {
                                 tapHaptic();
                                 const chosen = choice.id as "female" | "male";
@@ -927,7 +935,7 @@ export default function StoryOnboardingPage() {
                           ))}
                           <button
                             type="button" aria-pressed={sex === null}
-                            style={chipStyle(sex === null)}
+                            className="airia-choice-chip airia-onb-choice" style={chipStyle(sex === null)}
                             onClick={() => {
                               tapHaptic();
                               setSex(null);
@@ -967,7 +975,7 @@ export default function StoryOnboardingPage() {
                                 <button
                                   key={choice.id} type="button"
                                   aria-pressed={!cycleSkipped && cycleLength === choice.days}
-                                  style={chipStyle(!cycleSkipped && cycleLength === choice.days)}
+                                  className="airia-choice-chip airia-onb-choice" style={chipStyle(!cycleSkipped && cycleLength === choice.days)}
                                   onClick={() => { tapHaptic(); setCycleLength(choice.days); setCycleSkipped(false); }}
                                 >
                                   {choice.label}
@@ -1007,7 +1015,7 @@ export default function StoryOnboardingPage() {
                     {OBJECTIVES.map((item) => {
                       const selected = objective.id === item.id;
                       return (
-                        <button key={item.id} type="button" aria-pressed={selected} style={cardStyle(selected)} onClick={() => { tapHaptic(); setObjective(item); scheduleAutoAdvance("objective"); }}>
+                        <button key={item.id} type="button" aria-pressed={selected} className="airia-choice-card" style={cardStyle(selected)} onClick={() => { tapHaptic(); setObjective(item); scheduleAutoAdvance("objective"); }}>
                           <span style={{ display: "flex", alignItems: "center", gap: 16 }}>
                             <ChoiceIcon name={item.icon} color={selected ? C.sage : C.variant} />
                             <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -1059,7 +1067,7 @@ export default function StoryOnboardingPage() {
                       {EMOTIONS.map((emotion) => (
                         <button
                           key={emotion} type="button" aria-pressed={emotions.includes(emotion)}
-                          style={chipStyle(emotions.includes(emotion))}
+                          className="airia-choice-chip airia-onb-choice" style={chipStyle(emotions.includes(emotion))}
                           onClick={() => { tapHaptic(); setEmotions((cur) => toggle(cur, emotion)); }}
                         >
                           {emotion}
@@ -1089,7 +1097,7 @@ export default function StoryOnboardingPage() {
                         return (
                           <button
                             key={item.value} type="button" aria-pressed={selected}
-                            aria-label={l(item.desc, item.descEn)}
+                            aria-label={l(item.desc, item.descEn)} className="airia-choice-chip airia-onb-choice"
                             onClick={() => { tapHaptic(); setSleepQuality(item.value); }}
                             style={{
                               height: 48, borderRadius: 999,
@@ -1118,7 +1126,7 @@ export default function StoryOnboardingPage() {
                       {SLEEP_HOURS.map((hours) => (
                         <button
                           key={hours} type="button" aria-pressed={sleepHours === hours}
-                          style={chipStyle(sleepHours === hours)}
+                          className="airia-choice-chip airia-onb-choice" style={chipStyle(sleepHours === hours)}
                           onClick={() => { tapHaptic(); setSleepHours(hours); }}
                         >
                           {hours}
@@ -1140,7 +1148,7 @@ export default function StoryOnboardingPage() {
                     {LIFE_MOMENTS.map((item) => {
                       const selected = lifeMoment.id === item.id;
                       return (
-                        <button key={item.id} type="button" aria-pressed={selected} style={cardStyle(selected)} onClick={() => { tapHaptic(); setLifeMoment(item); scheduleAutoAdvance("lifeMoment"); }}>
+                        <button key={item.id} type="button" aria-pressed={selected} className="airia-choice-card" style={cardStyle(selected)} onClick={() => { tapHaptic(); setLifeMoment(item); scheduleAutoAdvance("lifeMoment"); }}>
                           <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                             <span style={{ fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>{l(item.label, item.labelEn)}</span>
                             <span style={{ fontSize: 14, lineHeight: "21px", color: C.variant }}>{l(item.hint, item.hintEn)}</span>
@@ -1165,7 +1173,7 @@ export default function StoryOnboardingPage() {
                       return (
                         <button
                           key={item.label} type="button" aria-pressed={selected}
-                          style={chipStyle(selected, true)}
+                          className="airia-choice-chip airia-onb-choice" style={chipStyle(selected, true)}
                           onClick={() => { tapHaptic(); setWeighs((cur) => toggle(cur, item.label)); }}
                         >
                           <ChoiceIcon name={item.icon} color={selected ? C.sage : C.variant} />
@@ -1187,7 +1195,7 @@ export default function StoryOnboardingPage() {
                     {WANT_FEEL.map((feeling) => (
                       <button
                         key={feeling} type="button" aria-pressed={wantFeel.includes(feeling)}
-                        style={chipStyle(wantFeel.includes(feeling), true)}
+                        className="airia-choice-chip airia-onb-choice" style={chipStyle(wantFeel.includes(feeling), true)}
                         onClick={() => { tapHaptic(); setWantFeel((cur) => toggle(cur, feeling)); }}
                       >
                         {feeling}
@@ -1230,7 +1238,7 @@ export default function StoryOnboardingPage() {
                           <button
                             key={suggestion} type="button"
                             aria-pressed={intention === suggestion}
-                            style={{ ...chipStyle(intention === suggestion), fontSize: 12, lineHeight: "16px", letterSpacing: "0.2px" }}
+                            className="airia-choice-chip airia-onb-choice" style={{ ...chipStyle(intention === suggestion), fontSize: 12, lineHeight: "16px", letterSpacing: "0.2px" }}
                             onClick={() => { tapHaptic(); setIntention(suggestion); }}
                           >
                             {suggestion}
@@ -1247,8 +1255,8 @@ export default function StoryOnboardingPage() {
                   <section style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                     <h1 style={titleStyle}>{l("Seu primeiro retrato", "Your first portrait")}</h1>
                   </section>
-                  <section style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 8 }}>
-                    <BlobMascot width={144} height={128} happy />
+                  <section className="story-result-reveal" style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 8 }}>
+                    <div className="story-result-mascot"><BlobMascot width={144} height={128} happy /></div>
                     <p style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>
                       {l("Seu Airia já nasce com você.", "Your Airia is born with you.")}
                     </p>
@@ -1266,15 +1274,15 @@ export default function StoryOnboardingPage() {
                         {l(`Humor ${humor} · Energia ${energia}`, `Mood ${humor} · Energy ${energia}`)}
                       </span>
                     </div>
-                    <svg viewBox="0 0 320 140" style={{ width: "100%", height: "auto", overflow: "visible" }} role="img" aria-label={l(`Gráfico inicial com humor ${humor} e energia ${energia} hoje`, `Initial chart with mood ${humor} and energy ${energia} today`)}>
+                    <svg className="story-result-chart" viewBox="0 0 320 140" style={{ width: "100%", height: "auto", overflow: "visible" }} role="img" aria-label={l(`Gráfico inicial com humor ${humor} e energia ${energia} hoje`, `Initial chart with mood ${humor} and energy ${energia} today`)}>
                       <rect x="24" y="16" width="286" height="44" rx="10" fill="#D8F0DF" />
                       <line x1="24" y1="60" x2="310" y2="60" stroke="#D8B7C8" strokeWidth="1.5" strokeDasharray="4 4" />
                       <line x1="24" y1="92" x2="310" y2="92" stroke="#EDE7E5" strokeWidth="1" />
                       <text x="14" y="24" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="600">10</text>
                       <text x="14" y="63" textAnchor="end" fill="#C98A9B" fontSize="10" fontFamily="Nunito" fontWeight="700">7</text>
                       <text x="14" y="95" textAnchor="end" fill="#57423D" fontSize="10" fontFamily="Nunito" fontWeight="500">4</text>
-                      <path d={`M 38 ${pointY} C 90 ${pointY}, 150 ${Math.max(24, pointY - 10)}, 298 ${Math.max(24, pointY - 14)}`} fill="none" stroke="#D8B7C8" strokeWidth="2.5" strokeDasharray="5 4" strokeLinecap="round" />
-                      <circle cx="38" cy={pointY} r="6.5" fill="#C98A9B" stroke="#FFFFFF" strokeWidth="2.5" />
+                      <path className="story-result-line" d={`M 38 ${pointY} C 90 ${pointY}, 150 ${Math.max(24, pointY - 10)}, 298 ${Math.max(24, pointY - 14)}`} fill="none" stroke="#D8B7C8" strokeWidth="2.5" strokeDasharray="5 4" strokeLinecap="round" />
+                      <circle className="story-result-point" cx="38" cy={pointY} r="6.5" fill="#C98A9B" stroke="#FFFFFF" strokeWidth="2.5" />
                       <text x="38" y={Math.max(12, pointY - 14)} textAnchor="middle" fill="#C98A9B" fontSize="10" fontFamily="Nunito" fontWeight="800">
                         {l("Hoje · Seu 1º ponto", "Today · Your 1st point")}
                       </text>
@@ -1310,7 +1318,7 @@ export default function StoryOnboardingPage() {
                     </div>
                   </section>
                   <section style={{ display: "flex", flexDirection: "column", gap: 16 }} aria-label={l("Escolha seu plano após o período grátis", "Choose your plan after the free period")}>
-                    <button type="button" aria-pressed={plan === "annual"} style={cardStyle(plan === "annual")} onClick={() => { tapHaptic(); setPlan("annual"); }}>
+                    <button type="button" aria-pressed={plan === "annual"} className="airia-choice-card" style={cardStyle(plan === "annual")} onClick={() => { tapHaptic(); setPlan("annual"); }}>
                       <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                         <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <span style={{ fontSize: 18, fontWeight: 700, lineHeight: "24px" }}>{l("Plano Anual", "Annual Plan")}</span>
@@ -1326,7 +1334,7 @@ export default function StoryOnboardingPage() {
                     </button>
                     <button
                       type="button" aria-pressed={plan === "monthly"}
-                      style={{ ...cardStyle(plan === "monthly"), background: plan === "monthly" ? C.mint : C.low }}
+                      className="airia-choice-card" style={{ ...cardStyle(plan === "monthly"), background: plan === "monthly" ? C.mint : C.low }}
                       onClick={() => { tapHaptic(); setPlan("monthly"); }}
                     >
                       <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
