@@ -218,3 +218,20 @@ body .stitch-primary-cta,body .btn-primary{min-height:44px!important;padding:10p
 .ow-dump{padding:6px 6px 6px 14px!important;border-radius:999px!important}
 .ow-dump__input{font-size:13px!important}
 .ow-stage{gap:12px!important}
+
+/* Check-in: botões de detalhe (humor/fatores) selecionam de verdade.
+   A regra button:not([class]) pintava TODOS de rosa !important e apagava
+   o estado selecionado — parecia que não apertava (prints 27/12). Chip de
+   escolha tem classe própria: branco livre, rosa forte + ✓ selecionado,
+   vários ao mesmo tempo. */
+.airia-choice-chip{pointer-events:auto!important;touch-action:manipulation;
+  background:#fff!important;border:2px solid #DEC0B9!important;color:#1D1B1A!important;
+  box-shadow:none!important;min-height:46px}
+.airia-choice-chip[aria-pressed="true"]{background:#E8A9BE!important;
+  border-color:#C98A9B!important;color:#4A2432!important;font-weight:800!important;
+  box-shadow:0 4px 14px rgba(201,138,155,.35)!important}
+.airia-scale-point{pointer-events:auto!important;touch-action:manipulation;box-shadow:none!important}
+.airia-scale-point[aria-pressed="true"]{background:#1D1B1A!important;color:#fff!important}
+.airia-extras-toggle,.airia-clear-btn{background:transparent!important;box-shadow:none!important;
+  border:0!important;pointer-events:auto!important}
+.airia-plain-btn{box-shadow:none!important;pointer-events:auto!important;touch-action:manipulation}

@@ -67,15 +67,16 @@ void i18n
      * quem depois trocasse o idioma do celular ficava preso no antigo — o app
      * respeitava uma preferência que ninguém expressou.
      *
-     * Sem cache, `navigator` é relido a cada carregamento e o aparelho manda.
-     * Escolha explícita continua ganhando porque `setLanguage()` escreve na
-     * mesma chave à mão, e `localStorage` vem antes na ordem.
+     * Sem `navigator` na ordem (27/12, prints da Alinê): o aparelho/navegador
+     * em inglês virava o app inteiro para inglês sem ela escolher nada.
+     * Português é o padrão do Airia; inglês só por escolha explícita salva
+     * (`setLanguage()`) ou pelo `?lang=en` do link de busca.
      *
      * `querystring` na frente existe para o `?lang=en` do `hreflang`: link de
      * busca em inglês precisa abrir em inglês mesmo num aparelho em português.
      */
     detection: {
-      order: ["querystring", "localStorage", "navigator"],
+      order: ["querystring", "localStorage"],
       lookupQuerystring: "lang",
       lookupLocalStorage: STORAGE_KEY,
       caches: [],

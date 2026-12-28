@@ -16,10 +16,10 @@ describe("checkin page emotion selection", () => {
     assert.deepEqual(toggleEmotionSelection(["radiant"], "radiant"), []);
   });
 
-  it("does not add more than three emotions", () => {
+  it("allows selecting many emotions at once, no cap", () => {
     assert.deepEqual(
       toggleEmotionSelection(["calm", "happy", "tired"], "focused"),
-      ["calm", "happy", "tired"],
+      ["calm", "happy", "tired", "focused"],
     );
   });
 });

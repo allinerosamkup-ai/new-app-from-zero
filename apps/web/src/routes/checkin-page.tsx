@@ -144,9 +144,10 @@ const EMOTION_TO_MOOD: Record<string, MoodOption> = {
 
 export const INITIAL_EMOTIONS_SELECTED: string[] = [];
 
-export function toggleEmotionSelection(current: string[], emotionId: string, maxSelections = 3): string[] {
+export function toggleEmotionSelection(current: string[], emotionId: string): string[] {
+  // Múltipla seleção sempre, sem teto (ordem da Alinê 27/12): ela pode
+  // apertar quantos botões de detalhe quiser, de humor e de fatores.
   if (current.includes(emotionId)) return current.filter((id) => id !== emotionId);
-  if (current.length >= maxSelections) return current;
   return [...current, emotionId];
 }
 
@@ -198,14 +199,15 @@ function ChoiceButton({ active, onClick, children, ariaLabel, variant = "pill" }
   return (
     <button
       type="button"
+      className="airia-choice-chip"
       aria-label={ariaLabel}
       aria-pressed={active}
       onClick={() => { tapHaptic(); onClick(); }}
       style={{
         minHeight: variant === "card" ? 56 : 46,
         borderRadius: variant === "card" ? 18 : 999,
-        border: `1.5px solid ${active ? "#D8B7C8" : "#DEC0B9"}`,
-        background: active ? "#D8F0DF" : "#FFFFFF",
+        border: `2px solid ${active ? "#C98A9B" : "#DEC0B9"}`,
+        background: active ? "#E8A9BE" : "#FFFFFF",
         color: "#1D1B1A",
         padding: variant === "card" ? "12px 10px" : "9px 16px",
         fontSize: 15,
@@ -215,7 +217,7 @@ function ChoiceButton({ active, onClick, children, ariaLabel, variant = "pill" }
         transition: "background 200ms ease, border-color 200ms ease, color 200ms ease",
       }}
     >
-      {children}
+      {active ? "✓ " : ""}{children}
     </button>
   );
 }
@@ -232,6 +234,7 @@ function CollapsedExtras({ label, open, onToggle, controlsId, children }: {
     <div style={{ marginTop: 22 }}>
       <button
         type="button"
+        className="airia-extras-toggle"
         aria-expanded={open}
         aria-controls={controlsId}
         onClick={() => { tapHaptic(); onToggle(); }}
@@ -281,6 +284,7 @@ function FivePointScale({ label, value, onChange, last = false }: {
             <button
               key={point}
               type="button"
+              className="airia-scale-point"
               aria-label={`${label}: ${point} de 5`}
               aria-pressed={active}
               onClick={() => { tapHaptic(); onChange(active ? null : fivePointToTenPoint(point)); }}
@@ -397,6 +401,7 @@ function ScoreSlider({ label, value, onChange, min = 1, max = 10, suffix = "", e
         {answered && !hideClear && (
           <button
             type="button"
+            className="airia-clear-btn"
             onClick={() => onChange(null)}
             style={{
               border: 0,
@@ -634,7 +639,7 @@ export function CheckinPage() {
           setContextOpen(true);
         }
         if (result.emotions?.length) {
-          const heard = result.emotions.slice(0, 3);
+          const heard = result.emotions;
           setEmotions(heard);
           // Emoção fora dos 8 chips mora nos extras: abre para não ficar
           // selecionada invisível ao voltar ao passo 1.
@@ -821,6 +826,7 @@ export function CheckinPage() {
         <div style={{ display: "grid", gridTemplateColumns: "44px 1fr 44px", alignItems: "center", margin: "8px 0 14px" }}>
           <button
             type="button"
+            className="airia-plain-btn"
             aria-label={step > 1 ? l("Voltar ao passo anterior", "Back to previous step") : l("Sair do check-in", "Leave check-in")}
             onClick={() => { tapHaptic(); if (step > 1) setStep(step - 1); else navigate(-1); }}
             style={{
@@ -1210,6 +1216,7 @@ export function CheckinPage() {
                   {!earlyPeriodOpen && isFlowing !== true ? (
                     <button
                       type="button"
+            className="airia-plain-btn"
                       onClick={() => { tapHaptic(); setEarlyPeriodOpen(true); }}
                       style={{
                         border: 0,
@@ -1291,6 +1298,7 @@ export function CheckinPage() {
           <div style={{ background: "#FFFFFF", borderRadius: 24, padding: "30px 22px 26px", textAlign: "center" }}>
             <button
               type="button"
+            className="airia-plain-btn"
               onClick={startVoiceCheckin}
               disabled={voiceLoading}
               aria-label={isListening ? t("checkin.listeningStop") : l("Gravar um áudio rápido", "Record a quick audio")}
@@ -1365,10 +1373,10 @@ export function CheckinPage() {
             ao passo pendente, dizendo o que falta. */}
         {expressMode && step === 1 && (
           <div style={{ display: "grid", gap: 12 }}>
-            <button type="button" onClick={() => handleSubmit("express")} disabled={isSaving} style={{ width: "100%", minHeight: 60, borderRadius: 999, border: 0, background: "#C98A9B", color: "#FFFFFF", fontSize: 17, fontWeight: 800, fontFamily: "inherit", cursor: "pointer" }}>
+            <button type="button" className="airia-plain-btn" onClick={() => handleSubmit("express")} disabled={isSaving} style={{ width: "100%", minHeight: 60, borderRadius: 999, border: 0, background: "#C98A9B", color: "#FFFFFF", fontSize: 17, fontWeight: 800, fontFamily: "inherit", cursor: "pointer" }}>
               {isSaving ? l("Registrando...", "Saving...") : l("Concluir registro rápido", "Finish quick check-in")}
             </button>
-            <button type="button" onClick={() => { tapHaptic(); setExpressMode(false); setStep(2); }} style={{ width: "100%", minHeight: 56, borderRadius: 999, border: "1.5px solid #DEC0B9", background: "#FFFFFF", color: "#1D1B1A", fontSize: 16, fontWeight: 800, fontFamily: "inherit", cursor: "pointer" }}>
+            <button type="button" className="airia-plain-btn" onClick={() => { tapHaptic(); setExpressMode(false); setStep(2); }} style={{ width: "100%", minHeight: 56, borderRadius: 999, border: "1.5px solid #DEC0B9", background: "#FFFFFF", color: "#1D1B1A", fontSize: 16, fontWeight: 800, fontFamily: "inherit", cursor: "pointer" }}>
               {l("Quero completar com mais detalhes", "I want to add more details")}
             </button>
             <p style={{ margin: 0, textAlign: "center", fontSize: 13, color: "#57423D" }}>{l("Humor e energia já bastam. O resto é opcional e nada do que você marcou se perde.", "Mood and energy are enough. The rest is optional and nothing you picked is lost.")}</p>
@@ -1377,6 +1385,7 @@ export function CheckinPage() {
         {step < 5 && !(expressMode && step === 1) && (
           <button
             type="button"
+            className="airia-plain-btn"
             onClick={() => { tapHaptic(); setSubmitError(null); setStep(step + 1); }}
             style={{
               width: "100%", minHeight: 60, borderRadius: 999, border: 0,

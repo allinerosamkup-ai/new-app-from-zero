@@ -39,8 +39,8 @@ describe("translation catalog", () => {
  * ninguém notar.
  */
 describe("detecção de idioma", () => {
-  it("consulta a query, depois a escolha salva, depois o aparelho", () => {
-    expect(i18next.options.detection?.order).toEqual(["querystring", "localStorage", "navigator"]);
+  it("português é o padrão: query e escolha salva, nunca o aparelho", () => {
+    expect(i18next.options.detection?.order).toEqual(["querystring", "localStorage"]);
   });
 
   it("não guarda o idioma que apenas detectou", () => {
