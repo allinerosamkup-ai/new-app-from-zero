@@ -15,10 +15,10 @@ const CHUNK_RECOVERY_KEY = "airia-chunk-recovery-at";
 
 export function isChunkLoadError(error: unknown): boolean {
   const message = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? "");
-  return /chunk|dynamically imported module|failed to fetch|loading css chunk|importing a module script failed/i.test(message);
+  return /chunk|dynamically imported module|failed to fetch|loading css chunk|importing a module script failed|useContext|reading 'dispatcher'|invalid hook call/i.test(message);
 }
 
-async function recoverFromStaleChunk(): Promise<void> {
+export async function recoverFromStaleChunk(): Promise<void> {
   try {
     const last = Number(sessionStorage.getItem(CHUNK_RECOVERY_KEY) ?? 0);
     if (Date.now() - last < 60_000) return;
@@ -30,8 +30,14 @@ async function recoverFromStaleChunk(): Promise<void> {
       await Promise.all(keys.map((key) => caches.delete(key)));
     }
     const registration = await navigator.serviceWorker?.getRegistration?.();
-    await registration?.update().catch(() => undefined);
+    await registration?.unregister().catch(() => undefined);
   } catch { /* segue para recarregar */ }
+  // Bundle velho preso na origem sem www (SW antigo + assets novos = dois
+  // Reacts): sair para a origem canônica limpa, sem SW nem cache herdados.
+  if (window.location.hostname === "airia.pro") {
+    window.location.replace(`https://www.airia.pro${window.location.pathname}${window.location.search}`);
+    return;
+  }
   window.location.reload();
 }
 
@@ -95,5 +101,25 @@ export class ErrorBoundary extends Component<Props, State> {
     }
 
     return this.props.children;
+  }
+}
+
+/** errorElement do roteador: sem hooks (contexto pode ser de outra cópia do
+ * React) e com recuperação automática de bundle velho. */
+export class RouteErrorFallback extends Component {
+  componentDidMount() { void recoverFromStaleChunk(); }
+  render() {
+    return (
+      <div style={{ minHeight: "100vh", background: "#FEF8F6", fontFamily: "'Nunito', sans-serif", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+        <div style={{ maxWidth: 360, width: "100%", padding: "32px 24px", textAlign: "center", borderRadius: 24, background: "#fff" }}>
+          <p style={{ fontSize: 17, fontWeight: 700, marginBottom: 8 }}>Atualizando o Airia…</p>
+          <p style={{ fontSize: 13, color: "#666", lineHeight: 1.5 }}>Uma versão nova chegou. Se não abrir sozinho, toque abaixo.</p>
+          <button type="button" style={{ background: "#C98A9B", color: "#fff", border: "none", width: "100%", minHeight: 52, borderRadius: 9999, fontWeight: 800, fontSize: 15, cursor: "pointer", marginTop: 16 }}
+            onClick={() => { try { sessionStorage.removeItem(CHUNK_RECOVERY_KEY); } catch { /* ignore */ } void recoverFromStaleChunk(); }}>
+            Abrir o Airia
+          </button>
+        </div>
+      </div>
+    );
   }
 }

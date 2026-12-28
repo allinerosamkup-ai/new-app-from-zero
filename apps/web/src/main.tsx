@@ -4,7 +4,7 @@ import { MotionConfig } from "framer-motion";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { AuraStoreProvider } from "./features/aura/store";
 import App from "./App";
-import { ErrorBoundary } from "./components/ErrorBoundary";
+import { ErrorBoundary, RouteErrorFallback, recoverFromStaleChunk } from "./components/ErrorBoundary";
 import { ToastProvider } from "./components/Toast";
 import "./styles/globals.css";
 import "./styles/aura.css";
@@ -18,6 +18,11 @@ import {
   planForceUpdateAttempt,
 } from "./features/pwa/release-update";
 installSensoryButtons();
+// Chunk de release anterior (cache/SW velho): recupera em vez de crashar.
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  void recoverFromStaleChunk();
+});
 
 // O roteador é criado UMA VEZ, fora da árvore React, com o histórico do
 // navegador como única autoridade de navegação. Componentes que re-montam
@@ -30,6 +35,7 @@ document.documentElement.dataset.airiaRouter = AIRIA_ROUTER_BUILD_MARKER;
 const router = createBrowserRouter([
   {
     path: "*",
+    errorElement: <RouteErrorFallback />,
     element: (
       <MotionConfig reducedMotion="user">
         <AuraStoreProvider>

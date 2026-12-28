@@ -6,6 +6,11 @@
         {
           "type": "host",
           "value": "airia\\.pro"
+        },
+        {
+          "type": "header",
+          "key": "sec-fetch-dest",
+          "value": "document"
         }
       ],
       "destination": "https://www.airia.pro/",
@@ -17,6 +22,11 @@
         {
           "type": "host",
           "value": "airia\\.pro"
+        },
+        {
+          "type": "header",
+          "key": "sec-fetch-dest",
+          "value": "document"
         }
       ],
       "destination": "https://www.airia.pro/:path*",
