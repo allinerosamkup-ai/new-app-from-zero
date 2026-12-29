@@ -2,6 +2,7 @@ import { ArrowRight, BrainCircuit, CalendarRange, ClipboardList, HeartHandshake,
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage, useLocalizedCopy } from "../i18n";
+import { InstallCTA } from "../components/InstallCTA";
 import { applySeoMetadata } from "../lib/seo";
 // Telas em base64 (~190KB) fora do chunk inicial: carregam depois da primeira pintura.
 let TELA_HOJE = ""; let TELA_CHECKIN = ""; let TELA_PADROES = "";
@@ -404,21 +405,10 @@ function PublicFirstScreen({
         <main style={{ display: "flex", flexDirection: "column", gap: 32 }}>
           <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <span style={{ fontSize: 22, fontWeight: 700, lineHeight: "28px", letterSpacing: "-0.25px" }}>airia</span>
-            <span
-              style={{
-                padding: "4px 12px",
-                borderRadius: 999,
-                background: "#FFD9DE",
-                color: "#51212B",
-                fontSize: 12,
-                fontWeight: 600,
-                lineHeight: "16px",
-                letterSpacing: "0.2px",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {l("Manifestação pelo estado", "Manifestation by state")}
-            </span>
+            {/* Botãozinho de instalar (PWA): instala na tela inicial, sem loja.
+                Ocupa o lugar do selo no topo para não empurrar o conteúdo;
+                já instalado, vira "Abrir app". */}
+            <InstallCTA variant="button" />
           </header>
 
           <section style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 16 }}>

@@ -33,12 +33,19 @@ function isIosSafari(): boolean {
   return /iphone|ipad|ipod/i.test(ua) && !/crios|fxios|opios|chrome/i.test(ua) && /safari/i.test(ua);
 }
 
-export function InstallCTA({ variant = "card" }: { variant?: "card" | "compact" }) {
+export function InstallCTA({
+  variant = "card",
+  hideWhenInstalled = false,
+}: {
+  variant?: "card" | "compact" | "button";
+  /** Na Home interna o botão some quando já está instalado (standalone). */
+  hideWhenInstalled?: boolean;
+}) {
   const l = useLocalizedCopy();
   const [platform, setPlatform] = useState<Platform>("desktop");
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
-  const [showIosSheet, setShowIosSheet] = useState(false);
+  const [sheet, setSheet] = useState<Platform | null>(null);
 
   useEffect(() => {
     setPlatform(detectPlatform());
@@ -48,9 +55,18 @@ export function InstallCTA({ variant = "card" }: { variant?: "card" | "compact" 
       event.preventDefault();
       setInstallPrompt(event as BeforeInstallPromptEvent);
     };
+    const installedHandler = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+      setSheet(null);
+    };
 
     window.addEventListener("beforeinstallprompt", handler);
-    return () => window.removeEventListener("beforeinstallprompt", handler);
+    window.addEventListener("appinstalled", installedHandler);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handler);
+      window.removeEventListener("appinstalled", installedHandler);
+    };
   }, []);
 
   const handleInstall = async () => {
@@ -59,25 +75,59 @@ export function InstallCTA({ variant = "card" }: { variant?: "card" | "compact" 
       return;
     }
 
+    // iOS não expõe prompt programável: instruções do Safari.
     if (platform === "ios") {
       trackInstallConversion("manual_instructions");
-      setShowIosSheet(true);
+      setSheet("ios");
       return;
     }
 
+    // Android/Chrome com prompt capturado: diálogo nativo de instalação.
     if (installPrompt) {
-      await installPrompt.prompt();
-      const { outcome } = await installPrompt.userChoice;
-      if (outcome === "accepted") {
-        trackInstallConversion("install_cta");
+      try {
+        await installPrompt.prompt();
+        const { outcome } = await installPrompt.userChoice;
+        if (outcome === "accepted") {
+          trackInstallConversion("install_cta");
+          setIsInstalled(true);
+        }
+        setInstallPrompt(null);
+        return;
+      } catch {
+        setInstallPrompt(null);
+        // Prompt falhou: cai para as instruções manuais, nunca botão morto.
       }
-      setInstallPrompt(null);
-      return;
     }
 
-    // Android/Desktop sem prompt: apenas fecha ou ignora por enquanto
-    setShowIosSheet(false);
+    // Android/desktop sem prompt: instruções claras do menu do navegador.
+    trackInstallConversion("manual_instructions");
+    setSheet(platform);
   };
+
+  if (hideWhenInstalled && isInstalled) return null;
+
+  if (variant === "button") {
+    return (
+      <>
+        <button
+          type="button"
+          className="airia-install-button"
+          onClick={handleInstall}
+          aria-label={
+            isInstalled
+              ? l("Abrir o app Airia", "Open the Airia app")
+              : l("Instalar a Airia na tela inicial", "Install Airia on your Home Screen")
+          }
+          aria-haspopup={isInstalled ? undefined : "dialog"}
+          style={installButtonStyle}
+        >
+          {isInstalled ? <CheckCircle2 size={16} aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
+          <span>{isInstalled ? l("Abrir app", "Open app") : l("Instalar", "Install")}</span>
+        </button>
+        {sheet && <InstallSheet platform={sheet} onClose={() => setSheet(null)} />}
+      </>
+    );
+  }
 
   const isIos = platform === "ios";
   const title = isInstalled ? l("Aplicativo instalado", "App installed") : l("Baixar aplicativo", "Download app");
@@ -110,9 +160,76 @@ export function InstallCTA({ variant = "card" }: { variant?: "card" | "compact" 
         onSecondary={() => window.location.assign("/login?tab=criar")}
       />
 
-      {showIosSheet && (
-        <IosInstallSheet inSafari={isIosSafari()} onClose={() => setShowIosSheet(false)} />
-      )}
+      {sheet && <InstallSheet platform={sheet} onClose={() => setSheet(null)} />}
+    </>
+  );
+}
+
+function InstallSheet({ platform, onClose }: { platform: Platform; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  if (platform === "ios") return <IosInstallSheet inSafari={isIosSafari()} onClose={onClose} />;
+  return <ManualInstallSheet platform={platform} onClose={onClose} />;
+}
+
+/**
+ * Android/desktop quando o navegador não ofereceu o prompt nativo:
+ * o caminho real é o menu do navegador. Sem prometer loja — instala
+ * direto na tela inicial a partir desta página.
+ */
+function ManualInstallSheet({ platform, onClose }: { platform: "android" | "desktop"; onClose: () => void }) {
+  const l = useLocalizedCopy();
+  return (
+    <>
+      <div
+        onClick={onClose}
+        style={{
+          position: "fixed", inset: 0, background: "rgba(0,0,0,.4)",
+          zIndex: 900, backdropFilter: "blur(2px)",
+        }}
+      />
+      <div style={sheetStyle} role="dialog" aria-modal="true" aria-label={l("Instalar Airia", "Install Airia")}>
+        <button type="button" onClick={onClose} style={closeButtonStyle} aria-label={l("Fechar", "Close")}>
+          <X size={18} />
+        </button>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+          <img src="/icons/icon-192.png" alt="Airia" style={{ width: 36, height: 36, borderRadius: 8 }} />
+          <div>
+            <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: "#37453D" }}>{l("Instalar Airia", "Install Airia")}</p>
+            <p style={{ margin: 0, fontSize: 12, color: "#7C6D68" }}>
+              {l("Direto na tela inicial, sem loja de aplicativos", "Straight to your Home Screen, no app store")}
+            </p>
+          </div>
+        </div>
+
+        <ol style={stepsListStyle}>
+          <li style={stepItemStyle}>
+            <span style={stepNumStyle}>1</span>
+            <span>
+              {platform === "android"
+                ? <>{l("Toque no", "Tap the")} <strong>{l("menu ⋮", "⋮ menu")}</strong> {l("no canto superior direito do navegador.", "in the upper-right corner of the browser.")}</>
+                : <>{l("Clique no", "Click the")} <strong>{l("menu ⋮", "⋮ menu")}</strong> {l("do navegador, ou no ícone de instalação na barra de endereço.", "in the browser, or the install icon in the address bar.")}</>}
+            </span>
+          </li>
+          <li style={stepItemStyle}>
+            <span style={stepNumStyle}>2</span>
+            <span>
+              {l("Toque em", "Tap")} <strong>{l('"Instalar app"', '"Install app"')}</strong> {l("ou", "or")} <strong>{l('"Adicionar à tela inicial"', '"Add to Home Screen"')}</strong>.
+            </span>
+          </li>
+          <li style={stepItemStyle}>
+            <span style={stepNumStyle}>3</span>
+            <span>{l("Confirme em", "Confirm with")} <strong>{l('"Instalar"', '"Install"')}</strong> {l("e a Airia fica na sua tela, como um aplicativo.", "and Airia stays on your screen, like an app.")}</span>
+          </li>
+        </ol>
+      </div>
     </>
   );
 }
@@ -128,7 +245,7 @@ function IosInstallSheet({ inSafari, onClose }: { inSafari: boolean; onClose: ()
           zIndex: 900, backdropFilter: "blur(2px)",
         }}
       />
-      <div style={sheetStyle}>
+      <div style={sheetStyle} role="dialog" aria-modal="true" aria-label={l("Instalar Airia", "Install Airia")}>
         <button type="button" onClick={onClose} style={closeButtonStyle} aria-label={l("Fechar", "Close")}>
           <X size={18} />
         </button>
@@ -174,6 +291,27 @@ function IosInstallSheet({ inSafari, onClose }: { inSafari: boolean; onClose: ()
   );
 }
 
+/** Botãozinho persistente do topo: pill creme/rosa, tocável (≥40px), sem empurrar o conteúdo. */
+const installButtonStyle: CSSProperties = {
+  minHeight: 40,
+  padding: "8px 14px",
+  borderRadius: 999,
+  border: "1px solid #EFC3CE",
+  background: "#FFF1F4",
+  color: "#7A4658",
+  fontFamily: "'Nunito', sans-serif",
+  fontSize: 13,
+  fontWeight: 800,
+  lineHeight: 1,
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
+  cursor: "pointer",
+  whiteSpace: "nowrap",
+  flexShrink: 0,
+  boxShadow: "0 6px 16px rgba(201,138,155,.18)",
+};
+
 const sheetStyle: CSSProperties = {
   position: "fixed",
   bottom: 0,
@@ -194,8 +332,8 @@ const closeButtonStyle: CSSProperties = {
   background: "rgba(17,24,39,.06)",
   border: "none",
   borderRadius: "50%",
-  width: 30,
-  height: 30,
+  width: 40,
+  height: 40,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",

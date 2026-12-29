@@ -56,6 +56,7 @@ import {
 } from "lucide-react";
 import { getActivationState } from "../features/aura/activation";
 import { NotificationPromptBanner } from "../components/NotificationPromptBanner";
+import { InstallCTA } from "../components/InstallCTA";
 import { PresenceCard } from "../components/PresenceCard";
 import { AdaptiveDayLine } from "../components/airia/AdaptiveDayLine";
 import { PresenceAnchorSheet } from "../components/airia/PresenceAnchorSheet";
@@ -1145,8 +1146,9 @@ export function HomePage() {
               <p className="stitch-eyebrow">{l(`Hoje, ${clockTime.getDate()} de ${clockTime.toLocaleDateString("pt-BR", { month: "long" })}`, `Today, ${clockTime.toLocaleDateString("en-US", { month: "long", day: "numeric" })}`)}</p>
               <h1 className="stitch-display">{displayName ? l(`Olá, ${displayName}`, `Hello, ${displayName}`) : l("Olá", "Hello")}</h1>
             </div>
-            {/* Config (gear) + Relógio */}
+            {/* Instalar (PWA, some se já instalado) + Config (gear) */}
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <InstallCTA variant="button" hideWhenInstalled />
               <button
                 type="button"
                 onClick={() => navigate("/preferences")}
