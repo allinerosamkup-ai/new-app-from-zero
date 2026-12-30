@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 
 import type { CheckinCreateInput } from '../contracts/checkin.contract';
 
+async function flush() { for (let i=0;i<10;i++) await new Promise<void>((r)=>setImmediate(r)); }
 async function run() {
   let module: typeof import('./checkin-application.service');
   try {
@@ -39,12 +40,13 @@ async function run() {
   const concurrentInput = { userId: '11111111-1111-4111-8111-111111111111', localDate: '2026-10-02', moodScore: 3, energyScore: 3, checkinSlot: 'midday', source: 'screen' as const };
   const sameMillisecond = { now: new Date('2026-10-02T12:00:00.000Z') };
   const firstPending = concurrent.record({ ...concurrentInput, note: 'slow' }, sameMillisecond);
+  const staleResult = await firstPending; // recibo imediato, IA em segundo plano
+  assert.equal(staleResult.analysisStatus, 'pending');
   await new Promise<void>((resolve) => setImmediate(resolve));
   await concurrent.record({ ...concurrentInput, note: 'new' }, sameMillisecond);
   releaseSlow();
-  const staleResult = await firstPending;
+  await flush();
   assert.equal(concurrentRow.stateSummary, 'new');
-  assert.equal(staleResult.analysisStatus, 'unavailable');
 
   const rows: any[] = [];
   const evaluations: string[] = [];
@@ -106,26 +108,29 @@ async function run() {
   const unavailable = new module.CheckinApplicationService({ repository, evaluate: async () => { throw new Error('provider secret'); } });
   const savedWithoutAnalysis = await unavailable.record({ ...base, idempotencyKey: 'unavailable', sourceMessageId: 'unavailable', note: 'não quero mais viver' });
   assert.equal(savedWithoutAnalysis.status, 'persisted');
-  assert.equal(savedWithoutAnalysis.analysisStatus, 'unavailable');
+  assert.equal(savedWithoutAnalysis.analysisStatus, 'pending'); await flush();
   assert.equal(savedWithoutAnalysis.riskSafety?.route, 'crisis_protocol');
   const retry = await unavailable.record({ ...base, idempotencyKey: 'unavailable', sourceMessageId: 'unavailable', note: 'não quero mais viver' });
   assert.equal(retry.checkinId, savedWithoutAnalysis.checkinId);
-  assert.equal(retry.analysisStatus, 'unavailable');
+  assert.equal(retry.analysisStatus, 'pending');
   assert.equal(retry.riskSafety?.route, 'crisis_protocol');
   const failingWrite = new module.CheckinApplicationService({ repository: { ...repository, upsertBySlot: async () => { throw new Error('write failed'); } }, evaluate: async () => assert.fail('must not evaluate') });
   await assert.rejects(failingWrite.record({ ...base, idempotencyKey: 'write-error' }), /write failed/);
   const derivedWriteFailure = new module.CheckinApplicationService({ repository: { ...repository, updateEvaluation: async () => { throw new Error('derived write failed'); } }, evaluate: async () => ({ stateLabel: 'old', stateLabelType: 'leve', stateSummary: 'obsolete', aiState: { recommendations: ['obsolete'] }, riskSafety: {} }) });
   const derivedFailed = await derivedWriteFailure.record({ ...base, idempotencyKey: 'derived-error' });
-  assert.equal(derivedFailed.analysisStatus, 'unavailable');
-  assert.equal((derivedFailed.aiState as any).analysisStatus, 'unavailable');
+  assert.equal(derivedFailed.analysisStatus, 'pending');
+  await flush();
+  assert.equal((derivedFailed.aiState as any).analysisStatus, 'pending');
   assert.equal((derivedFailed.aiState as any).recommendations, undefined);
   rows.length = 0;
 
   const first = await service.record(base, { now: new Date('2026-07-31T15:00:00.000Z') });
   assert.equal(first.status, 'persisted');
   assert.equal(first.checkinId, 'checkin-1');
-  assert.equal(first.stateLabel, 'Energia protegida');
-  assert.equal(first.stateSummary, 'Hoje pede carga menor.');
+  assert.equal(first.analysisStatus, 'pending'); // recibo imediato
+  await flush();
+  assert.equal(rows[0].stateLabel, 'Energia protegida');
+  assert.equal(rows[0].stateSummary, 'Hoje pede carga menor.');
   assert.equal(rows[0].clarityScore, null);
   assert.equal(rows[0].physicalScore, null);
   assert.equal(rows[0].signalMetadata.mood.provenance, 'inferred');
@@ -133,7 +138,7 @@ async function run() {
   const duplicate = await service.record(base, { now: new Date('2026-07-31T15:01:00.000Z') });
   assert.equal(duplicate.checkinId, first.checkinId);
   assert.equal(rows.length, 1);
-  assert.equal(evaluations.length, 1);
+  await flush(); assert.equal(evaluations.length, 1);
 
   const second = await service.record({
     ...base,
@@ -151,13 +156,14 @@ async function run() {
     sourceMessageId: null,
     idempotencyKey: 'screen-2026-07-31-morning',
   }, { now: new Date('2026-07-31T09:00:00.000Z') });
-  assert.deepEqual(evaluations, ['aura_text', 'aura_text', 'screen']);
+  await flush(); assert.deepEqual(evaluations, ['aura_text', 'aura_text', 'screen']);
 
   const amended = await unavailable.record({ ...base, source: 'screen', sourceMessageId: null, checkinSlot: rows[2].checkinSlot, idempotencyKey: 'screen-2026-07-31-morning', note: 'sem saída' }, { now: new Date('2026-07-31T09:05:00.000Z') });
+  await flush();
   assert.equal(amended.stateSummary, null);
   assert.equal(amended.stateLabel, null);
   assert.equal(rows[2].stateSummary, null);
-  assert.equal(rows[2].aiState.analysisStatus, 'unavailable');
+  assert.equal(rows[2].aiState.analysisStatus, 'pending');
   assert.equal(rows[2].aiState.riskSafety.route, 'human_support');
 
   /**

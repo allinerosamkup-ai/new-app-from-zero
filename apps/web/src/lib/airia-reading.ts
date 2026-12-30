@@ -31,7 +31,7 @@ export type AiriaReadingEnvelope = {
   generatedAt: string;
   capacity?: AiriaCapacity | null;
   currentState: {
-    analysisStatus?: "available" | "unavailable";
+    analysisStatus?: "available" | "unavailable" | "pending";
     phase?: string;
     confidence?: number;
     observedAt?: string;

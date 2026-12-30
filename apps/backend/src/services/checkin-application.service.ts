@@ -60,7 +60,7 @@ type RecordContext = { now?: Date; requestContext?: Record<string, unknown> };
 
 export type CheckinReceipt = PersistedCheckin & {
   status: 'persisted';
-  analysisStatus: 'available' | 'unavailable';
+  analysisStatus: 'available' | 'unavailable' | 'pending';
   checkinId: string;
   persistedAt: string;
   riskSafety: Record<string, unknown> | null;
@@ -86,7 +86,7 @@ function receipt(row: PersistedCheckin, riskSafety: Record<string, unknown> | nu
   return {
     ...row,
     status: 'persisted',
-    analysisStatus: (row.aiState as Record<string, unknown> | null)?.analysisStatus === 'available' || ((row.aiState as Record<string, unknown> | null)?.analysisStatus !== 'unavailable' && Boolean(row.stateSummary)) ? 'available' : 'unavailable',
+    analysisStatus: (row.aiState as Record<string, unknown> | null)?.analysisStatus === 'pending' ? 'pending' : (row.aiState as Record<string, unknown> | null)?.analysisStatus === 'available' || ((row.aiState as Record<string, unknown> | null)?.analysisStatus !== 'unavailable' && Boolean(row.stateSummary)) ? 'available' : 'unavailable',
     checkinId: row.id,
     persistedAt: row.recordedAt.toISOString(),
     riskSafety,
@@ -129,35 +129,42 @@ export class CheckinApplicationService {
       menstrualPhase,
       cycleDay: data.isFlowing ? (data.flowDay ?? null) : null,
       physicalSymptoms,
-      aiState: { analysisStatus: 'unavailable', riskSafety: safety, sourceFingerprint, sourceRevision },
+      aiState: { analysisStatus: 'pending', riskSafety: safety, sourceFingerprint, sourceRevision },
     });
     const applicationContext = context.requestContext ?? {};
-    // The source and safety are durable before interpretation starts. A failed
-    // interpreter or derived write cannot erase that receipt or resurrect old analysis.
-    let updated = checkin;
-    let sourceChanged = false;
-    let evaluation: CheckinEvaluation = { stateLabel: '', stateLabelType: '', stateSummary: '', aiState: { analysisStatus: 'unavailable' }, riskSafety: safety };
-    try {
-      const interpreted = await this.dependencies.evaluate({ ...data, checkinId: checkin.id, checkinSlot, recordedAt, applicationContext });
-      const levels = ['none', 'low', 'moderate', 'high', 'crisis'];
-      const riskSafety = levels.indexOf(String(interpreted.riskSafety.riskLevel)) > levels.indexOf(safety.riskLevel) ? interpreted.riskSafety : safety;
-      const candidate = { ...interpreted, riskSafety, aiState: { ...interpreted.aiState, analysisStatus: 'available', riskSafety, sourceFingerprint, sourceRevision } };
-      updated = await this.dependencies.repository.updateEvaluation(checkin.id, {
-        stateLabel: candidate.stateLabel, stateLabelType: candidate.stateLabelType,
-        stateSummary: candidate.stateSummary, aiState: candidate.aiState,
-      }, recordedAt, sourceRevision);
-      evaluation = candidate;
-    } catch (error) {
-      sourceChanged = error instanceof Error && error.message === 'CHECKIN_SOURCE_CHANGED';
-      // No provider messages or private context are exposed in this response.
-      console.warn('[checkin] registro salvo; análise indisponível.');
-    }
-    const afterPersistInput = { data, checkin: updated, evaluation, applicationContext };
-    if (!sourceChanged) setImmediate(() => {
-      void Promise.resolve().then(() => this.dependencies.afterPersist?.(afterPersistInput)).catch(() => {
-        console.warn('[checkin] atualização derivada após persistência indisponível.');
-      });
+    // Recibo imediato: persistiu, responde. A avaliação de IA (contexto,
+    // memória, Gemini) roda em segundo plano e atualiza o registro quando
+    // pronta — a tela nunca mais espera a IA para confirmar o salvamento
+    // (30/12: IA > 30s fazia a tela dizer "não foi possível salvar" com o
+    // registro já gravado). A guarda sourceRevision impede análise velha
+    // sobrescrever registro mais novo do mesmo slot.
+    setImmediate(() => {
+      void (async () => {
+        let updated = checkin;
+        let sourceChanged = false;
+        let evaluation: CheckinEvaluation = { stateLabel: '', stateLabelType: '', stateSummary: '', aiState: { analysisStatus: 'unavailable' }, riskSafety: safety };
+        try {
+          const interpreted = await this.dependencies.evaluate({ ...data, checkinId: checkin.id, checkinSlot, recordedAt, applicationContext });
+          const levels = ['none', 'low', 'moderate', 'high', 'crisis'];
+          const riskSafety = levels.indexOf(String(interpreted.riskSafety.riskLevel)) > levels.indexOf(safety.riskLevel) ? interpreted.riskSafety : safety;
+          const candidate = { ...interpreted, riskSafety, aiState: { ...interpreted.aiState, analysisStatus: 'available', riskSafety, sourceFingerprint, sourceRevision } };
+          updated = await this.dependencies.repository.updateEvaluation(checkin.id, {
+            stateLabel: candidate.stateLabel, stateLabelType: candidate.stateLabelType,
+            stateSummary: candidate.stateSummary, aiState: candidate.aiState,
+          }, recordedAt, sourceRevision);
+          evaluation = candidate;
+        } catch (error) {
+          sourceChanged = error instanceof Error && error.message === 'CHECKIN_SOURCE_CHANGED';
+          console.warn('[checkin] registro salvo; análise indisponível.');
+        }
+        if (!sourceChanged) {
+          try { await this.dependencies.afterPersist?.({ data, checkin: updated, evaluation, applicationContext }); }
+          catch { console.warn('[checkin] atualização derivada após persistência indisponível.'); }
+        }
+      })();
     });
+    const updated = checkin;
+    const evaluation: CheckinEvaluation = { stateLabel: '', stateLabelType: '', stateSummary: '', aiState: { analysisStatus: 'pending' }, riskSafety: safety };
     return receipt(updated, evaluation.riskSafety);
   }
 }

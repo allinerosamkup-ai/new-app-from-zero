@@ -1,7 +1,7 @@
 import type { AuraCommandExecution } from "./command-types";
 
 export type AppliedCheckinReceipt = {
-  analysisStatus?: "available" | "unavailable";
+  analysisStatus?: "available" | "unavailable" | "pending";
   riskSafety?: import("../../components/aura/SafetyProtocolCard").RiskSafety;
   checkinId: string;
   moodScore: number;

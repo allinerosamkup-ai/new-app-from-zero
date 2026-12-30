@@ -71,7 +71,7 @@ type ApiPreferences = {
   medicationCurrentlyUsing?: AuraState['medicationCurrentlyUsing'];
 };
 type ApiCheckinResponse = {
-  analysisStatus?: "available" | "unavailable";
+  analysisStatus?: "available" | "unavailable" | "pending";
   checkinId?: string | number;
   id?: string | number;
   stateLabel?: string | null;
@@ -304,7 +304,7 @@ type AuraStoreContextValue = {
   prepareJournalFromMood: () => void;
   addCheckin: (entry: Omit<CheckinEntry, "date">) => Promise<QueuedCheckinReceipt | {
     status: "persisted";
-    analysisStatus: "available" | "unavailable";
+    analysisStatus: "available" | "unavailable" | "pending";
     checkinId: string;
     stateLabel: string | null;
     analysis: string | null;
@@ -895,18 +895,20 @@ export function AuraStoreProvider({ children }: { children: ReactNode }) {
           throw err;
         }
 
-        try {
-          await refreshData();
-        } catch (refreshErr) {
+        // Histórico e diário em segundo plano: o recibo já confirma o
+        // salvamento; a tela de resultado não espera rede de novo.
+        void refreshData().catch((refreshErr) => {
           console.warn("[Sync] Check-in salvo, mas o histórico ainda não foi atualizado.", refreshErr);
-        }
+        });
 
         // Sincronizar nota com o Diário (Journal)
         if (entry.note && entry.note.trim().length > 0) {
           try {
-            await api.post('/journal/external-message', {
+            void api.post('/journal/external-message', {
               message: entry.note.trim(),
               referenceDate: today
+            }).catch((journalErr) => {
+              console.warn('[Sync] Falha ao enviar nota para o diário:', journalErr);
             });
           } catch (journalErr) {
             console.warn('[Sync] Falha ao enviar nota para o diário:', journalErr);

@@ -3468,7 +3468,7 @@ export function createApp(dependencies: AppDependencies = {}) {
       const result = await checkinApplicationService.record(data, {
         requestContext: req.body as Record<string, unknown>,
       });
-      const reading = result.analysisStatus === 'unavailable' ? null : await airiaReadingService.rebuild({ userId: data.userId, localDate: data.localDate, sourceCheckinId: result.checkinId, surface: 'checkin' }).catch(() => null);
+      const reading = null; // rebuild da leitura roda em segundo plano (afterPersist); resposta não espera IA/leitura
       const checkinStatement = data.note?.trim() ?? '';
       if (checkinStatement) {
         void reviewObjectivePathsAfterContext(data.userId, checkinStatement, 'checkin')

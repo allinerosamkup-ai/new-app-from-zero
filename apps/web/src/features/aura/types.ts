@@ -79,7 +79,7 @@ export type Goal = {
 };
 
 export type CheckinEntry = {
-  analysisStatus?: "available" | "unavailable";
+  analysisStatus?: "available" | "unavailable" | "pending";
   riskSafety?: import("../../components/aura/SafetyProtocolCard").RiskSafety;
   date: string;
   humor: number;
