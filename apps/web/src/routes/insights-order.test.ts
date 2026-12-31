@@ -39,3 +39,23 @@ describe("Padrões: visual em cima, relatório escrito no final", () => {
     expect(card).toContain("Suas notas · últimos 7 dias");
   });
 });
+
+// 31/12/2026 (print da Alinê): card de notas/frequência compacto e barra
+// inferior funcionando de qualquer página, não só da Home.
+describe("card compacto + barra em todas as páginas", () => {
+  it("card visual é compacto e decimal sai com vírgula em pt", () => {
+    expect(card).toContain('padding: variant === "visual" ? "10px 12px"');
+    expect(card).toContain('padding: "6px 8px"');
+    expect(card).toContain('padding: "8px 10px"');
+    expect(card).toContain('text.replace(".", ",")');
+  });
+
+  it("barra é portal no body, link real e fallback de navegação", () => {
+    const layout = readFileSync(resolve(process.cwd(), "src/routes/aura-layout.tsx"), "utf8");
+    expect(layout).toContain("createPortal(");
+    expect(layout).toContain(", document.body)}");
+    expect(layout).toContain("href={item.route}");
+    expect(layout).toContain("window.location.assign(item.route)");
+    expect(layout).not.toContain("<motion.button");
+  });
+});

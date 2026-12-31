@@ -305,3 +305,13 @@ body .stitch-primary-cta,body .btn-primary{min-height:44px!important;padding:10p
   border:1.5px solid #dec0b9!important;color:#57423d!important;box-shadow:none!important;
   font-size:12.5px!important;font-weight:800!important;font-family:'Nunito',sans-serif!important;
   cursor:pointer;touch-action:manipulation}
+
+/* Barra inferior (31/12/2026): portal no body + link real. Centro respira
+   por CSS (sem framer no caminho do toque) e aperta ao tocar. */
+@keyframes airia-center-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.airia-bottom-nav .airia-nav-center{animation:airia-center-breathe 3.2s ease-in-out infinite}
+.airia-bottom-nav .airia-nav-center:active{animation:none;transform:scale(.95)}
+.airia-bottom-nav a.airia-nav-item{-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){
+  .airia-bottom-nav .airia-nav-center{animation:none}
+}

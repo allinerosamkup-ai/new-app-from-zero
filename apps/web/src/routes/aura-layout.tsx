@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 // Aura Layout v2 — bottom nav (valor + camadas) + Phase Transition Alert + Follow-up Card
 import { Outlet, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useMemo, useState, type CSSProperties, } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useAuraStore } from "../features/aura/store";
 import { tapHaptic } from "../utils/haptics";
@@ -19,7 +20,7 @@ import { FEATURES } from "../config/features";
 import { useLocalizedCopy } from "../i18n";
 import { getMoodPhaseTheme, toMoodPhaseCssVars } from "../utils/mood-phase-theme";
 import { QuickObjectiveSheet } from "../components/airia/QuickObjectiveSheet";
-import { SPRING, blurFade, blurFadeTransition } from "../lib/motion-tokens";
+import { blurFade, blurFadeTransition } from "../lib/motion-tokens";
 import "../styles/aura.css";
 import "../styles/editorial.css";
 import "../styles/stitch-shell.css";
@@ -183,9 +184,9 @@ export function AuraLayout() {
     // centro respondia no aparelho dela). A pílula ativa é CSS; o clique é
     // o clique nativo do navegador, nada intercepta.
     return (
-      <button
+      <a
         key={item.key}
-        type="button"
+        href={item.route}
         className={`airia-nav-item${isActive ? ' active' : ''}`}
         data-tour={`nav-${item.key}`}
         aria-current={isActive ? "page" : undefined}
@@ -195,11 +196,21 @@ export function AuraLayout() {
           position: "relative", zIndex: 2, pointerEvents: "auto",
           gap: 4, flex: "1 1 0", minWidth: 56, minHeight: 56, touchAction: "manipulation", WebkitTapHighlightColor: "transparent",
           padding: 0, margin: 0, background: "transparent", border: "none",
-          borderRadius: 0, boxShadow: "none", cursor: "pointer",
+          borderRadius: 0, boxShadow: "none", cursor: "pointer", textDecoration: "none",
           color: isActive ? "#C98A9B" : "#5c665e",
           fontFamily: "'Nunito', sans-serif",
         }}
-        onClick={() => { tapHaptic(); navigate(item.route); }}
+        onClick={(event) => {
+          // Link real + navegação SPA; se o router não trocar de rota
+          // (31/12/2026: da Home ia, de Padrões/Objetivos não), o
+          // navegador assume e vai para a rota de verdade.
+          event.preventDefault();
+          tapHaptic();
+          navigate(item.route);
+          window.setTimeout(() => {
+            if (window.location.pathname !== item.route) window.location.assign(item.route);
+          }, 450);
+        }}
       >
         {isActive && <span className="airia-nav-active-pill" aria-hidden="true" />}
         <span
@@ -226,7 +237,7 @@ export function AuraLayout() {
         >
           {t(item.labelKey)}
         </span>
-      </button>
+      </a>
     );
   }
 
@@ -474,7 +485,7 @@ export function AuraLayout() {
 
       </div>
 
-      {!hideBottomNav && (
+      {!hideBottomNav && createPortal(
       <div
         className="bottom-nav airia-bottom-nav"
         data-tour="nav"
@@ -492,12 +503,9 @@ export function AuraLayout() {
         <div className="airia-nav-side" style={{ display: "flex", flex: "1 1 0", minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
           {leftNavItems.map(renderNavItem)}
         </div>
-        <motion.button
+        <button
           key={centerNavItem.route}
           type="button"
-          whileTap={{ scale: 0.95 }}
-          animate={{ y: [0, -2, 0] }}
-          transition={{ y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" }, scale: SPRING.tap }}
           className={`airia-nav-center${location.pathname === centerNavItem.route ? " active" : ""}`}
           data-tour="nav-center"
           aria-label={l("Novo objetivo rápido: falar ou escrever", "Quick new goal: speak or write")}
@@ -521,12 +529,12 @@ export function AuraLayout() {
             <circle cx="40" cy="30" r="2.5" fill="#1D1B1A" />
             <path d="M 28 36 Q 32 40 36 36" fill="none" stroke="#1D1B1A" strokeWidth="2" strokeLinecap="round" />
           </svg>
-        </motion.button>
+        </button>
         <div className="airia-nav-side" style={{ display: "flex", flex: "1 1 0", minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
           {rightNavItems.map(renderNavItem)}
         </div>
       </div>
-      )}
+      , document.body)}
       <QuickObjectiveSheet open={quickObjectiveOpen} onClose={() => setQuickObjectiveOpen(false)} />
     </div>
   );
