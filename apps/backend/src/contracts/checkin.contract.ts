@@ -32,8 +32,11 @@ export const CheckinCreateSchema = z.object({
     colica: SymptomLevelSchema.optional(),
     dorCabeca: SymptomLevelSchema.optional(),
   }).optional(),
-  factors: z.array(z.string()).optional(),
-  emotions: z.array(z.string()).max(3).optional(),
+  factors: z.array(z.string().trim().min(1).max(100)).max(30).optional(),
+  // Múltipla seleção sem teto prático (ordem da Alinê): ela marca quantas
+  // emoções quiser. O teto de 3 fazia o check-in com 5 emoções voltar 400
+  // e a tela dizer "não foi possível salvar" (31/12/2026).
+  emotions: z.array(z.string().trim().min(1).max(100)).max(30).optional(),
   // Diagnostic-aware optional signals.
   // Only persisted when the user has a relevant prior diagnosis (TDAH/bipolar);
   // backend tolerates them on any check-in for forward compatibility.

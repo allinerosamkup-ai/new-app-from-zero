@@ -124,4 +124,17 @@ describe("manual check-in submission", () => {
 
     expect(payload).not.toHaveProperty("note");
   });
+  it("carrega mente/áreas/intenção da tela em signalMetadata", () => {
+    const payload = buildCheckinSubmission({
+      localDate: "2026-12-31",
+      checkinSlot: "morning",
+      entry: {
+        humor: 8, energia: 9,
+        emotions: ["serene", "grateful", "confident", "animated", "light"],
+        signalMetadata: { mindStates: ["presente", "tranquila"], dailyIntention: "Cuidar da energia", checkinMode: "express" },
+      },
+    });
+    expect(payload.emotions).toHaveLength(5);
+    expect(payload.signalMetadata).toMatchObject({ mindStates: ["presente", "tranquila"], checkinMode: "express" });
+  });
 });

@@ -84,5 +84,15 @@ assert.deepEqual(
   );
 }
 
+{
+  // Jornada/centro mandam stepKind: precisa sobreviver à normalização
+  // (antes o schema estrito da criação rejeitava o objetivo inteiro).
+  const [step] = normalizeObjectiveSubgoals([
+    { id: 'jornada-passo-1', title: 'Conectar consigo', done: false, stepKind: 'choice', options: ['Caminhada', 'Escrita'], chosenOption: null },
+  ]);
+  assert.equal(step.stepKind, 'choice');
+  assert.deepEqual(step.options, ['Caminhada', 'Escrita']);
+}
+
 run();
 console.log('objective-subgoals tests passed');

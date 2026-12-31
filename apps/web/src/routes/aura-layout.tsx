@@ -179,19 +179,20 @@ export function AuraLayout() {
   // JS/CSS de cache. Só a transição de cor por fase segue sendo do Airia.
   function renderNavItem(item: NavItem) {
     const isActive = location.pathname === item.route;
+    // Botão comum, sem framer-motion no caminho do toque (31/12/2026: só o
+    // centro respondia no aparelho dela). A pílula ativa é CSS; o clique é
+    // o clique nativo do navegador, nada intercepta.
     return (
-      <motion.button
-        key={item.route}
+      <button
+        key={item.key}
         type="button"
-        whileTap={{ scale: 0.92 }}
-        transition={SPRING.tap}
         className={`airia-nav-item${isActive ? ' active' : ''}`}
         data-tour={`nav-${item.key}`}
         aria-current={isActive ? "page" : undefined}
         style={{
           appearance: "none", WebkitAppearance: "none",
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-          position: "relative",
+          position: "relative", zIndex: 2, pointerEvents: "auto",
           gap: 4, flex: "1 1 0", minWidth: 56, minHeight: 56, touchAction: "manipulation", WebkitTapHighlightColor: "transparent",
           padding: 0, margin: 0, background: "transparent", border: "none",
           borderRadius: 0, boxShadow: "none", cursor: "pointer",
@@ -200,32 +201,22 @@ export function AuraLayout() {
         }}
         onClick={() => { tapHaptic(); navigate(item.route); }}
       >
-        {isActive && (
-          <motion.span
-            layoutId="airia-nav-active-pill"
-            aria-hidden="true"
-            transition={SPRING.card}
-            style={{
-              position: "absolute", top: 4, bottom: 4, left: 4, right: 4,
-              borderRadius: 18, background: "#F7E3EA", zIndex: 0,
-            }}
-          />
-        )}
-        <motion.span
+        {isActive && <span className="airia-nav-active-pill" aria-hidden="true" />}
+        <span
           className="material-symbols-outlined airia-nav-icon"
-          animate={{ scale: isActive ? 1.1 : 1, y: isActive ? -1 : 0 }}
-          transition={SPRING.tap}
           aria-hidden="true"
           style={{
             display: "block", fontSize: 22, lineHeight: "28px", width: 24, height: 28,
             fontFamily: "'Material Symbols Outlined'", fontWeight: "normal", fontStyle: "normal",
             letterSpacing: "normal", textTransform: "none", whiteSpace: "nowrap",
             overflow: "hidden", color: "inherit", pointerEvents: "none", position: "relative", zIndex: 1,
+            transform: isActive ? "scale(1.1) translateY(-1px)" : "none",
+            transition: "transform 180ms cubic-bezier(.22,1,.36,1)",
             fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0",
           }}
         >
           {item.iconName}
-        </motion.span>
+        </span>
         <span
           className="airia-nav-label"
           style={{
@@ -235,7 +226,7 @@ export function AuraLayout() {
         >
           {t(item.labelKey)}
         </span>
-      </motion.button>
+      </button>
     );
   }
 

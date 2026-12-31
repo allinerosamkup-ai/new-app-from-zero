@@ -271,6 +271,9 @@ body .stitch-primary-cta,body .btn-primary{min-height:44px!important;padding:10p
 .airia-scale-point:focus-visible,.airia-nav-item:focus-visible{
   outline:3px solid rgba(201,138,155,.55)!important;outline-offset:2px}
 .airia-nav-item{transition:color 200ms ease}
+.airia-nav-active-pill{position:absolute;top:4px;bottom:4px;left:4px;right:4px;
+  border-radius:18px;background:#F7E3EA;z-index:0;pointer-events:none;
+  animation:airia-choice-pop 300ms cubic-bezier(.22,1,.36,1)}
 .progress-fill,.checkin-progress-fill,.onboarding-progress-fill,
 .harmony-progress-fill,.ow-goal-chip__fill{
   transition:width 520ms cubic-bezier(.22,1,.36,1)}
@@ -283,3 +286,22 @@ body .stitch-primary-cta,body .btn-primary{min-height:44px!important;padding:10p
   .airia-choice-chip:active,.airia-choice-card:active,.airia-scale-point:active{transform:none}
   .airia-onb-choice[aria-pressed="true"]::after{animation:none}
 }
+
+/* Padrões compacto (31/12/2026): período um seletor só em linha segmentada,
+   ações quietas numa linha — nada de botão embolado todo rosa (a regra
+   button:not([class]) pintava todos iguais e o selecionado sumia). */
+.airia-period-row{display:flex;gap:4px;padding:4px;border-radius:999px;
+  background:#f5efed;margin:0 0 12px}
+.airia-period-chip{flex:1 1 0;min-width:0;min-height:36px!important;padding:6px 4px!important;
+  border:0!important;border-radius:999px!important;background:transparent!important;
+  color:#57423d!important;box-shadow:none!important;font-size:12.5px!important;
+  font-weight:700!important;font-family:'Nunito',sans-serif!important;cursor:pointer;
+  touch-action:manipulation;white-space:nowrap}
+.airia-period-chip[aria-pressed="true"]{background:#C98A9B!important;color:#fff!important;
+  box-shadow:0 4px 12px rgba(201,138,155,.3)!important}
+.airia-action-row{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.airia-action-chip{display:inline-flex;align-items:center;gap:6px;min-height:38px!important;
+  padding:7px 14px!important;border-radius:999px!important;background:#fff!important;
+  border:1.5px solid #dec0b9!important;color:#57423d!important;box-shadow:none!important;
+  font-size:12.5px!important;font-weight:800!important;font-family:'Nunito',sans-serif!important;
+  cursor:pointer;touch-action:manipulation}

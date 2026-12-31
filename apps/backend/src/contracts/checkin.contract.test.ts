@@ -176,4 +176,15 @@ const validCheckin = {
 
 assert.equal(CheckinResponseSchema.safeParse({ id: '11111111-1111-4111-8111-111111111111', analysisStatus: 'unavailable', status: 'persisted' }).success, true);
 assert.equal(CheckinResponseSchema.safeParse({ id: '11111111-1111-4111-8111-111111111111', analysisStatus: 'invented' }).success, false);
+// 31/12/2026: ela marcou 5 emoções e o teto de 3 derrubou o salvamento.
+// Múltipla seleção não tem teto prático; mente idem.
+{
+  const result = CheckinCreateSchema.safeParse({
+    ...validCheckin,
+    emotions: ['serene', 'grateful', 'confident', 'animated', 'light'],
+    signalMetadata: { mindStates: ['presente', 'tranquila'], mindState: 'presente', presenceState: 'present', dailyIntention: 'Cuidar da energia', checkinMode: 'express' },
+  });
+  assert.equal(result.success, true, '5 emoções e mente múltipla precisam salvar');
+}
+
 console.log('checkin.contract tests passed');

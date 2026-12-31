@@ -41,9 +41,9 @@ export function useJournalSessions(provided?: ReportJournalSession[]) {
 
 function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div style={{ minWidth: 0, background: "#f5efed", borderRadius: 16, padding: "10px 12px" }}>
-      <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#57423d", textTransform: "uppercase", letterSpacing: ".04em", lineHeight: 1.35, wordBreak: "normal", overflowWrap: "normal", hyphens: "none" }}><Icon aria-hidden="true" size={13} strokeWidth={2.4} style={{ verticalAlign: "-2px" }} /> {label}</p>
-      <p style={{ margin: "3px 0 0", fontSize: 16, fontWeight: 800, color: "#1d1b1a", fontFamily: FONT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</p>
+    <div style={{ minWidth: 0, background: "#f5efed", borderRadius: 14, padding: "8px 10px" }}>
+      <p style={{ margin: 0, fontSize: 10, fontWeight: 700, color: "#57423d", textTransform: "uppercase", letterSpacing: ".04em", lineHeight: 1.35, wordBreak: "normal", overflowWrap: "normal", hyphens: "none" }}><Icon aria-hidden="true" size={13} strokeWidth={2.4} style={{ verticalAlign: "-2px" }} /> {label}</p>
+      <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 800, color: "#1d1b1a", fontFamily: FONT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</p>
     </div>
   );
 }
@@ -105,7 +105,7 @@ function TrendChip({ label, direction, delta }: { label: string; direction: stri
   const arrow = direction === "subindo" ? "↑" : direction === "caindo" ? "↓" : direction === "estavel" ? "→" : "·";
   const bg = direction === "subindo" ? "#d8f0df" : direction === "caindo" ? "#ffd9de" : "#f5efed";
   return (
-    <span style={{ borderRadius: 999, background: bg, color: "#32302f", fontSize: 12.5, fontWeight: 800, padding: "6px 12px" }}>
+    <span style={{ borderRadius: 999, background: bg, color: "#32302f", fontSize: 11.5, fontWeight: 800, padding: "4px 9px" }}>
       {arrow} {label}
       {delta !== null ? ` ${delta >= 0 ? "+" : ""}${delta}` : ""}
     </span>
@@ -145,7 +145,7 @@ export function StateReportCard({
       aria-label={l("Relatório do seu estado", "Your state report")}
       style={{
         background: "#ffffff", border: "1px solid #f2edeb", borderRadius: 24,
-        padding: "20px 18px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)",
+        padding: "14px 16px", marginBottom: 12, boxShadow: "0 8px 24px rgba(87,66,61,.05)",
         fontFamily: FONT,
       }}
     >
@@ -165,18 +165,18 @@ export function StateReportCard({
       )}
 
       {showVisual && (
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 6, marginTop: 10 }}>
         <Stat icon={Smile}
-          label={l("Humor 7 dias", "Mood 7 days")}
+          label={l("Humor", "Mood")}
           value={report.checkin.avgMood7 !== null ? `${report.checkin.avgMood7}/10` : "—"}
         />
         <Stat icon={Zap}
-          label={l("Energia 7 dias", "Energy 7 days")}
+          label={l("Energia", "Energy")}
           value={report.checkin.avgEnergy7 !== null ? `${report.checkin.avgEnergy7}/10` : "—"}
         />
-        <Stat icon={BookOpen} label={l("Diário 7 dias", "Journal 7 days")} value={String(report.journal.last7)} />
+        <Stat icon={BookOpen} label={l("Diário", "Journal")} value={String(report.journal.last7)} />
         <Stat icon={CheckCircle2}
-          label={l("Passos feitos", "Steps done")}
+          label={l("Passos", "Steps")}
           value={`${report.goals.stepsDone}/${report.goals.stepsDone + report.goals.stepsPending}`}
         />
       </div>
@@ -199,9 +199,9 @@ export function StateReportCard({
       <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.5, color: "#32302f" }}>{l("Sua memória e sua voz são só suas — nada é vendido nem usado para anúncio.", "Your memory and voice are yours alone — never sold or used for ads.")}</p>
       )}
       {showVisual && (<>
-      <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 16, background: "#fffdf9", border: "1px solid #d8f0df", borderRadius: 20, padding: "14px 16px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10, background: "#fffdf9", border: "1px solid #d8f0df", borderRadius: 16, padding: "10px 12px" }}>
         <div style={{ flexShrink: 0, textAlign: "center" }}>
-          <p style={{ margin: 0, fontSize: 24, lineHeight: 1, fontWeight: 800, color: "#7A4658" }}>
+          <p style={{ margin: 0, fontSize: 21, lineHeight: 1, fontWeight: 800, color: "#7A4658" }}>
             {report.frequency.current !== null ? report.frequency.current : "—"}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: 11, fontWeight: 800, letterSpacing: ".07em", textTransform: "uppercase", color: "#C98A9B" }}>
@@ -209,7 +209,7 @@ export function StateReportCard({
           </p>
         </div>
         <div style={{ minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: "#32302f" }}>
+          <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, color: "#32302f" }}>
             {l("Média de humor + energia — maior, melhor.", "Average of mood + energy — higher is better.")}
             {report.frequency.avg7 !== null
               ? ` ${l(`7 dias: ${report.frequency.avg7}/10`, `7 days: ${report.frequency.avg7}/10`)}`
@@ -220,11 +220,11 @@ export function StateReportCard({
             <TrendChip label={l("Energia", "Energy")} direction={report.frequency.energyDirection} delta={report.checkin.energyTrend} />
             <TrendChip label={l("Frequência", "Frequency")} direction={report.frequency.trend === null ? "sem-base" : report.frequency.trend >= 0.3 ? "subindo" : report.frequency.trend <= -0.3 ? "caindo" : "estavel"} delta={report.frequency.trend} />
           </div>
-          <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.5, color: "#57423d" }}>{report.frequency.comboLabel}</p>
+          <p style={{ margin: "6px 0 0", fontSize: 12.5, lineHeight: 1.45, color: "#57423d" }}>{report.frequency.comboLabel}</p>
         </div>
       </div>
 
-      <FrequencyChart series={report.frequency.series} />
+      {variant !== "visual" && <FrequencyChart series={report.frequency.series} />}
 
       {(report.frequency.factorsUp.length > 0 || report.frequency.factorsDown.length > 0) && (
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>

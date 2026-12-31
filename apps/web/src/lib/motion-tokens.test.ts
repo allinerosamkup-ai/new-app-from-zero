@@ -26,7 +26,8 @@ describe("interatividade aplicada (30/12/2026)", () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const layout = readFileSync(resolve(process.cwd(), "src/routes/aura-layout.tsx"), "utf8");
-    expect(layout).toContain('layoutId="airia-nav-active-pill"');
+    expect(layout).toContain("airia-nav-active-pill");
+    expect(layout).not.toContain("layoutId=");
     expect(layout).toContain("blurFade.initial");
     const redesign = readFileSync(resolve(process.cwd(), "src/styles/redesign.css"), "utf8");
     expect(redesign).toContain("@keyframes airia-choice-pop");

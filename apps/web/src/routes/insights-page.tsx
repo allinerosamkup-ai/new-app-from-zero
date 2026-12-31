@@ -114,20 +114,22 @@ function MoodLineChart({ data }: { data: Array<{ date: string; humor: number; en
   const weekdayFmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
   const sorted = [...data].sort((a, b) => a.date.localeCompare(b.date));
   const [selected, setSelected] = useState<number | null>(null);
-  const W = 320, H = 150, PX = 28, PY = 26, PB = 18;
+  const W = 320, H = 132, PX = 28, PY = 24, PB = 16;
   const w = W - PX * 2, h = H - PY - PB;
   const toY = (v: number) => PY + h - (v / 10) * h;
   const toX = (i: number) => sorted.length === 1 ? PX + w / 2 : PX + (i / (sorted.length - 1)) * w;
   const activeIdx = sorted.length === 0 ? -1 : Math.min(selected ?? sorted.length - 1, sorted.length - 1);
   const active = activeIdx >= 0 ? sorted[activeIdx] : null;
+  const freq = (d: { humor: number; energia: number }) => (d.humor + d.energia) / 2;
   const tooltipLabel = active
-    ? `${weekdayFmt.format(new Date(active.date + "T12:00:00")).replace(".", "")} · ${l("Humor", "Mood")} ${active.humor} · ${l("Energia", "Energy")} ${active.energia}`
+    ? `${weekdayFmt.format(new Date(active.date + "T12:00:00")).replace(".", "")} · ${l("Freq.", "Freq.")} ${freq(active).toFixed(1).replace(".", ",")} · ${l("Humor", "Mood")} ${active.humor} · ${l("Energia", "Energy")} ${active.energia}`
     : "";
   const tooltipW = Math.max(118, tooltipLabel.length * 5.6);
   const tooltipX = active ? Math.min(Math.max(toX(activeIdx) - tooltipW / 2, PX - 8), W - PX - tooltipW + 8) : 0;
 
   const humorPath = sorted.map((d, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)} ${toY(d.humor).toFixed(1)}`).join(" ");
   const energyPath = sorted.map((d, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)} ${toY(d.energia).toFixed(1)}`).join(" ");
+  const freqPath = sorted.map((d, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)} ${toY(freq(d)).toFixed(1)}`).join(" ");
   const xIdxs = sorted.length === 0 ? [] : [...new Set([0, Math.floor((sorted.length - 1) / 3), Math.floor((2 * (sorted.length - 1)) / 3), sorted.length - 1])];
 
   return (
@@ -142,7 +144,8 @@ function MoodLineChart({ data }: { data: Array<{ date: string; humor: number; en
         {sorted.length >= 2 && (
           <>
             <path d={energyPath} fill="none" stroke="#8b716c" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4,3" />
-            <path d={humorPath} fill="none" stroke="#1d1b1a" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+            <path d={humorPath} fill="none" stroke="#1d1b1a" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+            <path d={freqPath} fill="none" stroke="#C98A9B" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
           </>
         )}
         {active && (
@@ -151,6 +154,7 @@ function MoodLineChart({ data }: { data: Array<{ date: string; humor: number; en
         {sorted.map((d, i) => (
           <g key={`${d.date}-${i}`}>
             <circle cx={toX(i)} cy={toY(d.energia)} r={2} fill="#8b716c" />
+            <circle cx={toX(i)} cy={toY(freq(d))} r={i === activeIdx ? 4.5 : 2.4} fill="#C98A9B" stroke="#fff" strokeWidth={1.2} />
             <circle cx={toX(i)} cy={toY(d.humor)} r={i === activeIdx ? 4.5 : 2.6} fill={i === activeIdx ? "#C98A9B" : "#1d1b1a"} stroke="#fff" strokeWidth={i === activeIdx ? 1.6 : 0} />
             <circle
               cx={toX(i)} cy={toY(d.humor)} r={13} fill="transparent"
@@ -173,7 +177,8 @@ function MoodLineChart({ data }: { data: Array<{ date: string; humor: number; en
           </text>
         ))}
       </svg>
-      <div style={{ display: "flex", gap: 18, marginTop: 4, fontSize: 12, color: "#57423d", fontWeight: 600 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", marginTop: 4, fontSize: 12, color: "#57423d", fontWeight: 600 }}>
+        <span><span aria-hidden="true" style={{ display: "inline-block", width: 16, borderTop: "3px solid #C98A9B", verticalAlign: "middle", marginRight: 6 }} />{l("Frequência (média)", "Frequency (average)")}</span>
         <span><span aria-hidden="true" style={{ display: "inline-block", width: 16, borderTop: "2.4px solid #1d1b1a", verticalAlign: "middle", marginRight: 6 }} />{l("Humor", "Mood")}</span>
         <span><span aria-hidden="true" style={{ display: "inline-block", width: 16, borderTop: "2px dashed #8b716c", verticalAlign: "middle", marginRight: 6 }} />{l("Energia", "Energy")}</span>
       </div>
@@ -618,40 +623,52 @@ export function InsightsPage() {
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
           <div>
             <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#57423d" }}>{l("Seus ciclos, em palavras simples", "Your cycles, in simple words")}</p>
-            <h1 style={{ margin: "2px 0 0", fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Padrões", "Patterns")}</h1>
-          </div>
-          <div role="group" aria-label={l("Período", "Period")} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 999, background: "#f5efed", flexShrink: 0, marginTop: 6 }}>
-            {(['30d', '90d'] as const).map((p) => {
-              const active = period === p;
-              return (
-                <button
-                  key={p}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setPeriod(p)}
-                  style={{
-                    border: 0, cursor: "pointer", borderRadius: 999, padding: "7px 14px",
-                    fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif",
-                    background: active ? "#d8f0df" : "transparent",
-                    color: active ? "#7A4658" : "#57423d",
-                  }}
-                >
-                  {p === '30d' ? l("30 dias", "30 days") : l("90 dias", "90 days")}
-                </button>
-              );
-            })}
+            <h1 style={{ margin: "2px 0 0", fontSize: 28, lineHeight: 1.1, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Padrões", "Patterns")}</h1>
           </div>
         </div>
+
+        {/* Período: um seletor só, compacto, logo no topo (31/12/2026:
+            antes eram dois seletores e os botões embolados todos rosa). */}
+        <div role="group" aria-label={l("Período", "Period")} className="airia-period-row">
+          {(['7d', '30d', '90d', '180d', 'custom'] as const).map((p) => {
+            const label = p === '7d' ? l('Semana', 'Week')
+              : p === '30d' ? l('Mês', 'Month')
+                : p === '90d' ? l('90 dias', '90 days')
+                  : p === '180d' ? l('Semestre', 'Semester')
+                    : l('Escolher', 'Custom');
+            const active = period === p;
+            return (
+              <button key={p} type="button" className="airia-period-chip" aria-pressed={active} onClick={() => setPeriod(p)}>
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        {period === "custom" && (
+          <div style={{ display: "flex", gap: 8, margin: "0 0 12px", alignItems: "center", flexWrap: "wrap" }}>
+            <label style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 700 }}>
+              {l("De", "From")}
+              <input type="date" value={customStart} max={customEnd || undefined} onChange={(event) => setCustomStart(event.target.value)} style={dateInputStyle} />
+            </label>
+            <label style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 700 }}>
+              {l("até", "to")}
+              <input type="date" value={customEnd} min={customStart || undefined} onChange={(event) => setCustomEnd(event.target.value)} style={dateInputStyle} />
+            </label>
+            <span style={{ fontSize: 11, color: "var(--text-3)" }}>
+              {periodData.windowDays} {l("dias", "days")} · {periodData.observedDays} {l("com registro", "with entries")}
+            </span>
+          </div>
+        )}
 
         {/* Visual primeiro (ordem da Alinê, 27/12/2026): notas/selos, frequência e gráficos em cima; relatório escrito lá no final da página. */}
         <StateReportCard variant="visual" />
 
         {/* ── Gráfico completo ── */}
-        <section style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "24px 20px", marginBottom: 20, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Humor × Energia completo", "Full mood × energy")}>
+        <section style={{ background: "#ffffff", borderRadius: 20, border: "1px solid #f2edeb", padding: "14px 16px 12px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }} aria-label={l("Humor × Energia completo", "Full mood × energy")}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Humor × Energia completo", "Full mood × energy")}</h2>
-              <p style={{ margin: "4px 0 0", fontSize: 13.5, color: "#57423d" }}>{l("Toque em um ponto para inspecionar", "Tap a point to inspect it")}</p>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{l("Frequência, humor e energia", "Frequency, mood and energy")}</h2>
+              <p style={{ margin: "2px 0 0", fontSize: 12, color: "#57423d" }}>{l("Toque em um ponto para inspecionar", "Tap a point to inspect it")}</p>
             </div>
             <span style={{ flexShrink: 0, borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 12.5, fontWeight: 800, padding: "6px 12px", textAlign: "center", lineHeight: 1.25 }}>
               7+<br />{l("positivo", "positive")}
@@ -663,6 +680,149 @@ export function InsightsPage() {
         </section>
 
                 <EnergyMoodPatterns history={history.map(h => ({ date: h.date, humor: h.humor, energia: h.energia }))} />
+
+        {/* Equilíbrio logo abaixo do gráfico único (ordem da Alinê,
+            31/12/2026): estava lá embaixo, dentro dos extras. */}
+        {/* ── Radar de harmonia Stitch: sálvia/menta/rosa, nome + % fora do
+            hexágono em duas linhas (nada colado nem sobreposto no mobile) ── */}
+        <section
+          aria-label={t("insights.harmonyTitle")}
+          style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "14px 14px 12px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }}
+        >
+          <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B", textAlign: "center" }}>{t("insights.harmonyKicker")}</p>
+          <h2 style={{ margin: "4px 0 0", fontSize: 18, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif", textAlign: "center" }}>{t("insights.harmonyTitle")}</h2>
+          <p style={{ margin: "8px auto 0", maxWidth: 320, fontSize: 12.5, lineHeight: 1.5, color: "#57423d", textAlign: "center" }}>{t("insights.harmonySubtitle")}</p>
+
+          <svg
+            viewBox="0 0 360 292"
+            width="100%"
+            style={{ display: "block", maxWidth: 330, margin: "6px auto 0", overflow: "visible" }}
+            role="img"
+            aria-label={harmonyDimensions.map((d) => `${d.label} ${d.noData ? "—" : `${Math.round(d.valor * 100)}%`}`).join(", ")}
+          >
+            {/* anéis do hexágono: menta claro, sem preto */}
+            {[82, 61.5, 41, 20.5].map((radius, ring) => (
+              <polygon
+                key={radius}
+                points={polygonPoints(radius)}
+                fill={ring === 0 ? "#eff9f1" : ring === 2 ? "rgba(255,217,222,.35)" : "none"}
+                stroke={ring === 0 ? "#b9dcc4" : "#d8f0df"}
+                strokeWidth={ring === 0 ? 1.5 : 1}
+                strokeLinejoin="round"
+              />
+            ))}
+            {/* base 50% em rosa tracejado */}
+            <polygon
+              points={polygonPoints(41)}
+              fill="none"
+              stroke="#fdb2bf"
+              strokeWidth={1.5}
+              strokeDasharray="5,4"
+              strokeLinejoin="round"
+            />
+            {harmonyAngles.map((angle, index) => {
+              const point = toPoint(angle, 82);
+              return (
+                <line key={index} x1={180} y1={150} x2={point.x} y2={point.y} stroke="#d8f0df" strokeWidth={1} />
+              );
+            })}
+            <defs>
+              <radialGradient id="radarGradient" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stopColor="#d8f0df" stopOpacity="0.95" />
+                <stop offset="65%" stopColor="#D8B7C8" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#ffd9de" stopOpacity="0.55" />
+              </radialGradient>
+            </defs>
+            <path
+              d={harmonyDimensions.reduce((path, dimension, index) => {
+                const point = toPoint(harmonyAngles[index], 82 * Math.max(dimension.valor, 0.04));
+                return path + (index === 0 ? `M ${point.x.toFixed(1)} ${point.y.toFixed(1)}` : ` L ${point.x.toFixed(1)} ${point.y.toFixed(1)}`) + (index === harmonyDimensions.length - 1 ? " Z" : "");
+              }, "")}
+              fill="url(#radarGradient)"
+              stroke="#C98A9B"
+              strokeWidth={2.5}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            {/* equilíbrio geral no centro, longe dos percentuais das pontas */}
+            <circle cx={180} cy={150} r={28} fill="rgba(255,255,255,.94)" stroke="#d8f0df" strokeWidth={1.5} />
+            <text x={180} y={146} textAnchor="middle" fontSize={18} fontWeight={800} fill="#7A4658" fontFamily="'Nunito', sans-serif">{overallHarmonyPct}%</text>
+            <text x={180} y={161} textAnchor="middle" fontSize={7.5} fontWeight={700} letterSpacing=".04em" fill="#57423d" fontFamily="'Nunito', sans-serif">{l("EQUILÍBRIO", "BALANCE")}</text>
+            {harmonyDimensions.map((dimension, index) => {
+              const point = toPoint(harmonyAngles[index], 82 * Math.max(dimension.valor, 0.04));
+              return (
+                <circle key={dimension.label} cx={point.x} cy={point.y} r={5.5} fill={dimension.cor} stroke="#ffffff" strokeWidth={2} />
+              );
+            })}
+            {/* rótulos: nome numa linha, % na outra, ancorados para fora */}
+            {harmonyDimensions.map((dimension, index) => {
+              const angle = harmonyAngles[index];
+              const point = toPoint(angle, 106);
+              const cos = Math.cos(angle);
+              const anchor = cos > 0.35 ? "start" : cos < -0.35 ? "end" : "middle";
+              const x = point.x + (anchor === "start" ? 4 : anchor === "end" ? -4 : 0);
+              return (
+                <g key={`${dimension.label}-label`} fontFamily="'Nunito', sans-serif">
+                  <text x={x} y={point.y - 3} textAnchor={anchor} fontSize={13} fontWeight={700} fill="#1d1b1a">
+                    {dimension.label}
+                  </text>
+                  <text x={x} y={point.y + 14} textAnchor={anchor} fontSize={12.5} fontWeight={800} fill={dimension.ink}>
+                    {dimension.noData ? l("sem dados", "no data") : `${Math.round(dimension.valor * 100)}%`}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+
+          <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "8px 20px", marginTop: 10 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 700, color: "#57423d" }}>
+              <span aria-hidden="true" style={{ width: 18, borderTop: "2.5px solid #C98A9B", borderRadius: 999 }} />
+              {l("Atual", "Current")}
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 700, color: "#57423d" }}>
+              <span aria-hidden="true" style={{ width: 18, borderTop: "2px dashed #fdb2bf" }} />
+              {l("Base (50%)", "Baseline (50%)")}
+            </span>
+          </div>
+          <p style={{ margin: "10px 0 0", fontSize: 12.5, lineHeight: 1.55, color: "#57423d", textAlign: "center" }}>
+            {t("insights.comparisonBase")} · {t("insights.overallBalance")}: <strong style={{ color: "#7A4658" }}>{overallHarmonyPct}%</strong>
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/goals")}
+            style={{
+              display: "block", width: "100%", minHeight: 48, marginTop: 14,
+              border: "1.5px solid #b9dcc4", borderRadius: 999, cursor: "pointer",
+              background: "#d8f0df", color: "#7A4658",
+              fontSize: 14, fontWeight: 800, fontFamily: "'Nunito', sans-serif",
+            }}
+          >
+            {l("Ver detalhes das metas →", "See goal details →")}
+          </button>
+        </section>
+
+        <h2 style={{ margin: "20px 0 12px", fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{t("insights.correlatedDimensions")}</h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 14 }}>
+          {harmonyDimensions.map((dimension) => (
+            <div
+              key={dimension.label}
+              style={{ background: "#ffffff", border: "1px solid #f2edeb", borderRadius: 18, padding: "14px", boxShadow: "0 6px 18px rgba(87,66,61,.05)", minWidth: 0 }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                <span style={{ fontSize: 13.5, fontWeight: 700, color: "#1d1b1a", overflowWrap: "anywhere" }}>{dimension.emoji} {dimension.label}</span>
+                <span style={{ flexShrink: 0, borderRadius: 999, background: dimension.soft, color: dimension.ink, fontSize: 13, fontWeight: 800, padding: "4px 10px", fontVariantNumeric: "tabular-nums" }}>
+                  {dimension.noData ? "—" : `${Math.round(dimension.valor * 100)}%`}
+                </span>
+              </div>
+              <div style={{ height: 7, borderRadius: 999, background: "#f2edeb", overflow: "hidden", marginTop: 12 }} aria-hidden="true">
+                <div style={{ width: `${Math.min(100, Math.max(0, dimension.valor * 100))}%`, height: "100%", borderRadius: 999, background: dimension.cor, transition: "width .5s ease" }} />
+              </div>
+              {dimension.noData && (
+                <span style={{ display: "block", marginTop: 8, fontSize: 11.5, lineHeight: 1.45, fontWeight: 600, color: "#57423d" }}>{t("insights.moreCheckins")}</span>
+              )}
+            </div>
+          ))}
+        </div>
 
         {/* ── Extras abaixo, recolhidos ── */}
         <details open style={{ marginBottom: 14 }}>
@@ -680,69 +840,17 @@ export function InsightsPage() {
         )}
 
         <div className="aura-page-header insights-header">
-          {/* Seletor de período + Export */}
-          <div style={{ display: "flex", gap: 8, marginTop: 14, alignItems: "center", flexWrap: "wrap" }}>
-            {(['7d', '30d', '90d', '180d', 'custom'] as const).map(p => {
-              const label = p === '7d' ? l('Semana', 'Week')
-                : p === '30d' ? l('Mês', 'Month')
-                  : p === '90d' ? l('90 dias', '90 days')
-                    : p === '180d' ? l('Semestre', 'Semester')
-                      : l('Escolher', 'Custom');
-              const active = period === p;
-              return (
-                <button
-                  key={p}
-                  onClick={() => setPeriod(p)}
-                  aria-pressed={active}
-                  style={{
-                    minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13, fontWeight: 800,
-                    fontFamily: "'Nunito', sans-serif", cursor: "pointer",
-                    border: active ? "1.5px solid #C98A9B" : "1.5px solid #dec0b9",
-                    background: active ? "#C98A9B" : "#ffffff",
-                    color: active ? "#ffffff" : "#57423d",
-                    boxShadow: active ? "0 6px 16px rgba(201,138,155,.25)" : "0 2px 8px rgba(87,66,61,.06)",
-                    transition: "all 150ms",
-                  }}
-                >{label}</button>
-              );
-            })}
-            <button
-              onClick={exportCSV}
-              data-export-csv
-              style={{
-                minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
-                fontWeight: 800, fontFamily: "'Nunito', sans-serif", cursor: "pointer",
-                border: "1.5px solid #dec0b9", background: "#ffffff",
-                color: "#57423d", boxShadow: "0 2px 8px rgba(87,66,61,.06)", transition: "all 150ms",
-                display: "inline-flex", alignItems: "center", gap: 6,
-              }}
-            >
+          {/* Ações: uma linha só, quietas (período mora no topo) */}
+          <div className="airia-action-row">
+            <button type="button" className="airia-action-chip" onClick={exportCSV} data-export-csv>
               ↓ CSV
             </button>
-            <button
-              onClick={() => navigate("/contexto")}
-              style={{
-                minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
-                fontWeight: 800, fontFamily: "'Nunito', sans-serif", cursor: "pointer",
-                border: "1.5px solid #b9dcc4", background: "#d8f0df",
-                color: "#7A4658", transition: "all 150ms",
-                display: "inline-flex", alignItems: "center", gap: 6,
-              }}
-            >
-              <Network size={15} strokeWidth={2.3} />
+            <button type="button" className="airia-action-chip" onClick={() => navigate("/contexto")}>
+              <Network size={14} strokeWidth={2.3} />
               {l("Contexto", "Context")}
             </button>
-            <button
-              onClick={() => navigate("/daily-summary")}
-              style={{
-                minHeight: 44, padding: "10px 16px", borderRadius: 999, fontSize: 13,
-                fontWeight: 800, fontFamily: "'Nunito', sans-serif", cursor: "pointer",
-                border: "1.5px solid #fdb2bf", background: "#ffd9de",
-                color: "#7d444f", transition: "all 150ms",
-                display: "inline-flex", alignItems: "center", gap: 6,
-              }}
-            >
-              <ClipboardCheck size={15} strokeWidth={2.4} />
+            <button type="button" className="airia-action-chip" onClick={() => navigate("/daily-summary")}>
+              <ClipboardCheck size={14} strokeWidth={2.4} />
               {t("insights.closeDay")}
             </button>
           </div>
@@ -796,35 +904,6 @@ export function InsightsPage() {
             </button>
           </div>
 
-          {/* Intervalo personalizado: só aparece quando escolhido, para não
-              ocupar espaço em quem usa os presets. */}
-          {period === "custom" && (
-            <div style={{ display: "flex", gap: 8, marginTop: 10, alignItems: "center", flexWrap: "wrap" }}>
-              <label style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 700 }}>
-                {l("De", "From")}
-                <input
-                  type="date"
-                  value={customStart}
-                  max={customEnd || undefined}
-                  onChange={(event) => setCustomStart(event.target.value)}
-                  style={dateInputStyle}
-                />
-              </label>
-              <label style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 700 }}>
-                {l("até", "to")}
-                <input
-                  type="date"
-                  value={customEnd}
-                  min={customStart || undefined}
-                  onChange={(event) => setCustomEnd(event.target.value)}
-                  style={dateInputStyle}
-                />
-              </label>
-              <span style={{ fontSize: 11, color: "var(--text-3)" }}>
-                {periodData.windowDays} {l("dias", "days")} · {periodData.observedDays} {l("com registro", "with entries")}
-              </span>
-            </div>
-          )}
         </div>
 
 
@@ -1138,148 +1217,6 @@ export function InsightsPage() {
           </section>
         )}
 
-        {insightTab === "padroes" && (<>
-        {/* ── Radar de harmonia Stitch: sálvia/menta/rosa, nome + % fora do
-            hexágono em duas linhas (nada colado nem sobreposto no mobile) ── */}
-        <section
-          aria-label={t("insights.harmonyTitle")}
-          style={{ background: "#ffffff", borderRadius: 24, border: "1px solid #f2edeb", padding: "20px 14px 18px", marginBottom: 14, boxShadow: "0 8px 24px rgba(87,66,61,.05)" }}
-        >
-          <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "#C98A9B", textAlign: "center" }}>{t("insights.harmonyKicker")}</p>
-          <h2 style={{ margin: "6px 0 0", fontSize: 22, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif", textAlign: "center" }}>{t("insights.harmonyTitle")}</h2>
-          <p style={{ margin: "8px auto 0", maxWidth: 320, fontSize: 13.5, lineHeight: 1.6, color: "#57423d", textAlign: "center" }}>{t("insights.harmonySubtitle")}</p>
-
-          <svg
-            viewBox="0 0 360 292"
-            width="100%"
-            style={{ display: "block", maxWidth: 400, margin: "6px auto 0", overflow: "visible" }}
-            role="img"
-            aria-label={harmonyDimensions.map((d) => `${d.label} ${d.noData ? "—" : `${Math.round(d.valor * 100)}%`}`).join(", ")}
-          >
-            {/* anéis do hexágono: menta claro, sem preto */}
-            {[82, 61.5, 41, 20.5].map((radius, ring) => (
-              <polygon
-                key={radius}
-                points={polygonPoints(radius)}
-                fill={ring === 0 ? "#eff9f1" : ring === 2 ? "rgba(255,217,222,.35)" : "none"}
-                stroke={ring === 0 ? "#b9dcc4" : "#d8f0df"}
-                strokeWidth={ring === 0 ? 1.5 : 1}
-                strokeLinejoin="round"
-              />
-            ))}
-            {/* base 50% em rosa tracejado */}
-            <polygon
-              points={polygonPoints(41)}
-              fill="none"
-              stroke="#fdb2bf"
-              strokeWidth={1.5}
-              strokeDasharray="5,4"
-              strokeLinejoin="round"
-            />
-            {harmonyAngles.map((angle, index) => {
-              const point = toPoint(angle, 82);
-              return (
-                <line key={index} x1={180} y1={150} x2={point.x} y2={point.y} stroke="#d8f0df" strokeWidth={1} />
-              );
-            })}
-            <defs>
-              <radialGradient id="radarGradient" cx="50%" cy="50%" r="55%">
-                <stop offset="0%" stopColor="#d8f0df" stopOpacity="0.95" />
-                <stop offset="65%" stopColor="#D8B7C8" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#ffd9de" stopOpacity="0.55" />
-              </radialGradient>
-            </defs>
-            <path
-              d={harmonyDimensions.reduce((path, dimension, index) => {
-                const point = toPoint(harmonyAngles[index], 82 * Math.max(dimension.valor, 0.04));
-                return path + (index === 0 ? `M ${point.x.toFixed(1)} ${point.y.toFixed(1)}` : ` L ${point.x.toFixed(1)} ${point.y.toFixed(1)}`) + (index === harmonyDimensions.length - 1 ? " Z" : "");
-              }, "")}
-              fill="url(#radarGradient)"
-              stroke="#C98A9B"
-              strokeWidth={2.5}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-            {/* equilíbrio geral no centro, longe dos percentuais das pontas */}
-            <circle cx={180} cy={150} r={28} fill="rgba(255,255,255,.94)" stroke="#d8f0df" strokeWidth={1.5} />
-            <text x={180} y={146} textAnchor="middle" fontSize={18} fontWeight={800} fill="#7A4658" fontFamily="'Nunito', sans-serif">{overallHarmonyPct}%</text>
-            <text x={180} y={161} textAnchor="middle" fontSize={7.5} fontWeight={700} letterSpacing=".04em" fill="#57423d" fontFamily="'Nunito', sans-serif">{l("EQUILÍBRIO", "BALANCE")}</text>
-            {harmonyDimensions.map((dimension, index) => {
-              const point = toPoint(harmonyAngles[index], 82 * Math.max(dimension.valor, 0.04));
-              return (
-                <circle key={dimension.label} cx={point.x} cy={point.y} r={5.5} fill={dimension.cor} stroke="#ffffff" strokeWidth={2} />
-              );
-            })}
-            {/* rótulos: nome numa linha, % na outra, ancorados para fora */}
-            {harmonyDimensions.map((dimension, index) => {
-              const angle = harmonyAngles[index];
-              const point = toPoint(angle, 106);
-              const cos = Math.cos(angle);
-              const anchor = cos > 0.35 ? "start" : cos < -0.35 ? "end" : "middle";
-              const x = point.x + (anchor === "start" ? 4 : anchor === "end" ? -4 : 0);
-              return (
-                <g key={`${dimension.label}-label`} fontFamily="'Nunito', sans-serif">
-                  <text x={x} y={point.y - 3} textAnchor={anchor} fontSize={13} fontWeight={700} fill="#1d1b1a">
-                    {dimension.label}
-                  </text>
-                  <text x={x} y={point.y + 14} textAnchor={anchor} fontSize={12.5} fontWeight={800} fill={dimension.ink}>
-                    {dimension.noData ? l("sem dados", "no data") : `${Math.round(dimension.valor * 100)}%`}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-
-          <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "8px 20px", marginTop: 10 }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 700, color: "#57423d" }}>
-              <span aria-hidden="true" style={{ width: 18, borderTop: "2.5px solid #C98A9B", borderRadius: 999 }} />
-              {l("Atual", "Current")}
-            </span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 700, color: "#57423d" }}>
-              <span aria-hidden="true" style={{ width: 18, borderTop: "2px dashed #fdb2bf" }} />
-              {l("Base (50%)", "Baseline (50%)")}
-            </span>
-          </div>
-          <p style={{ margin: "10px 0 0", fontSize: 12.5, lineHeight: 1.55, color: "#57423d", textAlign: "center" }}>
-            {t("insights.comparisonBase")} · {t("insights.overallBalance")}: <strong style={{ color: "#7A4658" }}>{overallHarmonyPct}%</strong>
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate("/goals")}
-            style={{
-              display: "block", width: "100%", minHeight: 48, marginTop: 14,
-              border: "1.5px solid #b9dcc4", borderRadius: 999, cursor: "pointer",
-              background: "#d8f0df", color: "#7A4658",
-              fontSize: 14, fontWeight: 800, fontFamily: "'Nunito', sans-serif",
-            }}
-          >
-            {l("Ver detalhes das metas →", "See goal details →")}
-          </button>
-        </section>
-
-        <h2 style={{ margin: "20px 0 12px", fontSize: 18, fontWeight: 800, color: "#1d1b1a", fontFamily: "'Nunito', sans-serif" }}>{t("insights.correlatedDimensions")}</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 14 }}>
-          {harmonyDimensions.map((dimension) => (
-            <div
-              key={dimension.label}
-              style={{ background: "#ffffff", border: "1px solid #f2edeb", borderRadius: 18, padding: "14px", boxShadow: "0 6px 18px rgba(87,66,61,.05)", minWidth: 0 }}
-            >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <span style={{ fontSize: 13.5, fontWeight: 700, color: "#1d1b1a", overflowWrap: "anywhere" }}>{dimension.emoji} {dimension.label}</span>
-                <span style={{ flexShrink: 0, borderRadius: 999, background: dimension.soft, color: dimension.ink, fontSize: 13, fontWeight: 800, padding: "4px 10px", fontVariantNumeric: "tabular-nums" }}>
-                  {dimension.noData ? "—" : `${Math.round(dimension.valor * 100)}%`}
-                </span>
-              </div>
-              <div style={{ height: 7, borderRadius: 999, background: "#f2edeb", overflow: "hidden", marginTop: 12 }} aria-hidden="true">
-                <div style={{ width: `${Math.min(100, Math.max(0, dimension.valor * 100))}%`, height: "100%", borderRadius: 999, background: dimension.cor, transition: "width .5s ease" }} />
-              </div>
-              {dimension.noData && (
-                <span style={{ display: "block", marginTop: 8, fontSize: 11.5, lineHeight: 1.45, fontWeight: 600, color: "#57423d" }}>{t("insights.moreCheckins")}</span>
-              )}
-            </div>
-          ))}
-        </div>
-        </>)}
 
         {/* ── Correlações ─────────────────────────────────────── */}
         {insightTab === "padroes" && (() => {

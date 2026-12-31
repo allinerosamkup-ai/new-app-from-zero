@@ -111,7 +111,7 @@ const CheckinOperationSchema = z.object({
     clarityScore: z.number().int().min(1).max(10).nullable(),
     irritabilityScore: z.number().int().min(1).max(10).nullable(),
     note: z.string().trim().max(5000).nullable().optional(),
-    emotions: z.array(z.string().trim().min(1).max(100)).max(3).default([]),
+    emotions: z.array(z.string().trim().min(1).max(100)).max(30).default([]),
   }),
 });
 
@@ -129,7 +129,7 @@ const RecordCheckinOperationSchema = z.object({
     sleepScore: z.number().int().min(1).max(10).nullable().default(null),
     sleepHours: z.number().min(0).max(24).nullable().default(null),
     note: z.string().trim().max(5000).nullable().optional(),
-    emotions: z.array(z.string().trim().min(1).max(100)).max(3).default([]),
+    emotions: z.array(z.string().trim().min(1).max(100)).max(30).default([]),
     factors: z.array(z.string().trim().min(1).max(100)).max(12).default([]),
     source: CheckinSourceSchema,
     sourceMessageId: z.string().trim().min(1).max(200).nullable().default(null),

@@ -31,6 +31,11 @@ const ObjectiveSubgoalInputSchema = z.object({
   status: z.enum(['pending', 'done', 'rejected', 'deferred']).optional(),
   rejectedAt: z.string().datetime().nullable().optional(),
   deferredAt: z.string().datetime().nullable().optional(),
+  // Passo de escolha (Jornada/centro): sem estes campos o schema estrito da
+  // criação rejeitava o payload inteiro e o objetivo nunca nascia (31/12).
+  stepKind: z.enum(['action', 'choice']).optional(),
+  options: z.array(z.string().trim().min(1).max(200)).max(8).optional(),
+  chosenOption: z.string().trim().min(1).max(200).nullable().optional(),
 });
 
 export const ObjectiveSubgoalSchema = z.object({
@@ -60,6 +65,9 @@ export const ObjectiveSubgoalSchema = z.object({
   status: z.enum(['pending', 'done', 'rejected', 'deferred']).optional(),
   rejectedAt: z.string().nullable().optional(),
   deferredAt: z.string().nullable().optional(),
+  stepKind: z.enum(['action', 'choice']).optional(),
+  options: z.array(z.string()).optional(),
+  chosenOption: z.string().nullable().optional(),
 });
 
 export type ObjectiveSubgoalInput = z.input<typeof ObjectiveSubgoalInputSchema>;
@@ -123,6 +131,9 @@ export function normalizeObjectiveSubgoals(subgoals: unknown): ObjectiveSubgoal[
       if (subgoal.status !== undefined) normalized.status = subgoal.status;
       if (subgoal.rejectedAt !== undefined) normalized.rejectedAt = subgoal.rejectedAt;
       if (subgoal.deferredAt !== undefined) normalized.deferredAt = subgoal.deferredAt;
+      if (subgoal.stepKind !== undefined) normalized.stepKind = subgoal.stepKind;
+      if (subgoal.options !== undefined) normalized.options = subgoal.options;
+      if (subgoal.chosenOption !== undefined) normalized.chosenOption = subgoal.chosenOption;
       return ObjectiveSubgoalSchema.parse(normalized);
     })
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));

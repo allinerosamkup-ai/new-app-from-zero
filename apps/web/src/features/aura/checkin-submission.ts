@@ -58,6 +58,9 @@ export function buildCheckinSubmission({ localDate, checkinSlot, checkinPurpose 
         ? { sleepScore: { provenance: "reported" as const, confidence: 1, evidence: ["screen:sleep"] } }
         : {}),
       ...(Object.keys(dayPlan).length > 0 ? { dayPlan } : {}),
+      // O que a tela coletou (mente, áreas, intenção, modo) vai junto:
+      // antes era montado na página e descartado aqui, em silêncio.
+      ...(entry.signalMetadata ?? {}),
     },
     ...(note ? { note } : {}),
     factors: entry.factors,

@@ -494,7 +494,8 @@ export function CheckinPage() {
   );
   const [humor, setHumor] = useState<number | null>(suggestion?.humor ?? null);
   const [energia, setEnergia] = useState<number | null>(suggestion?.energia ?? null);
-  const [mindState, setMindState] = useState<CheckinMindState | null>(null);
+  const [mindStates, setMindStates] = useState<CheckinMindState[]>([]);
+  const mindState = mindStates[0] ?? null;
   const presenceState: PresenceState | null = presenceStateForMindState(mindState);
   const [dailyIntention, setDailyIntention] = useState<string>(() =>
     getSavedDailyIntention(dayContext.localDate, state.checkinHistory ?? []),
@@ -713,6 +714,7 @@ export function CheckinPage() {
       const signalMetadata: Record<string, unknown> = {
         ...(presenceState ? { presenceState } : {}),
         ...(mindState ? { mindState } : {}),
+        ...(mindStates.length > 0 ? { mindStates } : {}),
         ...(influenceAreas.length > 0 ? { influenceAreas } : {}),
         ...(cleanIntention ? { dailyIntention: cleanIntention } : {}),
         checkinMode: mode,
@@ -995,8 +997,8 @@ export function CheckinPage() {
               <ChoiceButton
                 key={choice.id}
                 variant="card"
-                active={mindState === choice.id}
-                onClick={() => setMindState(mindState === choice.id ? null : choice.id)}
+                active={mindStates.includes(choice.id)}
+                onClick={() => setMindStates((current) => current.includes(choice.id) ? current.filter((id) => id !== choice.id) : [...current, choice.id])}
               >
                 {l(choice.pt, choice.en)}
               </ChoiceButton>

@@ -213,7 +213,7 @@ export class CheckinUnderstandingService {
       idempotencyKey: input.idempotencyKey ?? null,
       rawText: message || null,
       note: message || null,
-      emotions: emotions.slice(0, 3),
+      emotions, // sem teto: múltipla seleção é da usuária
       factors: candidateStrings(candidate, 'factors', CANONICAL_FACTORS, 12),
       mood,
       energy,

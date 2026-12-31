@@ -5827,6 +5827,9 @@ app.get('/api/journal/sessions', requireAuth, async (req: Request, res: Response
         effortSize: z.enum(['small', 'medium', 'large']).optional(),
         aiGenerated: z.boolean().optional().default(true),
         basedOn: z.enum(['stated', 'inferred']).optional(),
+        stepKind: z.enum(['action', 'choice']).optional(),
+        options: z.array(z.string().trim().min(1).max(200)).max(8).optional(),
+        chosenOption: z.string().trim().min(1).max(200).nullable().optional(),
       }).strict()).max(30).optional().default([]),
       notes: z.array(ObjectiveNoteSchema).max(40).optional(),
     }).strict();
@@ -5933,6 +5936,9 @@ app.get('/api/journal/sessions', requireAuth, async (req: Request, res: Response
           effortSize: z.enum(['small', 'medium', 'large']).optional(),
           aiGenerated: z.boolean().optional().default(true),
           basedOn: z.enum(['stated', 'inferred']).optional(),
+          stepKind: z.enum(['action', 'choice']).optional(),
+          options: z.array(z.string().trim().min(1).max(200)).max(8).optional(),
+          chosenOption: z.string().trim().min(1).max(200).nullable().optional(),
         }).strict()).min(1).max(30),
       }).parse(req.body ?? {});
       const objective = await prisma.objective.findFirst({ where: { id: req.params.id, userId, archived: false } });

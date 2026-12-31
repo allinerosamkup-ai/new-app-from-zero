@@ -68,6 +68,12 @@ export const CheckinSignalMetadataSchema = z.object({
   surface: z.enum(['journal', 'aura', 'screen']).optional(),
   /** Estado da mente do passo 2 do check-in (tela Stitch) e áreas do passo 3. */
   mindState: z.enum(['mente_clara', 'presente', 'acelerada', 'dispersa', 'tranquila', 'sobrecarregada']).optional(),
+  // Múltipla seleção também na mente (31/12/2026): mindState segue como o
+  // primeiro marcado, para leitores antigos; a lista inteira vai aqui.
+  mindStates: z.array(z.enum(['mente_clara', 'presente', 'acelerada', 'dispersa', 'tranquila', 'sobrecarregada'])).max(6).optional(),
+  presenceState: z.enum(['past', 'present', 'future']).optional(),
+  dailyIntention: z.string().trim().min(1).max(180).optional(),
+  checkinMode: z.enum(['express', 'full']).optional(),
   influenceAreas: z.array(z.string().trim().min(1).max(60)).max(10).optional(),
 }).strict();
 
@@ -82,7 +88,7 @@ export const CheckinDraftSchema = z.object({
   idempotencyKey: z.string().trim().min(8).max(300).nullable(),
   rawText: z.string().trim().min(1).max(30_000).nullable(),
   note: z.string().trim().min(1).max(5_000).nullable(),
-  emotions: z.array(z.string().trim().min(1).max(100)).max(3).default([]),
+  emotions: z.array(z.string().trim().min(1).max(100)).max(30).default([]),
   factors: z.array(z.string().trim().min(1).max(100)).max(12).default([]),
   mood: CheckinSignalSchema,
   energy: CheckinSignalSchema,

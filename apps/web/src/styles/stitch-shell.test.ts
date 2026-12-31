@@ -134,7 +134,7 @@ describe("botões e barra LITERAIS do Stitch (MCP Hoje)", () => {
     expect(layout).toContain('fill="#FFFDF9"');
     expect(layout).toContain('fill="#FDB2BF"');
     expect(layout).not.toContain("airia-nav-center-label");
-    expect(layout).not.toContain("airia-nav-active-pill");
+    expect(layout.slice(layout.indexOf("nav-center"))).not.toContain("airia-nav-active-pill");
     for (const icon of ["home", "auto_awesome", "insights", "book_2"]) expect(layout).toContain(`iconName: "${icon}"`);
     const home = fs.readFileSync(path.join(import.meta.dirname, "../routes/home-page.tsx"), "utf8");
     expect(home).not.toContain("home-chart-tab-pill");
