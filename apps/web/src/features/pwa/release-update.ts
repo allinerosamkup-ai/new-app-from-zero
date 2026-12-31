@@ -91,3 +91,26 @@ export function planForceUpdateAttempt(
   if (previous.count >= FORCE_UPDATE_MAX_ATTEMPTS) return null;
   return { release: served, at: now, count: previous.count + 1 };
 }
+
+/**
+ * O domínio canônico é www.airia.pro. O app instalado antigo abre em
+ * airia.pro (sem www), onde o service worker velho serve a casca em cache
+ * e o redirect do servidor nunca é visto — tela bege vazia quando os
+ * chunks daquela casca já não existem. A saída é migrar: SW do apex se
+ * aposenta e leva a cliente para o www, mesma rota.
+ */
+export function isApexHost(hostname: string): boolean {
+  return hostname.trim().toLowerCase() === "airia.pro";
+}
+
+export function canonicalWwwUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (!isApexHost(parsed.hostname)) return null;
+    parsed.hostname = "www.airia.pro";
+    parsed.searchParams.delete(AIRIA_RELEASE_QUERY_PARAM);
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}

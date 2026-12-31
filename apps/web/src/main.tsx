@@ -153,6 +153,7 @@ if (import.meta.env.PROD && typeof window !== "undefined" && "serviceWorker" in 
     });
 }
 
+document.documentElement.dataset.airiaBooted = "1";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ErrorBoundary>

@@ -91,6 +91,59 @@
         }
       })();
     </script>
+        <script>
+      // Vigia de abertura, sem depender do bundle: se o JS principal não
+      // subir (chunk velho apagado do deploy, cache/SW preso), a tela não
+      // fica bege vazia para sempre. No apex (sem www) sai direto para o
+      // canônico; no www, limpa cache/SW e recarrega uma vez, depois
+      // mostra um botão de abrir. O main.tsx marca data-airia-booted.
+      (function () {
+        if (window.location.hostname === "airia.pro") {
+          window.location.replace(
+            "https://www.airia.pro" + window.location.pathname +
+            window.location.search + window.location.hash
+          );
+          return;
+        }
+        window.setTimeout(function () {
+          if (document.documentElement.dataset.airiaBooted) return;
+          var KEY = "airia-boot-watchdog";
+          var tries = 0;
+          try { tries = Number(window.sessionStorage.getItem(KEY) || 0); } catch (e) {}
+          if (tries >= 1) {
+            var root = document.getElementById("root");
+            if (root) {
+              root.innerHTML =
+                '<div style="min-height:100vh;background:#FEF8F6;font-family:Nunito,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px">' +
+                '<div style="max-width:360px;width:100%;padding:32px 24px;text-align:center;border-radius:24px;background:#fff">' +
+                '<p style="font-size:17px;font-weight:700;margin:0 0 8px">Atualizando o Airia\u2026</p>' +
+                '<p style="font-size:13px;color:#666;line-height:1.5;margin:0">Uma vers\u00e3o nova chegou.</p>' +
+                '<a href="https://www.airia.pro/home" style="display:block;background:#C98A9B;color:#fff;text-decoration:none;width:100%;box-sizing:border-box;padding:16px 24px;border-radius:9999px;font-weight:800;font-size:15px;margin-top:16px">Abrir o Airia</a>' +
+                "</div></div>";
+            }
+            return;
+          }
+          try { window.sessionStorage.setItem(KEY, String(tries + 1)); } catch (e) {}
+          var reload = function () {
+            var url = new URL(window.location.href);
+            url.searchParams.set("__airia_boot", String(Date.now()));
+            window.location.replace(url.href);
+          };
+          var clearCaches = ("caches" in window)
+            ? window.caches.keys().then(function (names) {
+                return Promise.all(names.map(function (n) { return window.caches.delete(n); }));
+              })
+            : Promise.resolve();
+          clearCaches.then(function () {
+            if ("serviceWorker" in navigator) {
+              return navigator.serviceWorker.getRegistration().then(function (reg) {
+                return reg ? reg.unregister() : undefined;
+              });
+            }
+          }).then(reload, reload);
+        }, 9000);
+      })();
+    </script>
     <div id="root"></div>
     <noscript>
       <nav style="text-align:center;padding:24px;font-family:sans-serif;font-size:14px;color:#666">

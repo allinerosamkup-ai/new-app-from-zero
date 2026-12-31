@@ -59,7 +59,7 @@ export default defineConfig({
       // O SW navega clientes antigos para a release exata. O modo automático
       // também recarregaria no evento activated e poderia disputar essa navegação.
       registerType: 'prompt',
-      includeAssets: ['icons/icon.svg', 'mascot/phases/airia-orbital-stable@640.webp'],
+      includeAssets: ['mascot/phases/airia-orbital-stable@640.webp'],
       manifest: {
         id: '/',
         name: 'Airia — Manifestação pelo seu estado',
@@ -133,12 +133,12 @@ export default defineConfig({
         // 1,9MB de uma vez na primeira abertura.
         manifestTransforms: [
           (entries: Array<{ url: string; revision?: string | null; size?: number }>) => ({
-            manifest: entries.filter((e) =>
+            manifest: [...new Map(entries.filter((e) =>
               e.url === 'index.html' ||
-              /assets\/(main|vendor-framework|vendor-supabase)-/.test(e.url) ||
+              /assets\/(main|vendor-framework|vendor-supabase|vendor-shared)-/.test(e.url) ||
               e.url.endsWith('.css') ||
               e.url.startsWith('icons/'),
-            ),
+            ).map((e) => [e.url, e] as const)).values()],
             warnings: [],
           }),
         ],

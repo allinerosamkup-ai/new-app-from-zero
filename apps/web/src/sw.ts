@@ -8,7 +8,7 @@ import {
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
-import { navigateClientsToRelease } from './features/pwa/release-update';
+import { canonicalWwwUrl, isApexHost, navigateClientsToRelease } from './features/pwa/release-update';
 import { FEATURES, FEATURE_FALLBACK_ROUTE } from './config/features';
 
 declare const self: ServiceWorkerGlobalScope;
@@ -25,11 +25,22 @@ type AiriaNotificationData = {
 
 self.skipWaiting();
 clientsClaim();
-cleanupOutdatedCaches();
-precacheAndRoute(self.__WB_MANIFEST);
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), {
-  denylist: [/^\/api\//, /^\/release\.json$/, /^\/sw\.js$/],
-}));
+
+// Apex (airia.pro sem www) não é mais casa do app: o canônico é o www.
+// SW antigo instalado nessa origem servia a casca em cache, o redirect do
+// servidor nunca era visto e, com os chunks daquela casca já apagados do
+// deploy novo, a abertura caía numa tela bege vazia. Aqui o SW do apex se
+// aposenta: não precacheia, não intercepta navegação, apaga os caches,
+// desregistra e leva as clientes abertas para o www na mesma rota.
+const isApex = isApexHost(self.location.hostname);
+
+if (!isApex) {
+  cleanupOutdatedCaches();
+  precacheAndRoute(self.__WB_MANIFEST);
+  registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), {
+    denylist: [/^\/api\//, /^\/release\.json$/, /^\/sw\.js$/],
+  }));
+}
 
 /**
  * Mascote: cache depois de exibido, nunca no precache.
@@ -40,7 +51,7 @@ registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), {
  * na instalação. A imagem é decorativa: falhar offline antes do primeiro acesso
  * não esconde informação, porque o nome da fase está sempre em texto.
  */
-registerRoute(
+if (!isApex) registerRoute(
   ({ url }) => url.pathname.startsWith('/mascot/phases/'),
   new CacheFirst({
     cacheName: 'airia-mascot-v1',
@@ -54,6 +65,22 @@ self.addEventListener('install', () => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
+    if (isApex) {
+      const names = await caches.keys();
+      await Promise.all(names.map((name) => caches.delete(name)));
+      await self.registration.unregister().catch(() => undefined);
+      const clients = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      }) as WindowClient[];
+      await Promise.allSettled(
+        clients.map((client) => {
+          const target = canonicalWwwUrl(client.url);
+          return target ? client.navigate(target) : Promise.resolve();
+        }),
+      );
+      return;
+    }
     // Limpa TODOS os caches antigos, mantendo só o precache desta release
     // e o cache do mascote. Sem isso, CSS/JS de releases anteriores
     // sobrevivem e a barra antiga volta.

@@ -191,3 +191,36 @@ describe("planForceUpdateAttempt", () => {
     expect(mainSource).toContain("visibilitychange");
   });
 });
+
+describe("migração do apex para o www (tela bege vazia)", () => {
+  it("reconhece o apex e monta a URL canônica na mesma rota", async () => {
+    const { canonicalWwwUrl, isApexHost } = await import("./release-update");
+    expect(isApexHost("airia.pro")).toBe(true);
+    expect(isApexHost("www.airia.pro")).toBe(false);
+    expect(canonicalWwwUrl("https://airia.pro/home?__airia_release=r1#x")).toBe(
+      "https://www.airia.pro/home#x",
+    );
+    expect(canonicalWwwUrl("https://www.airia.pro/home")).toBeNull();
+    expect(canonicalWwwUrl("não é url")).toBeNull();
+  });
+
+  it("SW do apex se aposenta e vigia de abertura não depende do bundle", () => {
+    const swSource = readFileSync(resolve(process.cwd(), "src/sw.ts"), "utf8");
+    expect(swSource).toContain("isApexHost(self.location.hostname)");
+    expect(swSource).toContain("self.registration.unregister()");
+    expect(swSource).toContain("canonicalWwwUrl(client.url)");
+
+    const indexSource = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
+    expect(indexSource).toContain("airia-boot-watchdog");
+    expect(indexSource).toContain('window.location.hostname === "airia.pro"');
+    expect(indexSource).toContain("data-airia-booted");
+
+    const mainSource = readFileSync(resolve(process.cwd(), "src/main.tsx"), "utf8");
+    expect(mainSource).toContain("dataset.airiaBooted");
+
+    // Casca completa no precache: sem o vendor-shared o shell não abre
+    // consistente a partir do cache.
+    const viteSource = readFileSync(resolve(process.cwd(), "vite.config.ts"), "utf8");
+    expect(viteSource).toContain("vendor-shared");
+  });
+});
