@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Compass } from "lucide-react";
+import { Check, Compass, Lock } from "lucide-react";
 import { api } from "../lib/api";
 import { useLocalizedCopy } from "../i18n";
 import { tapHaptic } from "../utils/haptics";
@@ -31,6 +31,16 @@ export function JornadaOptionalCard({ onCreated }: { onCreated?: () => void | Pr
   if (!data?.steps?.length) return null;
   const current = data.steps.find((s) => s.n === data.currentStep) ?? data.steps[0];
   const doneCount = data.completed?.length ?? 0;
+
+  async function completeStep() {
+    if (busy) return;
+    tapHaptic(); setBusy(true); setError(false);
+    try {
+      const next = await api.post(`/jornada/${current.n}/complete`, {}) as JornadaData;
+      setData((d) => d ? { ...d, currentStep: next.currentStep ?? d.currentStep, completed: next.completed ?? d.completed } : d);
+      setDone(false);
+    } catch { setError(true); } finally { setBusy(false); }
+  }
 
   async function createObjective() {
     if (busy || done) return;
@@ -72,9 +82,45 @@ export function JornadaOptionalCard({ onCreated }: { onCreated?: () => void | Pr
           </p>
         </div>
       </div>
+      {/* Trilha gamificada: libera um por um — feito ✓, atual aberto,
+          próximos com cadeadinho até concluir o anterior. */}
+      <div aria-label={l("Passos da jornada", "Journey steps")} style={{ marginTop: 14 }}>
+        <div aria-hidden="true" style={{ height: 8, borderRadius: 999, background: "#f1e6e2", overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${Math.round((doneCount / data.steps.length) * 100)}%`, borderRadius: 999, background: "#C98A9B", transition: "width 520ms cubic-bezier(.22,1,.36,1)" }} />
+        </div>
+        <ol style={{ listStyle: "none", margin: "10px 0 0", padding: 0, display: "grid", gap: 6 }}>
+          {data.steps.map((step) => {
+            const isDone = data.completed?.includes(step.n);
+            const isCurrent = step.n === current.n && !isDone;
+            const locked = !isDone && !isCurrent;
+            return (
+              <li key={step.n} aria-current={isCurrent ? "step" : undefined}
+                style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 14,
+                  background: isCurrent ? "#F7E3EA" : isDone ? "#eef7f0" : "#faf6f4",
+                  border: isCurrent ? "1.5px solid #C98A9B" : "1px solid transparent",
+                  opacity: locked ? .62 : 1 }}>
+                <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
+                  background: isDone ? "#7fb08c" : isCurrent ? "#C98A9B" : "#e8dedb", color: "#fff", fontSize: 12, fontWeight: 900 }}>
+                  {isDone ? <Check size={15} /> : locked ? <Lock size={13} /> : step.n}
+                </span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: isCurrent ? 800 : 600, color: "#3d2f2b" }}>
+                  {step.titulo}
+                </span>
+                <span style={{ fontSize: 11, fontWeight: 800, color: isDone ? "#4c7a5a" : isCurrent ? "#C98A9B" : "#9a8a86", whiteSpace: "nowrap" }}>
+                  {isDone ? l("Feito", "Done") : isCurrent ? l("Aberto agora", "Open now") : l("Bloqueado", "Locked")}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
       <button type="button" onClick={() => void createObjective()} disabled={busy || done}
         style={{ width: "100%", minHeight: 52, marginTop: 14, border: 0, borderRadius: 999, cursor: busy || done ? "default" : "pointer", background: "#C98A9B", color: "#fff", fontSize: 15, fontWeight: 800, fontFamily: "'Nunito', sans-serif", opacity: busy ? .65 : 1 }}>
         {done ? l("Objetivo criado ✓", "Goal created ✓") : busy ? l("Criando objetivo…", "Creating goal…") : l("Criar objetivo deste passo", "Create this step's goal")}
+      </button>
+      <button type="button" onClick={() => void completeStep()} disabled={busy}
+        style={{ width: "100%", minHeight: 46, marginTop: 8, border: "1.5px solid #C98A9B", borderRadius: 999, cursor: busy ? "default" : "pointer", background: "#fff", color: "#7A4658", fontSize: 14, fontWeight: 800, fontFamily: "'Nunito', sans-serif" }}>
+        {l("Concluir este passo e liberar o próximo", "Complete this step and unlock the next")}
       </button>
       {error && <p role="alert" style={{ margin: "10px 0 0", fontSize: 13, color: "#a24b43" }}>{l("Não consegui criar agora. Tente de novo em instantes.", "I couldn't create it right now. Try again in a moment.")}</p>}
     </section>

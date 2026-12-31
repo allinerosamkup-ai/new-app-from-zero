@@ -14,6 +14,13 @@ describe("Jornada Consigo Mesmo opcional", () => {
     expect(read("../routes/journal-page.tsx")).toContain("<JornadaOptionalCard />");
     expect(read("../routes/objectives-workspace/objectives-workspace-page.tsx")).toContain("JornadaOptionalCard onCreated={refreshObjectives}");
   });
+  it("trilha gamificada libera um por um com cadeadinho", () => {
+    const card = read("./JornadaOptionalCard.tsx");
+    expect(card).toContain("Lock");
+    expect(card).toContain("Bloqueado");
+    expect(card).toContain("Aberto agora");
+    expect(card).toContain("/complete");
+  });
   it("apertar cria o objetivo do passo diretamente", () => {
     const card = read("./JornadaOptionalCard.tsx");
     expect(card).toContain('api.post("/objectives", payload)');

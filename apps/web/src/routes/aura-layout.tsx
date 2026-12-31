@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { motion } from "framer-motion";
 // Aura Layout v2 — bottom nav (valor + camadas) + Phase Transition Alert + Follow-up Card
 import { Outlet, Navigate, useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState, type CSSProperties, } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useAuraStore } from "../features/aura/store";
@@ -20,7 +20,6 @@ import { FEATURES } from "../config/features";
 import { useLocalizedCopy } from "../i18n";
 import { getMoodPhaseTheme, toMoodPhaseCssVars } from "../utils/mood-phase-theme";
 import { QuickObjectiveSheet } from "../components/airia/QuickObjectiveSheet";
-import { blurFade, blurFadeTransition } from "../lib/motion-tokens";
 import "../styles/aura.css";
 import "../styles/editorial.css";
 import "../styles/stitch-shell.css";
@@ -179,18 +178,34 @@ export function AuraLayout() {
   // foram removidas; o que está no JSX é o que renderiza, sem desencontro
   // JS/CSS de cache. Só a transição de cor por fase segue sendo do Airia.
   const navTapRef = useRef<{ route: string; at: number }>({ route: "", at: 0 });
+  // Resposta visual IMEDIATA no toque (31/12/2026: delay, não dava pra
+  // saber se respondeu): a pílula e a cor mudam no pointerdown, antes de
+  // a página nova montar; barra de progresso no topo até a rota trocar.
+  const [pendingRoute, setPendingRoute] = useState<string | null>(null);
+  useEffect(() => { setPendingRoute(null); }, [location.pathname]);
   function goNav(route: string) {
+    if (route === location.pathname) { setPendingRoute(null); return; }
     const now = Date.now();
     if (navTapRef.current.route === route && now - navTapRef.current.at < 600) return;
     navTapRef.current = { route, at: now };
     tapHaptic();
-    navigate(route);
+    setPendingRoute(route);
+    // Pinta o feedback primeiro, navega no frame seguinte em transição:
+    // a página pesada não bloqueia o toque nem apaga a resposta visual.
+    requestAnimationFrame(() => {
+      startTransition(() => { navigate(route); });
+    });
+    // Só em último caso (router morto) recarrega — 350ms disparava reload
+    // completo no meio da troca e era o delay enorme que ela sentia.
     window.setTimeout(() => {
-      if (window.location.pathname !== route) window.location.assign(route);
-    }, 350);
+      if (window.location.pathname !== route && navTapRef.current.route === route) {
+        window.location.assign(route);
+      }
+    }, 2500);
   }
   function renderNavItem(item: NavItem) {
-    const isActive = location.pathname === item.route;
+    const isActive = (pendingRoute ?? location.pathname) === item.route;
+    const isPending = pendingRoute === item.route;
     // Botão comum, sem framer-motion no caminho do toque (31/12/2026: só o
     // centro respondia no aparelho dela). A pílula ativa é CSS; o clique é
     // o clique nativo do navegador, nada intercepta.
@@ -198,9 +213,10 @@ export function AuraLayout() {
       <a
         key={item.key}
         href={item.route}
-        className={`airia-nav-item${isActive ? ' active' : ''}`}
+        className={`airia-nav-item${isActive ? ' active' : ''}${isPending ? ' pending' : ''}`}
         data-tour={`nav-${item.key}`}
         aria-current={isActive ? "page" : undefined}
+        aria-busy={isPending || undefined}
         style={{
           appearance: "none", WebkitAppearance: "none",
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
@@ -486,9 +502,9 @@ export function AuraLayout() {
         <ErrorBoundary key={location.pathname}>
           <motion.div
             key={location.pathname}
-            initial={blurFade.initial}
-            animate={blurFade.animate}
-            transition={blurFadeTransition()}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           >
             <Outlet />
           </motion.div>
@@ -511,6 +527,7 @@ export function AuraLayout() {
           borderRadius: 0, boxShadow: "none", zIndex: 2147483000, pointerEvents: "auto", touchAction: "manipulation",
         }}
       >
+        {pendingRoute && <span className="airia-nav-progress" aria-hidden="true" />}
         <div className="airia-nav-side" style={{ display: "flex", flex: "1 1 0", minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>
           {leftNavItems.map(renderNavItem)}
         </div>

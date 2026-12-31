@@ -359,3 +359,18 @@ body .stitch-primary-cta,body .btn-primary{min-height:44px!important;padding:10p
   -webkit-tap-highlight-color:transparent;cursor:pointer}
 .airia-bottom-nav a.airia-nav-item *,.airia-bottom-nav button.airia-nav-center *{
   pointer-events:none!important}
+
+/* Barra: resposta imediata (31/12/2026) — aperta no toque, pílula já no
+   destino e progresso no topo da barra até a página trocar. */
+.airia-bottom-nav a.airia-nav-item:active{transform:scale(.92)}
+.airia-bottom-nav a.airia-nav-item.pending{color:#C98A9B!important}
+.airia-bottom-nav a.airia-nav-item.pending .airia-nav-icon{animation:airia-nav-pending-pulse 600ms ease-in-out infinite}
+@keyframes airia-nav-pending-pulse{0%,100%{transform:scale(1.1)}50%{transform:scale(1.22)}}
+.airia-nav-progress{position:absolute;top:-2px;left:0;height:3px;width:40%;
+  border-radius:999px;background:#C98A9B;pointer-events:none;
+  animation:airia-nav-progress-slide 700ms ease-in-out infinite}
+@keyframes airia-nav-progress-slide{0%{left:0}50%{left:60%}100%{left:0}}
+@media (prefers-reduced-motion:reduce){
+  .airia-bottom-nav a.airia-nav-item:active{transform:none}
+  .airia-bottom-nav a.airia-nav-item.pending .airia-nav-icon,
+  .airia-nav-progress{animation:none}}

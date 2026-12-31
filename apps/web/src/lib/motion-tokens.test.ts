@@ -28,7 +28,11 @@ describe("interatividade aplicada (30/12/2026)", () => {
     const layout = readFileSync(resolve(process.cwd(), "src/routes/aura-layout.tsx"), "utf8");
     expect(layout).toContain("airia-nav-active-pill");
     expect(layout).not.toContain("layoutId=");
-    expect(layout).toContain("blurFade.initial");
+    expect(layout).not.toContain("blurFade.initial"); // blur na troca de página = delay no celular
+    expect(layout).toContain("setPendingRoute(route)"); // feedback imediato no toque
+    expect(layout).toContain("airia-nav-progress");
+    expect(layout).toContain("startTransition");
+    expect(layout).not.toContain("}, 350);"); // reload forçado no meio da troca
     const redesign = readFileSync(resolve(process.cwd(), "src/styles/redesign.css"), "utf8");
     expect(redesign).toContain("@keyframes airia-choice-pop");
     expect(redesign).toContain("@keyframes airia-check-pop");

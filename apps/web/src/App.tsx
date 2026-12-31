@@ -70,12 +70,12 @@ const preloadByPath: Record<string, Array<() => Promise<unknown>>> = {
   "/splash": [loadLoginPage],
   "/login": [loadAuraLayout, loadHomePage, loadCheckinPage, loadGoalsPage],
   "/forgot-password": [loadResetPasswordPage, loadLoginPage],
-  "/home": [loadCheckinPage, loadGoalsPage, loadJournalPage],
+  "/home": [loadCheckinPage, loadGoalsPage, loadJournalPage, loadInsightsPage],
   "/checkin": [loadCheckinResultPage, loadHomePage],
   "/checkin-result": [loadHomePage, loadGoalsPage, loadJournalPage],
-  "/journal": [loadHomePage, loadGoalsPage, loadAuraChatPage],
-  "/goals": [loadHomePage, loadCheckinPage],
-  "/insights": [loadHomePage, loadDailySummaryPage],
+  "/journal": [loadHomePage, loadGoalsPage, loadInsightsPage, loadAuraChatPage],
+  "/goals": [loadHomePage, loadJournalPage, loadInsightsPage, loadCheckinPage],
+  "/insights": [loadHomePage, loadGoalsPage, loadJournalPage, loadDailySummaryPage],
 };
 
 function preloadNextRoutes(pathname: string) {
