@@ -218,9 +218,22 @@ describe("migração do apex para o www (tela bege vazia)", () => {
     const mainSource = readFileSync(resolve(process.cwd(), "src/main.tsx"), "utf8");
     expect(mainSource).toContain("dataset.airiaBooted");
 
-    // Casca completa no precache: sem o vendor-shared o shell não abre
+    // Casca completa no precache: sem o chunk vendor o shell não abre
     // consistente a partir do cache.
     const viteSource = readFileSync(resolve(process.cwd(), "vite.config.ts"), "utf8");
-    expect(viteSource).toContain("vendor-shared");
+    expect(viteSource).toContain("/assets\\/(main|vendor)-/");
+  });
+
+  it("dependências num chunk vendor único, sem ciclo entre chunks", () => {
+    // 30/12/2026: React separado (vendor-framework) + resto
+    // (vendor-shared) gerou import circular entre os chunks;
+    // framer-motion chamou React.createContext com React undefined e
+    // o app abriu em tela bege vazia em navegador limpo.
+    const viteSource = readFileSync(resolve(process.cwd(), "vite.config.ts"), "utf8");
+    expect(viteSource).toContain('return "vendor";');
+    expect(viteSource).not.toContain('return "vendor-framework";');
+    expect(viteSource).not.toContain('return "vendor-shared";');
+    expect(viteSource).not.toContain('return "vendor-supabase";');
+    expect(viteSource).not.toContain('return "vendor-icons";');
   });
 });

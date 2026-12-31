@@ -135,7 +135,7 @@ export default defineConfig({
           (entries: Array<{ url: string; revision?: string | null; size?: number }>) => ({
             manifest: [...new Map(entries.filter((e) =>
               e.url === 'index.html' ||
-              /assets\/(main|vendor-framework|vendor-supabase|vendor-shared)-/.test(e.url) ||
+              /assets\/(main|vendor)-/.test(e.url) ||
               e.url.endsWith('.css') ||
               e.url.startsWith('icons/'),
             ).map((e) => [e.url, e] as const)).values()],
@@ -168,31 +168,18 @@ export default defineConfig({
         main: path.resolve(__dirname, 'index.html'),
       },
       output: {
+        // Um chunk vendor ÚNICO para todo node_modules. Separar React num
+        // chunk e o resto (framer-motion etc.) noutro criou ciclo entre
+        // chunks (vendor-framework importava vendor-shared e vice-versa):
+        // framer-motion chamava React.createContext na inicialização com
+        // React ainda undefined e o app abria em tela bege vazia
+        // (30/12/2026, provado em navegador limpo contra produção).
+        // Com tudo junto, ciclo entre chunks de dependência é impossível.
         manualChunks(id) {
           if (!id.includes("node_modules")) {
             return;
           }
-
-          if (
-            id.includes("react-router") ||
-            id.includes("\\react\\") ||
-            id.includes("\\react-dom\\") ||
-            id.includes("/react/") ||
-            id.includes("/react-dom/") ||
-            id.includes("scheduler")
-          ) {
-            return "vendor-framework";
-          }
-
-          if (id.includes("@supabase/") || id.includes("tslib")) {
-            return "vendor-supabase";
-          }
-
-          if (id.includes("lucide-react")) {
-            return "vendor-icons";
-          }
-
-          return "vendor-shared";
+          return "vendor";
         },
       },
     },
