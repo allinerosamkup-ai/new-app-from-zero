@@ -39,6 +39,9 @@ import { WeeklyShareCard } from "../components/WeeklyShareCard";
 import { EnergyMoodPatterns } from "../components/airia/EnergyMoodPatterns";
 import { StateReportCard } from "../components/airia/StateReportCard";
 import { resolveIntlLocale, useLocalizedCopy } from "../i18n";
+import { motion } from "framer-motion";
+import { AnimatedScore } from "../components/airia/AnimatedScore";
+import { blurFade, blurFadeTransition, staggerDelay } from "../lib/motion-tokens";
 import "../styles/aura.css";
 import "../styles/editorial.css";
 
@@ -431,8 +434,6 @@ export function InsightsPage() {
   const avgEnergiaNum = history.length > 0
     ? history.reduce((s, h) => s + h.energia, 0) / history.length
     : 0;
-  const avgHumor = history.length > 0 ? avgHumorNum.toFixed(1) : "—";
-  const avgEnergia = history.length > 0 ? avgEnergiaNum.toFixed(1) : "—";
   const totalCheckins = String(history.length);
 
   function getWeekStartIso() {
@@ -882,18 +883,18 @@ export function InsightsPage() {
         <>
         <div className="insights-stats-row">
           {[
-            { value: avgHumor, label: l("Humor", "Mood") },
-            { value: avgEnergia, label: l("Energia", "Energy") },
-            { value: totalCheckins, label: "Check-ins" },
-          ].map(({ value, label }) => (
-            <div key={label} className="insights-stat-card">
+            { value: history.length > 0 ? avgHumorNum : null, decimals: 1, label: l("Humor", "Mood") },
+            { value: history.length > 0 ? avgEnergiaNum : null, decimals: 1, label: l("Energia", "Energy") },
+            { value: Number(totalCheckins), decimals: 0, label: "Check-ins" },
+          ].map(({ value, decimals, label }, i) => (
+            <motion.div key={label} className="insights-stat-card" {...blurFade} transition={blurFadeTransition(staggerDelay(i))}>
               <span
                 className="insights-stat-accent"
                 style={{ "--stat-accent": STAT_ACCENT[label] } as React.CSSProperties}
               />
               <span className="insights-stat-label">{label}</span>
-              <span className="insights-stat-value">{value}</span>
-            </div>
+              <span className="insights-stat-value"><AnimatedScore value={value} decimals={decimals} /></span>
+            </motion.div>
           ))}
         </div>
 

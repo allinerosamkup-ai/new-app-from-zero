@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@number-flow/react": "^0.6.2",
     "@supabase/supabase-js": "^2.99.2",
     "@types/node": "^20.19.37",
     "clsx": "^2.1.1",

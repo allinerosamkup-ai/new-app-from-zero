@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { DURATION, EASE, blurFadeTransition, staggerDelay } from "./motion-tokens";
+
+describe("motion tokens", () => {
+  it("saída é mais rápida que entrada", () => {
+    expect(DURATION.exit).toBeLessThan(DURATION.enter);
+  });
+  it("curvas Bézier são válidas (x entre 0 e 1)", () => {
+    for (const curve of Object.values(EASE)) {
+      expect(curve[0]).toBeGreaterThanOrEqual(0);
+      expect(curve[0]).toBeLessThanOrEqual(1);
+      expect(curve[2]).toBeGreaterThanOrEqual(0);
+      expect(curve[2]).toBeLessThanOrEqual(1);
+    }
+  });
+  it("cascata é curta e crescente", () => {
+    expect(staggerDelay(0)).toBe(0);
+    expect(staggerDelay(2)).toBeGreaterThan(staggerDelay(1));
+    expect(staggerDelay(5)).toBeLessThan(0.3);
+    expect(blurFadeTransition(0.1).delay).toBe(0.1);
+  });
+});

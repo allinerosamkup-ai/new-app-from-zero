@@ -47,6 +47,8 @@ import {
 import { sendAiriaDecisionFeedback, useAiriaReading } from "../lib/airia-reading";
 import { SafetyProtocolCard } from "../components/aura/SafetyProtocolCard";
 import { motion } from "framer-motion";
+import { AnimatedScore } from "../components/airia/AnimatedScore";
+import { blurFade, blurFadeTransition, staggerDelay } from "../lib/motion-tokens";
 import {
   TrendingUp,
   Wind,
@@ -1185,9 +1187,13 @@ export function HomePage() {
               <span>{l("Menos de 1 minuto. A Airia ajusta o dia ao seu estado.", "Under 1 minute. Airia adjusts the day to your state.")}</span>
               {latestRecordedCheckin && (
                 <div aria-label={l("Humor, energia e frequência", "Mood, energy and frequency")} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
-                  <span style={{ padding: "8px 12px", borderRadius: 999, background: "#d8f0df", color: "#7A4658", fontSize: 14, fontWeight: 800 }}>☀️ {latestRecordedCheckin.humor}/10</span>
-                  <span style={{ padding: "8px 12px", borderRadius: 999, background: "#ffd9de", color: "#51212b", fontSize: 14, fontWeight: 800 }}>⚡ {latestRecordedCheckin.energia}/10</span>
-                  <span style={{ padding: "8px 12px", borderRadius: 999, background: "var(--phase-accent-soft)", color: "var(--phase-accent-text)", fontSize: 14, fontWeight: 800 }}>〰️ {((latestRecordedCheckin.humor + latestRecordedCheckin.energia) / 2).toFixed(1)}/10</span>
+                  {[
+                    { icon: "☀️", bg: "#d8f0df", fg: "#7A4658", node: <AnimatedScore value={latestRecordedCheckin.humor} decimals={0} suffix="/10" /> },
+                    { icon: "⚡", bg: "#ffd9de", fg: "#51212b", node: <AnimatedScore value={latestRecordedCheckin.energia} decimals={0} suffix="/10" /> },
+                    { icon: "〰️", bg: "var(--phase-accent-soft)", fg: "var(--phase-accent-text)", node: <AnimatedScore value={(latestRecordedCheckin.humor + latestRecordedCheckin.energia) / 2} decimals={1} suffix="/10" /> },
+                  ].map((chip, i) => (
+                    <motion.span key={chip.icon} {...blurFade} transition={blurFadeTransition(staggerDelay(i))} style={{ padding: "8px 12px", borderRadius: 999, background: chip.bg, color: chip.fg, fontSize: 14, fontWeight: 800 }}>{chip.icon} {chip.node}</motion.span>
+                  ))}
                 </div>
               )}
             </div>
