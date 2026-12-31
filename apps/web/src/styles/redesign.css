@@ -315,3 +315,47 @@ body .stitch-primary-cta,body .btn-primary{min-height:44px!important;padding:10p
 @media (prefers-reduced-motion:reduce){
   .airia-bottom-nav .airia-nav-center{animation:none}
 }
+
+/* Card de notas reorganizado (31/12/2026, print da Alinê): palavra
+   inteira, compacto e bonito. Classes próprias com !important porque a
+   regra global p{font-size:13px!important} esmagava selo e cortava
+   "HUMOR/ENERGIA/PASSOS" com reticências. */
+.airia-notes-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;margin-top:8px}
+.airia-notes-stat{display:flex;flex-direction:column;align-items:center;
+  text-align:center;min-width:0;background:#f5efed;border-radius:12px;
+  padding:7px 2px 6px;box-sizing:border-box}
+.airia-notes-stat-icon{display:flex;color:#a97a8b;line-height:1}
+.airia-notes-stat-label{display:block;margin-top:3px;font-size:9.5px!important;
+  line-height:1.2!important;font-weight:800;letter-spacing:.02em;
+  text-transform:uppercase;color:#57423d;white-space:nowrap}
+.airia-notes-stat-value{display:block;margin-top:1px;font-size:14px!important;
+  line-height:1.2!important;font-weight:800;color:#1d1b1a;white-space:nowrap}
+.airia-notes-freq{display:flex;align-items:center;gap:12px;margin-top:8px;
+  background:#fffdf9;border:1px solid #d8f0df;border-radius:14px;padding:9px 12px}
+.airia-notes-freq-left{flex:0 0 auto;display:flex;flex-direction:column;
+  align-items:center;text-align:center;min-width:64px}
+.airia-notes-freq-num{display:block;font-size:22px!important;line-height:1!important;
+  font-weight:800;color:#7A4658}
+.airia-notes-freq-label{display:block;margin-top:3px;font-size:9px!important;
+  line-height:1.2!important;font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;color:#C98A9B;white-space:nowrap}
+.airia-notes-freq-right{flex:1 1 auto;min-width:0;display:flex;
+  flex-direction:column;align-items:flex-start}
+.airia-notes-freq-line{display:block;font-size:11.5px!important;
+  line-height:1.35!important;color:#32302f}
+.airia-notes-freq-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.airia-notes-trend{border-radius:999px;color:#32302f;font-size:10.5px!important;
+  line-height:1.3!important;font-weight:800;padding:3px 8px;white-space:nowrap}
+.airia-notes-freq-combo{display:block;margin-top:6px;font-size:11.5px!important;
+  line-height:1.4!important;color:#57423d}
+
+/* Barra inferior definitiva (31/12/2026): acima de qualquer camada da
+   página (Diário/Padrões inclusive), toque só no link/botão — filho
+   nenhum rouba o toque. */
+.airia-bottom-nav{z-index:2147483000!important;isolation:isolate}
+.airia-bottom-nav a.airia-nav-item,.airia-bottom-nav button.airia-nav-center{
+  pointer-events:auto!important;touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent;cursor:pointer}
+.airia-bottom-nav a.airia-nav-item *,.airia-bottom-nav button.airia-nav-center *{
+  pointer-events:none!important}

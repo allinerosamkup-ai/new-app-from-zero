@@ -45,8 +45,12 @@ describe("Padrões: visual em cima, relatório escrito no final", () => {
 describe("card compacto + barra em todas as páginas", () => {
   it("card visual é compacto e decimal sai com vírgula em pt", () => {
     expect(card).toContain('padding: variant === "visual" ? "10px 12px"');
-    expect(card).toContain('padding: "6px 8px"');
-    expect(card).toContain('padding: "8px 10px"');
+    expect(card).toContain("airia-notes-stat");
+    expect(card).toContain("airia-notes-freq");
+    expect(card).not.toContain("textOverflow");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/redesign.css"), "utf8");
+    expect(css).toContain(".airia-notes-stat-label");
+    expect(css).toContain("font-size:9.5px!important");
     expect(card).toContain('text.replace(".", ",")');
   });
 
@@ -55,7 +59,9 @@ describe("card compacto + barra em todas as páginas", () => {
     expect(layout).toContain("createPortal(");
     expect(layout).toContain(", document.body)}");
     expect(layout).toContain("href={item.route}");
-    expect(layout).toContain("window.location.assign(item.route)");
+    expect(layout).toContain("window.location.assign(route)");
+    expect(layout).toContain("onPointerDown");
+    expect(layout).toContain("2147483000");
     expect(layout).not.toContain("<motion.button");
   });
 });

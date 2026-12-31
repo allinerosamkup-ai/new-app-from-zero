@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { motion } from "framer-motion";
 // Aura Layout v2 — bottom nav (valor + camadas) + Phase Transition Alert + Follow-up Card
 import { Outlet, Navigate, useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useMemo, useState, type CSSProperties, } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useAuraStore } from "../features/aura/store";
@@ -178,6 +178,17 @@ export function AuraLayout() {
   // Folha externa não manda mais aqui — regras conflitantes das três folhas
   // foram removidas; o que está no JSX é o que renderiza, sem desencontro
   // JS/CSS de cache. Só a transição de cor por fase segue sendo do Airia.
+  const navTapRef = useRef<{ route: string; at: number }>({ route: "", at: 0 });
+  function goNav(route: string) {
+    const now = Date.now();
+    if (navTapRef.current.route === route && now - navTapRef.current.at < 600) return;
+    navTapRef.current = { route, at: now };
+    tapHaptic();
+    navigate(route);
+    window.setTimeout(() => {
+      if (window.location.pathname !== route) window.location.assign(route);
+    }, 350);
+  }
   function renderNavItem(item: NavItem) {
     const isActive = location.pathname === item.route;
     // Botão comum, sem framer-motion no caminho do toque (31/12/2026: só o
@@ -200,16 +211,16 @@ export function AuraLayout() {
           color: isActive ? "#C98A9B" : "#5c665e",
           fontFamily: "'Nunito', sans-serif",
         }}
+        onPointerDown={(event) => {
+          // Definitivo (31/12/2026: Diário/Padrões não respondiam):
+          // navega já no toque (pointerdown), sem depender do click;
+          // se o router não trocar, o navegador assume a rota.
+          if (event.button !== undefined && event.button !== 0) return;
+          goNav(item.route);
+        }}
         onClick={(event) => {
-          // Link real + navegação SPA; se o router não trocar de rota
-          // (31/12/2026: da Home ia, de Padrões/Objetivos não), o
-          // navegador assume e vai para a rota de verdade.
           event.preventDefault();
-          tapHaptic();
-          navigate(item.route);
-          window.setTimeout(() => {
-            if (window.location.pathname !== item.route) window.location.assign(item.route);
-          }, 450);
+          goNav(item.route);
         }}
       >
         {isActive && <span className="airia-nav-active-pill" aria-hidden="true" />}
@@ -497,7 +508,7 @@ export function AuraLayout() {
           boxSizing: "border-box",
           display: "flex", alignItems: "center", justifyContent: "space-between",
           background: "#ffffff", border: "none", borderTop: "1px solid #e7e1df",
-          borderRadius: 0, boxShadow: "none", zIndex: 999, pointerEvents: "auto", touchAction: "manipulation",
+          borderRadius: 0, boxShadow: "none", zIndex: 2147483000, pointerEvents: "auto", touchAction: "manipulation",
         }}
       >
         <div className="airia-nav-side" style={{ display: "flex", flex: "1 1 0", minWidth: 0, justifyContent: "space-around", alignItems: "center" }}>

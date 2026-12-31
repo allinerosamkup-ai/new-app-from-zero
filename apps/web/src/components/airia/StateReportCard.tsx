@@ -40,12 +40,15 @@ export function useJournalSessions(provided?: ReportJournalSession[]) {
 }
 
 function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
-  // Compacto (31/12/2026, print da Alinê): selo baixo, uma linha de
-  // rótulo + valor colado, sem altura sobrando.
+  // Reorganizado (31/12/2026, print da Alinê): palavra INTEIRA sempre —
+  // nada de "HUM...". Ícone em cima, rótulo pequeno embaixo dele e valor
+  // colado; classes próprias em redesign.css porque a regra global
+  // p{font-size:13px!important} esmagava o selo e cortava a palavra.
   return (
-    <div style={{ minWidth: 0, background: "#f5efed", borderRadius: 12, padding: "6px 8px" }}>
-      <p style={{ margin: 0, fontSize: 9.5, fontWeight: 700, color: "#57423d", textTransform: "uppercase", letterSpacing: ".03em", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}><Icon aria-hidden="true" size={12} strokeWidth={2.4} style={{ verticalAlign: "-2px" }} /> {label}</p>
-      <p style={{ margin: "1px 0 0", fontSize: 14, lineHeight: 1.2, fontWeight: 800, color: "#1d1b1a", fontFamily: FONT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</p>
+    <div className="airia-notes-stat">
+      <span className="airia-notes-stat-icon"><Icon aria-hidden="true" size={13} strokeWidth={2.4} /></span>
+      <span className="airia-notes-stat-label">{label}</span>
+      <span className="airia-notes-stat-value">{value}</span>
     </div>
   );
 }
@@ -113,7 +116,7 @@ function TrendChip({ label, direction, delta }: { label: string; direction: stri
   const arrow = direction === "subindo" ? "↑" : direction === "caindo" ? "↓" : direction === "estavel" ? "→" : "·";
   const bg = direction === "subindo" ? "#d8f0df" : direction === "caindo" ? "#ffd9de" : "#f5efed";
   return (
-    <span style={{ borderRadius: 999, background: bg, color: "#32302f", fontSize: 11, fontWeight: 800, padding: "3px 8px", whiteSpace: "nowrap" }}>
+    <span className="airia-notes-trend" style={{ background: bg }}>
       {arrow} {label}
       {delta !== null ? ` ${delta >= 0 ? "+" : ""}${delta}` : ""}
     </span>
@@ -173,7 +176,7 @@ export function StateReportCard({
       )}
 
       {showVisual && (
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 5, marginTop: 8 }}>
+      <div className="airia-notes-grid">
         <Stat icon={Smile}
           label={l("Humor", "Mood")}
           value={report.checkin.avgMood7 !== null ? `${fmt(report.checkin.avgMood7, l)}/10` : "—"}
@@ -207,28 +210,28 @@ export function StateReportCard({
       <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.5, color: "#32302f" }}>{l("Sua memória e sua voz são só suas — nada é vendido nem usado para anúncio.", "Your memory and voice are yours alone — never sold or used for ads.")}</p>
       )}
       {showVisual && (<>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8, background: "#fffdf9", border: "1px solid #d8f0df", borderRadius: 14, padding: "8px 10px" }}>
-        <div style={{ flexShrink: 0, textAlign: "center" }}>
-          <p style={{ margin: 0, fontSize: 19, lineHeight: 1, fontWeight: 800, color: "#7A4658" }}>
+      <div className="airia-notes-freq">
+        <div className="airia-notes-freq-left">
+          <span className="airia-notes-freq-num">
             {report.frequency.current !== null ? fmt(report.frequency.current, l) : "—"}
-          </p>
-          <p style={{ margin: "3px 0 0", fontSize: 9.5, fontWeight: 800, letterSpacing: ".06em", textTransform: "uppercase", color: "#C98A9B" }}>
+          </span>
+          <span className="airia-notes-freq-label">
             {l("Frequência", "Frequency")}
-          </p>
+          </span>
         </div>
-        <div style={{ minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.35, color: "#32302f" }}>
+        <div className="airia-notes-freq-right">
+          <span className="airia-notes-freq-line">
             {l("Média humor + energia · maior, melhor", "Mood + energy average · higher is better")}
             {report.frequency.avg7 !== null
               ? ` · ${l(`7 dias: ${fmt(report.frequency.avg7, l)}/10`, `7 days: ${report.frequency.avg7}/10`)}`
               : ""}
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
+          </span>
+          <div className="airia-notes-freq-chips">
             <TrendChip label={l("Humor", "Mood")} direction={report.frequency.moodDirection} delta={report.checkin.moodTrend} />
             <TrendChip label={l("Energia", "Energy")} direction={report.frequency.energyDirection} delta={report.checkin.energyTrend} />
             <TrendChip label={l("Frequência", "Frequency")} direction={report.frequency.trend === null ? "sem-base" : report.frequency.trend >= 0.3 ? "subindo" : report.frequency.trend <= -0.3 ? "caindo" : "estavel"} delta={report.frequency.trend} />
           </div>
-          <p style={{ margin: "5px 0 0", fontSize: 12, lineHeight: 1.35, color: "#57423d" }}>{report.frequency.comboLabel}</p>
+          <span className="airia-notes-freq-combo">{report.frequency.comboLabel}</span>
         </div>
       </div>
 
