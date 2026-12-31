@@ -20,3 +20,17 @@ describe("motion tokens", () => {
     expect(blurFadeTransition(0.1).delay).toBe(0.1);
   });
 });
+
+describe("interatividade aplicada (30/12/2026)", () => {
+  it("barra inferior tem pílula ativa deslizante e página entra em blur-fade", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const layout = readFileSync(resolve(process.cwd(), "src/routes/aura-layout.tsx"), "utf8");
+    expect(layout).toContain('layoutId="airia-nav-active-pill"');
+    expect(layout).toContain("blurFade.initial");
+    const redesign = readFileSync(resolve(process.cwd(), "src/styles/redesign.css"), "utf8");
+    expect(redesign).toContain("@keyframes airia-choice-pop");
+    expect(redesign).toContain("@keyframes airia-check-pop");
+    expect(redesign).toContain("prefers-reduced-motion:reduce");
+  });
+});

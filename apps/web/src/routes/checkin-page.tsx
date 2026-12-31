@@ -214,7 +214,7 @@ function ChoiceButton({ active, onClick, children, ariaLabel, variant = "pill" }
         fontFamily: "inherit",
         fontWeight: active ? 800 : 600,
         cursor: "pointer",
-        transition: "background 200ms ease, border-color 200ms ease, color 200ms ease",
+        transition: "background 200ms cubic-bezier(0.22,1,0.36,1), border-color 200ms ease, color 200ms ease, transform 140ms cubic-bezier(0.22,1,0.36,1), box-shadow 220ms ease",
       }}
     >
       {active ? "✓ " : ""}{children}
@@ -295,7 +295,7 @@ function FivePointScale({ label, value, onChange, last = false }: {
                 color: active ? "#FFFFFF" : "#57423D",
                 fontSize: 14, fontWeight: active ? 800 : 600,
                 fontFamily: "inherit", cursor: "pointer",
-                transition: "background 180ms ease, color 180ms ease, border-color 180ms ease",
+                transition: "background 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms cubic-bezier(0.22,1,0.36,1), box-shadow 220ms ease",
               }}
             >
               {point}

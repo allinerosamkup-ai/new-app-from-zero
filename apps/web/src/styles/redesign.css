@@ -251,3 +251,35 @@ body .stitch-primary-cta,body .btn-primary{min-height:44px!important;padding:10p
   border-color:#C98A9B!important;color:#4A2432!important;
   box-shadow:0 4px 14px rgba(201,138,155,.35)!important}
 .airia-onb-choice[aria-pressed="true"]::after{content:" \2713";font-weight:800}
+
+/* Interatividade (30/12/2026, bibliotecas de movimento — ideias do
+   Animate UI/Magic UI adaptadas com Motion/CSS da casa, sem lib nova):
+   seleção responde como objeto real — aperta, assenta com um pop curto e
+   o ✓ nasce; progresso desliza; foco visível. Movimento explica a
+   mudança de estado, nunca enfeita à toa. */
+@keyframes airia-choice-pop{0%{transform:scale(.96)}55%{transform:scale(1.035)}100%{transform:scale(1)}}
+@keyframes airia-check-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+.airia-choice-chip,.airia-choice-card,.airia-scale-point{
+  transition:background 200ms cubic-bezier(.22,1,.36,1),border-color 200ms ease,
+    color 200ms ease,transform 140ms cubic-bezier(.22,1,.36,1),box-shadow 220ms ease!important}
+.airia-choice-chip:active,.airia-choice-card:active,.airia-scale-point:active{transform:scale(.965)}
+.airia-choice-chip[aria-pressed="true"],.airia-choice-card[aria-pressed="true"],
+.airia-scale-point[aria-pressed="true"]{animation:airia-choice-pop 300ms cubic-bezier(.22,1,.36,1)}
+.airia-onb-choice[aria-pressed="true"]::after{display:inline-block;
+  animation:airia-check-pop 320ms cubic-bezier(.22,1,.36,1)}
+.airia-choice-chip:focus-visible,.airia-choice-card:focus-visible,
+.airia-scale-point:focus-visible,.airia-nav-item:focus-visible{
+  outline:3px solid rgba(201,138,155,.55)!important;outline-offset:2px}
+.airia-nav-item{transition:color 200ms ease}
+.progress-fill,.checkin-progress-fill,.onboarding-progress-fill,
+.harmony-progress-fill,.ow-goal-chip__fill{
+  transition:width 520ms cubic-bezier(.22,1,.36,1)}
+.ow-ring__fill{transition:stroke-dashoffset 620ms cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){
+  .airia-choice-chip,.airia-choice-card,.airia-scale-point,.airia-nav-item,
+  .progress-fill,.checkin-progress-fill,.onboarding-progress-fill,
+  .harmony-progress-fill,.ow-goal-chip__fill,.ow-ring__fill{
+    transition:none!important;animation:none!important}
+  .airia-choice-chip:active,.airia-choice-card:active,.airia-scale-point:active{transform:none}
+  .airia-onb-choice[aria-pressed="true"]::after{animation:none}
+}

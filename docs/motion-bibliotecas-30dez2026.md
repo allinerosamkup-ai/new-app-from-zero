@@ -27,3 +27,24 @@ prefers-reduced-motion, nada que pese ou brigue com o sistema visual.
 - Padrões: cards de média entram em cascata e os números rolam ao trocar
   de período/dado.
 - Teste de regressão: `motion-tokens.test.ts`.
+
+## Segunda leva — visual geral e interatividade (30/12/2026, noite)
+
+Pedido seguinte da Alinê: olhar o que mais dá para colocar de interessante.
+Sem biblioteca nova: as ideias úteis do Animate UI/Magic UI foram adaptadas
+com o Motion e o CSS que o Airia já tem (instalar os registros exigiria
+Tailwind v4 + shadcn e duplicaria o motor).
+
+- Barra inferior: pílula rosa clara desliza para o item ativo
+  (`layoutId`, mola de card), ícone cresce um respiro, rótulo engrossa;
+  mascote do centro respira de leve (3,2s) e aperta com mola.
+- Troca de tela: entrada blur-fade dos tokens (sobe 8px, desfoca→nítido),
+  no lugar do fade seco.
+- Seleção em todo o app (check-in, onboarding, escala 1–5): aperta
+  (scale .965), assenta com pop curto ao selecionar, o ✓ do onboarding
+  nasce com pop, sombra rosa entra suave, foco visível para teclado.
+- Progresso (check-in, onboarding, objetivos, anel) desliza com a curva
+  outSoft em vez de pular.
+- Tudo respeita `prefers-reduced-motion` (MotionConfig + media query).
+- dnd kit continua fora: reordenar passos só entra com persistência da
+  ordem no backend — arrastar sem guardar seria mentirinha.

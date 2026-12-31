@@ -19,6 +19,7 @@ import { FEATURES } from "../config/features";
 import { useLocalizedCopy } from "../i18n";
 import { getMoodPhaseTheme, toMoodPhaseCssVars } from "../utils/mood-phase-theme";
 import { QuickObjectiveSheet } from "../components/airia/QuickObjectiveSheet";
+import { SPRING, blurFade, blurFadeTransition } from "../lib/motion-tokens";
 import "../styles/aura.css";
 import "../styles/editorial.css";
 import "../styles/stitch-shell.css";
@@ -183,13 +184,14 @@ export function AuraLayout() {
         key={item.route}
         type="button"
         whileTap={{ scale: 0.92 }}
-        transition={{ type: "spring", stiffness: 500, damping: 28 }}
+        transition={SPRING.tap}
         className={`airia-nav-item${isActive ? ' active' : ''}`}
         data-tour={`nav-${item.key}`}
         aria-current={isActive ? "page" : undefined}
         style={{
           appearance: "none", WebkitAppearance: "none",
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+          position: "relative",
           gap: 4, flex: "1 1 0", minWidth: 56, minHeight: 56, touchAction: "manipulation", WebkitTapHighlightColor: "transparent",
           padding: 0, margin: 0, background: "transparent", border: "none",
           borderRadius: 0, boxShadow: "none", cursor: "pointer",
@@ -198,23 +200,36 @@ export function AuraLayout() {
         }}
         onClick={() => { tapHaptic(); navigate(item.route); }}
       >
-        <span
+        {isActive && (
+          <motion.span
+            layoutId="airia-nav-active-pill"
+            aria-hidden="true"
+            transition={SPRING.card}
+            style={{
+              position: "absolute", top: 4, bottom: 4, left: 4, right: 4,
+              borderRadius: 18, background: "#F7E3EA", zIndex: 0,
+            }}
+          />
+        )}
+        <motion.span
           className="material-symbols-outlined airia-nav-icon"
+          animate={{ scale: isActive ? 1.1 : 1, y: isActive ? -1 : 0 }}
+          transition={SPRING.tap}
           aria-hidden="true"
           style={{
             display: "block", fontSize: 22, lineHeight: "28px", width: 24, height: 28,
             fontFamily: "'Material Symbols Outlined'", fontWeight: "normal", fontStyle: "normal",
             letterSpacing: "normal", textTransform: "none", whiteSpace: "nowrap",
-            overflow: "hidden", color: "inherit", pointerEvents: "none",
+            overflow: "hidden", color: "inherit", pointerEvents: "none", position: "relative", zIndex: 1,
             fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0",
           }}
         >
           {item.iconName}
-        </span>
+        </motion.span>
         <span
           className="airia-nav-label"
           style={{
-            display: "block", fontSize: 12, lineHeight: "16px", fontWeight: 600,
+            display: "block", fontSize: 12, lineHeight: "16px", fontWeight: isActive ? 800 : 600, position: "relative", zIndex: 1,
             letterSpacing: ".2px", color: "inherit", whiteSpace: "nowrap", pointerEvents: "none",
           }}
         >
@@ -458,9 +473,9 @@ export function AuraLayout() {
         <ErrorBoundary key={location.pathname}>
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            initial={blurFade.initial}
+            animate={blurFade.animate}
+            transition={blurFadeTransition()}
           >
             <Outlet />
           </motion.div>
@@ -490,7 +505,8 @@ export function AuraLayout() {
           key={centerNavItem.route}
           type="button"
           whileTap={{ scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 420, damping: 24 }}
+          animate={{ y: [0, -2, 0] }}
+          transition={{ y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" }, scale: SPRING.tap }}
           className={`airia-nav-center${location.pathname === centerNavItem.route ? " active" : ""}`}
           data-tour="nav-center"
           aria-label={l("Novo objetivo rápido: falar ou escrever", "Quick new goal: speak or write")}
